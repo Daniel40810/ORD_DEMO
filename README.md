@@ -18,7 +18,7 @@ Oracle Multimedia ist seit 19c ohne Support, die Implementierung ist entfernt; i
 |---|---|---|
 | 0 | Prüfung der Datenbank | erledigt |
 | 1 | Fundament: Benutzer, Rechte, Kern-Tabellen | erledigt (Selbsttest 24/24) |
-| 2 | Medien-Generator Küstenarchiv | in Planung |
+| 2 | Medien-Generator Küstenarchiv | 2a Bilder (42) und 2b Audio (15) fertig · 2c Video/Dokumente/Fehlerfälle offen |
 | 3 | ORDX-Kern: Formaterkennung, Eigenschaften | offen |
 | 4 | Laden und Befüllen | offen |
 | 5 | Process-Sprache, Thumbnails, Ableitungen | offen |
@@ -63,12 +63,18 @@ install/
   20_ordx/        Code-Schema ORDX
   30_ord_demo/    Daten-Schema ORD_DEMO: Sequenzen, Tabellen, Trigger, Sichten
   90_pruefung/    Installationsprüfung und Selbsttest
+tools/
+  MedienGenerator/  NetBeans-Projekt: erzeugt media/ und media/manifest.json
 doc/              Konzept, Kompatibilitätsmatrix
 doc/pruefung/     Ergebnisse und Protokolle der Läufe
 media/            Medien (erzeugt, nicht eingecheckt)
 ```
 
-`java/` und `tools/` kommen mit den Stufen 2 und 3 dazu.
+`java/` (ORDX-Engine) kommt mit Stufe 3 dazu.
+
+## Medien erzeugen
+
+`tools/MedienGenerator` in NetBeans öffnen und starten (F6). Der Generator schreibt nach `media/` und legt dort `manifest.json` an. Details: [tools/MedienGenerator/README.md](tools/MedienGenerator/README.md)
 
 ## Prüfung der Datenbank (Stufe 0)
 

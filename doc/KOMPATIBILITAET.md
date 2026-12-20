@@ -45,3 +45,14 @@ Oracle führt 17 Formate. Java 8 liest von sich aus BMP, GIF, JPEG, PNG und WBMP
 | PCXF | ✅ Katalog | ◻ | eigener Leser, optional |
 | RPIX (Oracle Raw Pixel) | ✅ Katalog | ◻ | optional, Oracles eigenes Rohformat |
 | CALS, FPIX, PICT | ✅ Katalog | – | nicht vorgesehen |
+
+## Audioformate (Vorschlag für Stufe 3)
+
+Java Sound steckt auch in der OJVM, liest aber keine Metadaten und scheitert an spezifikationstreuen AIFF-Dateien mit ungerade langen Blöcken (siehe [stufe2b.md](pruefung/stufe2b.md)). ORDX liest Kopf und Metadaten deshalb selbst; Java Sound bleibt für die Wiedergabe in ORD_Studio.
+
+| Format (`ORDAudio.format`) | Prüffälle im Archiv | ORDX-Vorschlag | Weg |
+|---|:---:|:---:|---|
+| WAVE (RIFF) | 6 – PCM 16 und 8 Bit | ✅ | eigener Leser: `fmt`, `LIST/INFO` (ISO-8859-1), `data` |
+| AUFF (Sun/NeXT) | 4 – PCM 16 Bit, µ-law | ✅ | eigener Leser: Kopf, Anmerkung (UTF-8) |
+| AIFF | 4 – PCM 16 Bit | ✅ | eigener Leser: `COMM` (80-Bit-Abtastrate), Textblöcke, `SSND`, Füllbytes |
+| AIFC, MP3, MP4 | – | – | nicht vorgesehen |

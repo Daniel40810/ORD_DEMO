@@ -2,15 +2,14 @@
 
 Ablage der Küstenarchiv-Medien. Die Datenbank liest diesen Ordner über das Directory `ORD_DEMO_MEDIEN` (nur lesend).
 
-Die Medien werden **nicht eingecheckt**: Der Medien-Generator (Stufe 2, `tools/`) erzeugt sie reproduzierbar neu. Im Repo liegt nur diese Datei – der Selbsttest von Stufe 1 prüft über sie, ob das Directory auf den richtigen Ordner zeigt.
-
-Geplante Gliederung (Stufe 2):
+Die Medien werden **nicht eingecheckt**: Der Medien-Generator (`tools/MedienGenerator`) erzeugt sie reproduzierbar neu. Im Repo liegt nur diese Datei – der Selbsttest von Stufe 1 prüft über sie, ob das Directory auf den richtigen Ordner zeigt.
 
 ```
 media/
-  bilder/        JPEG (mit EXIF/GPS), PNG, GIF, TIFF, BMP
-  audio/         WAV, AU, AIFF
-  video/         AVI (Motion-JPEG)
-  dokumente/     TXT, HTML, RTF, XML, PDF
-  fehlerfaelle/  abgeschnitten, falsche Endung, leer
+  manifest.json  Sammlungen, Orte und je Medium die Sollwerte (Format, Maße, Bytes, SHA-256 …)
+  bilder/        JPEG (EXIF/GPS, XMP), PNG (XMP), GIF, BMP, TIFF, PBM/PGM/PPM/PNM, TGA, Sun Raster
+  audio/         WAV (PCM 8/16 Bit, RIFF-INFO), AU (PCM, µ-law), AIFF
+  video/         AVI (Motion-JPEG)                   (Stufe 2c)
+  dokumente/     TXT, HTML, RTF, XML, PDF            (Stufe 2c)
+  fehlerfaelle/  abgeschnitten, falsche Endung, leer (Stufe 2c)
 ```

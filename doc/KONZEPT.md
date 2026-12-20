@@ -52,6 +52,26 @@ Umsetzung dazu:
 - SecureFiles ohne COMPRESS/DEDUPLICATE, weil diese die Option Advanced Compression erfordern.
 - Räumliche Metadaten und Indizes für `KA_ORT` folgen erst in Stufe 7.
 
+### Stufe 2 (20.12.2026)
+
+| Thema | Entscheidung |
+|---|---|
+| Projektform | eigenes NetBeans-Projekt `tools/MedienGenerator`, Paket `com.dan.orddemo.generator`, Kommandozeile, ohne FStyle, Java 8 |
+| Manifest | `media/manifest.json` mit Sammlungen, Orten und je Medium den Sollwerten (MIME, Format, Inhalts-/Kompressionsformat, Maße, Bytes, SHA-256, Metadaten) |
+| Sonderformate | TIFF, Netpbm, TGA und Sun Raster werden mit erzeugt, damit die ORDX-Leser Prüffälle haben |
+| Metadaten | EXIF mit GPS (JPEG) und XMP (JPEG, PNG); kein IPTC |
+| Orte | acht Orte mit gerundeten Koordinaten (siehe `Ort.java`) |
+| Teilstufen | 2a Grundgerüst, Manifest, Bilder · 2b Audio · 2c Video, Dokumente, Fehlerfälle |
+
+Umsetzung dazu:
+
+- Alle Zufallswerte stammen aus einem festen Startwert je Medium; zwei Läufe erzeugen byte-gleiche Dateien.
+- Format-, Inhalts- und Kompressionskennungen folgen Oracle Multimedia (`JFIF`, `PNGF`, `24BITRGB`, `PACKBITS` …).
+- EXIF-Texte sind ASCII (Umlaute umschrieben), XMP ist UTF-8.
+- Audio (2b): 15 Klänge in WAV, AU und AIFF, eigene Schreiber; Metadaten als RIFF-INFO (ISO-8859-1), AU-Anmerkung (UTF-8) und AIFF-Textblöcke (ASCII). Der Zeichensatz steht im Manifest.
+- AIFF-Textblöcke werden auf gerade Länge gebracht, weil Java Sound das Füllbyte sonst nicht überspringt; die spezifikationstreue Variante kommt in 2c als Grenzfall dazu.
+- Die Klangsynthese rechnet mit `StrictMath`, damit die Bytes auf jedem Rechner gleich sind. PNG-Bytes können zwischen Java-Installationen abweichen (zlib), Pixel und Metadaten nicht.
+
 ## Architektur
 
 ```
@@ -109,7 +129,7 @@ Alle Medien erzeugt ein eigener Generator (Stufe 2) – reproduzierbar und frei 
 | Art | Formate | Erzeugung |
 |---|---|---|
 | Bilder | JPEG (mit EXIF und GPS), PNG, GIF, TIFF, BMP | in Java2D gemalt, maritimer Stil; TIFF und EXIF selbst geschrieben |
-| Audio | WAV, AU, AIFF | synthetisch: Brandung, Nebelhorn, Möwe, Robbenruf |
+| Audio | WAV, AU, AIFF | synthetisch: Brandung, Nebelhorn, Nebelsignal, Möwen, Robben, Glockenboje, Kutter, Sturm, Gewitter, Regen |
 | Video | AVI (Motion-JPEG) | Bildfolgen, z. B. drehendes Leuchtfeuer; Container selbst geschrieben |
 | Dokumente | TXT, HTML, RTF, XML, PDF | Begleittexte, Logbuch, Gezeitentafel |
 | Fehlerfälle | abgeschnitten, falsche Endung, leer | gezielt beschädigt |
@@ -174,3 +194,4 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 
 - Stufe 1 ist abgeschlossen (24/24). Ein einmaliger ORA-22288 beim Lesen des Medienordners ließ sich nicht wiederholen – beim Laden in Stufe 4 im Blick behalten.
 - Stufe 6: Inhalt von `stillimage` – Kopie des Bildes oder nur Merkmale?
+- Stufe 3: Der Sun-Raster-Leser muss die Zeilenauffüllung bei RLE beachten; die Audio-Leser müssen den Zeichensatz der Metadaten je Format beachten und AIFF-Füllbytes überspringen.

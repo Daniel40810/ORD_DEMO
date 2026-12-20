@@ -1,7 +1,7 @@
-# NetBeans / Ant
-/build/
-/dist/
-/nbproject/private/
+# NetBeans / Ant (auch in tools/*)
+build/
+dist/
+**/nbproject/private/
 
 # Medien: erzeugt der Generator (Stufe 2), eingecheckt ist nur die README
 /media/*
