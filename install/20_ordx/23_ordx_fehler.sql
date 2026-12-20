@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 23: Paket ORDX_FEHLER
+-- ORD_DEMO - Stufe 3 / 23: Paket ORDX_FEHLER (Stand 4a)
 --
 -- Fehlernummern der ORDX-Engine und das Ausloesen aus einem Ergebnis-JSON.
 -- Jeder Befund der Stufe FEHLER gehoert zu einer Gruppe; die Gruppe ergibt
@@ -49,6 +49,10 @@ CREATE OR REPLACE PACKAGE ordx_fehler AUTHID DEFINER AS
   -- Loest einen Aufruffehler (ORA-20707) aus
   PROCEDURE aufruf(p_text VARCHAR2);
 
+  -- Loest ORA-p_nummer (c_leer ... c_engine) mit dem Text "ORDX: p_text" aus;
+  -- andere Nummern werden zu c_engine (ab Stufe 4)
+  PROCEDURE ausloesen(p_nummer PLS_INTEGER, p_text VARCHAR2);
+
 END ordx_fehler;
 /
 
@@ -77,6 +81,12 @@ CREATE OR REPLACE PACKAGE BODY ordx_fehler AS
   BEGIN
     RAISE_APPLICATION_ERROR(c_aufruf, 'ORDX: ' || p_text);
   END aufruf;
+
+  PROCEDURE ausloesen(p_nummer PLS_INTEGER, p_text VARCHAR2) IS
+  BEGIN
+    RAISE_APPLICATION_ERROR(CASE WHEN p_nummer BETWEEN -20709 AND -20701 THEN p_nummer ELSE c_engine END,
+                            SUBSTR('ORDX: ' || p_text, 1, 2000));
+  END ausloesen;
 
 END ordx_fehler;
 /

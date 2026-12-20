@@ -1,0 +1,1103 @@
+
+Start: Installation Stufe 4b
+
+CONTAINER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT           MEDIENORDNER                                                EXPORTORDNER
+------------------- ----------------------------------------------------------- ------------------------------------------------------------
+PDBORCL
+20.12.2026 16:30:00 C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== 10 Vorabpruefung ===
+OK: SYS in PDBORCL, keine offenen Sitzungen, ORDSYS-Typen vorhanden.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 11 Aufraeumen ===
+DROP PUBLIC SYNONYM "com/dan/ordx/db/OrdxDb"
+DROP USER ORD_DEMO CASCADE
+DROP USER ORDX CASCADE
+DROP DIRECTORY ORD_DEMO_EXPORT
+DROP DIRECTORY ORD_DEMO_MEDIEN
+DROP TABLESPACE ORD_DEMO_DATA INCLUDING CONTENTS AND DATAFILES CASCADE CONSTRAINTS
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 12 Tablespace ORD_DEMO_DATA ===
+angelegt: C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\ORD_DEMO_DATA01.DBF
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 13 Benutzer ===
+
+Benutzer wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzer wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+=== 14 Directories ORD_DEMO_MEDIEN und ORD_DEMO_EXPORT ===
+
+Verzeichnis wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Verzeichnis wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+=== 20 ORDX: Paket ORDX_INFO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Session wurde geändert.
+
+
+=== 21 ORDX: Java-Quellen der Engine (67) ===
+
+Session wurde geändert.
+
+com/dan/ordx/Art
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Format  (nutzt Art)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Metadatum
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Optionen  (nutzt Art)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Runden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Stufe
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Meldung  (nutzt Stufe)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Befund  (nutzt Meldung, Stufe)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Version
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Bildfehler  (nutzt Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Inhalt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfParser
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/Sprache
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/erkennung/TextAnalyse
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/Filmfehler  (nutzt Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/json/JsonSchreiber
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Ergebnis  (nutzt JsonSchreiber, Art, Format, Befund, Metadatum, Meldung, Stufe, Version)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/Quelle
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/db/LobQuelle  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfDatei  (nutzt Quelle, PdfParser)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfLeser  (nutzt Ergebnis, Meldung, Quelle, PdfDatei, PdfParser, Sprache)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/erkennung/Erkennung  (nutzt Ergebnis, Format, Meldung, Quelle, Art, TextAnalyse)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/ByteQuelle  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/DateiQuelle  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/Leser  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TiffVerzeichnis  (nutzt Leser)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/Filmkontext  (nutzt Ergebnis, Meldung, Runden, Leser, Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/Pruefsumme  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/PufferQuelle  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/QuellenStrom  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/XmlPruefung  (nutzt Ergebnis, Meldung, Quelle, QuellenStrom)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/DokumentLeser  (nutzt Ergebnis, Format, Optionen, Quelle, PdfLeser, Sprache, XmlPruefung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/Senke
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Bildkontext  (nutzt Ergebnis, Format, Meldung, Leser, Quelle, Senke, Bildfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/ImageIoDekoder  (nutzt Meldung, QuellenStrom, Bildkontext, Bildfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Metadaten  (nutzt Meldung, Bildkontext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/JpegLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, ImageIoDekoder, Inhalt, Metadaten)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/NetpbmLeser  (nutzt Meldung, Bildkontext, Bildfehler, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Pixelwandler  (nutzt Bildkontext, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/BmpLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Inhalt, ImageIoDekoder, Pixelwandler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/GifLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Metadaten, Inhalt, ImageIoDekoder, Pixelwandler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/PngLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Metadaten, Inhalt, ImageIoDekoder, Pixelwandler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/SunLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TgaLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Metadaten, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TiffDekoder  (nutzt Meldung, Leser, Bildkontext, TiffVerzeichnis, Bildfehler, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TiffLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, TiffVerzeichnis, Metadaten, TiffDekoder, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/WbmpLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/BildLeser  (nutzt Ergebnis, Format, Meldung, Optionen, Quelle, Senke, Bildkontext, JpegLeser, PngLeser, GifLeser, BmpLeser, WbmpLeser, TiffLeser, NetpbmLeser, TgaLeser, SunLeser, Bildfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/db/BlobSenke  (nutzt Senke)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/Filmbild  (nutzt QuellenStrom, Senke, Filmkontext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/DigestSenke  (nutzt Senke)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/Abtastwerte  (nutzt Quelle, Senke)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/AtomLeser  (nutzt Meldung, Leser, Abtastwerte, Filmkontext, Filmfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/Feldtext
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/RiffInfo  (nutzt Ergebnis, Feldtext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/Tonfehler  (nutzt Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/Tonkontext  (nutzt Ergebnis, Meldung, Runden, Leser, Quelle, Senke, Abtastwerte)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/AiffLeser  (nutzt Meldung, Leser, Tonkontext, Tonfehler, Abtastwerte, Feldtext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/AuLeser  (nutzt Meldung, Leser, Tonkontext, Tonfehler, Abtastwerte, Feldtext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/WaveFormat  (nutzt Abtastwerte)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/AviLeser  (nutzt Meldung, Leser, RiffInfo, WaveFormat, Filmkontext, Filmfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/FilmLeser  (nutzt Art, Ergebnis, Format, Meldung, Optionen, Erkennung, Quelle, Senke, Abtastwerte, Filmkontext, Filmfehler, AviLeser, AtomLeser, Filmbild, Befund)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/WavLeser  (nutzt Meldung, Leser, Tonkontext, Tonfehler, WaveFormat, RiffInfo)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/TonLeser  (nutzt Ergebnis, Format, Meldung, Optionen, Quelle, Senke, Tonkontext, WavLeser, AuLeser, AiffLeser, Tonfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Ordx  (nutzt BildLeser, DokumentLeser, Erkennung, FilmLeser, DigestSenke, Pruefsumme, Quelle, Senke, TonLeser, Ergebnis, Optionen, Art, Format, Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/xml/MediumXml  (nutzt Befund, Ergebnis, Metadatum, Version)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, FilmLeser, JsonSchreiber, PufferQuelle, Pruefsumme, Quelle, MediumXml, BlobSenke, LobQuelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Pruefung der Java-Klassen
+67 Java-Quellen, alle Klassen gueltig (erwartet 67).
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Session wurde geändert.
+
+
+=== 22 ORDX: Paket ORDX_ENGINE ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 23 ORDX: Paket ORDX_FEHLER ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 24 ORDX: Paket ORDX_INTERN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 25 ORDX: Paket ORDX_SOURCE ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 26 ORDX: Paket ORDX_FORMAT ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 27 ORDX: Sicht ORDX_FORMATE ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 28 ORDX: Paket ORDX_IMAGE ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 28a ORDX: Paket ORDX_KOMMENTAR ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 28b ORDX: Paket ORDX_AUDIO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 28c ORDX: Paket ORDX_VIDEO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 28d ORDX: Paket ORDX_DOC ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 29 ORDX: Rechte und Synonym der Einstiegsklasse ===
+
+Synonym wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+=== 30 ORD_DEMO: Sequenzen ===
+
+Session wurde geändert.
+
+
+Sequence wurde erstellt.
+
+
+Sequence wurde erstellt.
+
+
+Sequence wurde erstellt.
+
+
+Sequence wurde erstellt.
+
+
+Sequence wurde erstellt.
+
+
+=== 31 ORD_DEMO: Tabellen ===
+
+Session wurde geändert.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 32 ORD_DEMO: Trigger ===
+
+Session wurde geändert.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33 ORD_DEMO: Sichten ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 34 ORD_DEMO: Paket KA_LADEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+Session wurde geändert.
+
+
+=== 90.1 Benutzer ===
+
+USERNAME                                                                                                                         ACCOUNT_STATUS                   AUTHENTI
+-------------------------------------------------------------------------------------------------------------------------------- -------------------------------- --------
+DEFAULT_TABLESPACE
+------------------------------
+ORD_DEMO                                                                                                                         OPEN                             PASSWORD
+ORD_DEMO_DATA
+
+ORDX                                                                                                                             OPEN                             NONE
+ORD_DEMO_DATA
+
+
+2 Zeilen ausgewählt.
+
+
+=== 90.2 Systemrechte ===
+
+GRANTEE                                                                                                                          PRIVILEGE
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
+ORD_DEMO                                                                                                                         CREATE PROCEDURE
+ORD_DEMO                                                                                                                         CREATE SEQUENCE
+ORD_DEMO                                                                                                                         CREATE SESSION
+ORD_DEMO                                                                                                                         CREATE SYNONYM
+ORD_DEMO                                                                                                                         CREATE TABLE
+ORD_DEMO                                                                                                                         CREATE TRIGGER
+ORD_DEMO                                                                                                                         CREATE TYPE
+ORD_DEMO                                                                                                                         CREATE VIEW
+ORDX                                                                                                                             CREATE PROCEDURE
+ORDX                                                                                                                             CREATE SEQUENCE
+ORDX                                                                                                                             CREATE TABLE
+ORDX                                                                                                                             CREATE TYPE
+ORDX                                                                                                                             CREATE VIEW
+
+13 Zeilen ausgewählt.
+
+
+=== 90.3 Objektrechte ===
+
+GRANTEE
+--------------------------------------------------------------------------------------------------------------------------------
+OWNER
+--------------------------------------------------------------------------------------------------------------------------------
+TABLE_NAME                                                                                                                       PRIVILEGE
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
+ORD_DEMO
+ORDX
+com/dan/ordx/db/OrdxDb                                                                                                           EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_AUDIO                                                                                                                       EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_DOC                                                                                                                         EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_FEHLER                                                                                                                      EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_FORMAT                                                                                                                      EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_FORMATE                                                                                                                     SELECT
+
+ORD_DEMO
+ORDX
+ORDX_IMAGE                                                                                                                       EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_INFO                                                                                                                        EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_SOURCE                                                                                                                      EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_VIDEO                                                                                                                       EXECUTE
+
+ORD_DEMO
+SYS
+ORD_DEMO_EXPORT                                                                                                                  WRITE
+
+ORD_DEMO
+SYS
+ORD_DEMO_EXPORT                                                                                                                  READ
+
+ORD_DEMO
+SYS
+ORD_DEMO_MEDIEN                                                                                                                  READ
+
+ORDX
+SYS
+DBMS_CRYPTO                                                                                                                      EXECUTE
+
+
+14 Zeilen ausgewählt.
+
+
+=== 90.4 Tablespace und Directories ===
+
+TABLESPACE_NAME
+------------------------------
+FILE_NAME
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        MB AUT     MAX_MB
+---------- --- ----------
+ORD_DEMO_DATA
+C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\ORD_DEMO_DATA01.DBF
+       100 YES       4096
+
+
+1 Zeile wurde ausgewählt.
+
+
+DIRECTORY_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+DIRECTORY_PATH
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RECHTE_ORD_DEMO
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ORD_DEMO_EXPORT
+C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
+READ, WRITE
+
+ORD_DEMO_MEDIEN
+C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
+READ
+
+
+2 Zeilen ausgewählt.
+
+
+=== 90.5 Objekte ===
+
+OWNER                                                                                                                            OBJECT_TYPE                 ANZAHL  UNGUELTIG
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- ---------- ----------
+ORD_DEMO                                                                                                                         INDEX                           38          0
+ORD_DEMO                                                                                                                         LOB                             16          0
+ORD_DEMO                                                                                                                         PACKAGE                          1          0
+ORD_DEMO                                                                                                                         PACKAGE BODY                     1          0
+ORD_DEMO                                                                                                                         SEQUENCE                         5          0
+ORD_DEMO                                                                                                                         TABLE                           10          0
+ORD_DEMO                                                                                                                         TRIGGER                          3          0
+ORD_DEMO                                                                                                                         VIEW                             5          0
+ORDX                                                                                                                             JAVA CLASS                      91          0
+ORDX                                                                                                                             JAVA SOURCE                     67          0
+ORDX                                                                                                                             PACKAGE                         11          0
+ORDX                                                                                                                             PACKAGE BODY                    11          0
+ORDX                                                                                                                             VIEW                             1          0
+
+13 Zeilen ausgewählt.
+
+
+=== 90.6 Java in ORDX und oeffentliche Synonyme ===
+
+OBJECT_TYPE             STATUS      ANZAHL
+----------------------- ------- ----------
+JAVA CLASS              VALID           91
+JAVA SOURCE             VALID           67
+
+2 Zeilen ausgewählt.
+
+
+SYNONYM_NAME                             TABLE_OWNER
+---------------------------------------- --------------------------------------------------------------------------------------------------------------------------------
+TABLE_NAME
+----------------------------------------
+com/dan/ordx/db/OrdxDb                   ORDX
+com/dan/ordx/db/OrdxDb
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== 90.7 LOB-Segmente ===
+
+TABLE_NAME
+----------------------------------------
+COLUMN_NAME
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SEGMENT_NAME                                                                                                                     SEC TABLESPACE_NAME
+-------------------------------------------------------------------------------------------------------------------------------- --- ------------------------------
+KA_AUDIO
+"AUDIO"."COMMENTS"
+KA_AUDIO_KOMMENTAR_LOB                                                                                                           YES ORD_DEMO_DATA
+
+KA_AUDIO
+"AUDIO"."SOURCE"."LOCALDATA"
+KA_AUDIO_AUDIO_LOB                                                                                                               YES ORD_DEMO_DATA
+
+KA_BILD
+"BILD"."SOURCE"."LOCALDATA"
+KA_BILD_BILD_LOB                                                                                                                 YES ORD_DEMO_DATA
+
+KA_BILD
+"STILLIMAGE"."COLORPOSITIONS_ORA"
+SYS_LOB0000125774C00054$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_BILD
+"STILLIMAGE"."COLORSLIST_ORA"
+SYS_LOB0000125774C00052$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_BILD
+"STILLIMAGE"."CONTENT_SI"."LOCALDATA"
+KA_BILD_STILL_LOB                                                                                                                YES ORD_DEMO_DATA
+
+KA_BILD
+"VORSCHAU"."SOURCE"."LOCALDATA"
+KA_BILD_VORSCHAU_LOB                                                                                                             YES ORD_DEMO_DATA
+
+KA_DOKUMENT
+"DOKUMENT"."COMMENTS"
+KA_DOKUMENT_KOMMENTAR_LOB                                                                                                        YES ORD_DEMO_DATA
+
+KA_DOKUMENT
+"DOKUMENT"."SOURCE"."LOCALDATA"
+KA_DOKUMENT_DOK_LOB                                                                                                              YES ORD_DEMO_DATA
+
+KA_ORT
+"GEOMETRIE"."SDO_ELEM_INFO"
+SYS_LOB0000125757C00013$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_ORT
+"GEOMETRIE"."SDO_ORDINATES"
+SYS_LOB0000125757C00014$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_ROH
+INHALT
+KA_ROH_INHALT_LOB                                                                                                                YES ORD_DEMO_DATA
+
+KA_ROH
+SYS_NC00005$
+KA_ROH_XML_LOB                                                                                                                   YES ORD_DEMO_DATA
+
+KA_VIDEO
+"STANDBILD"."SOURCE"."LOCALDATA"
+KA_VIDEO_STANDBILD_LOB                                                                                                           YES ORD_DEMO_DATA
+
+KA_VIDEO
+"VIDEO"."COMMENTS"
+KA_VIDEO_KOMMENTAR_LOB                                                                                                           YES ORD_DEMO_DATA
+
+KA_VIDEO
+"VIDEO"."SOURCE"."LOCALDATA"
+KA_VIDEO_VIDEO_LOB                                                                                                               YES ORD_DEMO_DATA
+
+
+16 Zeilen ausgewählt.
+
+
+=== 90.8 Ergebnis ===
+Installation in Ordnung: 10 Tabellen, Paket KA_LADEN, alle Objekte gueltig, alle Medien-LOBs als SecureFile, beide Directories, 67 Java-Quellen, Engine 0.4.0.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Installation Stufe 4b abgeschlossen.
+Naechste Schritte als ORD_DEMO:  @install/laden.sql  und dann  @install/selbsttest.sql

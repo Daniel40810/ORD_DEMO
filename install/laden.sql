@@ -1,0 +1,122 @@
+-- ===========================================================================
+-- ORD_DEMO - Stufe 4b: Kuestenarchiv laden (als ORD_DEMO)
+--
+-- Aufruf aus dem Repo-Verzeichnis, nach @install/install.sql:
+--   sqlplus ord_demo@pdborcl
+--   @install/laden.sql
+--
+-- Laedt alle 92 Medien aus media/manifest.json (73 Archivmedien und 19
+-- Fehlerfaelle; die 42 Pruefvarianten bleiben Testmaterial) ueber das Paket
+-- KA_LADEN. Ein erneuter Lauf ersetzt die Medien gleicher Kennung, die
+-- medium_id bleibt. Teilmengen oder die volle Pruefung direkt:
+--   EXEC ka_laden.laden('F%')
+--   EXEC ka_laden.laden(p_tiefe => 'voll')
+-- Protokoll: doc/pruefung/stufe4b_laden.txt
+-- Danach den Selbsttest ausfuehren: @install/selbsttest.sql (Teil 96 prueft
+-- das geladene Archiv).
+-- ===========================================================================
+
+SET ECHO OFF
+SET FEEDBACK ON
+SET LINESIZE 220
+SET PAGESIZE 1000
+SET TRIMSPOOL ON
+SET SQLBLANKLINES ON
+SET SERVEROUTPUT ON SIZE UNLIMITED
+SET DEFINE OFF
+WHENEVER SQLERROR CONTINUE
+WHENEVER OSERROR EXIT FAILURE
+
+SPOOL doc/pruefung/stufe4b_laden.txt
+
+PROMPT
+PROMPT === Kuestenarchiv laden (KA_LADEN) ===
+BEGIN
+  ka_laden.laden;
+END;
+/
+
+COLUMN kennung          FORMAT A8
+COLUMN art              FORMAT A9
+COLUMN status           FORMAT A11
+COLUMN meldung          FORMAT A150 WORD_WRAPPED
+COLUMN original         FORMAT A8
+COLUMN dateiname        FORMAT A45
+COLUMN abweichung       FORMAT A30
+COLUMN objekt           FORMAT A28
+COLUMN relational       FORMAT A28
+COLUMN filter           FORMAT A8
+COLUMN tiefe            FORMAT A8
+COLUMN manifest_version FORMAT A8 HEADING MANIFEST
+COLUMN ordx_version     FORMAT A8 HEADING ORDX
+COLUMN segment          FORMAT A30
+
+PROMPT
+PROMPT === Ladelauf ===
+SELECT lauf_id, status, tiefe, filter, manifest_version, ordx_version, anzahl, analysiert,
+       mit_warnung, fehler, dubletten, ROUND(dauer_ms / 1000, 1) AS sekunden, meldung
+  FROM ka_ladelauf
+ WHERE lauf_id = (SELECT MAX(lauf_id) FROM ka_ladelauf);
+
+PROMPT
+PROMPT === Medien je Art und Status ===
+SELECT art,
+       COUNT(*)                                                      AS medien,
+       SUM(CASE WHEN status = 'ANALYSIERT' THEN 1 ELSE 0 END)        AS analysiert,
+       SUM(CASE WHEN status = 'ANALYSIERT' AND meldung IS NOT NULL
+                THEN 1 ELSE 0 END)                                   AS mit_warnung,
+       SUM(CASE WHEN status = 'FEHLER' THEN 1 ELSE 0 END)            AS fehler,
+       SUM(CASE WHEN status NOT IN ('ANALYSIERT', 'FEHLER')
+                THEN 1 ELSE 0 END)                                   AS sonst
+  FROM ka_medium
+ GROUP BY ROLLUP(art)
+ ORDER BY art NULLS LAST;
+
+PROMPT
+PROMPT === Medien mit Meldung (Warnungen und Fehler) ===
+SELECT kennung, status, meldung
+  FROM ka_medium
+ WHERE meldung IS NOT NULL
+ ORDER BY kennung;
+
+PROMPT
+PROMPT === Dubletten (KA_DUBLETTEN) ===
+SELECT kennung, original_kennung AS original, dateiname, pruefsumme_gleich
+  FROM ka_dubletten
+ ORDER BY kennung;
+
+PROMPT
+PROMPT === Objektspur gegen relationale Spur (KA_ROH_VERGLEICH, nur Abweichungen) ===
+SELECT kennung, status, abweichung,
+       NVL(objekt_format, '-') || ' ' || NVL(objekt_mime, '-') AS objekt,
+       NVL(roh_format, '-') || ' ' || NVL(roh_mime, '-')       AS relational,
+       dateiname
+  FROM ka_roh_vergleich
+ WHERE abweichung IS NOT NULL
+ ORDER BY kennung;
+
+PROMPT
+PROMPT === Schritte mit Warnung oder Fehler im letzten Lauf ===
+SELECT kennung, schritt, status, code, meldung
+  FROM ka_ladeprotokoll
+ WHERE lauf_id = (SELECT MAX(lauf_id) FROM ka_ladelauf)
+   AND status <> 'OK'
+ ORDER BY protokoll_id;
+
+PROMPT
+PROMPT === Platz in ORD_DEMO_DATA ===
+SELECT NVL(seg, 'gesamt') AS segment, mb
+  FROM (SELECT seg, ROUND(SUM(bytes) / 1024 / 1024, 1) AS mb
+          FROM (SELECT CASE WHEN l.table_name IS NOT NULL THEN l.table_name || ' (LOBs)'
+                            ELSE s.segment_name END AS seg,
+                       s.bytes
+                  FROM user_segments s
+                  LEFT JOIN user_lobs l ON l.segment_name = s.segment_name)
+         GROUP BY ROLLUP(seg))
+ WHERE mb >= 1 OR seg IS NULL
+ ORDER BY mb DESC;
+
+PROMPT
+PROMPT Naechster Schritt:  @install/selbsttest.sql  (Teil 96 prueft das geladene Archiv)
+
+SPOOL OFF

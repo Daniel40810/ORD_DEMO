@@ -4,7 +4,7 @@ Stand 20.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnit
 
 > **Ergebnis außerhalb der Datenbank: bestanden.** Prüflauf **134 von 134** (1.895 Vergleiche, `tiefe=voll`), auch mit `tiefe=struktur` 134/134; Gegenprobe mit ffmpeg/ffprobe, pdfinfo und qpdf ohne Abweichung; Grenzfälle Ton/Film/Dokument 33/33, Bild 36/36, Erkennung 43/43; Belastungstest 73.226 Läufe ohne internen Fehler.
 >
-> **In der Datenbank: steht aus** – Installation und Selbsttest (Teile 91–94) laufen auf Daniels Rechner. Protokolle dann: `stufe3c_install.txt`, `stufe3c_selbsttest.txt`.
+> **In der Datenbank: bestanden.** Installation ohne Fehler (67 Java-Quellen, alle Objekte gültig, Engine 0.3.0); Selbsttest **0 Fehler**: Teil 91 24/24, Teil 92 152 OK + 1 INFO (Manifest-Abgleich 134/134), Teil 93 158/158, Teil 94 155 OK + 4 INFO – mit allen 31 Ton- und Pixel-Prüfsummen der vollen Prüfung gleich dem Soll. Protokolle: [stufe3c_install.txt](stufe3c_install.txt), [stufe3c_selbsttest.txt](stufe3c_selbsttest.txt).
 
 ## Was 3c liefert
 
@@ -204,16 +204,35 @@ Neu im Soll der Archivmedien: `ton_sha256` (15 Klänge, V01, V05), `pixel_sha256
 | Drei Fälle der Erkennung aus 3a erwarteten „nicht unterstützt“ für MP4 und AIFC | Fälle auf 3c umgestellt (siehe oben) |
 | Ein Prüfton ohne Dekoder (P25) ist mit `tiefe=voll` WARNUNG, mit `tiefe=struktur` OK | Manifest-Schlüssel `erwartung_voll` für den Prüflauf (VOLL) und Teil 94; Teil 92 (STRUKTUR) erwartet OK |
 
-## In der Datenbank
+## In der Datenbank (Daniels Rechner, Oracle 21c, PDB PDBORCL)
 
-Ablauf wie gewohnt: Generator neu laufen lassen (F6), ORDX_Engine *Clean and Build* (schreibt `21_ordx_java.sql`), `install.sql` als SYS, `selbsttest.sql` als ORD_DEMO.
-
-Was die Teile prüfen:
-
-| Teil | Erwartung |
+| Schritt | Ergebnis |
 |---|---|
-| Installation | alle Objekte gültig, 67 Java-Quellen, Engine 0.3.0 = PL/SQL 0.3.0 |
+| Generator (F6) | 134 Medien, 46,2 MB, 9,9 s |
+| Prüflauf (Java 21) | **134 von 134**, 1.895 Vergleiche, 1,9 s; später verglichen: Status von F14 (Stufe 4), `sprache` bei 8 Dokumenten (Stufe 7) |
+| Installation | ohne Fehler: 67 Java-Quellen und 91 Java-Klassen gültig, 11 Pakete mit Rumpf, alle Objekte gültig, alle Medien-LOBs SecureFile, Engine 0.3.0 = PL/SQL 0.3.0 |
 | 91 Stufe 1 | 24 von 24 |
-| 92 ORDX-Kern | Formatkatalog 27 Einträge, Manifest 3c, Manifest-Abgleich **134 von 134**, nichts offen; INFO: `sprache` bei 8 Dokumenten erst mit Stufe 7 |
-| 93 Bilder | wie 3b, dazu F15–F19 mit der erwarteten ORA-Nummer |
-| 94 Ton, Film, Dokument | API der drei Pakete (Lese-/Setzmethoden, NULL → ORA-20707, `set_known_attributes`, `check_properties` auch in SQL, `get_all_attributes`, `get_attribute`, `get_content_in_lob`, comment-Methoden, `process_*_command` → ORA-20706); `einzelbild` (JPEG → `ordx_image`, BMP mit der Pixel-Prüfsumme des Films, falsche Nummern ORA-20707); comments als XML (Wurzel, Namensraum, Metadaten, PDF-Infoverzeichnis, RTF-Sprache; bleibt bei FEHLER unverändert); `set_properties` auf 25 Töne und 12 Filme wie im Soll, ORDDoc auf alle 134 Medien; Fehlerfälle für ORDAudio und ORDVideo; volle Prüfung von 53 Medien mit allen Ton- und Pixel-Prüfsummen; INFO: Methodenabgleich mit `ALL_TYPE_METHODS`, XML-Schemata von ORDSYS |
+| 92 ORDX-Kern | 152 OK, 0 Fehler, 1 INFO: Formatkatalog 27 Einträge (12 im SQL/MM-Katalog), Manifest 3c, **Manifest-Abgleich 134 von 134** (1.824 Vergleiche, 2,2 s), nichts offen; INFO: `sprache` bei 8 Dokumenten erst mit Stufe 7 |
+| 93 Bilder | **158 von 158**, auch F15–F19 mit der erwarteten ORA-Nummer |
+| 94 Ton, Film, Dokument | **155 OK, 0 Fehler, 4 INFO** (siehe unten) |
+
+Teil 94 im Einzelnen:
+
+| Bereich | Ergebnis |
+|---|---|
+| AUDIO | `init`, `aus_blob`, Lese- und Setzmethoden, `set_format(NULL)` → ORA-20707, `check_properties_nr` in SQL (1/0), `get_all_attributes` wie erwartet, `get_attribute` (Oracle-Name und JSON-Schlüssel), `get_content_in_lob` (SHA-256 = Soll), alle comment-Methoden einschließlich `load_comments_from_file`, `process_audio_command` → ORA-20706 |
+| VIDEO | dasselbe für Filme; `einzelbild` 1 und 96 aus V01 (JPEG, von `ordx_image` als JFIF 640 × 360 gelesen), Nummern 0, 97 und 1.5 → ORA-20707; Einzelbild 1 von V06, P32, P35 als BMP mit **derselben Pixel-Prüfsumme wie der Film**; MP4 aus einem BLOB (P36) |
+| DOK | `init`, `set_properties`, `set_format`, `get_content_in_lob`, `pruefen` (PDF: 1 Seite, 1.4, SHA-256 = Soll) |
+| XML | comments von A01: Wurzel `medium`, Namensraum `urn:ordx:medium:1`, 8 Metadatenfelder, 1.550 Zeichen; bleibt ohne `p_set_comments` und nach FEHLER (F17) unverändert; V01 mit Bildrate und Tonkompression; D09 mit Titel aus dem PDF-Infoverzeichnis; P42 mit Sprache `de` und Zeichensatz windows-1252 |
+| EIGENSCH | ORDAudio 25 von 25 (96 ms), ORDVideo 12 von 12 (106 ms), ORDDoc **134 von 134** Medien aller Arten (414 ms) |
+| FEHLER | alle 19 Fehlerfälle für ORDAudio und ORDVideo mit der erwarteten ORA-Nummer; `set_properties` mit `p_ergebnis` wirft nicht |
+| VOLL | **53 von 53** Medien, alle Ton- und Pixel-Prüfsummen gleich dem Soll (28 Töne bzw. Tonspuren, 3 Filme), P25 erwartungsgemäß WARNUNG; 6,2 s zusammen, der längste Film (V01, 96 Bilder JPEG mit Ton) 1,1 s; Ton-Prüfsumme auch aus einem BLOB (A01) |
+
+### Befunde aus dem Selbsttest
+
+| Befund | Folge |
+|---|---|
+| UMFANG (INFO): Von den Methoden in `ALL_TYPE_METHODS` fehlen außer den Stufe-4-Methoden (`import`, `importFrom`, `export`, `openSource`, `closeSource`, `readFromSource`, `writeToSource`, `trimSource`) bei allen drei Typen **`getProperties`** und bei ORDVideo **`getSourceObject`**. `getProperties` ist die statische „relationale Schnittstelle“: Eigenschaften eines BLOB oder BFILE ohne Objekt, als XML in einen CLOB oder in OUT-Parameter (ORDAudio 61, ORDVideo 66, ORDDoc 31 Methoden; vorhanden 52, 56, 22) | offen: `getProperties` gehört zur ORDX-API (Vorschlag: mit Stufe 4); `getSourceObject` ist undokumentiert |
+| SCHEMA (INFO): ORDSYS hat 20 XML-Schemata in XML DB – 15 für DICOM und `ord/meta/` `dicomImage`, `exif`, `iptc`, `ordimage`, `xmp`. Für Ton, Film und Dokument gibt es keines | der eigene Namensraum `urn:ordx:medium:1` für comments ist richtig; Schema-Registrierung bleibt Stufe 7 |
+| In der Datenbank liegen 91 Java-Klassen, `javac` im Container erzeugt aus denselben 67 Quellen 90 | alle gültig; die OJVM übersetzt selbst und legt eine Klasse mehr an. Beobachten, nichts zu tun |
+| Testmeldung: Bei F04, F07, F08 zeigte Teil 94 für ORDAudio „OK FEHLER“ – der Status kam aus dem *nächsten* Aufruf (ORDVideo, ORA-20703), der `letztes_ergebnis` überschrieben hatte. Bewertet wurde richtig | Teil 94 merkt sich den Status der Ton-Analyse vor dem Film-Aufruf; zwei Testnamen über 50 Zeichen gekürzt |

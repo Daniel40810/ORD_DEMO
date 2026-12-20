@@ -9,8 +9,13 @@
 -- Teile: 91 Fundament (Stufe 1), 92 ORDX-Kern mit Manifest-Abgleich (Stufe 3a-3c),
 -- 93 Bilder: ORDX_IMAGE und volle Pruefung mit Pixel-Pruefsumme (Stufe 3b),
 -- 94 Ton, Film, Dokument: ORDX_AUDIO, ORDX_VIDEO, ORDX_DOC, comments als XML,
--- Einzelbilder, volle Pruefung mit Ton- und Pixel-Pruefsumme (Stufe 3c).
--- Protokoll: doc/pruefung/stufe3c_selbsttest.txt
+-- Einzelbilder, volle Pruefung mit Ton- und Pixel-Pruefsumme (Stufe 3c),
+-- 95 import, export, Zugriff auf die Quelle, relationale Schnittstelle,
+-- Vollstaendigkeit gegen ORDSYS (Stufe 4a; schreibt kurz nach export/ und in
+-- eine Testzeile und raeumt beides wieder auf),
+-- 96 geladenes Kuestenarchiv gegen das Manifest (Stufe 4b; nur lesend, ohne
+-- geladenes Archiv eine INFO-Zeile - vorher @install/laden.sql).
+-- Protokoll: doc/pruefung/stufe4b_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -23,11 +28,13 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe3c_selbsttest.txt
+SPOOL doc/pruefung/stufe4b_selbsttest.txt
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
 @install/90_pruefung/92_selbsttest_stufe3.sql
 @install/90_pruefung/93_selbsttest_bild.sql
 @install/90_pruefung/94_selbsttest_ton_film_dok.sql
+@install/90_pruefung/95_selbsttest_stufe4a.sql
+@install/90_pruefung/96_selbsttest_stufe4b.sql
 
 SPOOL OFF

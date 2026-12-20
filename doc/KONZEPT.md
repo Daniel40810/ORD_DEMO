@@ -1,6 +1,6 @@
 # ORD_DEMO – Konzept
 
-Stand: 20.12.2026 (Stufe 3a)
+Stand: 20.12.2026 (Stufe 4 abgeschlossen)
 
 ## Ziel
 
@@ -147,6 +147,8 @@ Befunde beim Bau von 3b:
 | 8 | PL/SQL | `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC` mit den Methoden von Oracle ohne `ctx` (auch `setKnownAttributes`, `getAllAttributes` als „Name=Wert, …“, `getAttribute`, `getContentInLob`, die comment-Methoden); `process*Command` → ORA-20706; `import`/`importFrom`/`export` in Stufe 4. Neu: `pruefen` (alle drei) und `ordx_video.einzelbild(nr)` – JPEG unverändert, DIB/raw als BMP. `description` setzt nur der Aufrufer |
 | 9 | Sprache | `sprache` nur aus Angaben im Dokument (HTML `lang`, `xml:lang`, RTF `\deflang`/`\lang`, PDF `/Lang`, XMP `dc:language`); Erkennung am Text kommt mit dem Volltext in Stufe 7 (Option AUTO_FILTER). Der Prüflauf vergleicht `sprache` ohne Angabe im Dokument erst dann |
 
+Selbsttest in der Datenbank: 0 Fehler (Teil 92 Manifest-Abgleich 134/134, Teil 93 158/158, Teil 94 155 OK + 4 INFO, alle 31 Ton- und Pixel-Prüfsummen gleich dem Soll). Für Ton, Film und Dokument hat ORDSYS kein XML-Schema – nur für Bilder (`ordimage`, `exif`, `iptc`, `xmp`) und DICOM.
+
 Befunde beim Bau von 3c (Details in [pruefung/stufe3c.md](pruefung/stufe3c.md)):
 
 | Befund | Folge |
@@ -158,6 +160,75 @@ Befunde beim Bau von 3c (Details in [pruefung/stufe3c.md](pruefung/stufe3c.md)):
 | Private verschachtelte Klassen erzeugen beim Übersetzen eine versteckte Hilfsklasse `Name$1` (Zugriffskonstruktor) – wie die, an der die OJVM beim `switch` über Enums scheiterte | vorsorglich vermieden: verschachtelte Klassen ohne `private`; außer der bekannten in `PufferQuelle` gibt es keine `Name$1` |
 | Belastungstest (73.226 Läufe mit abgeschnittenen und verfälschten Ton-, Film- und Dokumentdateien) fand zwei Lücken: eine Ausnahme des PDF-Parsers aus einem beschädigten Objektstrom und einen XML-Zeichensatz, den der Parser nicht kennt | beide abgefangen und als Befund gemeldet; danach kein interner Fehler mehr |
 | MP4 ohne Bildspur ist Ton (`audio/mp4`), die Marken M4A/M4B/M4P ebenso; 3GP und HEIF bleiben nicht unterstützt | Formatkatalog mit 27 Einträgen; die Kennung MP4 steht zweimal (Ton und Film), Spalte `NAME` der Sicht `ORDX_FORMATE` ist eindeutig |
+
+### Stufe 4 (20.12.2026)
+
+Teilstufen: **4a** Bibliothek – die fehlenden Methoden von ORDSource, ORDImage, ORDAudio, ORDVideo, ORDDoc und die relationale Schnittstelle, ORDX 0.4.0 · **4b** Küstenarchiv laden – Lader, Dubletten, relationale Spur, Ladeprotokoll. Danach bekommt ORD_Studio seinen Stufenplan.
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Ablauf | 4a beginnt mit einem Inventarlauf (`install/00_pruefung/40_inventar_stufe4a.sql`): Signaturen aller Methoden der fünf Typen und der Pakete `ORD_IMAGE`, `ORD_AUDIO`, `ORD_VIDEO`, `ORD_DOC` aus dem Dictionary, Schema `ordimage` aus XML DB, Schreibprobe für den Exportordner. Gebaut wird nach dem Inventar, nicht nach der Doku |
+| 2 | `import` bei ORDAudio und ORDVideo | Oracle-Verhalten als Standard; optional `p_set_properties => TRUE` wie bei `init` |
+| 3 | Export | Directory `ORD_DEMO_EXPORT` auf `export/` im Repo (eingecheckt nur die README), READ und WRITE für ORD_DEMO; `ORD_DEMO_MEDIEN` bleibt nur lesend. Geschrieben wird mit `UTL_FILE` und den Rechten des Aufrufers; eine vorhandene Datei wird überschrieben |
+| 4 | `writeToSource`, `trimSource` | lokal auf `localData`; FILE nur lesend (ORA-20706 wie Oracles Datei-Plug-in); ein LOB aus der Tabelle ohne Sperre wird wie bei `comments` durch eine temporäre Kopie ersetzt, gespeichert wird mit `UPDATE` |
+| 5 | Relationale Schnittstelle | Überladungen in `ORDX_IMAGE`, `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC` mit BLOB oder BFILE als erstem Parameter; ohne `ctx` haben Oracles statische Methoden und die Pakete `ORD_*` dieselbe Signatur |
+| 6 | XML aus `getProperties` | Bild im Format von Oracles Schema `ordimage` (im Selbsttest gegen das registrierte Schema validiert); Ton, Film, Dokument als ORDX-XML `urn:ordx:medium:1` wie `comments` – Oracle legt dafür keinen Aufbau fest |
+| 7 | Lader | Paket `KA_LADEN` im Schema ORD_DEMO (ORDX bleibt ohne Tabellenwissen), liest `manifest.json` wie Teil 92; Aufruf über `install/laden.sql` als ORD_DEMO nach der Installation |
+| 8 | Umfang des Archivs | 92 Medien: 73 Archivmedien und 19 Fehlerfälle (44,7 MB); die 42 Prüfvarianten bleiben Testmaterial |
+| 9 | Ablauf je Medium | NEU → GELADEN → ANALYSIERT (mit `comments`, Warnungen in `meldung`) oder FEHLER (ORA-207xx); Commit je Medium; neue Spalte `kennung` (B01 …, eindeutig); erneutes Laden ersetzt Medien gleicher Kennung |
+| 10 | Dubletten | über SHA-256 (`pruefsumme`, Index vorhanden): das zuerst geladene Medium ist das Original; die Dublette wird geladen, Status ANALYSIERT mit Warnung „Dublette von B01“, Spalte `dublette_von`, Sicht `KA_DUBLETTEN` |
+| 11 | Relationale Spur | `KA_ROH` für alle 92 Medien: Inhalt als SecureFile-BLOB, Eigenschaften aus `get_properties` als binärer XMLType, Vergleichssicht Objekt- gegen relationale Spur. Rund 90 MB statt 45 – DEDUPLICATE ist nicht lizenziert |
+| 12 | Ladeprotokoll | `KA_LADELAUF` (je Lauf: Zeit, Dauer, Anzahl je Status) und `KA_LADEPROTOKOLL` (je Medium und Schritt: Status, Code, Meldung, Laufzeit) – Grundlage für eine Ladeansicht in ORD_Studio |
+
+Festlegungen, die Oracle folgen oder schon entschieden sind:
+
+- `import`: Quelle → `localData`, `setLocal`; Quellangaben und `updateTime` bleiben – so steht es in der Typspezifikation von ORDSource (berichtigt nach dem Inventar 4a). `importFrom`: zusätzlich die neuen Quellangaben und `updateTime`. `export`: BLOB unverändert, kein `clearLocal`, die Quellangaben zeigen danach auf das Ziel, `updateTime`.
+- ORDImage ruft nach `import`/`importFrom` selbst `setProperties` (außer `fileFormat` beginnt mit `OTHER`); ORDDoc steuert das über `set_prop`.
+- Ohne `ctx`, Namen wie bei Oracle (Stufe 3, Nr. 8); HTTP bleibt Verweis und wirft ORA-20706 (Stufe 1).
+- Nicht in Stufe 4: `process`, `processCopy`, `applyWatermark` (Stufe 5), `getMetadata`, `putMetadata` (Stufe 7), `getDicomMetadata` (DICOM ausgeklammert).
+- `ORDVideo.getSourceObject` ist undokumentiert und kommt als `get_source_object` (= `get_source`).
+- Die Prüfung UMFANG umfasst alle fünf Typen und die vier Pakete `ORD_*`.
+- Selbsttest: Teil 95 prüft die ORDX-API der Stufe 4, Teil 96 das geladene Archiv (nur lesend).
+- ORA-22288 (offen seit Stufe 1): Der Lader protokolliert ihn gesondert, ohne stille Wiederholung.
+
+Befunde aus dem Inventar 4a (Details in [pruefung/stufe4a.md](pruefung/stufe4a.md)):
+
+| Befund | Folge |
+|---|---|
+| Die Typspezifikation von ORDSource sagt: `import` setzt `updateTime` nicht, `importFrom` schon | Festlegung oben berichtigt |
+| `ORDSource.import`/`importFrom` gibt es auch mit Ziel-LOB (`dlob`); `getContentInTempLob` hat `duration := 10, cache := TRUE` | ORDX bildet beides nach |
+| Statische `getProperties` von ORDAudio, ORDVideo, ORDDoc: XML-Variante mit `format IN` (Vorgabe), Attributvariante mit `format IN OUT`; die Pakete `ORD_*` ohne Vorgabe (`format OUT`) | ORDX bietet alle Formen; eine Vorgabe, die nicht zum Inhalt passt, ergibt ORA-20707 |
+| `ORD_*.export(src, dest_location, dest_name)` hat keinen `source_type` | zweite Form `export(BLOB, Ort, Name)`, immer FILE |
+| `ORD_IMAGE` hat zusätzlich `convert`, `crop`, `flip`, `grayscale`, `mirror`, `page`, `rotate`, `scale`, `thumbnail` | Stufe 5; UMFANG führt sie als „später“ |
+| Spezifikationen lesbar, alle Rümpfe verschlüsselt; in ORDPLUGINS nur noch die Format-Plug-ins – das Datei-Plug-in `ORDX_FILE_SOURCE` fehlt | ORDX ist das Datei-Plug-in |
+| Schema `ordimage`: Wurzel `ordImageAttributes`, `xsd:all` mit sieben optionalen Elementen | Bild-XML genau so, im Selbsttest validiert |
+| Schreibprobe: der Oracle-Dienst schreibt nach `export/`, ORD_DEMO auch über ORDX mit Aufruferrechten; `ORD_DEMO_MEDIEN` weist ab (ORA-29289) | export mit `UTL_FILE`, kein Java-Dateirecht nötig |
+
+#### Stufe 4b – Küstenarchiv laden (20.12.2026)
+
+Zu den Entscheidungen 7–12 oben kamen nach dem Plan 4b diese neun (alle wie empfohlen):
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | `kennung` außerhalb des Manifests | NOT NULL; der Trigger vergibt `M<medium_id>`, wenn keine angegeben ist – Testzeilen und spätere Uploads aus ORD_Studio brauchen nichts zu ändern |
+| 2 | Orte | `KA_ORT` bekommt `kuerzel` (eindeutig, frei für Orte von Hand) und `gemeinde`; Sammlungen und Orte kommen per MERGE aus dem Manifest |
+| 3 | Inhalt bei FEHLER | bleibt in `localData`, die Attribute bleiben leer, der Fehler steht in `meldung` – die Datei gehört zum Archiv |
+| 4 | Erneutes Laden | `medium_id` bleibt (UPDATE des Kopfsatzes, Detailzeile und `KA_ROH` neu); Dublettenbezüge bleiben gültig |
+| 5 | Abgleich mit dem Manifest | SHA-256 gegen `soll.sha256`; eine Abweichung ist eine Warnung „Datei weicht vom Manifest ab“ |
+| 6 | Standbild der Filme | jetzt aus Bild 1 (`ordx_video.einzelbild`, als ORDImage mit Eigenschaften); `vorschau` (Stufe 5) und `stillimage` (Stufe 6) bleiben leer |
+| 7 | Aufruf | `ka_laden.laden(p_filter, p_tiefe)`: Filter als LIKE auf die Kennung, Tiefe `struktur` (Standard) oder `voll` |
+| 8 | `KA_ROH` | `medium_id` als Primär- und Fremdschlüssel (CASCADE); Spalten für Inhalt, Eigenschaften (binäres XMLType), Format, MIME-Typ, Maße, Dauer, Fehler; Sicht `KA_ROH_VERGLEICH` mit Spalte `ABWEICHUNG` |
+| 9 | Teil 96 ohne geladenes Archiv | eine INFO-Zeile, kein Fehler; der Selbsttest läuft vor und nach dem Laden |
+
+Festlegungen beim Bau:
+
+- Laden nach dem Muster von Oracle Multimedia: Zeile mit `EMPTY_BLOB()`, LOB mit `SELECT … FOR UPDATE`, Datei direkt hinein, `set_properties`, `UPDATE` – keine temporären LOBs für den Inhalt und kein `FREETEMPORARY` auf Objektattributen (der erste Lauf mit temporären LOBs brach mit ORA-07445 [kkxlln] ab, Details in [pruefung/stufe4b.md](pruefung/stufe4b.md)).
+- Schritte je Medium: KOPF → LADEN (`ordx_source.import_from`) → PRUEFSUMME (Manifest, Dublette) → ANALYSE (`set_properties`, Ton/Film/Dokument mit comments) → VOLL (nur mit `p_tiefe => 'voll'`) → STANDBILD (Filme) → ROH → SPEICHERN. Jeder Schritt steht in `KA_LADEPROTOKOLL` (autonome Transaktion); `KA_MEDIUM`, Detailzeile und `KA_ROH` entstehen in **einer** Transaktion je Medium, festgeschrieben am Ende. Die Zwischenstände NEU und GELADEN stehen deshalb im Protokoll, in `KA_MEDIUM` steht der Endstand (GELADEN bleibt nur, wenn die Analyse unerwartet abbricht).
+- Misslingt das Speichern, bleibt der Kopfsatz mit Status FEHLER und ohne Inhalt; ein Fehler beim Laden der Datei (ORA-20705, darin ORA-22288) ergibt ebenso FEHLER ohne Inhalt.
+- Dublette: das Medium mit gleichem SHA-256 und kleinerer `medium_id` – beim ersten Laden das in der Manifest-Reihenfolge frühere. Das Manifest hat **vier** byte-gleiche Paare, nicht nur F14: B01/F14, B04/F03, B41/F13, A03/F04. F03, F04 und F13 tragen deshalb zwei Warnungen (falsche oder fehlende Endung und Dublette).
+- Die relationale Spur arbeitet wie Oracles relationale Schnittstelle **ohne Dateinamen**. Vorab mit der Engine geprüft (Dokumente, Fehlerfälle, TGA): D03 (CSV wird ohne Endung zu TXT) und F09 (Text mit Endung .pdf: Objekt FEHLER ORA-20702, relational TXT); im Lauf kam B35 dazu (PNM: mit Endung PNMF, ohne PPMF). Der Lader meldet sie als Warnung im Schritt ROH (nicht in `meldung`); Teil 96 verlangt, dass sich jede Abweichung in `KA_ROH_VERGLEICH` über den Dateinamen erklärt.
+- Sicht `KA_LADESTAND`: je Medium der letzte Lauf mit Schritten, Warnungen und Dauer – Grundlage der Ladeansicht in ORD_Studio.
+- ORDX bleibt unverändert bei 0.4.0; 4b ist reine Arbeit im Schema ORD_DEMO.
 
 ## Architektur
 
@@ -238,14 +309,18 @@ KA_SAMMLUNG 1 ──< KA_MEDIUM >── 0..1 KA_ORT
 | Tabelle | Inhalt |
 |---|---|
 | `KA_SAMMLUNG` | Themen (Leuchttürme, Robben, Hafen …) mit Kürzel und Kennfarbe |
-| `KA_ORT` | Fundorte mit `SDO_GEOMETRY`, geprüft auf Punkt und SRID 8307 |
-| `KA_MEDIUM` | Kopfsatz: Art, Titel, Sammlung, Ort, Aufnahmezeit, Dateiname, Prüfsumme, Status |
+| `KA_ORT` | Fundorte mit `SDO_GEOMETRY`, geprüft auf Punkt und SRID 8307; ab 4b mit Kürzel und Gemeinde |
+| `KA_MEDIUM` | Kopfsatz: Kennung (ab 4b), Art, Titel, Sammlung, Ort, Aufnahmezeit, Dateiname, Prüfsumme, Dublette (ab 4b), Status, Meldung |
 | `KA_BILD` | `bild` und `vorschau` (ORDImage), `stillimage` (SI_StillImage) |
 | `KA_AUDIO` | `audio` (ORDAudio) |
 | `KA_VIDEO` | `video` (ORDVideo), `standbild` (ORDImage) |
 | `KA_DOKUMENT` | `dokument` (ORDDoc) |
 | Sicht `KA_MEDIUM_UEBERSICHT` | alle Medien flach, Kenndaten direkt aus den ORDSYS-Attributen |
 | Sicht `ONLINE_MEDIA` | eine Zeile je Medium mit allen Objektspalten, im Stil von `PM.ONLINE_MEDIA` |
+| `KA_ROH` (4b) | dieselben Medien als nackte BLOBs, Eigenschaften aus `get_properties` als binäres XMLType |
+| `KA_LADELAUF`, `KA_LADEPROTOKOLL` (4b) | Ladeläufe und Schritte je Medium |
+| Sichten `KA_DUBLETTEN`, `KA_ROH_VERGLEICH`, `KA_LADESTAND` (4b) | Dubletten mit Original, Objekt- gegen relationale Spur, letzter Lauf je Medium |
+| Paket `KA_LADEN` (4b) | Lader: Manifest → Archiv |
 
 Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 
@@ -253,7 +328,6 @@ Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 
 | Tabelle | Inhalt | Stufe |
 |---|---|:---:|
-| `KA_ROH` | dieselben Medien als nackte BLOBs (relationale Schnittstelle) | 4 |
 | `KA_ABLEITUNG` | Herkunft und Process-Befehl jeder Variante | 5 |
 | `KA_METADATEN` | EXIF, IPTC, XMP als `XMLType` | 7 |
 | `KA_MODERN` | SecureFile-BLOB + `JSON` (Migrationsspur) | 8 |
@@ -283,4 +357,5 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 6: Inhalt von `stillimage` – Kopie des Bildes oder nur Merkmale?
 - Erledigt in 3c: Zeichensatz der Metadaten je Format (RIFF-INFO, AU-Anmerkung, AIFF-Textblöcke, QuickTime-Benutzerdaten in Mac Roman), AIFF-Füllbytes, Datenlänge abgeschnittener WAV (F08) und AVI ohne Index (F10). Erledigt in 3b: Zeilenauffüllung bei Sun-Raster-RLE, EOI-Prüfung bei JPEG (F02).
 - Stufe 7: `sprache` aus dem Text (8 Dokumente ohne Sprachangabe), XML-Schema für comments registrieren (Namensraum `urn:ordx:medium:1`), Abgleich mit den XML-Schemata von ORDSYS.
-- Stufe 4: `import`, `importFrom`, `export` für alle vier Typen; die Dublette F14 erkennen.
+- Stufe 4 abgeschlossen: 4a (ORDX 0.4.0, [stufe4a.md](pruefung/stufe4a.md)), 4b (Küstenarchiv mit 92 Medien geladen, Teil 96 29/29, [stufe4b.md](pruefung/stufe4b.md)). Als Nächstes der Stufenplan für ORD_Studio.
+- ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).

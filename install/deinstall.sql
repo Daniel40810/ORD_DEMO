@@ -6,9 +6,9 @@
 --   @install/deinstall.sql
 --
 -- Entfernt ORD_DEMO und ORDX mit allen Objekten, die oeffentlichen Synonyme
--- auf ORDX, das Directory ORD_DEMO_MEDIEN (und ORD_DEMO_RT_* aus dem Rauchtest)
--- und den Tablespace ORD_DEMO_DATA samt Datendatei.
--- Die Mediendateien im Ordner media/ bleiben unberuehrt.
+-- auf ORDX, die Directories ORD_DEMO_MEDIEN und ORD_DEMO_EXPORT (und
+-- ORD_DEMO_RT_* aus dem Rauchtest) und den Tablespace ORD_DEMO_DATA samt
+-- Datendatei. Die Dateien in media/ und export/ bleiben unberuehrt.
 -- ===========================================================================
 SET ECHO OFF
 SET VERIFY OFF
@@ -22,8 +22,8 @@ SET DEFINE ON
 PROMPT
 PROMPT ORD_DEMO - Deinstallation
 PROMPT ===========================================
-PROMPT ORD_DEMO und ORDX mit allen Objekten, das Directory ORD_DEMO_MEDIEN
-PROMPT und der Tablespace ORD_DEMO_DATA werden endgueltig entfernt.
+PROMPT ORD_DEMO und ORDX mit allen Objekten, die Directories ORD_DEMO_MEDIEN
+PROMPT und ORD_DEMO_EXPORT und der Tablespace ORD_DEMO_DATA werden endgueltig entfernt.
 PROMPT
 ACCEPT ord_bestaetigung CHAR PROMPT 'Wirklich entfernen? (JA eingeben): '
 

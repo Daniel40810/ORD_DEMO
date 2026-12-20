@@ -1,5 +1,9 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 32: Trigger (IDs aus Sequenzen, Aenderungszeitpunkt)
+-- ORD_DEMO - Stufe 1 / 32: Trigger (Stand 4b)
+--
+-- IDs aus Sequenzen, Aenderungszeitpunkt; ab 4b vergibt ka_medium_biu die
+-- Kennung M<medium_id>, wenn keine angegeben ist (Testzeilen, spaeter
+-- Uploads aus ORD_Studio). Medien aus dem Manifest bringen ihre Kennung mit.
 -- ===========================================================================
 
 PROMPT
@@ -34,6 +38,9 @@ BEGIN
   IF INSERTING THEN
     IF :NEW.medium_id IS NULL THEN
       :NEW.medium_id := ka_medium_seq.NEXTVAL;
+    END IF;
+    IF :NEW.kennung IS NULL THEN
+      :NEW.kennung := 'M' || :NEW.medium_id;
     END IF;
   ELSE
     :NEW.geaendert_am := SYSDATE;

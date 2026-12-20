@@ -1,8 +1,11 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 90: Installation pruefen (als SYS, Stand 3c)
+-- ORD_DEMO - Stufe 1 / 90: Installation pruefen (als SYS, Stand 4b)
 -- Zeigt, was angelegt wurde, und bricht mit Fehler ab, wenn Objekte
 -- ungueltig sind, LOBs nicht als SecureFile angelegt wurden, der Java-Einstieg
--- nicht sichtbar ist oder Java- und PL/SQL-Seite verschiedene Versionen haben.
+-- nicht sichtbar ist, Java- und PL/SQL-Seite verschiedene Versionen haben oder
+-- ein Directory (ORD_DEMO_MEDIEN lesend, ORD_DEMO_EXPORT lesend und
+-- schreibend fuer ORD_DEMO) fehlt. Ab 4b: 10 KA_-Tabellen und das Paket
+-- KA_LADEN.
 -- ===========================================================================
 
 PROMPT
@@ -27,7 +30,7 @@ SELECT grantee, owner, table_name, privilege
  ORDER BY grantee, owner, table_name;
 
 PROMPT
-PROMPT === 90.4 Tablespace und Directory ===
+PROMPT === 90.4 Tablespace und Directories ===
 SELECT tablespace_name, file_name,
        ROUND(bytes / 1024 / 1024)    AS mb,
        autoextensible,
@@ -35,9 +38,14 @@ SELECT tablespace_name, file_name,
   FROM dba_data_files
  WHERE tablespace_name = 'ORD_DEMO_DATA';
 
-SELECT directory_name, directory_path
-  FROM dba_directories
- WHERE directory_name = 'ORD_DEMO_MEDIEN';
+SELECT d.directory_name, d.directory_path,
+       (SELECT LISTAGG(p.privilege, ', ') WITHIN GROUP (ORDER BY p.privilege)
+          FROM dba_tab_privs p
+         WHERE p.table_name = d.directory_name
+           AND p.grantee = 'ORD_DEMO') AS rechte_ord_demo
+  FROM dba_directories d
+ WHERE d.directory_name IN ('ORD_DEMO_MEDIEN', 'ORD_DEMO_EXPORT')
+ ORDER BY d.directory_name;
 
 PROMPT
 PROMPT === 90.5 Objekte ===
@@ -82,6 +90,8 @@ DECLARE
   l_synonym   NUMBER;
   l_plsql     VARCHAR2(50);
   l_java      VARCHAR2(50);
+  l_rechte    NUMBER;
+  l_paket     NUMBER;
 BEGIN
   SELECT COUNT(*) INTO l_ungueltig
     FROM dba_objects
@@ -105,8 +115,18 @@ BEGIN
   IF l_basic > 0 THEN
     RAISE_APPLICATION_ERROR(-20191, l_basic || ' Medien-LOBs sind keine SecureFiles.');
   END IF;
-  IF l_tabellen <> 7 THEN
-    RAISE_APPLICATION_ERROR(-20192, 'Erwartet 7 KA_-Tabellen, gefunden ' || l_tabellen || '.');
+  IF l_tabellen <> 10 THEN
+    RAISE_APPLICATION_ERROR(-20192, 'Erwartet 10 KA_-Tabellen, gefunden ' || l_tabellen || '.');
+  END IF;
+
+  SELECT COUNT(*) INTO l_paket
+    FROM dba_objects
+   WHERE owner = 'ORD_DEMO'
+     AND object_name = 'KA_LADEN'
+     AND object_type IN ('PACKAGE', 'PACKAGE BODY')
+     AND status = 'VALID';
+  IF l_paket <> 2 THEN
+    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_LADEN fehlt oder ist ungueltig.');
   END IF;
 
   SELECT COUNT(*) INTO l_quellen
@@ -123,6 +143,16 @@ BEGIN
     RAISE_APPLICATION_ERROR(-20194, 'Oeffentliches Synonym fuer com/dan/ordx/db/OrdxDb fehlt.');
   END IF;
 
+  SELECT COUNT(*) INTO l_rechte
+    FROM dba_tab_privs
+   WHERE grantee = 'ORD_DEMO'
+     AND (table_name, privilege) IN (('ORD_DEMO_MEDIEN', 'READ'),
+                                     ('ORD_DEMO_EXPORT', 'READ'),
+                                     ('ORD_DEMO_EXPORT', 'WRITE'));
+  IF l_rechte <> 3 THEN
+    RAISE_APPLICATION_ERROR(-20196, 'Directories: erwartet READ auf ORD_DEMO_MEDIEN und READ, WRITE ' ||
+                            'auf ORD_DEMO_EXPORT fuer ORD_DEMO, gefunden ' || l_rechte || ' von 3 Rechten.');
+  END IF;
   EXECUTE IMMEDIATE 'BEGIN :p := ordx.ordx_info.version; :j := ordx.ordx_info.engine_version; END;'
     USING OUT l_plsql, OUT l_java;
   IF l_java IS NULL OR l_java <> l_plsql THEN
@@ -130,8 +160,8 @@ BEGIN
                             NVL(l_java, '(nicht erreichbar)') || '.');
   END IF;
 
-  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 7 Tabellen, alle Objekte gueltig, ' ||
-                       'alle Medien-LOBs als SecureFile, ' || l_quellen || ' Java-Quellen, ' ||
+  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 10 Tabellen, Paket KA_LADEN, alle Objekte gueltig, ' ||
+                       'alle Medien-LOBs als SecureFile, beide Directories, ' || l_quellen || ' Java-Quellen, ' ||
                        'Engine ' || l_java || '.');
 END;
 /

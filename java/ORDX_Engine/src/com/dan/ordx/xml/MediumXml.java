@@ -16,7 +16,7 @@ import java.util.Map;
  * XML form" ohne festes Schema; ORDX hat einen eigenen Namensraum:
  *
  * <pre>
- * &lt;medium xmlns="urn:ordx:medium:1" ordx="0.3.0" status="OK"&gt;
+ * &lt;medium xmlns="urn:ordx:medium:1" ordx="0.4.0" status="OK"&gt;
  *   &lt;art&gt;AUDIO&lt;/art&gt; &lt;format&gt;WAVE&lt;/format&gt; &lt;mime&gt;...&lt;/mime&gt; &lt;bytes&gt;...&lt;/bytes&gt;
  *   &lt;eigenschaften&gt;&lt;eigenschaft name="kanaele"&gt;2&lt;/eigenschaft&gt; ...&lt;/eigenschaften&gt;
  *   &lt;metadaten quelle="RIFF-INFO"&gt;&lt;feld id="INAM" name="titel"&gt;...&lt;/feld&gt; ...&lt;/metadaten&gt;

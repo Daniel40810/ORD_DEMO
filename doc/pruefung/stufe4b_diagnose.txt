@@ -1,0 +1,175 @@
+
+=== Diagnose Laden, Prozess 38068 ===
+
+CONTAINER
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT
+-------------------
+PDBORCL
+20.12.2026 16:18:45
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== 1 Ladelauf ===
+
+   LAUF_ID STATUS   TIEFE      FILTER                                                                                               MANIFEST_VERSION     ORDX_VERSION             ANZAHL ANALYSIERT     FEHLER START_ZE
+---------- -------- ---------- ---------------------------------------------------------------------------------------------------- -------------------- -------------------- ---------- ---------- ---------- --------
+MELDUNG
+------------------------------------------------------------------------------------------------------------------------
+         1 LAEUFT   STRUKTUR                                                                                                                             0.4.0                         0          0          0 16:13:15
+
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== 2 Ladeprotokoll (wie weit kam der Lader?) ===
+
+PROTOKOLL_ID    LAUF_ID KENNUNG  SCHRITT     STATUS   CODE         DAUER_MS ZEIT         MELDUNG
+------------ ---------- -------- ----------- -------- ---------- ---------- ------------ ------------------------------------------------------------------------------------------------------------------------
+           1          1          STAMMDATEN  OK                          46 16:13:15.971 6 Sammlungen, 8 Orte aus dem Manifest 3c
+           2          1 B01      KOPF        OK                           0 16:13:15.971 neu, medium_id 1000, Sammlung LEUCHTTURM, Ort WESTERHEVER
+           3          1 B01      LADEN       OK                           0 16:13:15.971 68876 Byte aus ORD_DEMO_MEDIEN/bilder/b01_leuchtturm_westerhever_morgen.jpg
+           4          1 B01      PRUEFSUMME  OK                          16 16:13:15.987 SHA-256 d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b
+           5          1 B01      ANALYSE     OK                          65 16:13:16.052 JFIF image/jpeg 1280x720
+           6          1 B01      ROH         OK                          15 16:13:16.067 JFIF image/jpeg, XML 330 Zeichen
+           7          1 B01      SPEICHERN   OK                          95 16:13:16.162 Status ANALYSIERT, Inhalt und KA_ROH gespeichert
+           8          1 B02      KOPF        OK                           0 16:13:16.162 neu, medium_id 1001, Sammlung LEUCHTTURM, Ort WESTERHEVER
+           9          1 B02      LADEN       OK                           0 16:13:16.162 102301 Byte aus ORD_DEMO_MEDIEN/bilder/b02_leuchtturm_westerhever_nacht.jpg
+          10          1 B02      PRUEFSUMME  OK                          16 16:13:16.178 SHA-256 66a44c14640ffc05c2b6a0cf4809159e5309d67bb7963e4376c650ab39c04d56
+          11          1 B02      ANALYSE     OK                           0 16:13:16.178 JFIF image/jpeg 1920x1080
+          12          1 B02      ROH         OK                           0 16:13:16.178 JFIF image/jpeg, XML 332 Zeichen
+          13          1 B02      SPEICHERN   OK                          13 16:13:16.191 Status ANALYSIERT, Inhalt und KA_ROH gespeichert
+          14          1 B03      KOPF        OK                           0 16:13:16.191 neu, medium_id 1002, Sammlung LEUCHTTURM, Ort WESTERHEVER
+          15          1 B03      LADEN       OK                           0 16:13:16.195 49604 Byte aus ORD_DEMO_MEDIEN/bilder/b03_leuchtturm_westerhever_abend_bewoelkt.jpg
+          16          1 B03      PRUEFSUMME  OK                           0 16:13:16.195 SHA-256 ed02d6d053febf47dbfc6021190fb1a40fe6906b3e79b588788941f26b06f5e6
+          17          1 B03      ANALYSE     OK                           0 16:13:16.195 JFIF image/jpeg 600x800
+          18          1 B03      ROH         OK                           0 16:13:16.195 JFIF image/jpeg, XML 329 Zeichen
+          19          1 B03      SPEICHERN   OK                           0 16:13:16.195 Status ANALYSIERT, Inhalt und KA_ROH gespeichert
+          20          1 B04      KOPF        OK                           0 16:13:16.195 neu, medium_id 1003, Sammlung LEUCHTTURM, Ort TRAVEMUENDE
+          21          1 B04      LADEN       OK                           0 16:13:16.195 180332 Byte aus ORD_DEMO_MEDIEN/bilder/b04_leuchtturm_travemuende_mittag.png
+          22          1 B04      PRUEFSUMME  OK                           0 16:13:16.195 SHA-256 34fd630a69ce022fb08944c49a095bc8b1993ec6ebf241f03ae55cd060f6acc2
+          23          1 B04      ANALYSE     OK                          16 16:13:16.211 PNGF image/png 1024x768
+          24          1 B04      ROH         OK                           4 16:13:16.215 PNGF image/png, XML 333 Zeichen
+          25          1 B04      SPEICHERN   OK                           0 16:13:16.215 Status ANALYSIERT, Inhalt und KA_ROH gespeichert
+          26          1 B05      KOPF        OK                           0 16:13:16.215 neu, medium_id 1004, Sammlung LEUCHTTURM, Ort DAHMESHOEVED
+          27          1 B05      LADEN       OK                           0 16:13:16.215 66628 Byte aus ORD_DEMO_MEDIEN/bilder/b05_leuchtturm_dahmeshoeved_abend.jpg
+          28          1 B05      PRUEFSUMME  OK                           0 16:13:16.215 SHA-256 07a50c7414b3fd334806035cd3777bd717b638e70ca691e3c578be65b5285b0c
+          29          1 B05      ANALYSE     OK                          12 16:13:16.227 JFIF image/jpeg 1280x720
+          30          1 B05      ROH         OK                           0 16:13:16.227 JFIF image/jpeg, XML 330 Zeichen
+          31          1 B05      SPEICHERN   OK                           0 16:13:16.227 Status ANALYSIERT, Inhalt und KA_ROH gespeichert
+          32          1 B06      KOPF        OK                           0 16:13:16.227 neu, medium_id 1005, Sammlung LEUCHTTURM, Ort DAHMESHOEVED
+          33          1 B06      LADEN       OK                           0 16:13:16.227 1440308 Byte aus ORD_DEMO_MEDIEN/bilder/b06_leuchtturm_dahmeshoeved_nacht_sturm.tif
+          34          1 B06      PRUEFSUMME  OK                          16 16:13:16.243 SHA-256 8571b8d230dfcb5adb5a2139cec799bd45ed582e5d6d447710afa0dc22cbb8e4
+          35          1 B06      ANALYSE     OK                           0 16:13:16.243 TIFF image/tiff 800x600
+          36          1 B06      ROH         OK                           8 16:13:16.251 TIFF image/tiff, XML 331 Zeichen
+          37          1 B06      SPEICHERN   OK                          23 16:13:16.274 Status ANALYSIERT, Inhalt und KA_ROH gespeichert
+          38          1 B07      KOPF        OK                           0 16:13:16.276 neu, medium_id 1006, Sammlung LEUCHTTURM, Ort WESTERHEVER
+          39          1 B07      LADEN       OK                           2 16:13:16.279 307240 Byte aus ORD_DEMO_MEDIEN/bilder/b07_leuchtturm_westerhever_morgen_nebel.pgm
+          40          1 B07      PRUEFSUMME  OK                           1 16:13:16.280 SHA-256 0bf2fd2a80c1c2601dd43668bb5b4eba62ec67c34ffcbb87aab04b4f070a64e4
+          41          1 B07      ANALYSE     OK                           4 16:13:16.285 PGMF image/x-portable-graymap 640x480
+          42          1 B07      ROH         OK                           2 16:13:16.287 PGMF image/x-portable-graymap, XML 348 Zeichen
+          43          1 B07      SPEICHERN   OK                           3 16:13:16.290 Status ANALYSIERT, Inhalt und KA_ROH gespeichert
+          44          1 B08      KOPF        OK                           1 16:13:16.291 neu, medium_id 1007, Sammlung LEUCHTTURM, Ort WESTERHEVER
+          45          1 B08      LADEN       OK                           2 16:13:16.293 157217 Byte aus ORD_DEMO_MEDIEN/bilder/b08_leuchtturm_westerhever_nacht_animiert.gif
+          46          1 B08      PRUEFSUMME  OK                           0 16:13:16.293 SHA-256 71d421355d03dd468a1a05575badbe1e25f95ac0ffff53b2a690090afe652ac8
+          47          1 B08      ANALYSE     OK                           2 16:13:16.295 GIFF image/gif 320x240
+          48          1 B08      ROH         OK                           8 16:13:16.303 GIFF image/gif, XML 344 Zeichen
+          49          1 B08      SPEICHERN   OK                           0 16:13:16.303 Status ANALYSIERT, Inhalt und KA_ROH gespeichert
+          50          1 B09      KOPF        OK                           0 16:13:16.303 neu, medium_id 1008, Sammlung ROBBE, Ort FRIEDRICHSKOOG
+          51          1 B09      LADEN       OK                           9 16:13:16.312 85191 Byte aus ORD_DEMO_MEDIEN/bilder/b09_robbe_friedrichskoog_mittag.jpg
+          52          1 B09      PRUEFSUMME  OK                           0 16:13:16.312 SHA-256 18e1e46b4a0528bdedfae8f665688b2bde75b4d50be2dc28197926632c1c3a57
+          53          1 B09      ANALYSE     OK                           0 16:13:16.312 JFIF image/jpeg 1280x720
+          54          1 B09      ROH         OK                           0 16:13:16.312 JFIF image/jpeg, XML 330 Zeichen
+          55          1 B09      SPEICHERN   OK                           7 16:13:16.319 Status ANALYSIERT, Inhalt und KA_ROH gespeichert
+          56          1 B10      KOPF        OK                           0 16:13:16.319 neu, medium_id 1009, Sammlung ROBBE, Ort HELGOLAND
+          57          1 B10      LADEN       OK                           0 16:13:16.319 95342 Byte aus ORD_DEMO_MEDIEN/bilder/b10_robbe_helgoland_morgen_bewoelkt.jpg
+          58          1 B10      PRUEFSUMME  OK                           0 16:13:16.319 SHA-256 98a4476d4a27ad3d3531187fc7e422ec732fa972548c766f5e2680f02be2f1b4
+          59          1 B10      ANALYSE     OK                           0 16:13:16.319 JFIF image/jpeg 1280x720
+          60          1 B10      ROH         OK                           8 16:13:16.327 JFIF image/jpeg, XML 330 Zeichen
+          61          1 B10      SPEICHERN   OK                           0 16:13:16.327 Status ANALYSIERT, Inhalt und KA_ROH gespeichert
+          62          1 B11      KOPF        OK                           0 16:13:16.327 neu, medium_id 1010, Sammlung ROBBE, Ort FRIEDRICHSKOOG
+          63          1 B11      LADEN       OK                           0 16:13:16.327 278445 Byte aus ORD_DEMO_MEDIEN/bilder/b11_robbe_friedrichskoog_abend.png
+          64          1 B11      PRUEFSUMME  OK                           0 16:13:16.327 SHA-256 29079c46751333abd51a96c5975d8320919e676e896c64784a0e189646f8ce6d
+          65          1 B11      ANALYSE     OK                           0 16:13:16.327 PNGF image/png 1024x768
+          66          1 B11      ROH         OK                          18 16:13:16.345 PNGF image/png, XML 333 Zeichen
+          67          1 B11      SPEICHERN   OK                           0 16:13:16.345 Status ANALYSIERT, Inhalt und KA_ROH gespeichert
+          68          1 B12      KOPF        OK                           0 16:13:16.345 neu, medium_id 1011, Sammlung ROBBE, Ort HELGOLAND
+
+68 Zeilen ausgewählt.
+
+
+=== 3 Bestand ===
+
+SAMMLUNGEN       ORTE     MEDIEN        ROH
+---------- ---------- ---------- ----------
+         6          8         11         11
+
+1 Zeile wurde ausgewählt.
+
+
+=== 4 Objekte von ORD_DEMO und ORDX (ungueltig?) ===
+
+OWNER                                                                                                                            OBJECT_TYPE
+-------------------------------------------------------------------------------------------------------------------------------- -----------------------
+OBJECT_NAME                                                                                                                      STATUS
+-------------------------------------------------------------------------------------------------------------------------------- --------
+ORD_DEMO                                                                                                                         PACKAGE
+KA_LADEN                                                                                                                         VALID
+
+ORD_DEMO                                                                                                                         PACKAGE BODY
+KA_LADEN                                                                                                                         VALID
+
+
+2 Zeilen ausgewählt.
+
+
+=== 5 Alert-Log der letzten 3 Stunden (Fehler, Incidents, Prozess) ===
+
+ZEIT         TEXT
+------------ --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+16:13:16.410 Exception [type: ACCESS_VIOLATION, UNABLE_TO_READ] [ADDR:0xFFFFFFFFFFFFFFFF] [PC:0x7FF6A9ABBD7C, kkxlln()+172]
+16:13:16.471 Errors in file C:\ORACLE\DB21C\diag\rdbms\orcl\orcl\trace\orcl_ora_38068.trc  (incident=3861285) (PDBNAME=PDBORCL):
+             ORA-07445: Ausnahme aufgetreten: CORE Dump [kkxlln()+172] [ACCESS_VIOLATION] [ADDR:0xFFFFFFFFFFFFFFFF] [PC:0x7FF6A9ABBD7C] [UNABLE_TO_READ] []
+
+16:13:16.553 Incident details in: C:\ORACLE\DB21C\diag\rdbms\orcl\orcl\incident\incdir_3861285\orcl_ora_38068_i3861285.trc
+16:13:16.566 Use ADRCI or Support Workbench to package the incident.
+             See Note 411.1 at My Oracle Support for error and packaging details.
+
+16:13:22.018 A process (pid: 38068) has internally requested a dump of selected
+
+5 Zeilen ausgewählt.
+
+
+=== 6 Incidents der letzten 3 Stunden ===
+SELECT incident_id, problem_key, TO_CHAR(create_time, 'HH24:MI:SS') AS zeit
+                    *
+FEHLER in Zeile 1:
+ORA-00904: "PROBLEM_KEY": ungültige ID
+
+
+
+=== 7 Trace-Dateien des Prozesses ===
+
+DATEI                                    ZEIT
+---------------------------------------- ------------
+orcl_ora_38068.trc                       20.12. 16:13
+                                         :16
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== 8 Fehler, SQL und Aufrufstapel aus den Trace-Dateien ===
+
+DATEI                                    LINE_NUMBER ZEILE
+---------------------------------------- ----------- ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+orcl_ora_38068.trc                                54 Exception [type: ACCESS_VIOLATION, UNABLE_TO_READ] [ADDR:0xFFFFFFFFFFFFFFFF] [PC:0x7FF6A9ABBD7C, kkxlln()+172]
+orcl_ora_38068.trc                                55 2026-12-20T16:13:16.535357+01:00Incident 3861285 created, dump file: C:\ORACLE\DB21C\diag\rdbms\orcl\orcl\incident\incdir_3861285\orcl_ora_38068_i3861285.trc
+orcl_ora_38068.trc                                56
+orcl_ora_38068.trc                                58 ORA-07445: Ausnahme aufgetreten: CORE Dump [kkxlln()+172] [ACCESS_VIOLATION] [ADDR:0xFFFFFFFFFFFFFFFF] [PC:0x7FF6A9ABBD7C] [UNABLE_TO_READ] []
+
+4 Zeilen ausgewählt.
+

@@ -5,7 +5,7 @@
 -- Build). Nicht von Hand aendern - die Quellen liegen in
 -- java/ORDX_Engine/src/com/dan/ordx.
 --
--- Engine 0.3.0: 67 Quellen, 10983 Zeilen.
+-- Engine 0.4.0: 67 Quellen, 10983 Zeilen.
 -- Jede Quelle wird per EXECUTE IMMEDIATE angelegt und uebersetzt; die
 -- Reihenfolge folgt den Abhaengigkeiten. Reine Annotationszeilen (37)
 -- entfallen, weil SQL*Plus eine Zeile mit @ am Anfang als Skriptaufruf liest.
@@ -822,11 +822,11 @@ package com.dan.ordx;
  */
 public final class Version {
 
-    /** Engine-Version; mit Stufe 3 (3a, 3b, 3c) abgeschlossen: 0.3.0. */
-    public static final String ENGINE = "0.3.0";
+    /** Engine-Version; Stufe 3 (3a, 3b, 3c) war 0.3.0, Stufe 4 ist 0.4.0. */
+    public static final String ENGINE = "0.4.0";
 
     /** Ausbaustufe laut Stufenplan (doc/KONZEPT.md). */
-    public static final String TEILSTUFE = "3c";
+    public static final String TEILSTUFE = "4a";
 
     private Version() {
     }
@@ -11801,7 +11801,7 @@ import java.util.Map;
  * XML form" ohne festes Schema; ORDX hat einen eigenen Namensraum:
  *
  * <pre>
- * &lt;medium xmlns="urn:ordx:medium:1" ordx="0.3.0" status="OK"&gt;
+ * &lt;medium xmlns="urn:ordx:medium:1" ordx="0.4.0" status="OK"&gt;
  *   &lt;art&gt;AUDIO&lt;/art&gt; &lt;format&gt;WAVE&lt;/format&gt; &lt;mime&gt;...&lt;/mime&gt; &lt;bytes&gt;...&lt;/bytes&gt;
  *   &lt;eigenschaften&gt;&lt;eigenschaft name="kanaele"&gt;2&lt;/eigenschaft&gt; ...&lt;/eigenschaften&gt;
  *   &lt;metadaten quelle="RIFF-INFO"&gt;&lt;feld id="INAM" name="titel"&gt;...&lt;/feld&gt; ...&lt;/metadaten&gt;

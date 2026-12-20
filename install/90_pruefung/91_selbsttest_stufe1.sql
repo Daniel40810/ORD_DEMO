@@ -360,9 +360,9 @@ BEGIN
 
   BEGIN
     SELECT COUNT(*) INTO l_n FROM ka_sammlung WHERE kuerzel LIKE 'TEST%';
-    melde('ABSCHLUSS', 'Zurueckgerollt, Archiv leer', l_n = 0, l_n || ' Testsammlungen uebrig');
+    melde('ABSCHLUSS', 'Zurueckgerollt, keine Testdaten uebrig', l_n = 0, l_n || ' Testsammlungen uebrig');
   EXCEPTION WHEN OTHERS THEN
-    melde('ABSCHLUSS', 'Zurueckgerollt, Archiv leer', FALSE, SQLERRM);
+    melde('ABSCHLUSS', 'Zurueckgerollt, keine Testdaten uebrig', FALSE, SQLERRM);
   END;
 
   DBMS_OUTPUT.PUT_LINE(RPAD('-', 100, '-'));

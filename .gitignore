@@ -7,6 +7,14 @@ dist/
 /media/*
 !/media/README.md
 
+# Export (ab Stufe 4): Laufzeitausgabe, eingecheckt ist nur die README
+/export/*
+!/export/README.md
+
+# Protokolle mit Oracle-Quelltexten: nur lokal
+/doc/pruefung/lokal/*
+!/doc/pruefung/lokal/README.md
+
 # Laufzeit
 *.log
 *.lst

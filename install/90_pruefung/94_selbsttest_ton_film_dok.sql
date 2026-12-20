@@ -20,7 +20,8 @@
 -- VOLL     volle Pruefung: alle Abtastwerte und Einzelbilder dekodieren,
 --          Ton- und Pixel-Pruefsumme mit dem Soll vergleichen (DBMS_CRYPTO)
 -- UMFANG   Methoden von ORDAudio, ORDVideo, ORDDoc (ALL_TYPE_METHODS) gegen die
---          ORDX-Pakete - was fehlt, steht als INFO da (import/export: Stufe 4)
+--          ORDX-Pakete - was fehlt, steht als INFO da (ab 4a vollstaendig;
+--          die strenge Pruefung aller fuenf Typen und der Pakete macht Teil 95)
 -- SCHEMA   XML-Schemata von ORDSYS in XML DB (INFO, fuer Stufe 7)
 --
 -- Nur lesend, aendert nichts in der Datenbank.
@@ -722,11 +723,11 @@ BEGIN
       WHEN OTHERS THEN
         l_text := SQLERRM;
     END;
-    melde('DOK', 'init, set_properties auf leerem Dokument (ORA-20701)',
+    melde('DOK', 'set_properties auf leerem Dokument (ORA-20701)',
           ja(ordx.ordx_doc.is_local(l_doc) AND l_text LIKE 'ORA-20701%'), l_text);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('DOK', 'init, set_properties auf leerem Dokument (ORA-20701)', FALSE, SQLERRM);
+      melde('DOK', 'set_properties auf leerem Dokument (ORA-20701)', FALSE, SQLERRM);
   END;
 
   BEGIN
@@ -765,7 +766,7 @@ BEGIN
       WHEN ordx.ordx_fehler.e_nicht_unterstuetzt THEN
         l_text2 := SQLERRM;
     END;
-    melde('DOK', 'set_format (updateTime, NULL), process_source_command',
+    melde('DOK', 'set_format, process_source_command (ORA-20706)',
           ja(l_n = 1 AND l_text LIKE 'ORA-20707%' AND l_text2 LIKE 'ORA-20706%'),
           'updateTime neu: ' || l_n || ', ' || SUBSTR(l_text, 1, 50) || ', ' || SUBSTR(l_text2, 1, 50));
     l_blob2 := NULL;
@@ -998,6 +999,8 @@ BEGIN
         WHEN OTHERS THEN
           l_text := SQLERRM;
       END;
+      -- Status der Ton-Analyse merken, bevor ORDVideo das letzte Ergebnis ueberschreibt
+      l_fmt := CASE WHEN l_text = 'OK' THEN ordx.ordx_fehler.status(ordx.ordx_format.letztes_ergebnis) END;
       l_video := ordx.ordx_video.init('FILE', c_dir, m.datei);
       l_text2 := 'OK';
       BEGIN
@@ -1010,7 +1013,7 @@ BEGIN
             ja(ora(l_text) = l_erw_a(m.id) AND ora(l_text2) = l_erw_v(m.id)),
             'ORDAudio ' || ora(l_text) ||
             CASE WHEN ora(l_text) <> l_erw_a(m.id) THEN ' (erwartet ' || l_erw_a(m.id) || ')' END ||
-            CASE WHEN l_text = 'OK' THEN ' ' || ordx.ordx_fehler.status(ordx.ordx_format.letztes_ergebnis) END ||
+            CASE WHEN l_text = 'OK' THEN ' (' || l_fmt || ')' END ||
             ', ORDVideo ' || ora(l_text2) ||
             CASE WHEN ora(l_text2) <> l_erw_v(m.id) THEN ' (erwartet ' || l_erw_v(m.id) || ')' END ||
             ' - ' || SUBSTR(CASE WHEN l_text <> 'OK' THEN l_text ELSE l_text2 END, 12, 110));

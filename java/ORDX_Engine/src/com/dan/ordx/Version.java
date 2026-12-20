@@ -8,11 +8,11 @@ package com.dan.ordx;
  */
 public final class Version {
 
-    /** Engine-Version; mit Stufe 3 (3a, 3b, 3c) abgeschlossen: 0.3.0. */
-    public static final String ENGINE = "0.3.0";
+    /** Engine-Version; Stufe 3 (3a, 3b, 3c) war 0.3.0, Stufe 4 ist 0.4.0. */
+    public static final String ENGINE = "0.4.0";
 
     /** Ausbaustufe laut Stufenplan (doc/KONZEPT.md). */
-    public static final String TEILSTUFE = "3c";
+    public static final String TEILSTUFE = "4a";
 
     private Version() {
     }
