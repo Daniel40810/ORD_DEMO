@@ -1,0 +1,17 @@
+# NetBeans / Ant
+/build/
+/dist/
+/nbproject/private/
+
+# Medien: erzeugt der Generator (Stufe 2), eingecheckt ist nur die README
+/media/*
+!/media/README.md
+
+# Laufzeit
+*.log
+*.lst
+
+# Betriebssystem
+Thumbs.db
+desktop.ini
+.DS_Store

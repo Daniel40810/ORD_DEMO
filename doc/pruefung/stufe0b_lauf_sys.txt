@@ -1,0 +1,1195 @@
+Microsoft Windows [Version 10.0.26300.10253]
+(c) Microsoft Corporation. Alle Rechte vorbehalten.
+
+C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO>sqlplus sys@pdborcl as sysdba
+
+SQL*Plus: Release 21.0.0.0.0 - Production on So Dez 20 01:43:37 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle.  All rights reserved.
+
+Kennwort eingeben:
+
+Verbunden mit:
+Oracle Database 21c Enterprise Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+SQL> @install/00_pruefung/00_pruefung.sql
+
+=== 0 Verbindung ===
+
+CONTAINER
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BENUTZER
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+VERSION
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+PDBORCL
+SYS
+Oracle Database 21c Enterprise Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+
+1 Zeile wurde ausgewõhlt.
+
+
+=== 1.1 Komponenten ===
+
+COMP_ID
+------------------------------
+COMP_NAME
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+VERSION_FULL                   STATUS
+------------------------------ --------------------------------------------
+CATJAVA
+Oracle Database Java Packages
+21.3.0.0.0                     VALID
+
+CONTEXT
+Oracle Text
+21.3.0.0.0                     VALID
+
+JAVAVM
+JServer JAVA Virtual Machine
+21.3.0.0.0                     VALID
+
+ORDIM
+Oracle Multimedia
+21.3.0.0.0                     VALID
+
+SDO
+Spatial
+21.3.0.0.0                     VALID
+
+XDB
+Oracle XML Database
+21.3.0.0.0                     VALID
+
+XML
+Oracle XDK
+21.3.0.0.0                     VALID
+
+
+7 Zeilen ausgewõhlt.
+
+
+=== 1.2 OJVM: JDK-Version (Fehler hier ist unkritisch) ===
+
+JDK_VERSION
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+1.8.0_301
+
+1 Zeile wurde ausgewõhlt.
+
+
+=== 1.3 OJVM: Java-Klassen fuer Bild, Ton und XML ===
+
+KLASSE
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STATUS
+-------
+java/awt/GraphicsEnvironment
+VALID
+
+java/awt/Graphics2D
+VALID
+
+java/awt/image/BufferedImage
+VALID
+
+javax/imageio/ImageIO
+VALID
+
+javax/imageio/ImageReader
+VALID
+
+javax/sound/sampled/AudioSystem
+VALID
+
+javax/xml/parsers/DocumentBuilderFactory
+VALID
+
+
+7 Zeilen ausgewõhlt.
+
+
+=== 1.4 Java-Objekte im Schema ORDSYS (Original-Implementierung) ===
+
+Es wurden keine Zeilen ausgewõhlt
+
+
+=== 1.5 Parameter (JSON-Typ, SecureFiles, Java-Pool) ===
+
+NAME
+--------------------------------------------------------------------------------
+VALUE
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+compatible
+21.0.0
+
+db_securefile
+PREFERRED
+
+java_jit_enabled
+TRUE
+
+java_pool_size
+0
+
+max_string_size
+STANDARD
+
+
+5 Zeilen ausgewõhlt.
+
+
+PARAMETER
+--------------------------------------------------------------------------------------------------------------------------------
+VALUE
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+NLS_CHARACTERSET
+AL32UTF8
+
+NLS_NCHAR_CHARACTERSET
+AL16UTF16
+
+
+2 Zeilen ausgewõhlt.
+
+
+=== 1.6 Benutzer rund um Multimedia (ORDX und ORD_DEMO sollen frei sein) ===
+
+USERNAMEACCOUNT_STATUS            O DEFAULT_TABLESPACE
+-------------------------------------------------------------------------------------------------------------------------------- -------------------------------- - ------------------------------
+CTXSYSOPEN                              Y SYSAUX
+MDSYSOPEN                              Y SYSAUX
+ORDDATALOCKED                    Y USERS
+ORD_DEMOOPEN                              N USERS
+ORDPLUGINSLOCKED                    Y USERS
+ORDSYSOPEN                              Y USERS
+SI_INFORMTN_SCHEMALOCKED                    Y USERS
+
+7 Zeilen ausgewõhlt.
+
+
+=== 2.1 Kern-Typen: Attribute, Methoden, Body ===
+
+TYPE_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+TYPECODEATTRIBUTES    METHODS BODY
+-------------------------------------------------------------------------------------------------------------------------------- ---------- ---------- ----
+ORDAUDIO
+OBJECT11          72 ja
+
+ORDDICOM
+OBJECT 9          27 ja
+
+ORDDOC
+OBJECT 5          40 ja
+
+ORDIMAGE
+OBJECT 8          65 ja
+
+ORDIMAGESIGNATURE
+OBJECT 1           4 ja
+
+ORDSOURCE
+OBJECT 6          27 ja
+
+ORDVIDEO
+OBJECT14          77 ja
+
+SI_AVERAGECOLOR
+OBJECT 1           3 ja
+
+SI_COLOR
+OBJECT 3           1 ja
+
+SI_COLORHISTOGRAM
+OBJECT 2           5 ja
+
+SI_FEATURELIST
+OBJECT 8          14 ja
+
+SI_POSITIONALCOLOR
+OBJECT 1           2 ja
+
+SI_STILLIMAGE
+OBJECT14          15 ja
+
+SI_TEXTURE
+OBJECT 1           2 ja
+
+
+14 Zeilen ausgewõhlt.
+
+
+=== 2.2 Alle Typ-Bodies in ORDSYS ===
+
+OBJECT_NAMESTATUS  LAST_DDL
+-------------------------------------------------------------------------------------------------------------------------------- ------- --------
+ORDAUDIOVALID    28.09.21
+ORDDATASOURCEVALID    28.09.21
+ORDDICOMVALID    28.09.21
+ORDDOCVALID    28.09.21
+ORDIMAGEVALID    28.09.21
+ORDIMAGESIGNATUREVALID    28.09.21
+ORDSOURCEVALID    28.09.21
+ORDVIDEOVALID    28.09.21
+SI_AVERAGECOLORVALID    28.09.21
+SI_COLORVALID    28.09.21
+SI_COLORHISTOGRAMVALID    28.09.21
+SI_FEATURELISTVALID    28.09.21
+SI_POSITIONALCOLORVALID    28.09.21
+SI_STILLIMAGEVALID    28.09.21
+SI_TEXTUREVALID    28.09.21
+
+15 Zeilen ausgewõhlt.
+
+
+=== 2.3 Typen nach Namensgruppe (woraus bestehen die 446 Typen?) ===
+
+GRUPPE                          ANZAHL
+--------------------------- ----------
+sonstige                           428
+ORD*     Multimedia                 11
+SI_*     SQL/MM Still Image          7
+
+3 Zeilen ausgewõhlt.
+
+
+=== 2.4 Attribute der Kern-Typen (Reihenfolge fuer Stufe 1) ===
+
+TYPE_NAME   ATTR_NO
+-------------------------------------------------------------------------------------------------------------------------------- ----------
+ATTR_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+ATTR_TYPE_OWNER
+--------------------------------------------------------------------------------------------------------------------------------
+ATTR_TYPE_NAME    LENGTH  PRECISION       SCALE
+-------------------------------------------------------------------------------------------------------------------------------- ---------- ---------- ----------
+ORDAUDIO 1
+DESCRIPTION
+
+VARCHAR2      4000
+
+ORDAUDIO 2
+SOURCE
+ORDSYS
+ORDSOURCE
+
+ORDAUDIO 3
+FORMAT
+
+VARCHAR231
+
+ORDAUDIO 4
+MIMETYPE
+
+VARCHAR2      4000
+
+ORDAUDIO 5
+COMMENTS
+
+CLOB 0
+
+ORDAUDIO 6
+ENCODING
+
+VARCHAR2                                                                                                               256
+
+ORDAUDIO 7
+NUMBEROFCHANNELS
+
+INTEGER
+
+ORDAUDIO 8
+SAMPLINGRATE
+
+INTEGER
+
+ORDAUDIO 9
+SAMPLESIZE
+
+INTEGER
+
+ORDAUDIO10
+COMPRESSIONTYPE
+
+VARCHAR2      4000
+
+ORDAUDIO11
+AUDIODURATION
+
+INTEGER
+
+ORDDOC 1
+SOURCE
+ORDSYS
+ORDSOURCE
+
+ORDDOC 2
+FORMAT
+
+VARCHAR280
+
+ORDDOC 3
+MIMETYPE
+
+VARCHAR280
+
+ORDDOC 4
+CONTENTLENGTH
+
+INTEGER
+
+ORDDOC 5
+COMMENTS
+
+CLOB 0
+
+ORDIMAGE 1
+SOURCE
+ORDSYS
+ORDSOURCE
+
+ORDIMAGE 2
+HEIGHT
+
+INTEGER
+
+ORDIMAGE 3
+WIDTH
+
+INTEGER
+
+ORDIMAGE 4
+CONTENTLENGTH
+
+INTEGER
+
+ORDIMAGE 5
+FILEFORMAT
+
+VARCHAR2      4000
+
+ORDIMAGE 6
+CONTENTFORMAT
+
+VARCHAR2      4000
+
+ORDIMAGE 7
+COMPRESSIONFORMAT
+
+VARCHAR2      4000
+
+ORDIMAGE 8
+MIMETYPE
+
+VARCHAR2      4000
+
+ORDSOURCE 1
+LOCALDATA
+
+BLOB
+
+ORDSOURCE 2
+SRCTYPE
+
+VARCHAR2      4000
+
+ORDSOURCE 3
+SRCLOCATION
+
+VARCHAR2      4000
+
+ORDSOURCE 4
+SRCNAME
+
+VARCHAR2      4000
+
+ORDSOURCE 5
+UPDATETIME
+
+DATE
+
+ORDSOURCE 6
+LOCAL
+
+NUMBER
+
+ORDVIDEO 1
+DESCRIPTION
+
+VARCHAR2      4000
+
+ORDVIDEO 2
+SOURCE
+ORDSYS
+ORDSOURCE
+
+ORDVIDEO 3
+FORMAT
+
+VARCHAR231
+
+ORDVIDEO 4
+MIMETYPE
+
+VARCHAR2      4000
+
+ORDVIDEO 5
+COMMENTS
+
+CLOB 0
+
+ORDVIDEO 6
+WIDTH
+
+INTEGER
+
+ORDVIDEO 7
+HEIGHT
+
+INTEGER
+
+ORDVIDEO 8
+FRAMERESOLUTION
+
+INTEGER
+
+ORDVIDEO 9
+FRAMERATE
+
+INTEGER
+
+ORDVIDEO10
+VIDEODURATION
+
+INTEGER
+
+ORDVIDEO11
+NUMBEROFFRAMES
+
+INTEGER
+
+ORDVIDEO12
+COMPRESSIONTYPE
+
+VARCHAR2      4000
+
+ORDVIDEO13
+NUMBEROFCOLORS
+
+INTEGER
+
+ORDVIDEO14
+BITRATE
+
+INTEGER
+
+SI_AVERAGECOLOR 1
+SI_AVERAGECOLORSPEC
+ORDSYS
+SI_COLOR
+
+SI_COLOR 1
+REDVALUE
+
+INTEGER
+
+SI_COLOR 2
+GREENVALUE
+
+INTEGER
+
+SI_COLOR 3
+BLUEVALUE
+
+INTEGER
+
+SI_COLORHISTOGRAM 1
+SI_COLORSLIST
+ORDSYS
+COLORSLIST
+
+SI_COLORHISTOGRAM 2
+SI_FREQUENCIESLIST
+ORDSYS
+COLORFREQUENCIESLIST
+
+SI_FEATURELIST 1
+AVGCLRFTR_SI
+ORDSYS
+SI_AVERAGECOLOR
+
+SI_FEATURELIST 2
+AVGCLRFTRWGHT_SI
+
+DOUBLE PRECISION
+
+SI_FEATURELIST 3
+CLRHSTGRFTR_SI
+ORDSYS
+SI_COLORHISTOGRAM
+
+SI_FEATURELIST 4
+CLRHSTGRFTRWGHT_SI
+
+DOUBLE PRECISION
+
+SI_FEATURELIST 5
+PSTNLCLRFTR_SI
+ORDSYS
+SI_POSITIONALCOLOR
+
+SI_FEATURELIST 6
+PSTNLCLRFTRWGHT_SI
+
+DOUBLE PRECISION
+
+SI_FEATURELIST 7
+TEXTUREFTR_SI
+ORDSYS
+SI_TEXTURE
+
+SI_FEATURELIST 8
+TEXTUREFTRWGHT_SI
+
+DOUBLE PRECISION
+
+SI_POSITIONALCOLOR 1
+SI_COLORPOSITIONS
+ORDSYS
+COLORPOSITIONS
+
+SI_STILLIMAGE 1
+CONTENT_SI
+ORDSYS
+ORDSOURCE
+
+SI_STILLIMAGE 2
+CONTENTLENGTH_SI
+
+INTEGER
+
+SI_STILLIMAGE 3
+FORMAT_SI
+
+VARCHAR2      4000
+
+SI_STILLIMAGE 4
+HEIGHT_SI
+
+INTEGER
+
+SI_STILLIMAGE 5
+WIDTH_SI
+
+INTEGER
+
+SI_STILLIMAGE 6
+MIMETYPE_ORA
+
+VARCHAR2      4000
+
+SI_STILLIMAGE 7
+CONTENTFORMAT_ORA
+
+VARCHAR2      4000
+
+SI_STILLIMAGE 8
+COMPRESSIONFORMAT_ORA
+
+VARCHAR2      4000
+
+SI_STILLIMAGE 9
+RETAINFEATURES_SI
+
+INTEGER
+
+SI_STILLIMAGE10
+AVERAGECOLORSPEC_ORA
+ORDSYS
+SI_COLOR
+
+SI_STILLIMAGE11
+COLORSLIST_ORA
+ORDSYS
+COLORSLIST
+
+SI_STILLIMAGE12
+FREQUENCIESLIST_ORA
+ORDSYS
+COLORFREQUENCIESLIST
+
+SI_STILLIMAGE13
+COLORPOSITIONS_ORA
+ORDSYS
+COLORPOSITIONS
+
+SI_STILLIMAGE14
+TEXTUREENCODING_ORA
+ORDSYS
+TEXTUREENCODING
+
+SI_TEXTURE 1
+SI_TEXTUREENCODING
+ORDSYS
+TEXTUREENCODING
+
+
+74 Zeilen ausgewõhlt.
+
+
+=== 2.5 Anzahl Methoden je Kern-Typ ===
+
+TYPE_NAMEMETHOD     ANZAHL
+-------------------------------------------------------------------------------------------------------------------------------- ------ ----------
+ORDAUDIOPUBLIC  72
+ORDDOCPUBLIC  40
+ORDIMAGEPUBLIC  65
+ORDSOURCEPUBLIC  27
+ORDVIDEOPUBLIC  77
+SI_AVERAGECOLORPUBLIC   3
+SI_COLORPUBLIC   1
+SI_COLORHISTOGRAMPUBLIC   5
+SI_FEATURELISTPUBLIC  14
+SI_POSITIONALCOLORPUBLIC   2
+SI_STILLIMAGEPUBLIC  15
+SI_TEXTUREPUBLIC   2
+
+12 Zeilen ausgewõhlt.
+
+
+=== 2.6 Methoden von ORDImage (vollstaendige API) ===
+
+ METHOD_NO METHOD_NAME   METHOD PARAMETERS     RESULTS FIN INS OVE INH
+---------- -------------------------------------------------------------------------------------------------------------------------------- ------ ---------- ---------- --- --- --- ---
+         1 ORDIMAGE   PUBLIC           3          1 YES YES NO  NO
+         2 ORDIMAGE   PUBLIC           5          1 YES YES NO  NO
+         3 INIT   PUBLIC           0          1 NO  YES NO  NO
+         4 INIT   PUBLIC           3          1 NO  YES NO  NO
+         5 COPY   PUBLIC           2          0 NO  YES NO  NO
+         6 PROCESS   PUBLIC           2          0 NO  YES NO  NO
+         7 PROCESSCOPY   PUBLIC           3          0 NO  YES NO  NO
+         8 APPLYWATERMARK   PUBLIC           5          0 NO  YES NO  NO
+         9 APPLYWATERMARK   PUBLIC           5          0 NO  YES NO  NO
+        10 SETPROPERTIES   PUBLIC           1          0 NO  YES NO  NO
+        11 SETPROPERTIES   PUBLIC           2          0 NO  YES NO  NO
+        12 CHECKPROPERTIES   PUBLIC           1          1 NO  YES NO  NO
+        13 GETHEIGHT   PUBLIC           1          1 NO  YES NO  NO
+        14 GETWIDTH   PUBLIC           1          1 NO  YES NO  NO
+        15 GETFILEFORMAT   PUBLIC           1          1 NO  YES NO  NO
+        16 GETCONTENTFORMAT   PUBLIC           1          1 NO  YES NO  NO
+        17 GETCOMPRESSIONFORMAT   PUBLIC           1          1 NO  YES NO  NO
+        18 GETMETADATA   PUBLIC           2          1 NO  YES NO  NO
+        19 PUTMETADATA   PUBLIC           4          0 NO  YES NO  NO
+        20 SETLOCAL   PUBLIC           1          0 NO  YES NO  NO
+        21 CLEARLOCAL   PUBLIC           1          0 NO  YES NO  NO
+        22 ISLOCAL   PUBLIC           1          1 NO  YES NO  NO
+        23 GETUPDATETIME   PUBLIC           1          1 NO  YES NO  NO
+        24 SETUPDATETIME   PUBLIC           2          0 NO  YES NO  NO
+        25 GETMIMETYPE   PUBLIC           1          1 NO  YES NO  NO
+        26 SETMIMETYPE   PUBLIC           2          0 NO  YES NO  NO
+        27 GETCONTENTLENGTH   PUBLIC           1          1 NO  YES NO  NO
+        28 GETCONTENT   PUBLIC           1          1 NO  YES NO  NO
+        29 GETBFILE   PUBLIC           1          1 NO  YES NO  NO
+        30 DELETECONTENT   PUBLIC           1          0 NO  YES NO  NO
+        31 SETSOURCE   PUBLIC           4          0 NO  YES NO  NO
+        32 GETSOURCE   PUBLIC           1          1 NO  YES NO  NO
+        33 GETSOURCETYPE   PUBLIC           1          1 NO  YES NO  NO
+        34 GETSOURCELOCATION   PUBLIC           1          1 NO  YES NO  NO
+        35 GETSOURCENAME   PUBLIC           1          1 NO  YES NO  NO
+        36 IMPORT   PUBLIC           2          0 NO  YES NO  NO
+        37 IMPORTFROM   PUBLIC           5          0 NO  YES NO  NO
+        38 EXPORT   PUBLIC           5          0 NO  YES NO  NO
+        39 PROCESSSOURCECOMMAND   PUBLIC           5          1 NO  YES NO  NO
+        40 OPENSOURCE   PUBLIC           3          1 NO  YES NO  NO
+        41 CLOSESOURCE   PUBLIC           2          1 NO  YES NO  NO
+        42 TRIMSOURCE   PUBLIC           3          1 NO  YES NO  NO
+        43 READFROMSOURCE   PUBLIC           5          0 NO  YES NO  NO
+        44 WRITETOSOURCE   PUBLIC           5          0 NO  YES NO  NO
+        45 EXPORT   PUBLIC           5          0 NO  YES NO  NO
+        46 IMPORTFROM   PUBLIC           5          0 NO  YES NO  NO
+        47 IMPORTFROM   PUBLIC           7          0 NO  YES NO  NO
+        48 GETPROPERTIES   PUBLIC           9          0 NO  YES NO  NO
+        49 GETPROPERTIES   PUBLIC           2          0 NO  YES NO  NO
+        50 GETPROPERTIES   PUBLIC           9          0 NO  YES NO  NO
+        51 GETPROPERTIES   PUBLIC           2          0 NO  YES NO  NO
+        52 GETMETADATA   PUBLIC           2          1 NO  YES NO  NO
+        53 GETMETADATA   PUBLIC           2          1 NO  YES NO  NO
+        54 PUTMETADATA   PUBLIC           5          0 NO  YES NO  NO
+        55 PUTMETADATA   PUBLIC           5          0 NO  YES NO  NO
+        56 PROCESS   PUBLIC           2          0 NO  YES NO  NO
+        57 PROCESSCOPY   PUBLIC           3          0 NO  YES NO  NO
+        58 PROCESSCOPY   PUBLIC           3          0 NO  YES NO  NO
+        59 PROCESS   PUBLIC           7          0 NO  YES NO  NO
+        60 PROCESSCOPY   PUBLIC           8          0 NO  YES NO  NO
+        61 PROCESSCOPY   PUBLIC           8          0 NO  YES NO  NO
+        62 APPLYWATERMARK   PUBLIC           5          0 NO  YES NO  NO
+        63 APPLYWATERMARK   PUBLIC           5          0 NO  YES NO  NO
+        64 APPLYWATERMARK   PUBLIC           5          0 NO  YES NO  NO
+        65 APPLYWATERMARK   PUBLIC           5          0 NO  YES NO  NO
+
+65 Zeilen ausgewõhlt.
+
+
+=== 2.7 Packages, Funktionen, Prozeduren ===
+
+OBJECT_TYPE             OBJECT_NAMESTATUS  BODY
+----------------------- -------------------------------------------------------------------------------------------------------------------------------- ------- ----
+FUNCTION                ORA_SI_MKSTILLIMAGEVALID
+FUNCTION                SI_ARRAYCLRHSTGRVALID
+FUNCTION                SI_FINDAVGCLRVALID
+FUNCTION                SI_FINDCLRHSTGRVALID
+FUNCTION                SI_FINDPSTNLCLRVALID
+FUNCTION                SI_FINDTEXTUREVALID
+FUNCTION                SI_GETAVGCLRFTRVALID
+FUNCTION                SI_GETAVGCLRFTRWVALID
+FUNCTION                SI_GETCLRHSTGRFTRVALID
+FUNCTION                SI_GETCLRHSTGRFTRWVALID
+FUNCTION                SI_GETCONTENTVALID
+FUNCTION                SI_GETCONTENTLNGTHVALID
+FUNCTION                SI_GETFORMATVALID
+FUNCTION                SI_GETHEIGHTVALID
+FUNCTION                SI_GETPSTNLCLRFTRVALID
+FUNCTION                SI_GETPSTNLCLRFTRWVALID
+FUNCTION                SI_GETSIZEDTHMBNLVALID
+FUNCTION                SI_GETTEXTUREFTRVALID
+FUNCTION                SI_GETTEXTUREFTRWVALID
+FUNCTION                SI_GETTHMBNLVALID
+FUNCTION                SI_GETWIDTHVALID
+FUNCTION                SI_MKAVGCLRVALID
+FUNCTION                SI_MKCLRHSTGRVALID
+FUNCTION                SI_MKFTRLISTVALID
+FUNCTION                SI_MKRGBCLRVALID
+FUNCTION                SI_MKSTILLIMAGE1VALID
+FUNCTION                SI_MKSTILLIMAGE2VALID
+FUNCTION                SI_SCOREBYAVGCLRVALID
+FUNCTION                SI_SCOREBYCLRHSTGRVALID
+FUNCTION                SI_SCOREBYFTRLISTVALID
+FUNCTION                SI_SCOREBYPSTNLCLRVALID
+FUNCTION                SI_SCOREBYTEXTUREVALID
+PACKAGE                 CARTRIDGEVALID    ja
+PACKAGE                 IMVALID    ja
+PACKAGE                 ORD_AUDIOVALID    ja
+PACKAGE                 ORDAUDIOEXCEPTIONSVALID    nein
+PACKAGE                 ORDAUDIO_PKGVALID    ja
+PACKAGE                 ORD_DATASOURCE_PKGVALID    ja
+PACKAGE                 ORD_DICOMVALID    ja
+PACKAGE                 ORD_DICOM_ADMINVALID    ja
+PACKAGE                 ORD_DOCVALID    ja
+PACKAGE                 ORDDOCEXCEPTIONSVALID    nein
+PACKAGE                 ORDDOC_PKGVALID    ja
+PACKAGE                 ORDERRORVALID    ja
+PACKAGE                 ORDERRORINTVALID    ja
+PACKAGE                 ORD_IMAGEVALID    ja
+PACKAGE                 ORDIMAGEEXCEPTIONSVALID    nein
+PACKAGE                 ORDIMAGESIEXCEPTIONSVALID    nein
+PACKAGE                 ORDIMERRORCODESVALID    ja
+PACKAGE                 ORDPLSGWYUTILVALID    ja
+PACKAGE                 ORDSOURCEEXCEPTIONSVALID    nein
+PACKAGE                 ORDUTILVALID    ja
+PACKAGE                 ORDUTIL_PRVVALID    ja
+PACKAGE                 ORD_VIDEOVALID    ja
+PACKAGE                 ORDVIDEOEXCEPTIONSVALID    nein
+PACKAGE                 ORDVIDEO_PKGVALID    ja
+PROCEDURE               SI_APPENDCLRHSTGRVALID
+PROCEDURE               SI_CHGCONTENTVALID
+PROCEDURE               SI_CONVERTFORMATVALID
+PROCEDURE               SI_SETAVGCLRFTRVALID
+PROCEDURE               SI_SETCLRHSTGRFTRVALID
+PROCEDURE               SI_SETPSTNLCLRFTRVALID
+PROCEDURE               SI_SETTEXTUREFTRVALID
+
+63 Zeilen ausgewõhlt.
+
+
+=== 2.8 Tabellen, Views, Indizes, Libraries ===
+
+OBJECT_TYPE             OBJECT_NAMESTATUS
+----------------------- -------------------------------------------------------------------------------------------------------------------------------- -------
+INDEX                   SYS_C007020VALID
+INDEX                   SYS_C007021VALID
+INDEX                   SYS_C007023VALID
+LIBRARY                 ORDIMLIBSVALID
+LIBRARY                 ORDIMLIBTVALID
+TABLE                   ORD_USAGE_RECSVALID
+TABLE                   SI_FEATURES_TABVALID
+TABLE                   SI_IMAGE_FORMATS_TABVALID
+TABLE                   SI_VALUES_TABVALID
+VIEW                    SI_IMAGE_FORMAT_CONVERSIONSVALID
+VIEW                    SI_IMAGE_FORMAT_FEATURESVALID
+VIEW                    SI_IMAGE_FORMATSVALID
+VIEW                    SI_THUMBNAIL_FORMATSVALID
+VIEW                    SI_VALUESVALID
+
+14 Zeilen ausgewõhlt.
+
+
+LIBRARY_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+FILE_SPEC
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D STATUS
+- -------
+ORDIMLIBS
+$ORACLE_HOME\bin\oraordim.dll
+Y VALID
+
+ORDIMLIBT
+
+N VALID
+
+
+2 Zeilen ausgewõhlt.
+
+
+=== 2.9 SQL/MM-Informationsschema (Fehler hier ist unkritisch) ===
+
+OWNER
+--------------------------------------------------------------------------------------------------------------------------------
+VIEW_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+ORDSYS
+SI_IMAGE_FORMAT_CONVERSIONS
+
+ORDSYS
+SI_IMAGE_FORMAT_FEATURES
+
+ORDSYS
+SI_IMAGE_FORMATS
+
+ORDSYS
+SI_THUMBNAIL_FORMATS
+
+ORDSYS
+SI_VALUES
+
+
+5 Zeilen ausgewõhlt.
+
+SELECT * FROM si_image_formats
+              *
+FEHLER in Zeile 1:
+ORA-00942: Tabelle oder View nicht vorhanden
+
+
+SELECT * FROM si_values
+              *
+FEHLER in Zeile 1:
+ORA-00942: Tabelle oder View nicht vorhanden
+
+
+
+=== 2.10 Rechte von PUBLIC an ORDSYS-Objekten ===
+
+OBJECT_TYPE             PRIVILEGE                                    ANZAHL
+----------------------- ---------------------------------------- ----------
+FUNCTION                EXECUTE                                          32
+PACKAGE                 EXECUTE                                          17
+PROCEDURE               EXECUTE                                           7
+TYPE                    EXECUTE                                         446
+VIEW                    READ                                              5
+
+5 Zeilen ausgewõhlt.
+
+
+PUBLIC_SYNONYME_AUF_ORDSYS
+--------------------------
+                        60
+
+1 Zeile wurde ausgewõhlt.
+
+
+=== 3 Funktionstest ===
+QUELLE   ORDSource Container                           OK      local=1, 80 Byte
+QUELLE   ORDSource.isLocal()                           FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     ORDImage Container (Attribut-Konstruktor)     OK      image/png 2x2, 80 Byte, local=1
+BILD     ORDImage() Standardkonstruktor                FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     ORDImage(BLOB)                                FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     ORDImage(BLOB, 1) mit setProperties           FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     ORDImage.init()                               FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     getMimeType()                                 FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     getWidth() / getHeight()                      FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     getContentLength()                            FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     getContent()                                  FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     isLocal()                                     FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     checkProperties()                             FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     setProperties()                               FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     process(maxScale)                             FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD     getMetadata(ALL)                              FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD-REL ORD_IMAGE.getProperties(BLOB, ...)            FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+BILD-REL ORD_IMAGE.processCopy(BLOB, maxScale)         FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+SQL/MM   SI_StillImage Container (Attribut-Konstruktor)OK      ok
+SQL/MM   SI_StillImage(BLOB)                           FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+SQL/MM   SI_MkStillImage1(BLOB)                        FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+SQL/MM   SI_Color Container + SI_RGBColor()            FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+SQL/MM   SI_AverageColor(Bild)                         FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+SQL/MM   SI_ColorHistogram(Bild)                       FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+SQL/MM   SI_PositionalColor(Bild)                      FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+SQL/MM   SI_Texture(Bild)                              FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+AUDIO    ORDAudio Container (Attribut-Konstruktor)     OK      audio/x-wav, 8000 Hz, 1 Kanal
+AUDIO    ORDAudio() Standardkonstruktor                FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+AUDIO    getMimeType()                                 FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+AUDIO    setProperties(ctx)                            FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+VIDEO    ORDVideo Container (Attribut-Konstruktor)     OK      video/x-msvideo 2x2
+VIDEO    ORDVideo() Standardkonstruktor                FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+VIDEO    setProperties(ctx) ohne echtes Video          FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+DOK      ORDDoc Container (Attribut-Konstruktor)       OK      text/plain, 56 Byte
+DOK      ORDDoc() Standardkonstruktor                  FEHLER  ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+DOK      setProperties(ctx)                            FEHLER  ORA-06550: Zeile 1, Spalte 356: PLS-00306: Falsche Anzahl oder Typen von Argumenten in Aufruf von 'SETPROPERTIES'
+OJVM     Eigenschaft java.version                      OK      1.8.0_301
+OJVM     Eigenschaft java.awt.headless                 OK      true
+----------------------------------------------------------------------------------------------------
+Tests: 38   OK: 8   FEHLER: 30
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+ResultSet #1
+
+        NR
+----------
+BEREICH
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEST
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STATUS
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+MELDUNG
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         1
+QUELLE
+ORDSource Container
+OK
+local=1, 80 Byte
+
+         2
+QUELLE
+ORDSource.isLocal()
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+         3
+BILD
+ORDImage Container (Attribut-Konstruktor)
+OK
+image/png 2x2, 80 Byte, local=1
+
+         4
+BILD
+ORDImage() Standardkonstruktor
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+         5
+BILD
+ORDImage(BLOB)
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+         6
+BILD
+ORDImage(BLOB, 1) mit setProperties
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+         7
+BILD
+ORDImage.init()
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+         8
+BILD
+getMimeType()
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+         9
+BILD
+getWidth() / getHeight()
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        10
+BILD
+getContentLength()
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        11
+BILD
+getContent()
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        12
+BILD
+isLocal()
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        13
+BILD
+checkProperties()
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        14
+BILD
+setProperties()
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        15
+BILD
+process(maxScale)
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        16
+BILD
+getMetadata(ALL)
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        17
+BILD-REL
+ORD_IMAGE.getProperties(BLOB, ...)
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        18
+BILD-REL
+ORD_IMAGE.processCopy(BLOB, maxScale)
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        19
+SQL/MM
+SI_StillImage Container (Attribut-Konstruktor)
+OK
+ok
+
+        20
+SQL/MM
+SI_StillImage(BLOB)
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        21
+SQL/MM
+SI_MkStillImage1(BLOB)
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        22
+SQL/MM
+SI_Color Container + SI_RGBColor()
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        23
+SQL/MM
+SI_AverageColor(Bild)
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        24
+SQL/MM
+SI_ColorHistogram(Bild)
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        25
+SQL/MM
+SI_PositionalColor(Bild)
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        26
+SQL/MM
+SI_Texture(Bild)
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        27
+AUDIO
+ORDAudio Container (Attribut-Konstruktor)
+OK
+audio/x-wav, 8000 Hz, 1 Kanal
+
+        28
+AUDIO
+ORDAudio() Standardkonstruktor
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        29
+AUDIO
+getMimeType()
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        30
+AUDIO
+setProperties(ctx)
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        31
+VIDEO
+ORDVideo Container (Attribut-Konstruktor)
+OK
+video/x-msvideo 2x2
+
+        32
+VIDEO
+ORDVideo() Standardkonstruktor
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        33
+VIDEO
+setProperties(ctx) ohne echtes Video
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        34
+DOK
+ORDDoc Container (Attribut-Konstruktor)
+OK
+text/plain, 56 Byte
+
+        35
+DOK
+ORDDoc() Standardkonstruktor
+FEHLER
+ORA-06598: Nicht ausreichende INHERIT PRIVILEGES-Berechtigung
+
+        36
+DOK
+setProperties(ctx)
+FEHLER
+ORA-06550: Zeile 1, Spalte 356: PLS-00306: Falsche Anzahl oder Typen von Argumenten in Aufruf von 'SETPROPERTIES'
+
+        37
+OJVM
+Eigenschaft java.version
+OK
+1.8.0_301
+
+        38
+OJVM
+Eigenschaft java.awt.headless
+OK
+true
+
+
+38 Zeilen ausgewõhlt.
+
+
+=== Stufe 0b fertig ===
+SQL>

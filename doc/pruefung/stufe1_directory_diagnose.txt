@@ -1,0 +1,31 @@
+
+=== Diagnose Directory-Zugriff ===
+1) Datendateien der PDB (nur Existenz)
+C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\ORD_DEMO_DATA01.DBF
+-> OK - vorhanden
+2) Windows-Ordner, ausserhalb des Profils
+C:\Windows\win.ini
+-> OK - gelesen, 92 Byte
+3) Oeffentliche Dokumente
+C:\Users\Public\Documents\desktop.ini
+-> OK - gelesen, 278 Byte
+4) Repo, Datei von Claude geschrieben
+C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\README.md
+-> OK - gelesen, 3502 Byte
+5) Repo\doc, Datei von dir angelegt
+C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\doc\Vorab.txt
+-> OK - gelesen, 9352 Byte
+6) Repo\doc, Datei von Claude geschrieben
+C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\doc\KONZEPT.md
+-> OK - gelesen, 10874 Byte
+7) Repo\media (ORD_DEMO_MEDIEN)
+C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media\README.md
+-> OK - gelesen, 639 Byte
+---
+Lesehilfe:
+2 OK, 4-7 FEHLER  -> Rechte im Benutzerprofil (Konto des Oracle-Dienstes)
+auch 2 FEHLER     -> grundsaetzliches Directory-Problem dieser 21c-Installation
+5 OK, 4/6/7 FEHLER -> Dateien, die ueber Claude geschrieben wurden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+

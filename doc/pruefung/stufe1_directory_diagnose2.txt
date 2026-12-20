@@ -1,0 +1,40 @@
+
+=== Teil A (SYS): Hilfs-Directories je Pfadstufe anlegen ===
+ORD_DIAG_0_WINDOWS    C:\Windows
+ORD_DIAG_5_REPO       C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO
+ORD_DIAG_4_PROJEKTE   C:\Users\Dan40810\Documents\NetBeansProjects
+ORD_DIAG_3_DOKUMENTE  C:\Users\Dan40810\Documents
+ORD_DIAG_2_PROFIL     C:\Users\Dan40810
+ORD_DIAG_1_USERS      C:\Users
+
+=== Teil B: Anmeldung als ORD_DEMO ===
+Connect durchgeführt.
+
+=== Teil B (ORD_DEMO): Zugriff je Pfadstufe ===
+(Datei "nicht vorhanden" heisst: Pfadpruefung bestanden, Ordner lesbar)
+Angemeldet als ORD_DEMO
+ORD_DIAG_0_WINDOWS    C:\Windows\win.ini
+-> OK - Datei vorhanden, 92 Byte
+ORD_DIAG_1_USERS      C:\Users\ord_diag_nicht_vorhanden.txt
+-> OK - Pfad geprueft, Datei nicht vorhanden
+ORD_DIAG_2_PROFIL     C:\Users\Dan40810\ord_diag_nicht_vorhanden.txt
+-> OK - Pfad geprueft, Datei nicht vorhanden
+ORD_DIAG_3_DOKUMENTE  C:\Users\Dan40810\Documents\ord_diag_nicht_vorhanden.txt
+-> OK - Pfad geprueft, Datei nicht vorhanden
+ORD_DIAG_4_PROJEKTE   C:\Users\Dan40810\Documents\NetBeansProjects\ord_diag_nicht_vorhanden.txt
+-> OK - Pfad geprueft, Datei nicht vorhanden
+ORD_DIAG_5_REPO       C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\README.md
+-> OK - Datei vorhanden, 3502 Byte
+ORD_DEMO_MEDIEN       C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media\README.md
+-> OK - Datei vorhanden, 639 Byte
+
+=== Teil C: Anmeldung als SYS, Hilfs-Directories entfernen ===
+Connect durchgeführt.
+entfernt: ORD_DIAG_1_USERS
+entfernt: ORD_DIAG_2_PROFIL
+entfernt: ORD_DIAG_3_DOKUMENTE
+entfernt: ORD_DIAG_5_REPO
+entfernt: ORD_DIAG_0_WINDOWS
+entfernt: ORD_DIAG_4_PROJEKTE
+
+=== Diagnose 2 fertig ===

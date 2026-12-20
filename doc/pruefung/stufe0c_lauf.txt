@@ -1,0 +1,1438 @@
+
+=== Stufe 0c ===
+
+=== 11.1 Verbindung ===
+
+BENUTZER
+--------------------------------------------------------------------------------------------------------------------------------
+CONTAINER
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+AKT_SCHEMA
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ORD_DEMO
+PDBORCL
+ORD_DEMO
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== 11.2 Eigene Objekte (ist das Schema leer?) ===
+
+Es wurden keine Zeilen ausgewählt
+
+
+=== 11.3 Systemrechte und Rollen ===
+
+PRIVILEGE
+----------------------------------------
+ALTER ANY MATERIALIZED VIEW
+ALTER ANY SEQUENCE
+CREATE ANY SEQUENCE
+CREATE CLUSTER
+CREATE DATABASE LINK
+CREATE INDEXTYPE
+CREATE JOB
+CREATE MATERIALIZED VIEW
+CREATE OPERATOR
+CREATE PROCEDURE
+CREATE SEQUENCE
+CREATE SESSION
+CREATE SYNONYM
+CREATE TABLE
+CREATE TRIGGER
+CREATE TYPE
+CREATE USER
+CREATE VIEW
+MANAGE SCHEDULER
+SET CONTAINER
+
+20 Zeilen ausgewählt.
+
+
+GRANTED_ROLE                                                                                                                     DEF
+-------------------------------------------------------------------------------------------------------------------------------- ---
+DB_CONNECT                                                                                                                       YES
+
+1 Zeile wurde ausgewählt.
+
+
+=== 11.4 INHERIT PRIVILEGES auf diesen Benutzer (noetig fuer ORDSYS-Methoden) ===
+
+GRANTEE
+--------------------------------------------------------------------------------------------------------------------------------
+OWNER
+--------------------------------------------------------------------------------------------------------------------------------
+TABLE_NAME                                                                                                                       PRIVILEGE
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
+PUBLIC
+SYS
+ORD_DEMO                                                                                                                         INHERIT PRIVILEGES
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== 11.5 Tablespace-Kontingente ===
+
+TABLESPACE_NAME                     BYTES  MAX_BYTES
+------------------------------ ---------- ----------
+SYSAUX                                  0         -1
+SYSTEM                                  0         -1
+USERS                                   0         -1
+
+3 Zeilen ausgewählt.
+
+
+=== 4.1 SI_VALUES (Grenzwerte und Kennzahlen) ===
+
+SI_VALUE
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SI_SUPPORTED_VALUE
+------------------
+SI_MaxContentLength
+        4000000000
+
+SI_MaxFeatureNameLength
+               255
+
+SI_MaxFormatLength
+              4000
+
+SI_MaxHistogramLength
+               100
+
+SI_MaxRGBColor
+               255
+
+SI_MaxTextureLength
+                 5
+
+SI_NumberSections
+                 9
+
+SI_MaxValueLength
+              4000
+
+
+8 Zeilen ausgewählt.
+
+
+=== 4.2 SI_IMAGE_FORMATS (unterstuetzte Bildformate) ===
+
+SI_FORMAT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BMPF
+CALS
+FPIX
+GIFF
+JFIF
+PBMF
+PCXF
+PGMF
+PICT
+PNGF
+PNMF
+PPMF
+RPIX
+RASF
+TGAF
+TIFF
+WBMP
+
+17 Zeilen ausgewählt.
+
+
+=== 4.3 SI_IMAGE_FORMAT_CONVERSIONS (moegliche Formatwandlungen) ===
+
+SI_SOURCE_FORMAT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SI_TARGET_FORMAT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CALS
+BMPF
+
+FPIX
+BMPF
+
+GIFF
+BMPF
+
+JFIF
+BMPF
+
+PBMF
+BMPF
+
+PCXF
+BMPF
+
+PGMF
+BMPF
+
+PICT
+BMPF
+
+PNGF
+BMPF
+
+PNMF
+BMPF
+
+PPMF
+BMPF
+
+RPIX
+BMPF
+
+RASF
+BMPF
+
+TGAF
+BMPF
+
+TIFF
+BMPF
+
+WBMP
+BMPF
+
+BMPF
+CALS
+
+FPIX
+CALS
+
+GIFF
+CALS
+
+JFIF
+CALS
+
+PBMF
+CALS
+
+PCXF
+CALS
+
+PGMF
+CALS
+
+PICT
+CALS
+
+PNGF
+CALS
+
+PNMF
+CALS
+
+PPMF
+CALS
+
+RPIX
+CALS
+
+RASF
+CALS
+
+TGAF
+CALS
+
+TIFF
+CALS
+
+WBMP
+CALS
+
+BMPF
+GIFF
+
+CALS
+GIFF
+
+FPIX
+GIFF
+
+JFIF
+GIFF
+
+PBMF
+GIFF
+
+PCXF
+GIFF
+
+PGMF
+GIFF
+
+PICT
+GIFF
+
+PNGF
+GIFF
+
+PNMF
+GIFF
+
+PPMF
+GIFF
+
+RPIX
+GIFF
+
+RASF
+GIFF
+
+TGAF
+GIFF
+
+TIFF
+GIFF
+
+WBMP
+GIFF
+
+BMPF
+JFIF
+
+CALS
+JFIF
+
+FPIX
+JFIF
+
+GIFF
+JFIF
+
+PBMF
+JFIF
+
+PCXF
+JFIF
+
+PGMF
+JFIF
+
+PICT
+JFIF
+
+PNGF
+JFIF
+
+PNMF
+JFIF
+
+PPMF
+JFIF
+
+RPIX
+JFIF
+
+RASF
+JFIF
+
+TGAF
+JFIF
+
+TIFF
+JFIF
+
+WBMP
+JFIF
+
+BMPF
+PBMF
+
+CALS
+PBMF
+
+FPIX
+PBMF
+
+GIFF
+PBMF
+
+JFIF
+PBMF
+
+PCXF
+PBMF
+
+PGMF
+PBMF
+
+PICT
+PBMF
+
+PNGF
+PBMF
+
+PNMF
+PBMF
+
+PPMF
+PBMF
+
+RPIX
+PBMF
+
+RASF
+PBMF
+
+TGAF
+PBMF
+
+TIFF
+PBMF
+
+WBMP
+PBMF
+
+BMPF
+PGMF
+
+CALS
+PGMF
+
+FPIX
+PGMF
+
+GIFF
+PGMF
+
+JFIF
+PGMF
+
+PBMF
+PGMF
+
+PCXF
+PGMF
+
+PICT
+PGMF
+
+PNGF
+PGMF
+
+PNMF
+PGMF
+
+PPMF
+PGMF
+
+RPIX
+PGMF
+
+RASF
+PGMF
+
+TGAF
+PGMF
+
+TIFF
+PGMF
+
+WBMP
+PGMF
+
+BMPF
+PICT
+
+CALS
+PICT
+
+FPIX
+PICT
+
+GIFF
+PICT
+
+JFIF
+PICT
+
+PBMF
+PICT
+
+PCXF
+PICT
+
+PGMF
+PICT
+
+PNGF
+PICT
+
+PNMF
+PICT
+
+PPMF
+PICT
+
+RPIX
+PICT
+
+RASF
+PICT
+
+TGAF
+PICT
+
+TIFF
+PICT
+
+WBMP
+PICT
+
+BMPF
+PNGF
+
+CALS
+PNGF
+
+FPIX
+PNGF
+
+GIFF
+PNGF
+
+JFIF
+PNGF
+
+PBMF
+PNGF
+
+PCXF
+PNGF
+
+PGMF
+PNGF
+
+PICT
+PNGF
+
+PNMF
+PNGF
+
+PPMF
+PNGF
+
+RPIX
+PNGF
+
+RASF
+PNGF
+
+TGAF
+PNGF
+
+TIFF
+PNGF
+
+WBMP
+PNGF
+
+BMPF
+PNMF
+
+CALS
+PNMF
+
+FPIX
+PNMF
+
+GIFF
+PNMF
+
+JFIF
+PNMF
+
+PBMF
+PNMF
+
+PCXF
+PNMF
+
+PGMF
+PNMF
+
+PICT
+PNMF
+
+PNGF
+PNMF
+
+PPMF
+PNMF
+
+RPIX
+PNMF
+
+RASF
+PNMF
+
+TGAF
+PNMF
+
+TIFF
+PNMF
+
+WBMP
+PNMF
+
+BMPF
+PPMF
+
+CALS
+PPMF
+
+FPIX
+PPMF
+
+GIFF
+PPMF
+
+JFIF
+PPMF
+
+PBMF
+PPMF
+
+PCXF
+PPMF
+
+PGMF
+PPMF
+
+PICT
+PPMF
+
+PNGF
+PPMF
+
+PNMF
+PPMF
+
+RPIX
+PPMF
+
+RASF
+PPMF
+
+TGAF
+PPMF
+
+TIFF
+PPMF
+
+WBMP
+PPMF
+
+BMPF
+RPIX
+
+CALS
+RPIX
+
+FPIX
+RPIX
+
+GIFF
+RPIX
+
+JFIF
+RPIX
+
+PBMF
+RPIX
+
+PCXF
+RPIX
+
+PGMF
+RPIX
+
+PICT
+RPIX
+
+PNGF
+RPIX
+
+PNMF
+RPIX
+
+PPMF
+RPIX
+
+RASF
+RPIX
+
+TGAF
+RPIX
+
+TIFF
+RPIX
+
+WBMP
+RPIX
+
+BMPF
+RASF
+
+CALS
+RASF
+
+FPIX
+RASF
+
+GIFF
+RASF
+
+JFIF
+RASF
+
+PBMF
+RASF
+
+PCXF
+RASF
+
+PGMF
+RASF
+
+PICT
+RASF
+
+PNGF
+RASF
+
+PNMF
+RASF
+
+PPMF
+RASF
+
+RPIX
+RASF
+
+TGAF
+RASF
+
+TIFF
+RASF
+
+WBMP
+RASF
+
+BMPF
+TGAF
+
+CALS
+TGAF
+
+FPIX
+TGAF
+
+GIFF
+TGAF
+
+JFIF
+TGAF
+
+PBMF
+TGAF
+
+PCXF
+TGAF
+
+PGMF
+TGAF
+
+PICT
+TGAF
+
+PNGF
+TGAF
+
+PNMF
+TGAF
+
+PPMF
+TGAF
+
+RPIX
+TGAF
+
+RASF
+TGAF
+
+TIFF
+TGAF
+
+WBMP
+TGAF
+
+BMPF
+TIFF
+
+CALS
+TIFF
+
+FPIX
+TIFF
+
+GIFF
+TIFF
+
+JFIF
+TIFF
+
+PBMF
+TIFF
+
+PCXF
+TIFF
+
+PGMF
+TIFF
+
+PICT
+TIFF
+
+PNGF
+TIFF
+
+PNMF
+TIFF
+
+PPMF
+TIFF
+
+RPIX
+TIFF
+
+RASF
+TIFF
+
+TGAF
+TIFF
+
+WBMP
+TIFF
+
+BMPF
+WBMP
+
+CALS
+WBMP
+
+FPIX
+WBMP
+
+GIFF
+WBMP
+
+JFIF
+WBMP
+
+PBMF
+WBMP
+
+PCXF
+WBMP
+
+PGMF
+WBMP
+
+PICT
+WBMP
+
+PNGF
+WBMP
+
+PNMF
+WBMP
+
+PPMF
+WBMP
+
+RPIX
+WBMP
+
+RASF
+WBMP
+
+TGAF
+WBMP
+
+TIFF
+WBMP
+
+
+240 Zeilen ausgewählt.
+
+
+=== 4.4 SI_IMAGE_FORMAT_FEATURES (Merkmale je Format) ===
+
+SI_FORMAT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SI_FEATURE_NAME
+----------------------------------------------------------------------------------------------------
+BMPF
+SI_AverageColor
+
+CALS
+SI_AverageColor
+
+FPIX
+SI_AverageColor
+
+GIFF
+SI_AverageColor
+
+JFIF
+SI_AverageColor
+
+PBMF
+SI_AverageColor
+
+PCXF
+SI_AverageColor
+
+PGMF
+SI_AverageColor
+
+PICT
+SI_AverageColor
+
+PNGF
+SI_AverageColor
+
+PNMF
+SI_AverageColor
+
+PPMF
+SI_AverageColor
+
+RPIX
+SI_AverageColor
+
+RASF
+SI_AverageColor
+
+TGAF
+SI_AverageColor
+
+TIFF
+SI_AverageColor
+
+WBMP
+SI_AverageColor
+
+BMPF
+SI_ColorHistogram
+
+CALS
+SI_ColorHistogram
+
+FPIX
+SI_ColorHistogram
+
+GIFF
+SI_ColorHistogram
+
+JFIF
+SI_ColorHistogram
+
+PBMF
+SI_ColorHistogram
+
+PCXF
+SI_ColorHistogram
+
+PGMF
+SI_ColorHistogram
+
+PICT
+SI_ColorHistogram
+
+PNGF
+SI_ColorHistogram
+
+PNMF
+SI_ColorHistogram
+
+PPMF
+SI_ColorHistogram
+
+RPIX
+SI_ColorHistogram
+
+RASF
+SI_ColorHistogram
+
+TGAF
+SI_ColorHistogram
+
+TIFF
+SI_ColorHistogram
+
+WBMP
+SI_ColorHistogram
+
+BMPF
+SI_PositionalColor
+
+CALS
+SI_PositionalColor
+
+FPIX
+SI_PositionalColor
+
+GIFF
+SI_PositionalColor
+
+JFIF
+SI_PositionalColor
+
+PBMF
+SI_PositionalColor
+
+PCXF
+SI_PositionalColor
+
+PGMF
+SI_PositionalColor
+
+PICT
+SI_PositionalColor
+
+PNGF
+SI_PositionalColor
+
+PNMF
+SI_PositionalColor
+
+PPMF
+SI_PositionalColor
+
+RPIX
+SI_PositionalColor
+
+RASF
+SI_PositionalColor
+
+TGAF
+SI_PositionalColor
+
+TIFF
+SI_PositionalColor
+
+WBMP
+SI_PositionalColor
+
+BMPF
+SI_Texture
+
+CALS
+SI_Texture
+
+FPIX
+SI_Texture
+
+GIFF
+SI_Texture
+
+JFIF
+SI_Texture
+
+PBMF
+SI_Texture
+
+PCXF
+SI_Texture
+
+PGMF
+SI_Texture
+
+PICT
+SI_Texture
+
+PNGF
+SI_Texture
+
+PNMF
+SI_Texture
+
+PPMF
+SI_Texture
+
+RPIX
+SI_Texture
+
+RASF
+SI_Texture
+
+TGAF
+SI_Texture
+
+TIFF
+SI_Texture
+
+WBMP
+SI_Texture
+
+
+68 Zeilen ausgewählt.
+
+
+=== 4.5 SI_THUMBNAIL_FORMATS (Thumbnail-Formate) ===
+
+SI_FORMAT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BMPF
+CALS
+GIFF
+JFIF
+PBMF
+PGMF
+PICT
+PNGF
+PNMF
+PPMF
+RPIX
+RASF
+TGAF
+TIFF
+WBMP
+
+15 Zeilen ausgewählt.
+
+
+=== 3 Funktionstest ===
+Funktionstest als ORD_DEMO in PDBORCL
+----------------------------------------------------------------------------------------------------
+QUELLE   ORDSource Container                           OK      local=1, 80 Byte
+QUELLE   ORDSource.isLocal()                           FEHLER  User-Defined Exception
+BILD     ORDImage Container (Attribut-Konstruktor)     OK      image/png 2x2, 80 Byte, local=1
+BILD     ORDImage() Standardkonstruktor                FEHLER  User-Defined Exception
+BILD     ORDImage(BLOB)                                FEHLER  User-Defined Exception
+BILD     ORDImage(BLOB, 1) mit setProperties           FEHLER  User-Defined Exception
+BILD     ORDImage.init()                               FEHLER  User-Defined Exception
+BILD     getMimeType()                                 FEHLER  User-Defined Exception
+BILD     getWidth() / getHeight()                      FEHLER  User-Defined Exception
+BILD     getContentLength()                            FEHLER  User-Defined Exception
+BILD     getContent()                                  FEHLER  User-Defined Exception
+BILD     isLocal()                                     FEHLER  User-Defined Exception
+BILD     checkProperties()                             FEHLER  User-Defined Exception
+BILD     setProperties()                               FEHLER  User-Defined Exception
+BILD     process(maxScale)                             FEHLER  User-Defined Exception
+BILD     getMetadata(ALL)                              FEHLER  User-Defined Exception
+BILD     applyWatermark(Text)                          FEHLER  User-Defined Exception
+BILD-REL ORD_IMAGE.getProperties(BLOB, ...)            FEHLER  User-Defined Exception
+BILD-REL ORD_IMAGE.processCopy(BLOB, maxScale)         FEHLER  User-Defined Exception
+SQL/MM   SI_StillImage Container (Attribut-Konstruktor)OK      image/png 2x2, 80 Byte
+SQL/MM   SI_StillImage(BLOB)                           FEHLER  User-Defined Exception
+SQL/MM   SI_MkStillImage1(BLOB)                        FEHLER  User-Defined Exception
+SQL/MM   SI_Color Container (Attribut-Konstruktor)     OK      RGB 0/90/140
+SQL/MM   SI_Color.SI_RGBColor()                        FEHLER  User-Defined Exception
+SQL/MM   SI_MkRGBClr(0, 90, 140)                       FEHLER  User-Defined Exception
+SQL/MM   SI_AverageColor(Container)                    FEHLER  User-Defined Exception
+SQL/MM   SI_FindAvgClr(Container)                      FEHLER  User-Defined Exception
+SQL/MM   SI_ColorHistogram(Container)                  FEHLER  User-Defined Exception
+SQL/MM   SI_PositionalColor(Container)                 FEHLER  User-Defined Exception
+SQL/MM   SI_Texture(Container)                         FEHLER  User-Defined Exception
+SQL/MM   SI_GetThmbnl(Container)                       FEHLER  User-Defined Exception
+AUDIO    ORDAudio Container (Attribut-Konstruktor)     OK      audio/x-wav, 8000 Hz, 1 Kanal
+AUDIO    ORDAudio() Standardkonstruktor                FEHLER  User-Defined Exception
+AUDIO    getMimeType()                                 FEHLER  User-Defined Exception
+AUDIO    setProperties(ctx)                            FEHLER  User-Defined Exception
+VIDEO    ORDVideo Container (Attribut-Konstruktor)     OK      video/x-msvideo 2x2
+VIDEO    ORDVideo() Standardkonstruktor                FEHLER  User-Defined Exception
+VIDEO    setProperties(ctx) ohne echtes Video          FEHLER  User-Defined Exception
+DOK      ORDDoc Container (Attribut-Konstruktor)       OK      text/plain, 56 Byte
+DOK      ORDDoc() Standardkonstruktor                  FEHLER  User-Defined Exception
+DOK      setProperties(ctx, FALSE)                     FEHLER  User-Defined Exception
+OJVM     Eigenschaft java.version                      OK      1.8.0_301
+OJVM     Eigenschaft java.awt.headless                 OK      true
+----------------------------------------------------------------------------------------------------
+Tests: 43   OK: 9   FEHLER: 34
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+ResultSet #1
+
+        NR
+----------
+BEREICH
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEST
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STATUS
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+MELDUNG
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         1
+QUELLE
+ORDSource Container
+OK
+local=1, 80 Byte
+
+         2
+QUELLE
+ORDSource.isLocal()
+FEHLER
+User-Defined Exception
+
+         3
+BILD
+ORDImage Container (Attribut-Konstruktor)
+OK
+image/png 2x2, 80 Byte, local=1
+
+         4
+BILD
+ORDImage() Standardkonstruktor
+FEHLER
+User-Defined Exception
+
+         5
+BILD
+ORDImage(BLOB)
+FEHLER
+User-Defined Exception
+
+         6
+BILD
+ORDImage(BLOB, 1) mit setProperties
+FEHLER
+User-Defined Exception
+
+         7
+BILD
+ORDImage.init()
+FEHLER
+User-Defined Exception
+
+         8
+BILD
+getMimeType()
+FEHLER
+User-Defined Exception
+
+         9
+BILD
+getWidth() / getHeight()
+FEHLER
+User-Defined Exception
+
+        10
+BILD
+getContentLength()
+FEHLER
+User-Defined Exception
+
+        11
+BILD
+getContent()
+FEHLER
+User-Defined Exception
+
+        12
+BILD
+isLocal()
+FEHLER
+User-Defined Exception
+
+        13
+BILD
+checkProperties()
+FEHLER
+User-Defined Exception
+
+        14
+BILD
+setProperties()
+FEHLER
+User-Defined Exception
+
+        15
+BILD
+process(maxScale)
+FEHLER
+User-Defined Exception
+
+        16
+BILD
+getMetadata(ALL)
+FEHLER
+User-Defined Exception
+
+        17
+BILD
+applyWatermark(Text)
+FEHLER
+User-Defined Exception
+
+        18
+BILD-REL
+ORD_IMAGE.getProperties(BLOB, ...)
+FEHLER
+User-Defined Exception
+
+        19
+BILD-REL
+ORD_IMAGE.processCopy(BLOB, maxScale)
+FEHLER
+User-Defined Exception
+
+        20
+SQL/MM
+SI_StillImage Container (Attribut-Konstruktor)
+OK
+image/png 2x2, 80 Byte
+
+        21
+SQL/MM
+SI_StillImage(BLOB)
+FEHLER
+User-Defined Exception
+
+        22
+SQL/MM
+SI_MkStillImage1(BLOB)
+FEHLER
+User-Defined Exception
+
+        23
+SQL/MM
+SI_Color Container (Attribut-Konstruktor)
+OK
+RGB 0/90/140
+
+        24
+SQL/MM
+SI_Color.SI_RGBColor()
+FEHLER
+User-Defined Exception
+
+        25
+SQL/MM
+SI_MkRGBClr(0, 90, 140)
+FEHLER
+User-Defined Exception
+
+        26
+SQL/MM
+SI_AverageColor(Container)
+FEHLER
+User-Defined Exception
+
+        27
+SQL/MM
+SI_FindAvgClr(Container)
+FEHLER
+User-Defined Exception
+
+        28
+SQL/MM
+SI_ColorHistogram(Container)
+FEHLER
+User-Defined Exception
+
+        29
+SQL/MM
+SI_PositionalColor(Container)
+FEHLER
+User-Defined Exception
+
+        30
+SQL/MM
+SI_Texture(Container)
+FEHLER
+User-Defined Exception
+
+        31
+SQL/MM
+SI_GetThmbnl(Container)
+FEHLER
+User-Defined Exception
+
+        32
+AUDIO
+ORDAudio Container (Attribut-Konstruktor)
+OK
+audio/x-wav, 8000 Hz, 1 Kanal
+
+        33
+AUDIO
+ORDAudio() Standardkonstruktor
+FEHLER
+User-Defined Exception
+
+        34
+AUDIO
+getMimeType()
+FEHLER
+User-Defined Exception
+
+        35
+AUDIO
+setProperties(ctx)
+FEHLER
+User-Defined Exception
+
+        36
+VIDEO
+ORDVideo Container (Attribut-Konstruktor)
+OK
+video/x-msvideo 2x2
+
+        37
+VIDEO
+ORDVideo() Standardkonstruktor
+FEHLER
+User-Defined Exception
+
+        38
+VIDEO
+setProperties(ctx) ohne echtes Video
+FEHLER
+User-Defined Exception
+
+        39
+DOK
+ORDDoc Container (Attribut-Konstruktor)
+OK
+text/plain, 56 Byte
+
+        40
+DOK
+ORDDoc() Standardkonstruktor
+FEHLER
+User-Defined Exception
+
+        41
+DOK
+setProperties(ctx, FALSE)
+FEHLER
+User-Defined Exception
+
+        42
+OJVM
+Eigenschaft java.version
+OK
+1.8.0_301
+
+        43
+OJVM
+Eigenschaft java.awt.headless
+OK
+true
+
+
+43 Zeilen ausgewählt.
+
+
+=== Stufe 0c fertig ===

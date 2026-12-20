@@ -1,0 +1,18 @@
+* text=auto eol=lf
+
+# Medien und Bibliotheken
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.tif  binary
+*.tiff binary
+*.bmp  binary
+*.wav  binary
+*.au   binary
+*.aif  binary
+*.aiff binary
+*.avi  binary
+*.mp4  binary
+*.pdf  binary
+*.jar  binary

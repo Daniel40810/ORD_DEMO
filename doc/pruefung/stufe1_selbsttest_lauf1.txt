@@ -1,0 +1,190 @@
+
+=== 91 Selbsttest Stufe 1 ===
+UMGEBUNG  Benutzer und Standard-Tablespace              OK      ORD_DEMO / ORD_DEMO_DATA
+UMGEBUNG  Alle eigenen Objekte gueltig                  OK      0 ungueltig
+UMGEBUNG  Directory ORD_DEMO_MEDIEN lesbar              FEHLER  ORA-22288: Datei- oder LOB-Vorgang FILEEXISTs nicht erfolgreich Die Daten sind unzul¿ig.
+ORDX      ORDX_INFO.version / stufe                     OK      Version 0.1.0, Stufe 1
+ORDX      ORDX_INFO.jdk_version                         OK      1.8.0_301
+ORDX      ORDSYS-Methoden aktiv? (erwartet NEIN)        OK      NEIN
+STAMM     Sammlung anlegen (ID per Trigger)             OK      sammlung_id = 1
+STAMM     Farbcode-Pruefung (muss abweisen)             OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_SAMMLUNG_FARBE_CK) verletzt
+STAMM     Ort mit Punkt in SRID 8307 anlegen            OK      ort_id = 1
+STAMM     SRID-Pruefung (muss abweisen)                 OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_ORT_SRID_CK) verletzt
+BILD      ORDImage + SI_StillImage speichern            OK      medium_id = 1000
+BILD      Zuruecklesen byte-genau                       OK      image/png 2x2, 80 Byte
+BILD      Ablage als SecureFile                         OK      SecureFile: ja
+BILD      SI_StillImage zuruecklesen                    OK      image/png 2x2
+BILD      Art-Kopplung (Audio an Bild muss scheitern)   OK      ORA-02291: Integritäts-Constraint (ORD_DEMO.KA_AUDIO_MEDIUM_FK) verletzt - übergeordneter Schlüssel nicht gefunden
+AUDIO     ORDAudio speichern und zuruecklesen           OK      8000 Hz, 60 Byte
+VIDEO     ORDVideo + Standbild speichern                OK      video/x-msvideo 2x2, Standbild image/png
+DOKUMENT  ORDDoc speichern und zuruecklesen             OK      text/plain, 63 Byte
+SICHTEN   KA_MEDIUM_UEBERSICHT (4 Medien)               OK      4 Zeilen, Bild: image/png, 80 Byte
+SICHTEN   ONLINE_MEDIA (PM-Stil)                        OK      1 Foto, 1 Audio, 1 Video, 1 Dokument
+TRIGGER   geaendert_am bei UPDATE                       OK      20.12.2026 02:23:20
+TRIGGER   Status-Pruefung (muss abweisen)               OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_MEDIUM_STATUS_CK) verletzt
+KASKADE   Medium loeschen entfernt Detailsatz           OK      0 Detailsaetze uebrig
+ABSCHLUSS Zurueckgerollt, Archiv leer                   OK      0 Testsammlungen uebrig
+----------------------------------------------------------------------------------------------------
+Tests: 24   OK: 23   FEHLER: 1
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+ResultSet #1
+
+        NR
+----------
+BEREICH
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEST
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STATUS
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+MELDUNG
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         1
+UMGEBUNG
+Benutzer und Standard-Tablespace
+OK
+ORD_DEMO / ORD_DEMO_DATA
+
+         2
+UMGEBUNG
+Alle eigenen Objekte gueltig
+OK
+0 ungueltig
+
+         3
+UMGEBUNG
+Directory ORD_DEMO_MEDIEN lesbar
+FEHLER
+ORA-22288: Datei- oder LOB-Vorgang FILEEXISTs nicht erfolgreich Die Daten sind unzul¿ig.
+
+         4
+ORDX
+ORDX_INFO.version / stufe
+OK
+Version 0.1.0, Stufe 1
+
+         5
+ORDX
+ORDX_INFO.jdk_version
+OK
+1.8.0_301
+
+         6
+ORDX
+ORDSYS-Methoden aktiv? (erwartet NEIN)
+OK
+NEIN
+
+         7
+STAMM
+Sammlung anlegen (ID per Trigger)
+OK
+sammlung_id = 1
+
+         8
+STAMM
+Farbcode-Pruefung (muss abweisen)
+OK
+ORA-02290: CHECK-Constraint (ORD_DEMO.KA_SAMMLUNG_FARBE_CK) verletzt
+
+         9
+STAMM
+Ort mit Punkt in SRID 8307 anlegen
+OK
+ort_id = 1
+
+        10
+STAMM
+SRID-Pruefung (muss abweisen)
+OK
+ORA-02290: CHECK-Constraint (ORD_DEMO.KA_ORT_SRID_CK) verletzt
+
+        11
+BILD
+ORDImage + SI_StillImage speichern
+OK
+medium_id = 1000
+
+        12
+BILD
+Zuruecklesen byte-genau
+OK
+image/png 2x2, 80 Byte
+
+        13
+BILD
+Ablage als SecureFile
+OK
+SecureFile: ja
+
+        14
+BILD
+SI_StillImage zuruecklesen
+OK
+image/png 2x2
+
+        15
+BILD
+Art-Kopplung (Audio an Bild muss scheitern)
+OK
+ORA-02291: Integritäts-Constraint (ORD_DEMO.KA_AUDIO_MEDIUM_FK) verletzt - übergeordneter Schlüssel nicht gefunden
+
+        16
+AUDIO
+ORDAudio speichern und zuruecklesen
+OK
+8000 Hz, 60 Byte
+
+        17
+VIDEO
+ORDVideo + Standbild speichern
+OK
+video/x-msvideo 2x2, Standbild image/png
+
+        18
+DOKUMENT
+ORDDoc speichern und zuruecklesen
+OK
+text/plain, 63 Byte
+
+        19
+SICHTEN
+KA_MEDIUM_UEBERSICHT (4 Medien)
+OK
+4 Zeilen, Bild: image/png, 80 Byte
+
+        20
+SICHTEN
+ONLINE_MEDIA (PM-Stil)
+OK
+1 Foto, 1 Audio, 1 Video, 1 Dokument
+
+        21
+TRIGGER
+geaendert_am bei UPDATE
+OK
+20.12.2026 02:23:20
+
+        22
+TRIGGER
+Status-Pruefung (muss abweisen)
+OK
+ORA-02290: CHECK-Constraint (ORD_DEMO.KA_MEDIUM_STATUS_CK) verletzt
+
+        23
+KASKADE
+Medium loeschen entfernt Detailsatz
+OK
+0 Detailsaetze uebrig
+
+        24
+ABSCHLUSS
+Zurueckgerollt, Archiv leer
+OK
+0 Testsammlungen uebrig
+
+
+24 Zeilen ausgewählt.
+
