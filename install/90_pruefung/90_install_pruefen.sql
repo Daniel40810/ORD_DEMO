@@ -1,7 +1,8 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 90: Installation pruefen (als SYS)
+-- ORD_DEMO - Stufe 1 / 90: Installation pruefen (als SYS, Stand 3a)
 -- Zeigt, was angelegt wurde, und bricht mit Fehler ab, wenn Objekte
--- ungueltig sind oder LOBs nicht als SecureFile angelegt wurden.
+-- ungueltig sind, LOBs nicht als SecureFile angelegt wurden, der Java-Einstieg
+-- nicht sichtbar ist oder Java- und PL/SQL-Seite verschiedene Versionen haben.
 -- ===========================================================================
 
 PROMPT
@@ -48,18 +49,39 @@ SELECT owner, object_type, COUNT(*) AS anzahl,
  ORDER BY owner, object_type;
 
 PROMPT
-PROMPT === 90.6 LOB-Segmente ===
+PROMPT === 90.6 Java in ORDX und oeffentliche Synonyme ===
+SELECT object_type, status, COUNT(*) AS anzahl
+  FROM dba_objects
+ WHERE owner = 'ORDX'
+   AND object_type LIKE 'JAVA%'
+ GROUP BY object_type, status
+ ORDER BY object_type, status;
+
+COLUMN synonym_name FORMAT A40
+COLUMN table_name FORMAT A40
+SELECT synonym_name, table_owner, table_name
+  FROM dba_synonyms
+ WHERE owner = 'PUBLIC'
+   AND table_owner = 'ORDX'
+ ORDER BY synonym_name;
+
+PROMPT
+PROMPT === 90.7 LOB-Segmente ===
 SELECT table_name, column_name, segment_name, securefile, tablespace_name
   FROM dba_lobs
  WHERE owner = 'ORD_DEMO'
  ORDER BY table_name, column_name;
 
 PROMPT
-PROMPT === 90.7 Ergebnis ===
+PROMPT === 90.8 Ergebnis ===
 DECLARE
   l_ungueltig NUMBER;
   l_basic     NUMBER;
   l_tabellen  NUMBER;
+  l_quellen   NUMBER;
+  l_synonym   NUMBER;
+  l_plsql     VARCHAR2(50);
+  l_java      VARCHAR2(50);
 BEGIN
   SELECT COUNT(*) INTO l_ungueltig
     FROM dba_objects
@@ -87,7 +109,29 @@ BEGIN
     RAISE_APPLICATION_ERROR(-20192, 'Erwartet 7 KA_-Tabellen, gefunden ' || l_tabellen || '.');
   END IF;
 
-  DBMS_OUTPUT.PUT_LINE('Installation Stufe 1 in Ordnung: 7 Tabellen, alle Objekte gueltig, ' ||
-                       'alle Medien-LOBs als SecureFile.');
+  SELECT COUNT(*) INTO l_quellen
+    FROM dba_objects
+   WHERE owner = 'ORDX'
+     AND object_type = 'JAVA SOURCE';
+
+  SELECT COUNT(*) INTO l_synonym
+    FROM dba_synonyms
+   WHERE owner = 'PUBLIC'
+     AND synonym_name = 'com/dan/ordx/db/OrdxDb'
+     AND table_owner = 'ORDX';
+  IF l_synonym <> 1 THEN
+    RAISE_APPLICATION_ERROR(-20194, 'Oeffentliches Synonym fuer com/dan/ordx/db/OrdxDb fehlt.');
+  END IF;
+
+  EXECUTE IMMEDIATE 'BEGIN :p := ordx.ordx_info.version; :j := ordx.ordx_info.engine_version; END;'
+    USING OUT l_plsql, OUT l_java;
+  IF l_java IS NULL OR l_java <> l_plsql THEN
+    RAISE_APPLICATION_ERROR(-20195, 'Version PL/SQL ' || l_plsql || ' passt nicht zur Java-Engine ' ||
+                            NVL(l_java, '(nicht erreichbar)') || '.');
+  END IF;
+
+  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 7 Tabellen, alle Objekte gueltig, ' ||
+                       'alle Medien-LOBs als SecureFile, ' || l_quellen || ' Java-Quellen, ' ||
+                       'Engine ' || l_java || '.');
 END;
 /

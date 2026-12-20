@@ -1,0 +1,340 @@
+
+=== 30.0 Voraussetzungen ===
+
+CONTAINER
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BENUTZER                                                                                                                         ZEITPUNKT
+-------------------------------------------------------------------------------------------------------------------------------- -------------------
+PDBORCL
+SYS                                                                                                                              20.12.2026 04:53:57
+
+
+1 Zeile wurde ausgewählt.
+
+Abgelaufen: 00:00:00.00
+
+COMP_ID    VERSION_FULL   STATUS
+---------- -------------- ----------
+CATJAVA    21.3.0.0.0     VALID
+JAVAVM     21.3.0.0.0     VALID
+
+2 Zeilen ausgewählt.
+
+Abgelaufen: 00:00:00.00
+
+USERNAME   ACCOUNT_STATUS   AUTHENTI
+---------- ---------------- --------
+ORD_DEMO   OPEN             PASSWORD
+ORDX       OPEN             NONE
+
+2 Zeilen ausgewählt.
+
+Abgelaufen: 00:00:00.00
+
+NAME                             VALUE
+-------------------------------- --------------------
+java_jit_enabled                 TRUE
+java_max_sessionspace_size       0
+java_pool_size                   0
+java_soft_sessionspace_limit     0
+
+4 Zeilen ausgewählt.
+
+Abgelaufen: 00:00:00.00
+Java-Objekte, die ORDX schon hat (z. B. aus Fassung 1):
+
+JAVA_NAME                                          OBJECT_TYPE  STATUS
+-------------------------------------------------- ------------ ----------
+com/dan/ordx/rauchtest/GrenzeFeld                  JAVA CLASS   VALID
+com/dan/ordx/rauchtest/GrenzeFeld                  JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/GrenzeStatisch              JAVA CLASS   VALID
+com/dan/ordx/rauchtest/GrenzeStatisch              JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/Mini2                       JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Mini2                       JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/Nutzer                      JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Nutzer                      JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/Rauchtest                   JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Rauchtest                   JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/Rauchtest$Gruss             JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Rauchtest$1                 JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Spaeter                     JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Spaeter                     JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/Vorwaerts                   JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Vorwaerts                   JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/ZyklusA                     JAVA CLASS   VALID
+com/dan/ordx/rauchtest/ZyklusA                     JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/ZyklusB                     JAVA CLASS   VALID
+com/dan/ordx/rauchtest/ZyklusB                     JAVA SOURCE  VALID
+RauchMini                                          JAVA CLASS   VALID
+RAUCHMINI                                          JAVA SOURCE  VALID
+
+22 Zeilen ausgewählt.
+
+Abgelaufen: 00:00:00.01
+
+=== 30.1 Leserecht von ORDX auf ORD_DEMO_MEDIEN entziehen ===
+ORDX hat kein READ - nichts zu tun
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.00
+
+=== 30.2 Hilfs-Directories je Unterordner (nur fuer den Rauchtest) ===
+5 Hilfs-Directories angelegt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.02
+
+GRANTEE    TABLE_NAME                 PRIVILEGE
+---------- -------------------------- ----------
+ORD_DEMO   ORD_DEMO_MEDIEN            READ
+ORD_DEMO   ORD_DEMO_RT_AUDIO          READ
+ORD_DEMO   ORD_DEMO_RT_BILDER         READ
+ORD_DEMO   ORD_DEMO_RT_DOKUMENTE      READ
+ORD_DEMO   ORD_DEMO_RT_FEHLERFAELLE   READ
+ORD_DEMO   ORD_DEMO_RT_VIDEO          READ
+
+6 Zeilen ausgewählt.
+
+Abgelaufen: 00:00:00.00
+
+Session wurde geändert.
+
+Abgelaufen: 00:00:00.00
+
+=== 30.3 Fruehere Rauchtest-Objekte entfernen ===
+12 Objekte entfernt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.21
+
+=== 30.4 M1: kleinste Java-Quelle, direkt in SQL*Plus (Form der Oracle-Doku) ===
+Der erste Kompilerlauf in der PDB kann dauern - bitte abwarten.
+
+Java wurde erstellt.
+
+Abgelaufen: 00:00:00.13
+
+=== 30.5 M2: wie M1, mit Schema und Namen in Anfuehrungszeichen ===
+
+Java wurde erstellt.
+
+Abgelaufen: 00:00:00.03
+
+=== 30.6 K1-K7: Testquellen per EXECUTE IMMEDIATE ===
+K1 Rauchtest (AND COMPILE, Java 8, Annotation entfernt)
+angelegt in 0.22 s
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.23
+K2 Nutzer (AND COMPILE, Verweis auf vorhandene Klasse)
+angelegt in 0.05 s
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.05
+K3a Vorwaerts (ohne COMPILE)
+angelegt in 0.01 s
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.00
+K3b Spaeter (ohne COMPILE), danach Vorwaerts kompilieren
+angelegt in 0.00 s
+kompiliert: ALTER JAVA SOURCE ordx."com/dan/ordx/rauchtest/Vorwaerts" COMPILE
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.04
+K4a ZyklusA (ohne COMPILE)
+angelegt in 0.01 s
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.00
+K4b ZyklusB (ohne COMPILE), danach ZyklusA kompilieren
+angelegt in 0.01 s
+kompiliert: ALTER JAVA SOURCE ordx."com/dan/ordx/rauchtest/ZyklusA" COMPILE
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.04
+K5 GrenzeDefault (Interface mit Default-Methode)
+FEHLER: ORA-29536: Nicht richtig generierte Quelle: Encountered "default" at line 7, column 5.
+Was expecting one of:
+    "#sql" ...
+    "static" ...
+    "abstract" ...
+    "final" ...
+    "private" ...
+
+"protected" ...
+    "public" ...
+    "strictfp" ...
+    "boolean" ...
+    "byte" ...
+    "char" ...
+    "class" ...
+    "double" ...
+    "enum" ...
+    "float" ...
+    "int" ...
+    "interface" ...
+    "long"
+...
+    "native" ...
+    "short" ...
+    "synchronized" ...
+    "transient" ...
+
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.01
+K6 GrenzeFeld (Lambda und Methodenreferenz im Feld)
+angelegt in 0.03 s
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.04
+K7 GrenzeStatisch (statische Interface-Methode)
+angelegt in 0.02 s
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.03
+
+=== 30.7 Aufrufpakete ===
+
+Package wurde erstellt.
+
+Abgelaufen: 00:00:00.01
+
+Package Body wurde erstellt.
+
+Abgelaufen: 00:00:00.01
+
+Package wurde erstellt.
+
+Abgelaufen: 00:00:00.00
+
+Package Body wurde erstellt.
+
+Abgelaufen: 00:00:00.01
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+Abgelaufen: 00:00:00.00
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+Abgelaufen: 00:00:00.00
+
+=== 30.8 Loesung S: Einstiegsklassen fuer Aufrufer sichtbar (PUBLIC SYNONYM + EXECUTE) ===
+Rauchtest, Vorwaerts, GrenzeFeld, GrenzeStatisch - nicht: Nutzer, ZyklusA (Gegenprobe)
+com/dan/ordx/rauchtest/Rauchtest: Synonym und EXECUTE
+com/dan/ordx/rauchtest/Vorwaerts: Synonym und EXECUTE
+com/dan/ordx/rauchtest/GrenzeFeld: Synonym und EXECUTE
+com/dan/ordx/rauchtest/GrenzeStatisch: Synonym und EXECUTE
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.03
+
+SYNONYM_NAME                                     TABLE_OWNER
+------------------------------------------------ --------------------------------------------------------------------------------------------------------------------------------
+TABLE_NAME
+------------------------------------------------
+com/dan/ordx/rauchtest/GrenzeFeld                ORDX
+com/dan/ordx/rauchtest/GrenzeFeld
+
+com/dan/ordx/rauchtest/GrenzeStatisch            ORDX
+com/dan/ordx/rauchtest/GrenzeStatisch
+
+com/dan/ordx/rauchtest/Rauchtest                 ORDX
+com/dan/ordx/rauchtest/Rauchtest
+
+com/dan/ordx/rauchtest/Vorwaerts                 ORDX
+com/dan/ordx/rauchtest/Vorwaerts
+
+
+4 Zeilen ausgewählt.
+
+Abgelaufen: 00:00:00.03
+
+Session wurde geändert.
+
+Abgelaufen: 00:00:00.00
+
+=== 30.9 Ergebnis: Java-Objekte in ORDX ===
+
+JAVA_NAME                                          OBJECT_TYPE  STATUS
+-------------------------------------------------- ------------ ----------
+com/dan/ordx/rauchtest/GrenzeFeld                  JAVA CLASS   VALID
+com/dan/ordx/rauchtest/GrenzeFeld                  JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/GrenzeStatisch              JAVA CLASS   VALID
+com/dan/ordx/rauchtest/GrenzeStatisch              JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/Mini2                       JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Mini2                       JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/Nutzer                      JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Nutzer                      JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/Rauchtest                   JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Rauchtest                   JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/Rauchtest$Gruss             JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Rauchtest$1                 JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Spaeter                     JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Spaeter                     JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/Vorwaerts                   JAVA CLASS   VALID
+com/dan/ordx/rauchtest/Vorwaerts                   JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/ZyklusA                     JAVA CLASS   VALID
+com/dan/ordx/rauchtest/ZyklusA                     JAVA SOURCE  VALID
+com/dan/ordx/rauchtest/ZyklusB                     JAVA CLASS   VALID
+com/dan/ordx/rauchtest/ZyklusB                     JAVA SOURCE  VALID
+RauchMini                                          JAVA CLASS   VALID
+RAUCHMINI                                          JAVA SOURCE  VALID
+
+22 Zeilen ausgewählt.
+
+Abgelaufen: 00:00:00.01
+Pakete:
+
+JAVA_NAME                                          OBJECT_TYPE  STATUS
+-------------------------------------------------- ------------ ----------
+ORDX_RAUCHTEST                                     PACKAGE      VALID
+ORDX_RAUCHTEST                                     PACKAGE BODY VALID
+ORDX_RAUCHTEST_DEF                                 PACKAGE      VALID
+ORDX_RAUCHTEST_DEF                                 PACKAGE BODY VALID
+
+4 Zeilen ausgewählt.
+
+Abgelaufen: 00:00:00.00
+Fehlermeldungen des Compilers (leer = keine):
+
+JAVA_NAME                                                LINE TEXT
+-------------------------------------------------- ---------- ------------------------------------------------------------------------------------------------------------------------
+com/dan/ordx/rauchtest/Rauchtest                            0 Note: com/dan/ordx/rauchtest/Rauchtest uses or overrides a deprecated API.
+com/dan/ordx/rauchtest/Rauchtest                            0 Note: Recompile with -Xlint:deprecation for details.
+
+2 Zeilen ausgewählt.
+
+Abgelaufen: 00:00:00.00
+
+=== 30.10 Zusammenfassung ===
+M1 RauchMini (direkt, Doku-Form)            Quellen 0, Klassen 1, davon gueltig 1
+M2 Mini2 (direkt, Schema + Name)            Quellen 1, Klassen 1, davon gueltig 1
+K1 Rauchtest (dynamisch, Java 8)            Quellen 1, Klassen 3, davon gueltig 3
+K2 Nutzer (Reihenfolge passt)               Quellen 1, Klassen 1, davon gueltig 1
+K3 Vorwaerts/Spaeter (vorwaerts)            Quellen 2, Klassen 2, davon gueltig 2
+K4 ZyklusA/ZyklusB (Zyklus)                 Quellen 2, Klassen 2, davon gueltig 2
+K5 Default-Methode (erwartet: keine)        Quellen 0, Klassen 0, davon gueltig 0
+K6 Lambda/Methodenreferenz im Feld          Quellen 1, Klassen 1, davon gueltig 1
+K7 statische Interface-Methode              Quellen 1, Klassen 1, davon gueltig 1
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Abgelaufen: 00:00:00.01
+
+Teil 1 ist fertig. Weiter als ORD_DEMO:  @install/00_pruefung/31_ojvm_rauchtest_benutzer.sql

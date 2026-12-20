@@ -1,6 +1,6 @@
 # ORD_DEMO – Konzept
 
-Stand: 20.12.2026
+Stand: 20.12.2026 (Stufe 3a)
 
 ## Ziel
 
@@ -76,6 +76,37 @@ Umsetzung dazu:
 - Fehlerfälle (2c): 14 Dateien, jede mit Fehlerart und Erwartung (`OK`, `WARNUNG`, `FEHLER`) im Manifest – das ist der Prüfmaßstab für die Formaterkennung in Stufe 3 und das Laden in Stufe 4.
 - Software-Angabe in allen Medien ohne Stand („ORD_DEMO MedienGenerator“), damit sich Dateien nicht mit jedem Generator-Stand ändern.
 
+### Stufe 3 (20.12.2026)
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Java in die DB | Der Build schreibt die Java-Quellen in ein eingechecktes SQL-Skript (`install/20_ordx/21_ordx_java.sql`), die OJVM kompiliert selbst; die Installation bleibt ein SQL*Plus-Lauf. Java-Quellen reines ASCII |
+| 2 | Projekt | NetBeans-Projekt `java/ORDX_Engine`, Paket `com.dan.ordx`; der Kern kommt ohne Oracle-Klassen aus (später als JAR in ORD_Studio), der DB-Adapter `com.dan.ordx.db` ist getrennt |
+| 3 | Java → PL/SQL | JSON mit denselben Schlüsseln wie `soll` im Manifest, dazu `status`, `befunde`, `fehlernummer`; PL/SQL setzt daraus die ORDSYS-Attribute |
+| 4 | Lesen | eigene Kopf-Leser für alle Formate; Prüftiefe STRUKTUR (Standard) und VOLL (zusätzlich dekodieren); Lesen blockweise mit Puffer |
+| 5 | Dekoder | TIFF, Netpbm, TGA, Sun Raster schon in 3b; Generator-Nachtrag: Pixel-Prüfsumme für verlustfreie Bilder im Manifest |
+| 6 | Fehler | Befunde OK/WARNUNG/FEHLER mit festen Codes (`ORDX-nnnn`); `set_properties` wirft nur bei FEHLER (ORA-20701 bis -20709); `ORDX_FORMAT` wirft nie; Endungsregel: der Inhalt gewinnt, ohne Signatur gilt die Text-Erkennung nur bei Text-Endung oder ohne Endung |
+| 7 | Rechte | Engine mit `AUTHID CURRENT_USER` wie ORDSYS: Dateien liest ORDX mit den Rechten des Aufrufers; ORDX hat kein READ auf `ORD_DEMO_MEDIEN` |
+| 8 | Namen | Ersatz für Oracle-Methoden heißt wie bei Oracle (`ordx_source.get_source_name` …), Neues ohne Vorbild deutsch (`erkennen`, `pruefen`, Befunde) |
+
+Teilstufen: **3a** Fundament der Engine, Formaterkennung, `ORDX_SOURCE`, `ORDX_FORMAT` · **3b** Bildleser und Dekoder, `ORDX_IMAGE` · **3c** Ton, Film, Dokument, `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC`, Version 0.3.0.
+
+Befunde des OJVM-Rauchtests (3a, Details in [pruefung/stufe3a.md](pruefung/stufe3a.md)) und was daraus folgt:
+
+| Befund | Folge |
+|---|---|
+| SQL*Plus liest eine Zeile, die mit `@` beginnt, als Skriptaufruf – auch mitten in einem Block oder Textliteral – und beendet sich bei `WHENEVER OSERROR` | Der SQL-Export lässt reine Annotationszeilen (`@Override`) weg und lehnt jede andere Zeile mit `@` oder `#` am Anfang ab |
+| Der Quellparser der OJVM (aus SQLJ-Zeiten) kennt keine Default-Methoden in Interfaces (ORA-29536); Lambdas, Methodenreferenzen, Streams, try-with-resources gehen | Keine Default-Methoden; der SQL-Export lehnt sie ab. `Quelle` ist eine abstrakte Klasse |
+| Bei `AUTHID CURRENT_USER` sucht die OJVM die Java-Klasse im Schema des Aufrufers (ORA-29540) | Die Einstiegsklasse `com/dan/ordx/db/OrdxDb` bekommt ein öffentliches Synonym und EXECUTE – wie Oracles eigene Java-Klassen; die übrigen Klassen erreicht sie intern |
+| Java mit ORDX-Rechten darf eine vom Aufrufer geöffnete Datei nicht einmal prüfen (ORA-22285) | Weg „DEFINER-Java“ verworfen; Entscheidung 7 gilt wie geplant |
+| SHA-256 in Java braucht in der OJVM 18 s für 3,5 MB (interpretiert) | Prüfsummen rechnet `DBMS_CRYPTO` im DEFINER-Paket `ORDX_INTERN`; ORDX hat EXECUTE darauf |
+| Ein `switch` über ein Enum scheitert beim Übersetzen in der OJVM: Die versteckte Hilfsklasse (`Name$1` mit der SwitchMap) kann sie nicht ablegen („error while writing … destination for …“, Installation 3a, 1. Lauf) | Kein `switch` über Enums, sondern `if`; der SQL-Export lehnt `case`-Marken mit Bezeichnern ab |
+| `Enum.valueOf` scheitert in der OJVM mit den Rechten des Aufrufers (sucht per Reflexion; Selbsttest 3a, 1. Lauf: `tiefe=voll` und `art=AUDIO` abgewiesen); `values()` geht | Kein `valueOf` auf Enums, sondern eine Schleife über `values()`; der SQL-Export prüft das |
+| Vorwärtsverweise und Zyklen zwischen Quellen übersetzt die OJVM | Der Export ordnet trotzdem nach Abhängigkeiten (Zyklen sind ein Fehler) |
+| BFILEs lesen Unterordner (`bilder/b01.jpg`) | ein Directory für alle Medien genügt |
+| ImageIO (lesen, schreiben, Graphics2D) und Java Sound laufen headless; die OJVM speichert übersetzten Code dauerhaft (JPEG 1,4 s beim ersten Lauf, danach 42 ms) | Grundlage für 3b und Stufe 5 |
+| Rückgabe aus Java höchstens 32.767 Byte | JSON ist reines ASCII (`\uXXXX`), höchstens 32.000 Zeichen |
+
 ## Architektur
 
 ```
@@ -122,7 +153,7 @@ Zum Namen: Oracle hat seine Quell-Plug-ins früher als `ORDPLUGINS.ORDX_*` gefü
 | Farbmerkmale, Textur, Ähnlichkeit | interaktive Vorher/Nachher-Ansichten |
 | Metadaten lesen (EXIF, IPTC, XMP) | |
 
-Ob die OJVM Bilder ohne Bildschirm (headless) lesen und schreiben kann, wird zu Beginn von Stufe 3 geprüft. Java 8 bringt keinen TIFF-Reader/-Writer mit; TIFF behandelt ORDX deshalb selbst.
+Die OJVM liest und schreibt Bilder ohne Bildschirm (headless): ImageIO für JPEG, PNG, GIF und BMP, Graphics2D zum Verkleinern (Rauchtest 3a). Java 8 bringt keinen TIFF-Reader/-Writer mit; TIFF behandelt ORDX deshalb selbst.
 
 ## Küstenarchiv
 
@@ -196,7 +227,7 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 
 ## Offene Punkte
 
-- Stufe 1 ist abgeschlossen (24/24). Ein einmaliger ORA-22288 beim Lesen des Medienordners ließ sich nicht wiederholen – beim Laden in Stufe 4 im Blick behalten.
+- Stufe 1 ist abgeschlossen (24/24). Ein einmaliger ORA-22288 beim Lesen des Medienordners ließ sich nicht wiederholen – beim Laden in Stufe 4 im Blick behalten. In den Rauchtests der Stufe 3a trat er nicht mehr auf.
 - Stufe 6: Inhalt von `stillimage` – Kopie des Bildes oder nur Merkmale?
 - Stufe 3: Der Sun-Raster-Leser muss die Zeilenauffüllung bei RLE beachten; die Audio-Leser müssen den Zeichensatz der Metadaten je Format beachten und AIFF-Füllbytes überspringen.
 - Stufe 3: Java selbst meldet ein abgeschnittenes JPEG (ImageIO) und ein abgeschnittenes WAV (Java Sound) nicht – ORDX muss EOI-Marke bzw. Datenlänge selbst prüfen (Fehlerfälle F02, F08).

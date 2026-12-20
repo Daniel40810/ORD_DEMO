@@ -6,7 +6,8 @@
 --   @install/selbsttest.sql
 --
 -- Arbeitet in einer Transaktion und rollt am Ende alles zurueck.
--- Protokoll: doc/pruefung/stufe1_selbsttest.txt
+-- Teile: 91 Fundament (Stufe 1), 92 ORDX-Kern mit Manifest-Abgleich (Stufe 3a).
+-- Protokoll: doc/pruefung/stufe3a_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -19,8 +20,9 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe1_selbsttest.txt
+SPOOL doc/pruefung/stufe3a_selbsttest.txt
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
+@install/90_pruefung/92_selbsttest_stufe3.sql
 
 SPOOL OFF

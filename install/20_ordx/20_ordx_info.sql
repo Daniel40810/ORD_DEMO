@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 20: ORDX-Grundgeruest, Paket ORDX_INFO
+-- ORD_DEMO - Stufe 1 / 20: ORDX-Grundgeruest, Paket ORDX_INFO (Stand 3a)
 --
 -- ORDX ist eine Bibliothek wie ORDSYS: Sie arbeitet auf uebergebenen
 -- Objekten (ORDImage, ORDAudio ...) und kennt die Tabellen von ORD_DEMO
@@ -14,14 +14,22 @@ ALTER SESSION SET CURRENT_SCHEMA = ORDX;
 CREATE OR REPLACE PACKAGE ordx_info AUTHID DEFINER AS
   -- Selbstauskunft der ORDX-Engine
 
-  c_version CONSTANT VARCHAR2(20) := '0.1.0';
-  c_stufe   CONSTANT PLS_INTEGER  := 1;
+  c_version   CONSTANT VARCHAR2(20) := '0.3.0-3a';
+  c_stufe     CONSTANT PLS_INTEGER  := 3;
+  c_teilstufe CONSTANT VARCHAR2(5)  := '3a';
 
-  -- Versionsnummer der Engine, z. B. 0.1.0
+  -- Versionsnummer der PL/SQL-Seite, z. B. 0.3.0-3a
   FUNCTION version RETURN VARCHAR2;
 
-  -- Ausbaustufe laut Stufenplan (doc/KONZEPT.md)
+  -- Ausbaustufe laut Stufenplan (doc/KONZEPT.md); 3 = Stufe 3 in Arbeit oder fertig
   FUNCTION stufe RETURN PLS_INTEGER;
+
+  -- Teilstufe, z. B. 3a
+  FUNCTION teilstufe RETURN VARCHAR2;
+
+  -- Version der Java-Engine in der OJVM (com.dan.ordx.Version); NULL, wenn
+  -- die Engine nicht geladen ist. Muss mit version() uebereinstimmen.
+  FUNCTION engine_version RETURN VARCHAR2;
 
   -- Java-Version der OJVM, NULL wenn nicht ermittelbar
   FUNCTION jdk_version RETURN VARCHAR2;
@@ -43,6 +51,22 @@ CREATE OR REPLACE PACKAGE BODY ordx_info AS
   BEGIN
     RETURN c_stufe;
   END stufe;
+
+  FUNCTION teilstufe RETURN VARCHAR2 IS
+  BEGIN
+    RETURN c_teilstufe;
+  END teilstufe;
+
+  FUNCTION engine_version RETURN VARCHAR2 IS
+    l_wert VARCHAR2(200);
+  BEGIN
+    -- dynamisch: ORDX_INFO entsteht vor der Engine (20 vor 21/22)
+    EXECUTE IMMEDIATE 'BEGIN :v := ordx.ordx_engine.version; END;' USING OUT l_wert;
+    RETURN l_wert;
+  EXCEPTION
+    WHEN OTHERS THEN
+      RETURN NULL;
+  END engine_version;
 
   FUNCTION jdk_version RETURN VARCHAR2 IS
     l_wert VARCHAR2(200);

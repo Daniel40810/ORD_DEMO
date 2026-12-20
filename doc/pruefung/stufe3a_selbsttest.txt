@@ -1,0 +1,943 @@
+
+=== 91 Selbsttest Stufe 1 ===
+UMGEBUNG  Benutzer und Standard-Tablespace              OK      ORD_DEMO / ORD_DEMO_DATA
+UMGEBUNG  Alle eigenen Objekte gueltig                  OK      0 ungueltig
+UMGEBUNG  Directory ORD_DEMO_MEDIEN lesbar              OK      media/README.md gefunden, 897 Byte
+ORDX      ORDX_INFO.version / stufe                     OK      Version 0.3.0-3a, Stufe 3
+ORDX      ORDX_INFO.jdk_version                         OK      1.8.0_301
+ORDX      ORDSYS-Methoden aktiv? (erwartet NEIN)        OK      NEIN
+STAMM     Sammlung anlegen (ID per Trigger)             OK      sammlung_id = 1
+STAMM     Farbcode-Pruefung (muss abweisen)             OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_SAMMLUNG_FARBE_CK) verletzt
+STAMM     Ort mit Punkt in SRID 8307 anlegen            OK      ort_id = 1
+STAMM     SRID-Pruefung (muss abweisen)                 OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_ORT_SRID_CK) verletzt
+BILD      ORDImage + SI_StillImage speichern            OK      medium_id = 1000
+BILD      Zuruecklesen byte-genau                       OK      image/png 2x2, 80 Byte
+BILD      Ablage als SecureFile                         OK      SecureFile: ja
+BILD      SI_StillImage zuruecklesen                    OK      image/png 2x2
+BILD      Art-Kopplung (Audio an Bild muss scheitern)   OK      ORA-02291: Integritäts-Constraint (ORD_DEMO.KA_AUDIO_MEDIUM_FK) verletzt - übergeordneter Schlüssel nicht gefunden
+AUDIO     ORDAudio speichern und zuruecklesen           OK      8000 Hz, 60 Byte
+VIDEO     ORDVideo + Standbild speichern                OK      video/x-msvideo 2x2, Standbild image/png
+DOKUMENT  ORDDoc speichern und zuruecklesen             OK      text/plain, 63 Byte
+SICHTEN   KA_MEDIUM_UEBERSICHT (4 Medien)               OK      4 Zeilen, Bild: image/png, 80 Byte
+SICHTEN   ONLINE_MEDIA (PM-Stil)                        OK      1 Foto, 1 Audio, 1 Video, 1 Dokument
+TRIGGER   geaendert_am bei UPDATE                       OK      20.12.2026 05:17:02
+TRIGGER   Status-Pruefung (muss abweisen)               OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_MEDIUM_STATUS_CK) verletzt
+KASKADE   Medium loeschen entfernt Detailsatz           OK      0 Detailsaetze uebrig
+ABSCHLUSS Zurueckgerollt, Archiv leer                   OK      0 Testsammlungen uebrig
+----------------------------------------------------------------------------------------------------
+Tests: 24   OK: 24   FEHLER: 0   -> Stufe 1 bestanden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+ResultSet #1
+
+        NR
+----------
+BEREICH
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEST
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STATUS
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+MELDUNG
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         1
+UMGEBUNG
+Benutzer und Standard-Tablespace
+OK
+ORD_DEMO / ORD_DEMO_DATA
+
+         2
+UMGEBUNG
+Alle eigenen Objekte gueltig
+OK
+0 ungueltig
+
+         3
+UMGEBUNG
+Directory ORD_DEMO_MEDIEN lesbar
+OK
+media/README.md gefunden, 897 Byte
+
+         4
+ORDX
+ORDX_INFO.version / stufe
+OK
+Version 0.3.0-3a, Stufe 3
+
+         5
+ORDX
+ORDX_INFO.jdk_version
+OK
+1.8.0_301
+
+         6
+ORDX
+ORDSYS-Methoden aktiv? (erwartet NEIN)
+OK
+NEIN
+
+         7
+STAMM
+Sammlung anlegen (ID per Trigger)
+OK
+sammlung_id = 1
+
+         8
+STAMM
+Farbcode-Pruefung (muss abweisen)
+OK
+ORA-02290: CHECK-Constraint (ORD_DEMO.KA_SAMMLUNG_FARBE_CK) verletzt
+
+         9
+STAMM
+Ort mit Punkt in SRID 8307 anlegen
+OK
+ort_id = 1
+
+        10
+STAMM
+SRID-Pruefung (muss abweisen)
+OK
+ORA-02290: CHECK-Constraint (ORD_DEMO.KA_ORT_SRID_CK) verletzt
+
+        11
+BILD
+ORDImage + SI_StillImage speichern
+OK
+medium_id = 1000
+
+        12
+BILD
+Zuruecklesen byte-genau
+OK
+image/png 2x2, 80 Byte
+
+        13
+BILD
+Ablage als SecureFile
+OK
+SecureFile: ja
+
+        14
+BILD
+SI_StillImage zuruecklesen
+OK
+image/png 2x2
+
+        15
+BILD
+Art-Kopplung (Audio an Bild muss scheitern)
+OK
+ORA-02291: Integritäts-Constraint (ORD_DEMO.KA_AUDIO_MEDIUM_FK) verletzt - übergeordneter Schlüssel nicht gefunden
+
+        16
+AUDIO
+ORDAudio speichern und zuruecklesen
+OK
+8000 Hz, 60 Byte
+
+        17
+VIDEO
+ORDVideo + Standbild speichern
+OK
+video/x-msvideo 2x2, Standbild image/png
+
+        18
+DOKUMENT
+ORDDoc speichern und zuruecklesen
+OK
+text/plain, 63 Byte
+
+        19
+SICHTEN
+KA_MEDIUM_UEBERSICHT (4 Medien)
+OK
+4 Zeilen, Bild: image/png, 80 Byte
+
+        20
+SICHTEN
+ONLINE_MEDIA (PM-Stil)
+OK
+1 Foto, 1 Audio, 1 Video, 1 Dokument
+
+        21
+TRIGGER
+geaendert_am bei UPDATE
+OK
+20.12.2026 05:17:02
+
+        22
+TRIGGER
+Status-Pruefung (muss abweisen)
+OK
+ORA-02290: CHECK-Constraint (ORD_DEMO.KA_MEDIUM_STATUS_CK) verletzt
+
+        23
+KASKADE
+Medium loeschen entfernt Detailsatz
+OK
+0 Detailsaetze uebrig
+
+        24
+ABSCHLUSS
+Zurueckgerollt, Archiv leer
+OK
+0 Testsammlungen uebrig
+
+
+24 Zeilen ausgewählt.
+
+
+=== 92 Selbsttest Stufe 3: ORDX-Kern ===
+ENGINE   Version PL/SQL = Java-Engine                      OK      PL/SQL 0.3.0-3a, Java 0.3.0-3a, Stufe 3, Teilstufe 3a
+ENGINE   Formatkatalog ORDX_FORMATE                        OK      24 Formate, davon 12 Bildformate im SQL/MM-Katalog
+ENGINE   manifest.json gelesen                             OK      B01 = bilder/b01_leuchtturm_westerhever_morgen.jpg
+QUELLE   init: leere lokale Quelle                         OK      local=1, Laenge 0
+QUELLE   init(FILE ...): Datei im Unterordner              OK      file://ORD_DEMO_MEDIEN/bilder/b01_leuchtturm_westerhever_morgen.jpg, 68876 Byte
+QUELLE   pruefsumme: FILE-Quelle (DBMS_CRYPTO)             OK      d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b, 0 ms
+QUELLE   aus_blob: lokale Quelle, Pruefsumme               OK      68876 Byte, Name b01.jpg
+QUELLE   get_bfile auf lokaler Quelle (ORA-20707)          OK      ORA-20707: ORDX: get_bfile: Quelle ist keine Datei (srcType NULL)
+FORMAT   erkennen(BLOB) ohne Namen                         OK      OK JFIF
+FORMAT   erkennen(BFILE), Name aus dem BFILE               OK      OK JFIF
+FORMAT   pruefen(ORDSource): mit Pruefsumme                OK      OK JFIF  sha256 d185efa4cea6...
+FORMAT   erwartete Art AUDIO fuer ein JPEG (ORA-20703)     OK      ORA-20703: ORDX-0104: Inhalt ist BILD (JFIF), erwartet wird AUDIO
+FORMAT   fehlende Datei: Befund statt Ausnahme             OK      FEHLER - ORDX-0901: Kein Inhalt: ORD_DEMO_MEDIEN/bilder/gibt_es_nicht.jpg: ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich Das System kann
+die angegebene Da
+FORMAT   HTTP-Quelle wird nicht gelesen (ORA-20705)        OK      FEHLER - ORDX-0901: Kein Inhalt: HTTP-Quellen liest ORDX nicht (http://www.example.org/medien/b01.jpg)
+FORMAT   ungueltige Option (ORA-20707)                     OK      FEHLER - ORDX-0905: Ungueltige Option: tiefe=gruendlich (erlaubt: struktur, voll) (in 'tiefe=gruendlich')
+MEDIUM   B01 b01_leuchtturm_westerhever_morgen.jpg         OK      OK      JFIF
+MEDIUM   B02 b02_leuchtturm_westerhever_nacht.jpg          OK      OK      JFIF
+MEDIUM   B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp  OK      OK      JFIF
+MEDIUM   B04 b04_leuchtturm_travemuende_mittag.png         OK      OK      PNGF
+MEDIUM   B05 b05_leuchtturm_dahmeshoeved_abend.jpg         OK      OK      JFIF
+MEDIUM   B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif   OK      OK      TIFF
+MEDIUM   B07 b07_leuchtturm_westerhever_morgen_nebel.pgm   OK      OK      PGMF
+MEDIUM   B08 b08_leuchtturm_westerhever_nacht_animiert.gi  OK      OK      GIFF
+MEDIUM   B09 b09_robbe_friedrichskoog_mittag.jpg           OK      OK      JFIF
+MEDIUM   B10 b10_robbe_helgoland_morgen_bewoelkt.jpg       OK      OK      JFIF
+MEDIUM   B11 b11_robbe_friedrichskoog_abend.png            OK      OK      PNGF
+MEDIUM   B12 b12_robbe_helgoland_mittag_nebel.jpg          OK      OK      JFIF
+MEDIUM   B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga  OK      OK      TGAF
+MEDIUM   B14 b14_robbe_helgoland_abend.ppm                 OK      OK      PPMF
+MEDIUM   B15 b15_robbe_helgoland_mittag.jpg                OK      OK      JFIF
+MEDIUM   B16 b16_hafen_buesum_morgen.jpg                   OK      OK      JFIF
+MEDIUM   B17 b17_hafen_niendorf_abend.jpg                  OK      OK      JFIF
+MEDIUM   B18 b18_hafen_niendorf_nacht.png                  OK      OK      PNGF
+MEDIUM   B19 b19_hafen_buesum_mittag_sturm.jpg             OK      OK      JFIF
+MEDIUM   B20 b20_hafen_niendorf_mittag_bewoelkt.bmp        OK      OK      BMPF
+MEDIUM   B21 b21_hafen_buesum_morgen_nebel.ras             OK      OK      RASF
+MEDIUM   B22 b22_hafen_niendorf_mittag_rle.tif             OK      OK      TIFF
+MEDIUM   B23 b23_strand_timmendorf_mittag.jpg              OK      OK      JFIF
+MEDIUM   B24 b24_strand_timmendorf_abend.png               OK      OK      PNGF
+MEDIUM   B25 b25_strand_timmendorf_morgen_nebel.jpg        OK      OK      JFIF
+MEDIUM   B26 b26_strand_westerhever_mittag_bewoelkt.jpg    OK      OK      JFIF
+MEDIUM   B27 b27_strand_timmendorf_mittag_bewoelkt.gif     OK      OK      GIFF
+MEDIUM   B28 b28_strand_timmendorf_abend_rle.tga           OK      OK      TGAF
+MEDIUM   B29 b29_strand_timmendorf_mittag.pbm              OK      OK      PBMF
+MEDIUM   B30 b30_wetter_westerhever_abend.jpg              OK      OK      JFIF
+MEDIUM   B31 b31_wetter_helgoland_mittag_sturm.jpg         OK      OK      JFIF
+MEDIUM   B32 b32_wetter_dahmeshoeved_nacht.png             OK      OK      PNGF
+MEDIUM   B33 b33_wetter_timmendorf_morgen_nebel.jpg        OK      OK      JFIF
+MEDIUM   B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif  OK      OK      TIFF
+MEDIUM   B35 b35_wetter_buesum_abend_sturm.pnm             OK      OK      PNMF
+MEDIUM   B36 b36_wetter_travemuende_nacht_sturm_rle.ras    OK      OK      RASF
+MEDIUM   B37 b37_vogel_niendorf_mittag_nah.jpg             OK      OK      JFIF
+MEDIUM   B38 b38_vogel_westerhever_abend.jpg               OK      OK      JFIF
+MEDIUM   B39 b39_vogel_travemuende_morgen_bewoelkt.png     OK      OK      PNGF
+MEDIUM   B40 b40_vogel_helgoland_mittag.gif                OK      OK      GIFF
+MEDIUM   B41 b41_vogel_timmendorf_mittag_nah.jpg           OK      OK      JFIF
+MEDIUM   B42 b42_vogel_buesum_mittag_sturm.bmp             OK      OK      BMPF
+MEDIUM   A01 a01_strand_westerhever_brandung.wav           OK      OK      WAVE
+MEDIUM   A02 a02_strand_timmendorf_wellen.aif              OK      OK      AIFF
+MEDIUM   A03 a03_hafen_buesum_nebelhorn.wav                OK      OK      WAVE
+MEDIUM   A04 a04_leuchtturm_westerhever_nebelsignal_zweit  OK      OK      AUFF
+MEDIUM   A05 a05_leuchtturm_dahmeshoeved_nebelsignal.aif   OK      OK      AIFF
+MEDIUM   A06 a06_vogel_niendorf_moewe_rufe.wav             OK      OK      WAVE
+MEDIUM   A07 a07_vogel_helgoland_moewe_lachen.au           OK      OK      AUFF
+MEDIUM   A08 a08_vogel_travemuende_moewe_kurz.wav          OK      OK      WAVE
+MEDIUM   A09 a09_robbe_friedrichskoog_seehund.wav          OK      OK      WAVE
+MEDIUM   A10 a10_robbe_helgoland_kegelrobbe.aif            OK      OK      AIFF
+MEDIUM   A11 a11_hafen_travemuende_glockenboje.wav         OK      OK      WAVE
+MEDIUM   A12 a12_hafen_niendorf_kuttermotor.au             OK      OK      AUFF
+MEDIUM   A13 a13_wetter_buesum_sturmwind.wav               OK      OK      WAVE
+MEDIUM   A14 a14_wetter_helgoland_gewitter.aif             OK      OK      AIFF
+MEDIUM   A15 a15_wetter_timmendorf_regen.au                OK      OK      AUFF
+MEDIUM   V01 v01_leuchtturm_westerhever_nacht.avi          OK      OK      AVI
+MEDIUM   V02 v02_strand_westerhever_mittag.avi             OK      OK      AVI
+MEDIUM   V03 v03_vogel_niendorf_mittag.mov                 OK      OK      MOOV
+MEDIUM   V04 v04_hafen_buesum_morgen.mov                   OK      OK      MOOV
+MEDIUM   V05 v05_wetter_helgoland_nacht_sturm.avi          OK      OK      AVI
+MEDIUM   V06 v06_robbe_friedrichskoog_mittag_unkomprimier  OK      OK      AVI
+MEDIUM   D01 d01_hafen_buesum_logbuch.txt                  OK      OK      TXT
+MEDIUM   D02 d02_hafen_buesum_gezeiten.txt                 OK      OK      TXT
+MEDIUM   D03 d03_robbe_friedrichskoog_robbenzaehlung.csv   OK      OK      CSV
+MEDIUM   D04 d04_leuchtturm_westerhever_leuchtturm_seite.  OK      OK      HTML
+MEDIUM   D05 d05_strand_timmendorf_strandfuehrer.html      OK      OK      HTML
+MEDIUM   D06 d06_robbe_friedrichskoog_protokoll.rtf        OK      OK      RTF
+MEDIUM   D07 d07_wetter_helgoland_wetterdaten.xml          OK      OK      XML
+MEDIUM   D08 d08_leuchtturm_westerhever_wanderung.gpx      OK      OK      GPX
+MEDIUM   D09 d09_leuchtturm_dahmeshoeved_merkblatt.pdf     OK      OK      PDF
+MEDIUM   D10 d10_hafen_niendorf_postkarte.pdf              OK      OK      PDF
+MEDIUM   F01 f01_leer.jpg                                  OK      FEHLER  -
+MEDIUM   F02 f02_jpeg_abgeschnitten.jpg                    OK      OK      JFIF (Status FEHLER ab 3b)
+MEDIUM   F03 f03_png_mit_endung_jpg.jpg                    OK      WARNUNG PNGF
+MEDIUM   F04 f04_wav_mit_endung_mp3.mp3                    OK      WARNUNG WAVE
+MEDIUM   F05 f05_png_pruefsumme_falsch.png                 OK      OK      PNGF (Status FEHLER ab 3b)
+MEDIUM   F06 f06_unbekannt.tif                             OK      FEHLER  -
+MEDIUM   F07 f07_aiff_ungerader_block.aif                  OK      OK      AIFF
+MEDIUM   F08 f08_wav_abgeschnitten.wav                     OK      OK      WAVE (Status WARNUNG ab 3c)
+MEDIUM   F09 f09_text_mit_endung_pdf.pdf                   OK      FEHLER  -
+MEDIUM   F10 f10_avi_ohne_index.avi                        OK      OK      AVI (Status WARNUNG ab 3c)
+MEDIUM   F11 f11_gif_nur_kopf.gif                          OK      OK      GIFF (Status FEHLER ab 3b)
+MEDIUM   F12 f12_bmp_falsche_hoehe.bmp                     OK      OK      BMPF (Status FEHLER ab 3b)
+MEDIUM   F13 f13_jpeg_ohne_endung                          OK      WARNUNG JFIF
+MEDIUM   F14 f14_dublette_von_b01.jpg                      OK      OK      JFIF (Status WARNUNG ab 4)
+MEDIUM   Manifest-Abgleich: 87 von 87 bestanden            OK      538 Vergleiche in 535 ms
+MEDIUM   Noch nicht geliefert (kommt mit 3b/3c)            INFO    abtastrate=15 bildrate=6 bits=15 breite=48 dauer_ms=21 dauer_s=21 einzelbilder=48 einzelwerte=15 exif=42 farbtiefe=6 gps=48 hoehe=48 inhaltsformat=42
+kanaele=15 kodierung
+--------------------------------------------------------------------------------------------------------------
+Tests: 104   OK: 103   FEHLER: 0   INFO: 1   -> Stufe 3a bestanden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+ResultSet #1
+
+        NR
+----------
+BEREICH
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEST
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STATUS
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+MELDUNG
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         1
+ENGINE
+Version PL/SQL = Java-Engine
+OK
+PL/SQL 0.3.0-3a, Java 0.3.0-3a, Stufe 3, Teilstufe 3a
+
+         2
+ENGINE
+Formatkatalog ORDX_FORMATE
+OK
+24 Formate, davon 12 Bildformate im SQL/MM-Katalog
+
+         3
+ENGINE
+manifest.json gelesen
+OK
+B01 = bilder/b01_leuchtturm_westerhever_morgen.jpg
+
+         4
+QUELLE
+init: leere lokale Quelle
+OK
+local=1, Laenge 0
+
+         5
+QUELLE
+init(FILE ...): Datei im Unterordner
+OK
+file://ORD_DEMO_MEDIEN/bilder/b01_leuchtturm_westerhever_morgen.jpg, 68876 Byte
+
+         6
+QUELLE
+pruefsumme: FILE-Quelle (DBMS_CRYPTO)
+OK
+d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b, 0 ms
+
+         7
+QUELLE
+aus_blob: lokale Quelle, Pruefsumme
+OK
+68876 Byte, Name b01.jpg
+
+         8
+QUELLE
+get_bfile auf lokaler Quelle (ORA-20707)
+OK
+ORA-20707: ORDX: get_bfile: Quelle ist keine Datei (srcType NULL)
+
+         9
+FORMAT
+erkennen(BLOB) ohne Namen
+OK
+OK JFIF
+
+        10
+FORMAT
+erkennen(BFILE), Name aus dem BFILE
+OK
+OK JFIF
+
+        11
+FORMAT
+pruefen(ORDSource): mit Pruefsumme
+OK
+OK JFIF  sha256 d185efa4cea6...
+
+        12
+FORMAT
+erwartete Art AUDIO fuer ein JPEG (ORA-20703)
+OK
+ORA-20703: ORDX-0104: Inhalt ist BILD (JFIF), erwartet wird AUDIO
+
+        13
+FORMAT
+fehlende Datei: Befund statt Ausnahme
+OK
+FEHLER - ORDX-0901: Kein Inhalt: ORD_DEMO_MEDIEN/bilder/gibt_es_nicht.jpg: ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich Das System kann die angegebene Datei nicht finden.
+
+        14
+FORMAT
+HTTP-Quelle wird nicht gelesen (ORA-20705)
+OK
+FEHLER - ORDX-0901: Kein Inhalt: HTTP-Quellen liest ORDX nicht (http://www.example.org/medien/b01.jpg)
+
+        15
+FORMAT
+ungueltige Option (ORA-20707)
+OK
+FEHLER - ORDX-0905: Ungueltige Option: tiefe=gruendlich (erlaubt: struktur, voll) (in 'tiefe=gruendlich')
+
+        16
+MEDIUM
+B01 b01_leuchtturm_westerhever_morgen.jpg
+OK
+OK      JFIF
+
+        17
+MEDIUM
+B02 b02_leuchtturm_westerhever_nacht.jpg
+OK
+OK      JFIF
+
+        18
+MEDIUM
+B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp
+OK
+OK      JFIF
+
+        19
+MEDIUM
+B04 b04_leuchtturm_travemuende_mittag.png
+OK
+OK      PNGF
+
+        20
+MEDIUM
+B05 b05_leuchtturm_dahmeshoeved_abend.jpg
+OK
+OK      JFIF
+
+        21
+MEDIUM
+B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif
+OK
+OK      TIFF
+
+        22
+MEDIUM
+B07 b07_leuchtturm_westerhever_morgen_nebel.pgm
+OK
+OK      PGMF
+
+        23
+MEDIUM
+B08 b08_leuchtturm_westerhever_nacht_animiert.gi
+OK
+OK      GIFF
+
+        24
+MEDIUM
+B09 b09_robbe_friedrichskoog_mittag.jpg
+OK
+OK      JFIF
+
+        25
+MEDIUM
+B10 b10_robbe_helgoland_morgen_bewoelkt.jpg
+OK
+OK      JFIF
+
+        26
+MEDIUM
+B11 b11_robbe_friedrichskoog_abend.png
+OK
+OK      PNGF
+
+        27
+MEDIUM
+B12 b12_robbe_helgoland_mittag_nebel.jpg
+OK
+OK      JFIF
+
+        28
+MEDIUM
+B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga
+OK
+OK      TGAF
+
+        29
+MEDIUM
+B14 b14_robbe_helgoland_abend.ppm
+OK
+OK      PPMF
+
+        30
+MEDIUM
+B15 b15_robbe_helgoland_mittag.jpg
+OK
+OK      JFIF
+
+        31
+MEDIUM
+B16 b16_hafen_buesum_morgen.jpg
+OK
+OK      JFIF
+
+        32
+MEDIUM
+B17 b17_hafen_niendorf_abend.jpg
+OK
+OK      JFIF
+
+        33
+MEDIUM
+B18 b18_hafen_niendorf_nacht.png
+OK
+OK      PNGF
+
+        34
+MEDIUM
+B19 b19_hafen_buesum_mittag_sturm.jpg
+OK
+OK      JFIF
+
+        35
+MEDIUM
+B20 b20_hafen_niendorf_mittag_bewoelkt.bmp
+OK
+OK      BMPF
+
+        36
+MEDIUM
+B21 b21_hafen_buesum_morgen_nebel.ras
+OK
+OK      RASF
+
+        37
+MEDIUM
+B22 b22_hafen_niendorf_mittag_rle.tif
+OK
+OK      TIFF
+
+        38
+MEDIUM
+B23 b23_strand_timmendorf_mittag.jpg
+OK
+OK      JFIF
+
+        39
+MEDIUM
+B24 b24_strand_timmendorf_abend.png
+OK
+OK      PNGF
+
+        40
+MEDIUM
+B25 b25_strand_timmendorf_morgen_nebel.jpg
+OK
+OK      JFIF
+
+        41
+MEDIUM
+B26 b26_strand_westerhever_mittag_bewoelkt.jpg
+OK
+OK      JFIF
+
+        42
+MEDIUM
+B27 b27_strand_timmendorf_mittag_bewoelkt.gif
+OK
+OK      GIFF
+
+        43
+MEDIUM
+B28 b28_strand_timmendorf_abend_rle.tga
+OK
+OK      TGAF
+
+        44
+MEDIUM
+B29 b29_strand_timmendorf_mittag.pbm
+OK
+OK      PBMF
+
+        45
+MEDIUM
+B30 b30_wetter_westerhever_abend.jpg
+OK
+OK      JFIF
+
+        46
+MEDIUM
+B31 b31_wetter_helgoland_mittag_sturm.jpg
+OK
+OK      JFIF
+
+        47
+MEDIUM
+B32 b32_wetter_dahmeshoeved_nacht.png
+OK
+OK      PNGF
+
+        48
+MEDIUM
+B33 b33_wetter_timmendorf_morgen_nebel.jpg
+OK
+OK      JFIF
+
+        49
+MEDIUM
+B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif
+OK
+OK      TIFF
+
+        50
+MEDIUM
+B35 b35_wetter_buesum_abend_sturm.pnm
+OK
+OK      PNMF
+
+        51
+MEDIUM
+B36 b36_wetter_travemuende_nacht_sturm_rle.ras
+OK
+OK      RASF
+
+        52
+MEDIUM
+B37 b37_vogel_niendorf_mittag_nah.jpg
+OK
+OK      JFIF
+
+        53
+MEDIUM
+B38 b38_vogel_westerhever_abend.jpg
+OK
+OK      JFIF
+
+        54
+MEDIUM
+B39 b39_vogel_travemuende_morgen_bewoelkt.png
+OK
+OK      PNGF
+
+        55
+MEDIUM
+B40 b40_vogel_helgoland_mittag.gif
+OK
+OK      GIFF
+
+        56
+MEDIUM
+B41 b41_vogel_timmendorf_mittag_nah.jpg
+OK
+OK      JFIF
+
+        57
+MEDIUM
+B42 b42_vogel_buesum_mittag_sturm.bmp
+OK
+OK      BMPF
+
+        58
+MEDIUM
+A01 a01_strand_westerhever_brandung.wav
+OK
+OK      WAVE
+
+        59
+MEDIUM
+A02 a02_strand_timmendorf_wellen.aif
+OK
+OK      AIFF
+
+        60
+MEDIUM
+A03 a03_hafen_buesum_nebelhorn.wav
+OK
+OK      WAVE
+
+        61
+MEDIUM
+A04 a04_leuchtturm_westerhever_nebelsignal_zweit
+OK
+OK      AUFF
+
+        62
+MEDIUM
+A05 a05_leuchtturm_dahmeshoeved_nebelsignal.aif
+OK
+OK      AIFF
+
+        63
+MEDIUM
+A06 a06_vogel_niendorf_moewe_rufe.wav
+OK
+OK      WAVE
+
+        64
+MEDIUM
+A07 a07_vogel_helgoland_moewe_lachen.au
+OK
+OK      AUFF
+
+        65
+MEDIUM
+A08 a08_vogel_travemuende_moewe_kurz.wav
+OK
+OK      WAVE
+
+        66
+MEDIUM
+A09 a09_robbe_friedrichskoog_seehund.wav
+OK
+OK      WAVE
+
+        67
+MEDIUM
+A10 a10_robbe_helgoland_kegelrobbe.aif
+OK
+OK      AIFF
+
+        68
+MEDIUM
+A11 a11_hafen_travemuende_glockenboje.wav
+OK
+OK      WAVE
+
+        69
+MEDIUM
+A12 a12_hafen_niendorf_kuttermotor.au
+OK
+OK      AUFF
+
+        70
+MEDIUM
+A13 a13_wetter_buesum_sturmwind.wav
+OK
+OK      WAVE
+
+        71
+MEDIUM
+A14 a14_wetter_helgoland_gewitter.aif
+OK
+OK      AIFF
+
+        72
+MEDIUM
+A15 a15_wetter_timmendorf_regen.au
+OK
+OK      AUFF
+
+        73
+MEDIUM
+V01 v01_leuchtturm_westerhever_nacht.avi
+OK
+OK      AVI
+
+        74
+MEDIUM
+V02 v02_strand_westerhever_mittag.avi
+OK
+OK      AVI
+
+        75
+MEDIUM
+V03 v03_vogel_niendorf_mittag.mov
+OK
+OK      MOOV
+
+        76
+MEDIUM
+V04 v04_hafen_buesum_morgen.mov
+OK
+OK      MOOV
+
+        77
+MEDIUM
+V05 v05_wetter_helgoland_nacht_sturm.avi
+OK
+OK      AVI
+
+        78
+MEDIUM
+V06 v06_robbe_friedrichskoog_mittag_unkomprimier
+OK
+OK      AVI
+
+        79
+MEDIUM
+D01 d01_hafen_buesum_logbuch.txt
+OK
+OK      TXT
+
+        80
+MEDIUM
+D02 d02_hafen_buesum_gezeiten.txt
+OK
+OK      TXT
+
+        81
+MEDIUM
+D03 d03_robbe_friedrichskoog_robbenzaehlung.csv
+OK
+OK      CSV
+
+        82
+MEDIUM
+D04 d04_leuchtturm_westerhever_leuchtturm_seite.
+OK
+OK      HTML
+
+        83
+MEDIUM
+D05 d05_strand_timmendorf_strandfuehrer.html
+OK
+OK      HTML
+
+        84
+MEDIUM
+D06 d06_robbe_friedrichskoog_protokoll.rtf
+OK
+OK      RTF
+
+        85
+MEDIUM
+D07 d07_wetter_helgoland_wetterdaten.xml
+OK
+OK      XML
+
+        86
+MEDIUM
+D08 d08_leuchtturm_westerhever_wanderung.gpx
+OK
+OK      GPX
+
+        87
+MEDIUM
+D09 d09_leuchtturm_dahmeshoeved_merkblatt.pdf
+OK
+OK      PDF
+
+        88
+MEDIUM
+D10 d10_hafen_niendorf_postkarte.pdf
+OK
+OK      PDF
+
+        89
+MEDIUM
+F01 f01_leer.jpg
+OK
+FEHLER  -
+
+        90
+MEDIUM
+F02 f02_jpeg_abgeschnitten.jpg
+OK
+OK      JFIF (Status FEHLER ab 3b)
+
+        91
+MEDIUM
+F03 f03_png_mit_endung_jpg.jpg
+OK
+WARNUNG PNGF
+
+        92
+MEDIUM
+F04 f04_wav_mit_endung_mp3.mp3
+OK
+WARNUNG WAVE
+
+        93
+MEDIUM
+F05 f05_png_pruefsumme_falsch.png
+OK
+OK      PNGF (Status FEHLER ab 3b)
+
+        94
+MEDIUM
+F06 f06_unbekannt.tif
+OK
+FEHLER  -
+
+        95
+MEDIUM
+F07 f07_aiff_ungerader_block.aif
+OK
+OK      AIFF
+
+        96
+MEDIUM
+F08 f08_wav_abgeschnitten.wav
+OK
+OK      WAVE (Status WARNUNG ab 3c)
+
+        97
+MEDIUM
+F09 f09_text_mit_endung_pdf.pdf
+OK
+FEHLER  -
+
+        98
+MEDIUM
+F10 f10_avi_ohne_index.avi
+OK
+OK      AVI (Status WARNUNG ab 3c)
+
+        99
+MEDIUM
+F11 f11_gif_nur_kopf.gif
+OK
+OK      GIFF (Status FEHLER ab 3b)
+
+       100
+MEDIUM
+F12 f12_bmp_falsche_hoehe.bmp
+OK
+OK      BMPF (Status FEHLER ab 3b)
+
+       101
+MEDIUM
+F13 f13_jpeg_ohne_endung
+OK
+WARNUNG JFIF
+
+       102
+MEDIUM
+F14 f14_dublette_von_b01.jpg
+OK
+OK      JFIF (Status WARNUNG ab 4)
+
+       103
+MEDIUM
+Manifest-Abgleich: 87 von 87 bestanden
+OK
+538 Vergleiche in 535 ms
+
+       104
+MEDIUM
+Noch nicht geliefert (kommt mit 3b/3c)
+INFO
+abtastrate=15 bildrate=6 bits=15 breite=48 dauer_ms=21 dauer_s=21 einzelbilder=48 einzelwerte=15 exif=42 farbtiefe=6 gps=48 hoehe=48 inhaltsformat=42 kanaele=15 kodierung=15 kompression=63 metadaten=21 seiten=10 sprache=
+10 ton=6 ton_abtastrate=2 ton_bits=2 ton_kanaele=2 ton_kodierung=2 xmp=42 zeichensatz=21
+
+
+104 Zeilen ausgewählt.
+

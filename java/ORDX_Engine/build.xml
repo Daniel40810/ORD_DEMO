@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    ORDX_Engine - Ersatz-Engine fuer Oracle Multimedia (ORD_DEMO, Stufe 3).
+
+    Eigene Ziele zusaetzlich zum NetBeans-Build (nbproject/build-impl.xml):
+      -pre-compile   uebersetzt die Kompilier-Platzhalter fuer oracle.sql.BLOB
+                     und oracle.sql.BFILE (stub/) nach build/stub-classes. Sie
+                     stehen nur auf dem Klassenpfad (javac.classpath), kommen
+                     weder ins JAR noch in die Datenbank.
+      -post-compile  schreibt die Java-Quellen als SQL-Skript fuer die
+                     Installation: ../../install/20_ordx/21_ordx_java.sql
+                     (prueft dabei ASCII und die SQL*Plus-Regeln, siehe SqlExport).
+
+    Clean and Build (Umschalt+F11) erneuert also immer auch das SQL-Skript.
+    Run (F6) startet den Prueflauf gegen media/manifest.json.
+-->
+<project name="ORDX_Engine" default="default" basedir=".">
+    <description>Builds, tests, and runs the project ORDX_Engine.</description>
+    <import file="nbproject/build-impl.xml"/>
+
+    <target name="-pre-compile">
+        <mkdir dir="${build.dir}/stub-classes"/>
+        <javac srcdir="stub" destdir="${build.dir}/stub-classes" includeantruntime="false"
+               release="8" encoding="UTF-8" debug="true"/>
+    </target>
+
+    <target name="-post-compile">
+        <java classname="com.dan.ordx.werkzeug.SqlExport" fork="true" failonerror="true"
+              classpath="${build.classes.dir}">
+            <arg file="${src.dir}"/>
+            <arg file="../../install/20_ordx/21_ordx_java.sql"/>
+        </java>
+    </target>
+</project>

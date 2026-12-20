@@ -1,7 +1,7 @@
 # Kompatibilitätsmatrix ORDSYS ↔ ORDX
 
 Was bietet Oracle Multimedia auf 21c noch, und was übernimmt ORDX?
-Stand: 20.12.2026, nach Stufe 1. Wird mit jeder Stufe fortgeschrieben; in Stufe 9 erzeugt ein Selbsttest-Paket diese Tabelle automatisch.
+Stand: 20.12.2026, nach Stufe 3a. Wird mit jeder Stufe fortgeschrieben; in Stufe 9 erzeugt ein Selbsttest-Paket diese Tabelle automatisch.
 
 Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht geprüft
 
@@ -11,9 +11,9 @@ Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht gepr
 |---|:---:|---|:---:|
 | Typen als Datencontainer (Attribut-Konstruktor, Attribute lesen/schreiben) | ✅ | wird direkt genutzt | 1 |
 | Ablage in Tabellen (Objektspalten, LOB im ORDSource, SecureFile) | ✅ | wird direkt genutzt (Selbsttest Stufe 1) | 1 |
-| Konstruktoren mit Logik (`ORDImage()`, `ORDImage(BLOB)`, `init()` …) | ❌ | Fabrikfunktionen, die Container anlegen | 3 |
-| Lesemethoden (`getMimeType`, `getWidth`, `isLocal`, `getContent` …) | ❌ | Attribute direkt lesen; Komfortfunktionen in ORDX | 3 |
-| `setProperties`, `checkProperties` (Bild, Audio, Video, Dokument) | ❌ | Formaterkennung + Eigenschaften | 3 |
+| Konstruktoren mit Logik (`ORDImage()`, `ORDImage(BLOB)`, `init()` …) | ❌ | ORDSource: `ordx_source.init`, `aus_blob` ✅ (3a) · Bild/Ton/Film/Dokument: Fabrikfunktionen in `ordx_image` … | 3a / 3b / 3c |
+| Lesemethoden (`getMimeType`, `getWidth`, `isLocal`, `getContent` …) | ❌ | ORDSource: `ordx_source.is_local`, `get_source_name`, `get_content_length` … ✅ (3a) · übrige in den Typ-Paketen | 3a / 3b / 3c |
+| `setProperties`, `checkProperties` (Bild, Audio, Video, Dokument) | ❌ | Formaterkennung `ordx_format.erkennen` ✅ (3a, Manifest-Abgleich 87/87 in der DB) · Eigenschaften je Art | 3a / 3b / 3c |
 | Lesen über BFILE und Directory `ORD_DEMO_MEDIEN` (Datenbankfunktion, nicht ORDSYS) | ✅ | Grundlage für FILE-Quellen | 1 |
 | `import`, `importFrom`, `export` (FILE-Quellen) | ◻ | Laden über BFILE/DIRECTORY | 4 |
 | Relationale Pakete `ORD_IMAGE`, `ORD_AUDIO`, `ORD_VIDEO`, `ORD_DOC` | ❌ | relationale ORDX-Pakete auf BLOBs | 4 |
@@ -24,8 +24,22 @@ Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht gepr
 | Thumbnails `SI_GetThmbnl`, `SI_GetSizedThmbnl` | ❌ / ◻ | Thumbnail-Erzeugung | 5 |
 | Ähnlichkeit `SI_ScoreBy*` | ◻ | Ähnlichkeitsmaße | 6 |
 | `getMetadata`, `putMetadata` (EXIF, IPTC, XMP) | ❌ | Metadaten lesen; Schreiben offen | 7 |
-| SQL/MM-Informationsschema (`SI_VALUES`, Formate, Wandlungen, Merkmale, Thumbnail-Formate) | ✅ | als Katalog genutzt | 3 |
-| OJVM: JDK 1.8.0_301, headless, ImageIO, Java Sound, XML | ✅ | Grundlage der Engine | 3 |
+| SQL/MM-Informationsschema (`SI_VALUES`, Formate, Wandlungen, Merkmale, Thumbnail-Formate) | ✅ | als Katalog genutzt: Sicht `ORDX_FORMATE` gleicht die Bildformate ab | 3a |
+| OJVM: JDK 1.8.0_301, headless, ImageIO, Java Sound, XML | ✅ | Grundlage der Engine; Rauchtest 3a: ImageIO lesen/schreiben, Graphics2D, Java Sound, BLOB/BFILE, Java 8 ohne Default-Methoden | 3a |
+| Java-Klassen mit Aufruferrechten (`AUTHID CURRENT_USER`) | – | Einstiegsklasse über öffentliches Synonym sichtbar (sonst ORA-29540) | 3a |
+| Prüfsumme | – | `ordx_source.pruefsumme` über `DBMS_CRYPTO` (SHA-256); Java-SHA-256 in der OJVM zu langsam | 3a |
+
+## ORDX-API (Stand 3a)
+
+| Paket | Ersetzt | Inhalt |
+|---|---|---|
+| `ORDX_INFO` | – | Version (PL/SQL und Java), Stufe, Teilstufe, JDK |
+| `ORDX_SOURCE` | Methoden von `ORDSource` | `init`, `init(src_type, src_location, src_name)`, `aus_blob`, `is_local`, `get_local_content`, `get_source_type`, `get_source_location`, `get_source_name`, `get_source_information`, `get_update_time`, `get_bfile`, `get_content_length`, `set_local`, `clear_local`, `set_source_information`, `set_update_time` · neu: `quellart`, `pruefsumme` |
+| `ORDX_FORMAT` | Formaterkennung von `setProperties` | `erkennen`, `analysieren` (mit Optionen), `pruefen`, `letztes_ergebnis` – für BLOB, BFILE und ORDSource; Ergebnis als JSON, wirft nie |
+| `ORDX_FEHLER` | Ausnahmen von `ORDImageExceptions` … | ORA-20701 leer · 20702 unbekannt · 20703 falsche Art · 20704 beschädigt · 20705 Quelle · 20706 nicht unterstützt · 20707 Aufruf · 20709 Engine; `pruefen(ergebnis)` löst aus |
+| Sicht `ORDX_FORMATE` | `SI_IMAGE_FORMATS` | 24 Formate der Engine mit Abgleich gegen den SQL/MM-Katalog |
+
+Intern (ohne Recht für Anwendungen): `ORDX_ENGINE` (Aufrufe der Java-Engine), `ORDX_INTERN` (SHA-256 über `DBMS_CRYPTO`).
 
 ## Bildformate (Vorschlag für Stufe 3)
 

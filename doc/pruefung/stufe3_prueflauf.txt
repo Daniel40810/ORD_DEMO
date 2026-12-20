@@ -1,0 +1,104 @@
+ORDX Prueflauf - Engine 0.3.0-3a, Teilstufe 3a
+Lauf 20.12.2026 05:04:58 - Java 21.0.13.1
+Manifest 2c - 87 Medien - /home/claude/repo/media
+
+ID   Datei                                        Art   Format   MIME                       Status   Ergebnis
+------------------------------------------------------------------------------------------------------------------------------------------------------
+B01  b01_leuchtturm_westerhever_morgen.jpg        BILD  JFIF     image/jpeg                 OK       ok
+B02  b02_leuchtturm_westerhever_nacht.jpg         BILD  JFIF     image/jpeg                 OK       ok
+B03  b03_leuchtturm_westerhever_abend_bewoelkt.j~ BILD  JFIF     image/jpeg                 OK       ok
+B04  b04_leuchtturm_travemuende_mittag.png        BILD  PNGF     image/png                  OK       ok
+B05  b05_leuchtturm_dahmeshoeved_abend.jpg        BILD  JFIF     image/jpeg                 OK       ok
+B06  b06_leuchtturm_dahmeshoeved_nacht_sturm.tif  BILD  TIFF     image/tiff                 OK       ok
+B07  b07_leuchtturm_westerhever_morgen_nebel.pgm  BILD  PGMF     image/x-portable-graymap   OK       ok
+B08  b08_leuchtturm_westerhever_nacht_animiert.g~ BILD  GIFF     image/gif                  OK       ok
+B09  b09_robbe_friedrichskoog_mittag.jpg          BILD  JFIF     image/jpeg                 OK       ok
+B10  b10_robbe_helgoland_morgen_bewoelkt.jpg      BILD  JFIF     image/jpeg                 OK       ok
+B11  b11_robbe_friedrichskoog_abend.png           BILD  PNGF     image/png                  OK       ok
+B12  b12_robbe_helgoland_mittag_nebel.jpg         BILD  JFIF     image/jpeg                 OK       ok
+B13  b13_robbe_friedrichskoog_mittag_bewoelkt.tga BILD  TGAF     image/x-tga                OK       ok
+B14  b14_robbe_helgoland_abend.ppm                BILD  PPMF     image/x-portable-pixmap    OK       ok
+B15  b15_robbe_helgoland_mittag.jpg               BILD  JFIF     image/jpeg                 OK       ok
+B16  b16_hafen_buesum_morgen.jpg                  BILD  JFIF     image/jpeg                 OK       ok
+B17  b17_hafen_niendorf_abend.jpg                 BILD  JFIF     image/jpeg                 OK       ok
+B18  b18_hafen_niendorf_nacht.png                 BILD  PNGF     image/png                  OK       ok
+B19  b19_hafen_buesum_mittag_sturm.jpg            BILD  JFIF     image/jpeg                 OK       ok
+B20  b20_hafen_niendorf_mittag_bewoelkt.bmp       BILD  BMPF     image/bmp                  OK       ok
+B21  b21_hafen_buesum_morgen_nebel.ras            BILD  RASF     image/x-sun-raster         OK       ok
+B22  b22_hafen_niendorf_mittag_rle.tif            BILD  TIFF     image/tiff                 OK       ok
+B23  b23_strand_timmendorf_mittag.jpg             BILD  JFIF     image/jpeg                 OK       ok
+B24  b24_strand_timmendorf_abend.png              BILD  PNGF     image/png                  OK       ok
+B25  b25_strand_timmendorf_morgen_nebel.jpg       BILD  JFIF     image/jpeg                 OK       ok
+B26  b26_strand_westerhever_mittag_bewoelkt.jpg   BILD  JFIF     image/jpeg                 OK       ok
+B27  b27_strand_timmendorf_mittag_bewoelkt.gif    BILD  GIFF     image/gif                  OK       ok
+B28  b28_strand_timmendorf_abend_rle.tga          BILD  TGAF     image/x-tga                OK       ok
+B29  b29_strand_timmendorf_mittag.pbm             BILD  PBMF     image/x-portable-bitmap    OK       ok
+B30  b30_wetter_westerhever_abend.jpg             BILD  JFIF     image/jpeg                 OK       ok
+B31  b31_wetter_helgoland_mittag_sturm.jpg        BILD  JFIF     image/jpeg                 OK       ok
+B32  b32_wetter_dahmeshoeved_nacht.png            BILD  PNGF     image/png                  OK       ok
+B33  b33_wetter_timmendorf_morgen_nebel.jpg       BILD  JFIF     image/jpeg                 OK       ok
+B34  b34_wetter_niendorf_mittag_bewoelkt_grau.tif BILD  TIFF     image/tiff                 OK       ok
+B35  b35_wetter_buesum_abend_sturm.pnm            BILD  PNMF     image/x-portable-anymap    OK       ok
+B36  b36_wetter_travemuende_nacht_sturm_rle.ras   BILD  RASF     image/x-sun-raster         OK       ok
+B37  b37_vogel_niendorf_mittag_nah.jpg            BILD  JFIF     image/jpeg                 OK       ok
+B38  b38_vogel_westerhever_abend.jpg              BILD  JFIF     image/jpeg                 OK       ok
+B39  b39_vogel_travemuende_morgen_bewoelkt.png    BILD  PNGF     image/png                  OK       ok
+B40  b40_vogel_helgoland_mittag.gif               BILD  GIFF     image/gif                  OK       ok
+B41  b41_vogel_timmendorf_mittag_nah.jpg          BILD  JFIF     image/jpeg                 OK       ok
+B42  b42_vogel_buesum_mittag_sturm.bmp            BILD  BMPF     image/bmp                  OK       ok
+A01  a01_strand_westerhever_brandung.wav          AUDIO WAVE     audio/x-wav                OK       ok
+A02  a02_strand_timmendorf_wellen.aif             AUDIO AIFF     audio/x-aiff               OK       ok
+A03  a03_hafen_buesum_nebelhorn.wav               AUDIO WAVE     audio/x-wav                OK       ok
+A04  a04_leuchtturm_westerhever_nebelsignal_zwei~ AUDIO AUFF     audio/basic                OK       ok
+A05  a05_leuchtturm_dahmeshoeved_nebelsignal.aif  AUDIO AIFF     audio/x-aiff               OK       ok
+A06  a06_vogel_niendorf_moewe_rufe.wav            AUDIO WAVE     audio/x-wav                OK       ok
+A07  a07_vogel_helgoland_moewe_lachen.au          AUDIO AUFF     audio/basic                OK       ok
+A08  a08_vogel_travemuende_moewe_kurz.wav         AUDIO WAVE     audio/x-wav                OK       ok
+A09  a09_robbe_friedrichskoog_seehund.wav         AUDIO WAVE     audio/x-wav                OK       ok
+A10  a10_robbe_helgoland_kegelrobbe.aif           AUDIO AIFF     audio/x-aiff               OK       ok
+A11  a11_hafen_travemuende_glockenboje.wav        AUDIO WAVE     audio/x-wav                OK       ok
+A12  a12_hafen_niendorf_kuttermotor.au            AUDIO AUFF     audio/basic                OK       ok
+A13  a13_wetter_buesum_sturmwind.wav              AUDIO WAVE     audio/x-wav                OK       ok
+A14  a14_wetter_helgoland_gewitter.aif            AUDIO AIFF     audio/x-aiff               OK       ok
+A15  a15_wetter_timmendorf_regen.au               AUDIO AUFF     audio/basic                OK       ok
+V01  v01_leuchtturm_westerhever_nacht.avi         VIDEO AVI      video/x-msvideo            OK       ok
+V02  v02_strand_westerhever_mittag.avi            VIDEO AVI      video/x-msvideo            OK       ok
+V03  v03_vogel_niendorf_mittag.mov                VIDEO MOOV     video/quicktime            OK       ok
+V04  v04_hafen_buesum_morgen.mov                  VIDEO MOOV     video/quicktime            OK       ok
+V05  v05_wetter_helgoland_nacht_sturm.avi         VIDEO AVI      video/x-msvideo            OK       ok
+V06  v06_robbe_friedrichskoog_mittag_unkomprimie~ VIDEO AVI      video/x-msvideo            OK       ok
+D01  d01_hafen_buesum_logbuch.txt                 DOKUM TXT      text/plain                 OK       ok
+D02  d02_hafen_buesum_gezeiten.txt                DOKUM TXT      text/plain                 OK       ok
+D03  d03_robbe_friedrichskoog_robbenzaehlung.csv  DOKUM CSV      text/csv                   OK       ok
+D04  d04_leuchtturm_westerhever_leuchtturm_seite~ DOKUM HTML     text/html                  OK       ok
+D05  d05_strand_timmendorf_strandfuehrer.html     DOKUM HTML     text/html                  OK       ok
+D06  d06_robbe_friedrichskoog_protokoll.rtf       DOKUM RTF      application/rtf            OK       ok
+D07  d07_wetter_helgoland_wetterdaten.xml         DOKUM XML      application/xml            OK       ok
+D08  d08_leuchtturm_westerhever_wanderung.gpx     DOKUM GPX      application/gpx+xml        OK       ok
+D09  d09_leuchtturm_dahmeshoeved_merkblatt.pdf    DOKUM PDF      application/pdf            OK       ok
+D10  d10_hafen_niendorf_postkarte.pdf             DOKUM PDF      application/pdf            OK       ok
+F01  f01_leer.jpg                                 -     -        -                          FEHLER   ok
+       ORDX-0101 FEHLER: Inhalt ist leer (0 Byte)
+F02  f02_jpeg_abgeschnitten.jpg                   BILD  JFIF     image/jpeg                 OK       ok (Status FEHLER ab 3b)
+F03  f03_png_mit_endung_jpg.jpg                   BILD  PNGF     image/png                  WARNUNG  ok
+       ORDX-0110 WARNUNG: Dateiendung .jpg passt nicht zum Inhalt (PNGF)
+F04  f04_wav_mit_endung_mp3.mp3                   AUDIO WAVE     audio/x-wav                WARNUNG  ok
+       ORDX-0113 WARNUNG: Endung .mp3 ist unbekannt; Inhalt als WAVE erkannt
+F05  f05_png_pruefsumme_falsch.png                BILD  PNGF     image/png                  OK       ok (Status FEHLER ab 3b)
+F06  f06_unbekannt.tif                            -     -        -                          FEHLER   ok
+       ORDX-0102 FEHLER: Format nicht erkannt: keine bekannte Signatur und kein Text
+F07  f07_aiff_ungerader_block.aif                 AUDIO AIFF     audio/x-aiff               OK       ok
+F08  f08_wav_abgeschnitten.wav                    AUDIO WAVE     audio/x-wav                OK       ok (Status WARNUNG ab 3c)
+F09  f09_text_mit_endung_pdf.pdf                  -     -        text/plain                 FEHLER   ok
+       ORDX-0112 FEHLER: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
+F10  f10_avi_ohne_index.avi                       VIDEO AVI      video/x-msvideo            OK       ok (Status WARNUNG ab 3c)
+F11  f11_gif_nur_kopf.gif                         BILD  GIFF     image/gif                  OK       ok (Status FEHLER ab 3b)
+F12  f12_bmp_falsche_hoehe.bmp                    BILD  BMPF     image/bmp                  OK       ok (Status FEHLER ab 3b)
+F13  f13_jpeg_ohne_endung                         BILD  JFIF     image/jpeg                 WARNUNG  ok
+       ORDX-0111 WARNUNG: Datei ohne Endung; Format JFIF am Inhalt erkannt
+F14  f14_dublette_von_b01.jpg                     BILD  JFIF     image/jpeg                 OK       ok (Status WARNUNG ab 4)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Medien 87  bestanden 87  abweichend 0  Vergleiche 538  Zeit 211 ms
+Status-Erwartung spaeter geprueft: 7 Fehlerfaelle {F10=3c, F12=3b, F11=3b, F14=4, F02=3b, F05=3b, F08=3c}
+Noch nicht geliefert (offen, kommt mit den naechsten Teilstufen): {abtastrate=15, bildrate=6, bits=15, breite=48, dauer_ms=21, dauer_s=21, einzelbilder=48, einzelwerte=15, exif=42, farbtiefe=6, gps=48, hoehe=48, inhaltsformat=42, kanaele=15, kodierung=15, kompression=63, metadaten=21, seiten=10, sprache=10, ton=6, ton_abtastrate=2, ton_bits=2, ton_kanaele=2, ton_kodierung=2, xmp=42, zeichensatz=21}
+-> Prueflauf bestanden

@@ -7,6 +7,8 @@
 -- ORD_DEMO  Daten-Schema des Kuestenarchivs. Normale Anmeldung (ORD_Studio),
 --           nur die Rechte, die es braucht; Kontingent nur auf ORD_DEMO_DATA.
 --
+-- ORDX braucht kein Leserecht auf ORD_DEMO_MEDIEN: Die Engine liest Dateien
+-- mit den Rechten des Aufrufers (Stufe 3a, 14_directory.sql).
 -- Rechte an ORDSYS sind nicht noetig: PUBLIC hat EXECUTE auf alle ORDSYS-Typen
 -- und -Pakete, und INHERIT PRIVILEGES auf neue Benutzer geht standardmaessig
 -- an PUBLIC (Stufe 0c).
@@ -26,6 +28,11 @@ GRANT CREATE PROCEDURE,
       CREATE VIEW,
       CREATE SEQUENCE
    TO ordx;
+
+-- Pruefsummen (SHA-256) rechnet ORDX nativ ueber DBMS_CRYPTO statt in Java
+-- (Stufe 3a: Java-SHA-256 brauchte in der OJVM 18 s fuer 3,5 MB). Nur ORDX
+-- braucht das Recht; aufgerufen wird es im DEFINER-Paket ORDX_INTERN.
+GRANT EXECUTE ON sys.dbms_crypto TO ordx;
 
 CREATE USER ord_demo IDENTIFIED BY "&ord_pw"
   DEFAULT TABLESPACE ord_demo_data

@@ -5,8 +5,9 @@
 --   sqlplus sys@pdborcl as sysdba
 --   @install/deinstall.sql
 --
--- Entfernt ORD_DEMO und ORDX mit allen Objekten, das Directory
--- ORD_DEMO_MEDIEN und den Tablespace ORD_DEMO_DATA samt Datendatei.
+-- Entfernt ORD_DEMO und ORDX mit allen Objekten, die oeffentlichen Synonyme
+-- auf ORDX, das Directory ORD_DEMO_MEDIEN (und ORD_DEMO_RT_* aus dem Rauchtest)
+-- und den Tablespace ORD_DEMO_DATA samt Datendatei.
 -- Die Mediendateien im Ordner media/ bleiben unberuehrt.
 -- ===========================================================================
 SET ECHO OFF

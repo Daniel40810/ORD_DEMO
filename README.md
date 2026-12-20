@@ -19,7 +19,7 @@ Oracle Multimedia ist seit 19c ohne Support, die Implementierung ist entfernt; i
 | 0 | Prüfung der Datenbank | erledigt |
 | 1 | Fundament: Benutzer, Rechte, Kern-Tabellen | erledigt (Selbsttest 24/24) |
 | 2 | Medien-Generator Küstenarchiv | erledigt: 42 Bilder, 15 Klänge, 6 Filme, 10 Dokumente, 14 Fehlerfälle (87 Medien, 41 MB) |
-| 3 | ORDX-Kern: Formaterkennung, Eigenschaften | offen |
+| 3 | ORDX-Kern: Formaterkennung, Eigenschaften | 3a erledigt: Engine-Fundament und Formaterkennung (Selbsttest 103 OK, 0 Fehler; Manifest-Abgleich 87/87) · 3b Bilder und 3c Ton, Film, Dokument offen |
 | 4 | Laden und Befüllen | offen |
 | 5 | Process-Sprache, Thumbnails, Ableitungen | offen |
 | 6 | SQL/MM Still Image, Ähnlichkeitssuche | offen |
@@ -42,9 +42,11 @@ sqlplus sys@pdborcl as sysdba
 ```
 
 Abgefragt werden: Bestätigung (`JA`), Passwort für ORD_DEMO (verdeckt, steht in keiner Datei) und der Medienordner (Enter übernimmt `…\NetBeansProjects\ORD_DEMO\media`).
-**Achtung:** Vorhandene Benutzer ORD_DEMO und ORDX, das Directory ORD_DEMO_MEDIEN und der Tablespace ORD_DEMO_DATA werden dabei gelöscht und neu angelegt. Alle Verbindungen von ORD_DEMO müssen vorher getrennt sein.
+**Achtung:** Vorhandene Benutzer ORD_DEMO und ORDX, die öffentlichen Synonyme auf ORDX, das Directory ORD_DEMO_MEDIEN und der Tablespace ORD_DEMO_DATA werden dabei gelöscht und neu angelegt. Alle Verbindungen von ORD_DEMO müssen vorher getrennt sein.
 
-**2. Selbsttest** – als ORD_DEMO (rollt am Ende alles zurück):
+Die Java-Engine kommt als Skript `install/20_ordx/21_ordx_java.sql` mit; es wird beim Build von `java/ORDX_Engine` erzeugt und ist eingecheckt – zum Installieren ist kein Build nötig.
+
+**2. Selbsttest** – als ORD_DEMO (rollt am Ende alles zurück; Teil 92 gleicht alle Medien mit `media/manifest.json` ab, die Medien müssen also erzeugt sein):
 
 ```
 sqlplus ord_demo@pdborcl
@@ -60,9 +62,11 @@ install/
   install.sql, deinstall.sql, selbsttest.sql   Einstiegspunkte
   00_pruefung/    Stufe 0 – nur lesende Prüfskripte
   10_fundament/   Vorabprüfung, Aufräumen, Tablespace, Benutzer, Directory
-  20_ordx/        Code-Schema ORDX
+  20_ordx/        Code-Schema ORDX: Java-Engine (21, erzeugt), PL/SQL-API, Rechte
   30_ord_demo/    Daten-Schema ORD_DEMO: Sequenzen, Tabellen, Trigger, Sichten
   90_pruefung/    Installationsprüfung und Selbsttest
+java/
+  ORDX_Engine/      NetBeans-Projekt: Java-Engine (com.dan.ordx), Prueflauf, SQL-Export
 tools/
   MedienGenerator/  NetBeans-Projekt: erzeugt media/ und media/manifest.json
 doc/              Konzept, Kompatibilitätsmatrix
@@ -70,11 +74,22 @@ doc/pruefung/     Ergebnisse und Protokolle der Läufe
 media/            Medien (erzeugt, nicht eingecheckt)
 ```
 
-`java/` (ORDX-Engine) kommt mit Stufe 3 dazu.
 
 ## Medien erzeugen
 
 `tools/MedienGenerator` in NetBeans öffnen und starten (F6). Der Generator schreibt nach `media/` und legt dort `manifest.json` an. Details: [tools/MedienGenerator/README.md](tools/MedienGenerator/README.md)
+
+## ORDX-Engine (ab Stufe 3)
+
+`java/ORDX_Engine` in NetBeans öffnen. **Clean and Build** (Umschalt+F11) übersetzt die Engine und schreibt `install/20_ordx/21_ordx_java.sql` neu; **Run** (F6) startet den Prüflauf gegen `media/manifest.json` (Protokoll `doc/pruefung/stufe3_prueflauf.txt`). Details: [java/ORDX_Engine/README.md](java/ORDX_Engine/README.md)
+
+Beispiel als ORD_DEMO:
+
+```sql
+SELECT ordx.ordx_format.erkennen(BFILENAME('ORD_DEMO_MEDIEN', 'bilder/b01_leuchtturm_westerhever_morgen.jpg'))
+  FROM dual;
+-- {"status":"OK","art":"BILD","format":"JFIF","mime":"image/jpeg","bytes":68876,"endung":"jpg",...}
+```
 
 ## Prüfung der Datenbank (Stufe 0)
 
@@ -84,6 +99,6 @@ Nur lesend. **0b – als SYS:** `@install/00_pruefung/00_pruefung.sql` · **0c �
 
 - Oracle 21c, PDB `PDBORCL`, SRID 8307
 - IDs über Sequence + Trigger
-- Java 8 (`--release 8`)
+- Java 8 (`--release 8`); Java-Quellen der Engine reines ASCII, ohne Default-Methoden, ohne `switch` und `valueOf` auf Enums und ohne Zeilen, die mit `@` oder `#` beginnen (SQL*Plus, siehe [KONZEPT.md](doc/KONZEPT.md))
 - SecureFiles ohne COMPRESS/DEDUPLICATE (die erfordern die Option Advanced Compression)
 - SQL-Dateien sind reines ASCII (Umlaute als ae/oe/ue), damit sie in jedem Client gleich laufen

@@ -1,7 +1,9 @@
 -- ===========================================================================
 -- ORD_DEMO - Stufe 1 / 11: Aufraeumen
--- Entfernt ORD_DEMO, ORDX, das Directory ORD_DEMO_MEDIEN und den Tablespace
--- ORD_DEMO_DATA, soweit vorhanden. Wird von install.sql (vor dem Neuanlegen)
+-- Entfernt ORD_DEMO, ORDX, die oeffentlichen Synonyme auf ORDX (Java-Einstieg,
+-- ab Stufe 3; DROP USER CASCADE entfernt sie nicht), das Directory
+-- ORD_DEMO_MEDIEN, die Hilfs-Directories ORD_DEMO_RT_* aus dem Rauchtest
+-- Stufe 3a und den Tablespace ORD_DEMO_DATA, soweit vorhanden. Wird von install.sql (vor dem Neuanlegen)
 -- und von deinstall.sql aufgerufen. Die Mediendateien auf der Platte bleiben.
 -- ===========================================================================
 
@@ -17,6 +19,14 @@ DECLARE
     l_anzahl := l_anzahl + 1;
   END ddl;
 BEGIN
+  FOR s IN (SELECT synonym_name
+              FROM dba_synonyms
+             WHERE owner = 'PUBLIC'
+               AND table_owner = 'ORDX'
+             ORDER BY synonym_name) LOOP
+    ddl('DROP PUBLIC SYNONYM "' || s.synonym_name || '"');
+  END LOOP;
+
   -- ORD_DEMO zuerst: es haengt an ORDX (Rechte), nicht umgekehrt
   FOR u IN (SELECT username
               FROM dba_users
@@ -27,7 +37,9 @@ BEGIN
 
   FOR d IN (SELECT directory_name
               FROM dba_directories
-             WHERE directory_name = 'ORD_DEMO_MEDIEN') LOOP
+             WHERE directory_name = 'ORD_DEMO_MEDIEN'
+                OR directory_name LIKE 'ORD\_DEMO\_RT\_%' ESCAPE '\'
+             ORDER BY directory_name) LOOP
     ddl('DROP DIRECTORY ' || d.directory_name);
   END LOOP;
 

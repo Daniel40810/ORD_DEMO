@@ -1,0 +1,110 @@
+
+=== 31 OJVM-Rauchtest, Teil 2 (als ORD_DEMO) ===
+
+BENUTZER                                                                                                                         ZEITPUNKT
+-------------------------------------------------------------------------------------------------------------------------------- -------------------
+ORD_DEMO                                                                                                                         20.12.2026 04:54:51
+
+1 Zeile wurde ausgewählt.
+
+MANIFEST  manifest.json lesen, Medien zaehlen            OK      87 Medien, 82910 Zeichen
+MANIFEST  Umlaute aus UTF-8 korrekt                      OK      Küstenarchiv ORD_DEMO
+PFADE     Unterordner mit /  (bilder/b01...)             INFO    vorhanden: ja
+PFADE     Unterordner mit \  (bilder\b01...)             INFO    vorhanden: ja
+PFADE     Hilfs-Directory ORD_DEMO_RT_BILDER             INFO    vorhanden: ja
+PFADE     Zugriffsweg fuer die weiteren Tests            OK      SLASH
+UMGEBUNG  Java-Umgebung (headless, ImageIO, Sound)       OK      java.version=1.8.0_301; java.vendor=Oracle Corporation; java.awt.headless=true; os.name=Windows NT (unknown); file.encoding=UTF-8; java.io.tmpdir=C:\Users\ORACLE~1\AppData\Local\Te
+Umgebung vollstaendig:
+java.version=1.8.0_301
+java.vendor=Oracle Corporation
+java.awt.headless=true
+os.name=Windows NT (unknown)
+file.encoding=UTF-8
+java.io.tmpdir=C:\Users\ORACLE~1\AppData\Local\Temp\
+max_mb=8796093022207
+total_mb=2
+imageio_leser=bmp,gif,jpeg,jpg,png,wbmp
+imageio_schreiber=bmp,gif,jpeg,jpg,png,wbmp
+imageio_cache=true
+audio_typen=aif,au,wav
+LOB       BFILE als Strom (A01, 3,5 MB)                  OK      bytes=3528456; laenge=3528456; sha256=1c02ef66312b02a60c94d9d8c50a4ad09a13e137e2c451443aa854654ef85c9c; ms=18894
+LOB       BFILE in 64-KB-Bloecken (getBytes)             OK      bytes=3528456; bloecke=54; sha256=1c02ef66312b02a60c94d9d8c50a4ad09a13e137e2c451443aa854654ef85c9c; ms=18392
+LOB       BFILE in 8-KB-Bloecken (getBytes)              OK      bytes=3528456; bloecke=431; sha256=1c02ef66312b02a60c94d9d8c50a4ad09a13e137e2c451443aa854654ef85c9c; ms=18588
+LOB       BLOB als Strom (A01 als temporaerer BLOB)      OK      bytes=3528456; laenge=3528456; sha256=1c02ef66312b02a60c94d9d8c50a4ad09a13e137e2c451443aa854654ef85c9c; ms=19084
+BILD      ImageIO JPEG (B01), ohne Cache, 1. Aufruf      OK      1280x720; typ=5; mitte=#C8BEBD; ms=42 (Soll 1280x720)
+BILD      ImageIO JPEG (B01), ohne Cache, 2. Aufruf      OK      1280x720; typ=5; mitte=#C8BEBD; ms=42 (Soll 1280x720)
+BILD      ImageIO PNG (B04)                              OK      1024x768; typ=5; mitte=#9AC2E5; ms=19 (Soll 1024x768)
+BILD      ImageIO GIF animiert (B08)                     OK      320x240; typ=13; mitte=#15254A; ms=23 (Soll 320x240)
+BILD      ImageIO BMP (B20)                              OK      800x600; typ=5; mitte=#728278; ms=7 (Soll 800x600)
+BILD      ImageIO mit Plattencache (B01)                 INFO    geht: 1280x720; typ=5; mitte=#C8BEBD; ms=24
+BILD      Verkleinern (Graphics2D), JPEG + PNG schreiben OK      160x90; jpeg=2842 Byte; png=12913 Byte; ms=59
+BILD      Abgeschnittenes JPEG (F02) mit ImageIO         INFO    liest ohne Meldung: 1280x720; typ=5; mitte=#D78464; ms=25
+TON       Java Sound WAV (A01)                           OK      WAVE; PCM_SIGNED 44100.0 Hz, 16 bit, stereo, 4 bytes/frame, little-endian; frames=882000
+TON       Java Sound AU mu-law (A04)                     OK      AU; ULAW 8000.0 Hz, 8 bit, mono, 1 bytes/frame, ; frames=80000
+TON       Java Sound AIFF (A02)                          OK      AIFF; PCM_SIGNED 44100.0 Hz, 16 bit, stereo, 4 bytes/frame, big-endian; frames=661500
+TON       Java Sound AIFF ungerader Block (F07)          INFO    ORA-29532: Java-Aufruf durch nicht abgefangene Java-Ausnahme beendet: java.io.EOFException
+JAVA      K1 Java 8 (Lambda, Stream, Default ...)        OK      HELGOLAND,NIENDORF,WESTERHEVER; switch=ok; merge=2; bits=170; twr=42; default=Moin Seehund
+JAVA      K2 Nutzer ohne Synonym (Gegenprobe)            INFO    geht nicht: ORA-29540: Klasse com/dan/ordx/rauchtest/Nutzer ist nicht vorhanden
+JAVA      K3 Vorwaerts mit Synonym, nutzt Spaeter ohne   OK      Vorwaerts -> Spaeter / Konstante 7
+JAVA      K4 ZyklusA ohne Synonym (Gegenprobe)           INFO    geht nicht: ORA-29540: Klasse com/dan/ordx/rauchtest/ZyklusA ist nicht vorhanden
+JAVA      K6 Lambda/Methodenreferenz im Feld             OK      MOIN -1
+JAVA      K7 statische Interface-Methode                 FEHLER  ORA-29531: Keine Methode hallo in Klasse com/dan/ordx/rauchtest/GrenzeStatisch
+TEXT      JSON-Rundreise mit Sonderzeichen               OK      {"archiv":"Küstenarchiv","zahl":42,"liste":[1,2,3],"zeichen":"€ ß „Anführung“"}
+TEXT      Rueckgabe 32767 Zeichen ASCII                  OK      32767 Zeichen
+TEXT      Rueckgabe 16000 Umlaute (32000 Byte)           OK      16000 Zeichen, 32000 Byte
+TEXT      Rueckgabe 17000 Umlaute (34000 Byte)           INFO    Grenze: ORA-24345: Fehler durch Truncate oder Null-Abruf aufgetreten
+DEFINER   Gegenprobe: ORDX oeffnet selbst (ohne READ)    INFO    verweigert: ORA-29532: Java-Aufruf durch nicht abgefangene Java-Ausnahme beendet: java.sql.SQLException: ORA-22285: Verzeichnis oder Datei für FILEOPEN-Vorgang nicht vorhanden
+DEFINER   Loesung D: Aufrufer oeffnet, ORDX liest        FEHLER  ORA-29532: Java-Aufruf durch nicht abgefangene Java-Ausnahme beendet: java.sql.SQLException: ORA-22285: Verzeichnis oder Datei für FILEISOPEN-Vorgang nicht vorhanden
+--------------------------------------------------------------------------------------------------------------
+Tests: 35   OK: 23   FEHLER: 2   INFO: 10
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+ResultSet #1
+
+        NR BEREICH   TEST                                           STATUS MELDUNG
+---------- --------- ---------------------------------------------- ------ ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+         1 MANIFEST  manifest.json lesen, Medien zaehlen            OK     87 Medien, 82910 Zeichen
+         2 MANIFEST  Umlaute aus UTF-8 korrekt                      OK     Küstenarchiv ORD_DEMO
+         3 PFADE     Unterordner mit /  (bilder/b01...)             INFO   vorhanden: ja
+         4 PFADE     Unterordner mit \  (bilder\b01...)             INFO   vorhanden: ja
+         5 PFADE     Hilfs-Directory ORD_DEMO_RT_BILDER             INFO   vorhanden: ja
+         6 PFADE     Zugriffsweg fuer die weiteren Tests            OK     SLASH
+         7 UMGEBUNG  Java-Umgebung (headless, ImageIO, Sound)       OK     java.version=1.8.0_301; java.vendor=Oracle Corporation; java.awt.headless=true; os.name=Windows NT (unknown); file.encoding=UTF-8; java.io.tmpdir=C:\Users\ORACL
+                                                                           E~1\AppData\Local\Temp\; max_mb=87960930
+
+         8 LOB       BFILE als Strom (A01, 3,5 MB)                  OK     bytes=3528456; laenge=3528456; sha256=1c02ef66312b02a60c94d9d8c50a4ad09a13e137e2c451443aa854654ef85c9c; ms=18894
+         9 LOB       BFILE in 64-KB-Bloecken (getBytes)             OK     bytes=3528456; bloecke=54; sha256=1c02ef66312b02a60c94d9d8c50a4ad09a13e137e2c451443aa854654ef85c9c; ms=18392
+        10 LOB       BFILE in 8-KB-Bloecken (getBytes)              OK     bytes=3528456; bloecke=431; sha256=1c02ef66312b02a60c94d9d8c50a4ad09a13e137e2c451443aa854654ef85c9c; ms=18588
+        11 LOB       BLOB als Strom (A01 als temporaerer BLOB)      OK     bytes=3528456; laenge=3528456; sha256=1c02ef66312b02a60c94d9d8c50a4ad09a13e137e2c451443aa854654ef85c9c; ms=19084
+        12 BILD      ImageIO JPEG (B01), ohne Cache, 1. Aufruf      OK     1280x720; typ=5; mitte=#C8BEBD; ms=42 (Soll 1280x720)
+        13 BILD      ImageIO JPEG (B01), ohne Cache, 2. Aufruf      OK     1280x720; typ=5; mitte=#C8BEBD; ms=42 (Soll 1280x720)
+        14 BILD      ImageIO PNG (B04)                              OK     1024x768; typ=5; mitte=#9AC2E5; ms=19 (Soll 1024x768)
+        15 BILD      ImageIO GIF animiert (B08)                     OK     320x240; typ=13; mitte=#15254A; ms=23 (Soll 320x240)
+        16 BILD      ImageIO BMP (B20)                              OK     800x600; typ=5; mitte=#728278; ms=7 (Soll 800x600)
+        17 BILD      ImageIO mit Plattencache (B01)                 INFO   geht: 1280x720; typ=5; mitte=#C8BEBD; ms=24
+        18 BILD      Verkleinern (Graphics2D), JPEG + PNG schreiben OK     160x90; jpeg=2842 Byte; png=12913 Byte; ms=59
+        19 BILD      Abgeschnittenes JPEG (F02) mit ImageIO         INFO   liest ohne Meldung: 1280x720; typ=5; mitte=#D78464; ms=25
+        20 TON       Java Sound WAV (A01)                           OK     WAVE; PCM_SIGNED 44100.0 Hz, 16 bit, stereo, 4 bytes/frame, little-endian; frames=882000
+        21 TON       Java Sound AU mu-law (A04)                     OK     AU; ULAW 8000.0 Hz, 8 bit, mono, 1 bytes/frame, ; frames=80000
+        22 TON       Java Sound AIFF (A02)                          OK     AIFF; PCM_SIGNED 44100.0 Hz, 16 bit, stereo, 4 bytes/frame, big-endian; frames=661500
+        23 TON       Java Sound AIFF ungerader Block (F07)          INFO   ORA-29532: Java-Aufruf durch nicht abgefangene Java-Ausnahme beendet: java.io.EOFException
+        24 JAVA      K1 Java 8 (Lambda, Stream, Default ...)        OK     HELGOLAND,NIENDORF,WESTERHEVER; switch=ok; merge=2; bits=170; twr=42; default=Moin Seehund
+        25 JAVA      K2 Nutzer ohne Synonym (Gegenprobe)            INFO   geht nicht: ORA-29540: Klasse com/dan/ordx/rauchtest/Nutzer ist nicht vorhanden
+        26 JAVA      K3 Vorwaerts mit Synonym, nutzt Spaeter ohne   OK     Vorwaerts -> Spaeter / Konstante 7
+        27 JAVA      K4 ZyklusA ohne Synonym (Gegenprobe)           INFO   geht nicht: ORA-29540: Klasse com/dan/ordx/rauchtest/ZyklusA ist nicht vorhanden
+        28 JAVA      K6 Lambda/Methodenreferenz im Feld             OK     MOIN -1
+        29 JAVA      K7 statische Interface-Methode                 FEHLER ORA-29531: Keine Methode hallo in Klasse com/dan/ordx/rauchtest/GrenzeStatisch
+        30 TEXT      JSON-Rundreise mit Sonderzeichen               OK     {"archiv":"Küstenarchiv","zahl":42,"liste":[1,2,3],"zeichen":"€ ß „Anführung“"}
+        31 TEXT      Rueckgabe 32767 Zeichen ASCII                  OK     32767 Zeichen
+        32 TEXT      Rueckgabe 16000 Umlaute (32000 Byte)           OK     16000 Zeichen, 32000 Byte
+        33 TEXT      Rueckgabe 17000 Umlaute (34000 Byte)           INFO   Grenze: ORA-24345: Fehler durch Truncate oder Null-Abruf aufgetreten
+        34 DEFINER   Gegenprobe: ORDX oeffnet selbst (ohne READ)    INFO   verweigert: ORA-29532: Java-Aufruf durch nicht abgefangene Java-Ausnahme beendet: java.sql.SQLException: ORA-22285: Verzeichnis oder Datei für FILEOPEN-Vorgang
+                                                                           nicht vorhanden
+
+        35 DEFINER   Loesung D: Aufrufer oeffnet, ORDX liest        FEHLER ORA-29532: Java-Aufruf durch nicht abgefangene Java-Ausnahme beendet: java.sql.SQLException: ORA-22285: Verzeichnis oder Datei für FILEISOPEN-Vorgang nicht vorh
+                                                                           anden
+
+
+35 Zeilen ausgewählt.
+

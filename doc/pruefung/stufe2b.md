@@ -15,21 +15,23 @@ Stand 20.12.2026. Getestet im Arbeitsbereich von Claude (OpenJDK 21, kompiliert 
 
 | ID | Titel | Format | Kodierung | Abtastrate | Kanäle | Dauer | Bytes |
 |---|---|---|---|---|---|---|---|
-| A01 | Brandung am Westerheversand | WAV | PCM 16 Bit | 44.100 Hz | Stereo | 20 s | 3.528.458 |
-| A02 | Ostseewellen am Timmendorfer Strand | AIFF | PCM 16 Bit | 44.100 Hz | Stereo | 15 s | 2.646.494 |
-| A03 | Nebelhorn im Büsumer Hafen | WAV | PCM 16 Bit | 22.050 Hz | Mono | 12 s | 529.630 |
+| A01 | Brandung am Westerheversand | WAV | PCM 16 Bit | 44.100 Hz | Stereo | 20 s | 3.528.456 |
+| A02 | Ostseewellen am Timmendorfer Strand | AIFF | PCM 16 Bit | 44.100 Hz | Stereo | 15 s | 2.646.492 |
+| A03 | Nebelhorn im Büsumer Hafen | WAV | PCM 16 Bit | 22.050 Hz | Mono | 12 s | 529.628 |
 | A04 | Zweiton-Nebelsignal Westerheversand | AU | µ-law 8 Bit | 8.000 Hz | Mono | 10 s | 80.488 |
-| A05 | Nebelsignal Dahmeshöved | AIFF | PCM 16 Bit | 22.050 Hz | Mono | 8 s | 353.286 |
-| A06 | Möwenrufe am Niendorfer Hafen | WAV | PCM 16 Bit | 44.100 Hz | Mono | 8 s | 706.038 |
+| A05 | Nebelsignal Dahmeshöved | AIFF | PCM 16 Bit | 22.050 Hz | Mono | 8 s | 353.282 |
+| A06 | Möwenrufe am Niendorfer Hafen | WAV | PCM 16 Bit | 44.100 Hz | Mono | 8 s | 706.036 |
 | A07 | Lachende Möwen über Helgoland | AU | PCM 16 Bit | 22.050 Hz | Mono | 6 s | 265.080 |
-| A08 | Einzelner Möwenruf (8 Bit) | WAV | PCM 8 Bit | 8.000 Hz | Mono | 3 s | 24.442 |
-| A09 | Rufende Heuler in Friedrichskoog | WAV | PCM 16 Bit | 22.050 Hz | Mono | 10 s | 441.442 |
-| A10 | Gesang der Kegelrobben auf der Düne | AIFF | PCM 16 Bit | 44.100 Hz | Mono | 12 s | 1.058.876 |
-| A11 | Glockenboje vor Travemünde | WAV | PCM 16 Bit | 44.100 Hz | Stereo | 15 s | 2.646.462 |
+| A08 | Einzelner Möwenruf (8 Bit) | WAV | PCM 8 Bit | 8.000 Hz | Mono | 3 s | 24.440 |
+| A09 | Rufende Heuler in Friedrichskoog | WAV | PCM 16 Bit | 22.050 Hz | Mono | 10 s | 441.440 |
+| A10 | Gesang der Kegelrobben auf der Düne | AIFF | PCM 16 Bit | 44.100 Hz | Mono | 12 s | 1.058.872 |
+| A11 | Glockenboje vor Travemünde | WAV | PCM 16 Bit | 44.100 Hz | Stereo | 15 s | 2.646.460 |
 | A12 | Kutter läuft aus (Niendorf) | AU | µ-law 8 Bit | 8.000 Hz | Mono | 10 s | 80.480 |
-| A13 | Sturmwind über Büsum | WAV | PCM 16 Bit | 22.050 Hz | Stereo | 15 s | 1.323.418 |
-| A14 | Gewitter über Helgoland | AIFF | PCM 16 Bit | 22.050 Hz | Stereo | 18 s | 1.588.062 |
+| A13 | Sturmwind über Büsum | WAV | PCM 16 Bit | 22.050 Hz | Stereo | 15 s | 1.323.416 |
+| A14 | Gewitter über Helgoland | AIFF | PCM 16 Bit | 22.050 Hz | Stereo | 18 s | 1.588.058 |
 | A15 | Regen am Strand | AU | PCM 16 Bit | 11.025 Hz | Mono | 10 s | 220.964 |
+
+Bytes: Stand nach dem Nachtrag aus Stufe 2c (= Manifest). In der ersten Fassung dieser Tabelle standen bei elf Klängen 2 bis 4 Bytes mehr; in Stufe 3a angeglichen.
 
 Abgedeckt: 3 Container, 4 Kodierungen (PCM 16 Bit little- und big-endian, PCM 8 Bit unsigned, µ-law), 5 Abtastraten von 8.000 bis 44.100 Hz, Mono und Stereo.
 

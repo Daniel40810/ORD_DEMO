@@ -128,7 +128,7 @@ BEGIN
   BEGIN
     EXECUTE IMMEDIATE 'BEGIN :v := ordx.ordx_info.version; :s := ordx.ordx_info.stufe; END;'
       USING OUT l_text, OUT l_n;
-    melde('ORDX', 'ORDX_INFO.version / stufe', l_n = 1, 'Version ' || l_text || ', Stufe ' || l_n);
+    melde('ORDX', 'ORDX_INFO.version / stufe', l_n >= 1, 'Version ' || l_text || ', Stufe ' || l_n);
   EXCEPTION WHEN OTHERS THEN
     melde('ORDX', 'ORDX_INFO.version / stufe', FALSE, SQLERRM);
   END;
