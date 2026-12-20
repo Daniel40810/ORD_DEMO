@@ -6,7 +6,7 @@ CONTAINER
 ZEITPUNKT           MEDIENORDNER
 ------------------- -----------------------------------------------------------
 PDBORCL
-20.12.2026 06:15:06 C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
+20.12.2026 06:22:47 C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
 
 
 1 Zeile wurde ausgewählt.
@@ -725,11 +725,11 @@ KA_BILD_BILD_LOB                                                                
 
 KA_BILD
 "STILLIMAGE"."COLORPOSITIONS_ORA"
-SYS_LOB0000124523C00054$$                                                                                                        YES ORD_DEMO_DATA
+SYS_LOB0000124691C00054$$                                                                                                        YES ORD_DEMO_DATA
 
 KA_BILD
 "STILLIMAGE"."COLORSLIST_ORA"
-SYS_LOB0000124523C00052$$                                                                                                        YES ORD_DEMO_DATA
+SYS_LOB0000124691C00052$$                                                                                                        YES ORD_DEMO_DATA
 
 KA_BILD
 "STILLIMAGE"."CONTENT_SI"."LOCALDATA"
@@ -749,11 +749,11 @@ KA_DOKUMENT_DOK_LOB                                                             
 
 KA_ORT
 "GEOMETRIE"."SDO_ELEM_INFO"
-SYS_LOB0000124509C00011$$                                                                                                        YES ORD_DEMO_DATA
+SYS_LOB0000124677C00011$$                                                                                                        YES ORD_DEMO_DATA
 
 KA_ORT
 "GEOMETRIE"."SDO_ORDINATES"
-SYS_LOB0000124509C00012$$                                                                                                        YES ORD_DEMO_DATA
+SYS_LOB0000124677C00012$$                                                                                                        YES ORD_DEMO_DATA
 
 KA_VIDEO
 "STANDBILD"."SOURCE"."LOCALDATA"

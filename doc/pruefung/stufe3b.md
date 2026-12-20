@@ -2,8 +2,8 @@
 
 Stand 20.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 3b“.
 
-> **Ergebnis außerhalb der Datenbank: bestanden.** Prüflauf **107 von 107** Medien (1.198 Vergleiche, alle 40 Pixel-Prüfsummen) unter Java 21 und Java 8, Gegenprobe mit Pillow 40/40, Grenzfälle Bild 36/36, Erkennung 39/39, Belastungstest 4.812 Läufe ohne internen Fehler.
-> **In der Datenbank: Lauf steht aus** – Installation und Selbsttest (Teile 91, 92, 93) bei dir.
+> **Ergebnis außerhalb der Datenbank: bestanden.** Prüflauf **107 von 107** Medien (1.198 Vergleiche, alle 40 Pixel-Prüfsummen) unter Java 21 und Java 8 und auf Daniels Rechner, Gegenprobe mit Pillow 40/40, Grenzfälle Bild 36/36, Erkennung 39/39, Belastungstest 4.812 Läufe ohne internen Fehler.
+> **In der Datenbank, 1. Lauf (20.12.2026, 05:15):** Installation in Ordnung (42 Java-Quellen, Engine 0.3.0-3b), Stufe 1 24/24, Teil 92 **123 OK, 0 FEHLER, 1 INFO** (Manifest-Abgleich 107/107), Teil 93 **152 von 153** – ein leerer Locator ließ sich aus Java nicht lesen (siehe unten), behoben. **2. Lauf steht aus.**
 
 ## Was 3b liefert
 
@@ -109,10 +109,24 @@ Beim Durchsehen der Archivbilder fielen zwei Kennungen auf, die nicht der Oracle
 | TIFF-LZW: Der Leser liegt einen Tabelleneintrag hinter dem Schreiber („early change“) | Generator und Dekoder nach libtiff; Gegenprobe mit Pillow (libtiff) und einer Datei mit Clear-Codes |
 | Der SQL-Export lehnt Zyklen ab (TiffLeser ↔ TiffDekoder) | gemeinsames Modell in `TiffVerzeichnis` |
 
-## Tempo in der OJVM
-
-Die volle Prüfung dekodiert in Java. Beim ersten Lauf läuft der Code interpretiert, später übersetzt (Rauchtest 3a: JPEG 1,4 s, danach 42 ms). Teil 93 schreibt die Zeit je Bild und gesamt ins Protokoll. Die SHA-256 über die Pixel rechnet `DBMS_CRYPTO`, nicht Java.
-
 ## In der Datenbank
 
-Steht aus. Ablauf: Generator neu laufen lassen (F6), `install.sql` als SYS, `selbsttest.sql` als ORD_DEMO. Protokolle: `stufe3b_install.txt`, `stufe3b_selbsttest.txt`.
+Ablauf: Generator neu laufen lassen (F6), `install.sql` als SYS, `selbsttest.sql` als ORD_DEMO. Protokolle: [stufe3b_install.txt](stufe3b_install.txt), [stufe3b_selbsttest.txt](stufe3b_selbsttest.txt).
+
+### 1. Lauf
+
+| Teil | Ergebnis |
+|---|---|
+| Installation | in Ordnung: 7 Tabellen, alle Objekte gültig, alle Medien-LOBs als SecureFile, 42 Java-Quellen, Engine 0.3.0-3b |
+| 91 Stufe 1 | 24 von 24 |
+| 92 ORDX-Kern | 123 OK, 0 FEHLER, 1 INFO. Manifest-Abgleich **107 von 107**, 1.158 Vergleiche in 1,7 s (Masse, Formate, Einzelbilder, EXIF/XMP/GPS aller Bilder und Prüfbilder; die Pixel-Prüfsumme vergleicht 93) |
+| 93 Bilder | 152 von 153. `set_properties` auf alle 62 Bilder: alle Attribute wie im Soll, `check_properties` TRUE (0,7 s für alle); alle 14 Fehlerfälle mit der erwarteten ORA-Nummer bzw. Warnung; volle Prüfung **62 von 62**, alle **40 Pixel-Prüfsummen gleich** (8,3 s), auch über eine BLOB-Quelle |
+| Fehler | `set_properties` auf einem leeren Bild aus `ordx_image.init` meldete ORA-20705 („BLOB-Länge: ungültiger leerer LOB-Vorgang“) statt ORA-20701 |
+
+**Ursache:** `ordx_source.init` legt `localData` als `EMPTY_BLOB()` in einer PL/SQL-Variablen an. `DBMS_LOB.GETLENGTH` liefert dafür 0, aus Java lässt sich der Locator aber nicht lesen. **Behoben** in `ORDX_FORMAT`: Bei Länge 0 bekommt die Engine einen leeren temporären BLOB und meldet wie bei jeder leeren Quelle ORDX-0101. Teil 92 prüft den Fall jetzt zusätzlich direkt (`leere lokale Quelle`).
+
+**Tempo in der OJVM (1. Lauf):** JPEG dekodieren 15–86 ms je Bild (ImageIO), PNG 0,1–0,6 s je Bild (Entpacken, Filter und Pixelwandlung in Java), TIFF, TGA, Sun Raster und Netpbm 0,1–0,6 s bei 640 × 480 bis 800 × 600, Prüfbilder meist unter 30 ms. Die SHA-256 über die Pixel rechnet `DBMS_CRYPTO`; der Weg über den temporären BLOB trägt.
+
+### 2. Lauf
+
+Steht aus.

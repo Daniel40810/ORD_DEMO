@@ -117,13 +117,11 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
     RETURN l_obj.to_string;
   END sha_eintragen;
 
-  FUNCTION analysieren(p_inhalt BLOB, p_name VARCHAR2, p_optionen VARCHAR2) RETURN VARCHAR2 IS
+  -- Aufruf der Engine fuer einen lesbaren BLOB (Laenge > 0 oder temporaer)
+  FUNCTION blob_analysieren(p_inhalt BLOB, p_name VARCHAR2, p_optionen VARCHAR2) RETURN VARCHAR2 IS
     l_json  VARCHAR2(32767);
     l_pixel BLOB;
   BEGIN
-    IF p_inhalt IS NULL THEN
-      RETURN merken(ordx_engine.fehler_json('BLOB ist NULL'));
-    END IF;
     IF mit_voll(p_optionen) THEN
       DBMS_LOB.CREATETEMPORARY(l_pixel, TRUE, DBMS_LOB.SESSION);
       BEGIN
@@ -141,7 +139,33 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
     IF mit_pruefsumme(p_optionen) THEN
       l_json := sha_eintragen(l_json, ordx_intern.sha256(p_inhalt));
     END IF;
-    RETURN merken(l_json);
+    RETURN l_json;
+  END blob_analysieren;
+
+  FUNCTION analysieren(p_inhalt BLOB, p_name VARCHAR2, p_optionen VARCHAR2) RETURN VARCHAR2 IS
+    l_json VARCHAR2(32767);
+    l_leer BLOB;
+  BEGIN
+    IF p_inhalt IS NULL THEN
+      RETURN merken(ordx_engine.fehler_json('BLOB ist NULL'));
+    END IF;
+    -- Ein leerer Locator (EMPTY_BLOB in einer Variablen, z. B. aus ordx_image.init)
+    -- laesst sich aus Java nicht lesen ("ungueltiger leerer LOB-Vorgang",
+    -- Selbsttest 3b). Die Engine bekommt dann einen leeren temporaeren BLOB und
+    -- meldet wie bei jeder leeren Quelle ORDX-0101 (ORA-20701).
+    IF DBMS_LOB.GETLENGTH(p_inhalt) = 0 THEN
+      DBMS_LOB.CREATETEMPORARY(l_leer, TRUE, DBMS_LOB.SESSION);
+      BEGIN
+        l_json := blob_analysieren(l_leer, p_name, p_optionen);
+      EXCEPTION
+        WHEN OTHERS THEN
+          frei(l_leer);
+          RAISE;
+      END;
+      frei(l_leer);
+      RETURN merken(l_json);
+    END IF;
+    RETURN merken(blob_analysieren(p_inhalt, p_name, p_optionen));
   END analysieren;
 
   FUNCTION analysieren(p_datei BFILE, p_name VARCHAR2, p_optionen VARCHAR2) RETURN VARCHAR2 IS

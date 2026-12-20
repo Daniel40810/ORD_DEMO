@@ -405,6 +405,16 @@ BEGIN
   END;
 
   BEGIN
+    -- leerer Locator aus ordx_source.init (EMPTY_BLOB in einer Variablen, Befund Selbsttest 3b)
+    l_json := ordx.ordx_format.analysieren(ordx.ordx_source.init, 'tiefe=voll; pruefsumme=ja');
+    melde('FORMAT', 'leere lokale Quelle (EMPTY_BLOB, ORA-20701)',
+          ja(feld(l_json, 'fehlernummer') = '20701' AND feld(l_json, 'bytes') = '0'), kurz(l_json));
+  EXCEPTION
+    WHEN OTHERS THEN
+      melde('FORMAT', 'leere lokale Quelle (EMPTY_BLOB, ORA-20701)', FALSE, SQLERRM);
+  END;
+
+  BEGIN
     l_json := ordx.ordx_format.analysieren(l_blob, 'b01.jpg', 'tiefe=gruendlich');
     melde('FORMAT', 'ungueltige Option (ORA-20707)',
           ja(feld(l_json, 'fehlernummer') = '20707'), kurz(l_json));

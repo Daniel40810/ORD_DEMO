@@ -20,7 +20,7 @@ VIDEO     ORDVideo + Standbild speichern                OK      video/x-msvideo 
 DOKUMENT  ORDDoc speichern und zuruecklesen             OK      text/plain, 63 Byte
 SICHTEN   KA_MEDIUM_UEBERSICHT (4 Medien)               OK      4 Zeilen, Bild: image/png, 80 Byte
 SICHTEN   ONLINE_MEDIA (PM-Stil)                        OK      1 Foto, 1 Audio, 1 Video, 1 Dokument
-TRIGGER   geaendert_am bei UPDATE                       OK      20.12.2026 06:17:48
+TRIGGER   geaendert_am bei UPDATE                       OK      20.12.2026 06:24:38
 TRIGGER   Status-Pruefung (muss abweisen)               OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_MEDIUM_STATUS_CK) verletzt
 KASKADE   Medium loeschen entfernt Detailsatz           OK      0 Detailsaetze uebrig
 ABSCHLUSS Zurueckgerollt, Archiv leer                   OK      0 Testsammlungen uebrig
@@ -165,7 +165,7 @@ OK
 TRIGGER
 geaendert_am bei UPDATE
 OK
-20.12.2026 06:17:48
+20.12.2026 06:24:38
 
         22
 TRIGGER
@@ -205,6 +205,7 @@ FORMAT   erwartete Art AUDIO fuer ein JPEG (ORA-20703)     OK      ORA-20703: OR
 FORMAT   fehlende Datei: Befund statt Ausnahme             OK      FEHLER - ORDX-0901: Kein Inhalt: ORD_DEMO_MEDIEN/bilder/gibt_es_nicht.jpg: ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich Das System kann
 die angegebene Da
 FORMAT   HTTP-Quelle wird nicht gelesen (ORA-20705)        OK      FEHLER - ORDX-0901: Kein Inhalt: HTTP-Quellen liest ORDX nicht (http://www.example.org/medien/b01.jpg)
+FORMAT   leere lokale Quelle (EMPTY_BLOB, ORA-20701)       OK      FEHLER - ORDX-0101: Inhalt ist leer (0 Byte)
 FORMAT   ungueltige Option (ORA-20707)                     OK      FEHLER - ORDX-0905: Ungueltige Option: tiefe=gruendlich (erlaubt: struktur, voll) (in 'tiefe=gruendlich')
 MEDIUM   B01 b01_leuchtturm_westerhever_morgen.jpg         OK      OK      JFIF
 MEDIUM   B02 b02_leuchtturm_westerhever_nacht.jpg          OK      OK      JFIF
@@ -313,11 +314,11 @@ MEDIUM   P17 p17_wbmp.wbmp                                 OK      OK      WBMP
 MEDIUM   P18 p18_tga_grau.tga                              OK      OK      TGAF
 MEDIUM   P19 p19_tga_palette_rle.tga                       OK      OK      TGAF
 MEDIUM   P20 p20_ras_palette.ras                           OK      OK      RASF
-MEDIUM   Manifest-Abgleich: 107 von 107 bestanden          OK      1158 Vergleiche in 1728 ms
+MEDIUM   Manifest-Abgleich: 107 von 107 bestanden          OK      1158 Vergleiche in 674 ms
 MEDIUM   Noch nicht geliefert (kommt mit 3c)               INFO    abtastrate=15 bildrate=6 bits=15 breite=6 dauer_ms=21 dauer_s=21 einzelbilder=6 einzelwerte=15 farbtiefe=6 gps=6 hoehe=6 kanaele=15 kodierung=15
 kompression=21 metadaten=
 --------------------------------------------------------------------------------------------------------------
-Tests: 124   OK: 123   FEHLER: 0   INFO: 1   -> Teil 92 bestanden
+Tests: 125   OK: 124   FEHLER: 0   INFO: 1   -> Teil 92 bestanden
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -419,659 +420,665 @@ FEHLER - ORDX-0901: Kein Inhalt: HTTP-Quellen liest ORDX nicht (http://www.examp
 
         15
 FORMAT
+leere lokale Quelle (EMPTY_BLOB, ORA-20701)
+OK
+FEHLER - ORDX-0101: Inhalt ist leer (0 Byte)
+
+        16
+FORMAT
 ungueltige Option (ORA-20707)
 OK
 FEHLER - ORDX-0905: Ungueltige Option: tiefe=gruendlich (erlaubt: struktur, voll) (in 'tiefe=gruendlich')
 
-        16
+        17
 MEDIUM
 B01 b01_leuchtturm_westerhever_morgen.jpg
 OK
 OK      JFIF
 
-        17
+        18
 MEDIUM
 B02 b02_leuchtturm_westerhever_nacht.jpg
 OK
 OK      JFIF
 
-        18
+        19
 MEDIUM
 B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp
 OK
 OK      JFIF
 
-        19
+        20
 MEDIUM
 B04 b04_leuchtturm_travemuende_mittag.png
 OK
 OK      PNGF
 
-        20
+        21
 MEDIUM
 B05 b05_leuchtturm_dahmeshoeved_abend.jpg
 OK
 OK      JFIF
 
-        21
+        22
 MEDIUM
 B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif
 OK
 OK      TIFF
 
-        22
+        23
 MEDIUM
 B07 b07_leuchtturm_westerhever_morgen_nebel.pgm
 OK
 OK      PGMF
 
-        23
+        24
 MEDIUM
 B08 b08_leuchtturm_westerhever_nacht_animiert.gi
 OK
 OK      GIFF
 
-        24
+        25
 MEDIUM
 B09 b09_robbe_friedrichskoog_mittag.jpg
 OK
 OK      JFIF
 
-        25
+        26
 MEDIUM
 B10 b10_robbe_helgoland_morgen_bewoelkt.jpg
 OK
 OK      JFIF
 
-        26
+        27
 MEDIUM
 B11 b11_robbe_friedrichskoog_abend.png
 OK
 OK      PNGF
 
-        27
+        28
 MEDIUM
 B12 b12_robbe_helgoland_mittag_nebel.jpg
 OK
 OK      JFIF
 
-        28
+        29
 MEDIUM
 B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga
 OK
 OK      TGAF
 
-        29
+        30
 MEDIUM
 B14 b14_robbe_helgoland_abend.ppm
 OK
 OK      PPMF
 
-        30
+        31
 MEDIUM
 B15 b15_robbe_helgoland_mittag.jpg
 OK
 OK      JFIF
 
-        31
+        32
 MEDIUM
 B16 b16_hafen_buesum_morgen.jpg
 OK
 OK      JFIF
 
-        32
+        33
 MEDIUM
 B17 b17_hafen_niendorf_abend.jpg
 OK
 OK      JFIF
 
-        33
+        34
 MEDIUM
 B18 b18_hafen_niendorf_nacht.png
 OK
 OK      PNGF
 
-        34
+        35
 MEDIUM
 B19 b19_hafen_buesum_mittag_sturm.jpg
 OK
 OK      JFIF
 
-        35
+        36
 MEDIUM
 B20 b20_hafen_niendorf_mittag_bewoelkt.bmp
 OK
 OK      BMPF
 
-        36
+        37
 MEDIUM
 B21 b21_hafen_buesum_morgen_nebel.ras
 OK
 OK      RASF
 
-        37
+        38
 MEDIUM
 B22 b22_hafen_niendorf_mittag_rle.tif
 OK
 OK      TIFF
 
-        38
+        39
 MEDIUM
 B23 b23_strand_timmendorf_mittag.jpg
 OK
 OK      JFIF
 
-        39
+        40
 MEDIUM
 B24 b24_strand_timmendorf_abend.png
 OK
 OK      PNGF
 
-        40
+        41
 MEDIUM
 B25 b25_strand_timmendorf_morgen_nebel.jpg
 OK
 OK      JFIF
 
-        41
+        42
 MEDIUM
 B26 b26_strand_westerhever_mittag_bewoelkt.jpg
 OK
 OK      JFIF
 
-        42
+        43
 MEDIUM
 B27 b27_strand_timmendorf_mittag_bewoelkt.gif
 OK
 OK      GIFF
 
-        43
+        44
 MEDIUM
 B28 b28_strand_timmendorf_abend_rle.tga
 OK
 OK      TGAF
 
-        44
+        45
 MEDIUM
 B29 b29_strand_timmendorf_mittag.pbm
 OK
 OK      PBMF
 
-        45
+        46
 MEDIUM
 B30 b30_wetter_westerhever_abend.jpg
 OK
 OK      JFIF
 
-        46
+        47
 MEDIUM
 B31 b31_wetter_helgoland_mittag_sturm.jpg
 OK
 OK      JFIF
 
-        47
+        48
 MEDIUM
 B32 b32_wetter_dahmeshoeved_nacht.png
 OK
 OK      PNGF
 
-        48
+        49
 MEDIUM
 B33 b33_wetter_timmendorf_morgen_nebel.jpg
 OK
 OK      JFIF
 
-        49
+        50
 MEDIUM
 B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif
 OK
 OK      TIFF
 
-        50
+        51
 MEDIUM
 B35 b35_wetter_buesum_abend_sturm.pnm
 OK
 OK      PNMF
 
-        51
+        52
 MEDIUM
 B36 b36_wetter_travemuende_nacht_sturm_rle.ras
 OK
 OK      RASF
 
-        52
+        53
 MEDIUM
 B37 b37_vogel_niendorf_mittag_nah.jpg
 OK
 OK      JFIF
 
-        53
+        54
 MEDIUM
 B38 b38_vogel_westerhever_abend.jpg
 OK
 OK      JFIF
 
-        54
+        55
 MEDIUM
 B39 b39_vogel_travemuende_morgen_bewoelkt.png
 OK
 OK      PNGF
 
-        55
+        56
 MEDIUM
 B40 b40_vogel_helgoland_mittag.gif
 OK
 OK      GIFF
 
-        56
+        57
 MEDIUM
 B41 b41_vogel_timmendorf_mittag_nah.jpg
 OK
 OK      JFIF
 
-        57
+        58
 MEDIUM
 B42 b42_vogel_buesum_mittag_sturm.bmp
 OK
 OK      BMPF
 
-        58
+        59
 MEDIUM
 A01 a01_strand_westerhever_brandung.wav
 OK
 OK      WAVE
 
-        59
+        60
 MEDIUM
 A02 a02_strand_timmendorf_wellen.aif
 OK
 OK      AIFF
 
-        60
+        61
 MEDIUM
 A03 a03_hafen_buesum_nebelhorn.wav
 OK
 OK      WAVE
 
-        61
+        62
 MEDIUM
 A04 a04_leuchtturm_westerhever_nebelsignal_zweit
 OK
 OK      AUFF
 
-        62
+        63
 MEDIUM
 A05 a05_leuchtturm_dahmeshoeved_nebelsignal.aif
 OK
 OK      AIFF
 
-        63
+        64
 MEDIUM
 A06 a06_vogel_niendorf_moewe_rufe.wav
 OK
 OK      WAVE
 
-        64
+        65
 MEDIUM
 A07 a07_vogel_helgoland_moewe_lachen.au
 OK
 OK      AUFF
 
-        65
+        66
 MEDIUM
 A08 a08_vogel_travemuende_moewe_kurz.wav
 OK
 OK      WAVE
 
-        66
+        67
 MEDIUM
 A09 a09_robbe_friedrichskoog_seehund.wav
 OK
 OK      WAVE
 
-        67
+        68
 MEDIUM
 A10 a10_robbe_helgoland_kegelrobbe.aif
 OK
 OK      AIFF
 
-        68
+        69
 MEDIUM
 A11 a11_hafen_travemuende_glockenboje.wav
 OK
 OK      WAVE
 
-        69
+        70
 MEDIUM
 A12 a12_hafen_niendorf_kuttermotor.au
 OK
 OK      AUFF
 
-        70
+        71
 MEDIUM
 A13 a13_wetter_buesum_sturmwind.wav
 OK
 OK      WAVE
 
-        71
+        72
 MEDIUM
 A14 a14_wetter_helgoland_gewitter.aif
 OK
 OK      AIFF
 
-        72
+        73
 MEDIUM
 A15 a15_wetter_timmendorf_regen.au
 OK
 OK      AUFF
 
-        73
+        74
 MEDIUM
 V01 v01_leuchtturm_westerhever_nacht.avi
 OK
 OK      AVI
 
-        74
+        75
 MEDIUM
 V02 v02_strand_westerhever_mittag.avi
 OK
 OK      AVI
 
-        75
+        76
 MEDIUM
 V03 v03_vogel_niendorf_mittag.mov
 OK
 OK      MOOV
 
-        76
+        77
 MEDIUM
 V04 v04_hafen_buesum_morgen.mov
 OK
 OK      MOOV
 
-        77
+        78
 MEDIUM
 V05 v05_wetter_helgoland_nacht_sturm.avi
 OK
 OK      AVI
 
-        78
+        79
 MEDIUM
 V06 v06_robbe_friedrichskoog_mittag_unkomprimier
 OK
 OK      AVI
 
-        79
+        80
 MEDIUM
 D01 d01_hafen_buesum_logbuch.txt
 OK
 OK      TXT
 
-        80
+        81
 MEDIUM
 D02 d02_hafen_buesum_gezeiten.txt
 OK
 OK      TXT
 
-        81
+        82
 MEDIUM
 D03 d03_robbe_friedrichskoog_robbenzaehlung.csv
 OK
 OK      CSV
 
-        82
+        83
 MEDIUM
 D04 d04_leuchtturm_westerhever_leuchtturm_seite.
 OK
 OK      HTML
 
-        83
+        84
 MEDIUM
 D05 d05_strand_timmendorf_strandfuehrer.html
 OK
 OK      HTML
 
-        84
+        85
 MEDIUM
 D06 d06_robbe_friedrichskoog_protokoll.rtf
 OK
 OK      RTF
 
-        85
+        86
 MEDIUM
 D07 d07_wetter_helgoland_wetterdaten.xml
 OK
 OK      XML
 
-        86
+        87
 MEDIUM
 D08 d08_leuchtturm_westerhever_wanderung.gpx
 OK
 OK      GPX
 
-        87
+        88
 MEDIUM
 D09 d09_leuchtturm_dahmeshoeved_merkblatt.pdf
 OK
 OK      PDF
 
-        88
+        89
 MEDIUM
 D10 d10_hafen_niendorf_postkarte.pdf
 OK
 OK      PDF
 
-        89
+        90
 MEDIUM
 F01 f01_leer.jpg
 OK
 FEHLER  -
 
-        90
+        91
 MEDIUM
 F02 f02_jpeg_abgeschnitten.jpg
 OK
 FEHLER  JFIF
 
-        91
+        92
 MEDIUM
 F03 f03_png_mit_endung_jpg.jpg
 OK
 WARNUNG PNGF
 
-        92
+        93
 MEDIUM
 F04 f04_wav_mit_endung_mp3.mp3
 OK
 WARNUNG WAVE
 
-        93
+        94
 MEDIUM
 F05 f05_png_pruefsumme_falsch.png
 OK
 FEHLER  PNGF
 
-        94
+        95
 MEDIUM
 F06 f06_unbekannt.tif
 OK
 FEHLER  -
 
-        95
+        96
 MEDIUM
 F07 f07_aiff_ungerader_block.aif
 OK
 OK      AIFF
 
-        96
+        97
 MEDIUM
 F08 f08_wav_abgeschnitten.wav
 OK
 OK      WAVE (Status WARNUNG ab 3c)
 
-        97
+        98
 MEDIUM
 F09 f09_text_mit_endung_pdf.pdf
 OK
 FEHLER  -
 
-        98
+        99
 MEDIUM
 F10 f10_avi_ohne_index.avi
 OK
 OK      AVI (Status WARNUNG ab 3c)
 
-        99
+       100
 MEDIUM
 F11 f11_gif_nur_kopf.gif
 OK
 FEHLER  GIFF
 
-       100
+       101
 MEDIUM
 F12 f12_bmp_falsche_hoehe.bmp
 OK
 FEHLER  BMPF
 
-       101
+       102
 MEDIUM
 F13 f13_jpeg_ohne_endung
 OK
 WARNUNG JFIF
 
-       102
+       103
 MEDIUM
 F14 f14_dublette_von_b01.jpg
 OK
 OK      JFIF (Status WARNUNG ab 4)
 
-       103
+       104
 MEDIUM
 P01 p01_jpeg_progressiv.jpg
 OK
 OK      JFIF
 
-       104
+       105
 MEDIUM
 P02 p02_jpeg_grau.jpg
 OK
 OK      JFIF
 
-       105
+       106
 MEDIUM
 P03 p03_png_zeilensprung.png
 OK
 OK      PNGF
 
-       106
+       107
 MEDIUM
 P04 p04_png_16bit.png
 OK
 OK      PNGF
 
-       107
+       108
 MEDIUM
 P05 p05_png_palette_transparenz.png
 OK
 OK      PNGF
 
-       108
+       109
 MEDIUM
 P06 p06_png_rgba.png
 OK
 OK      PNGF
 
-       109
+       110
 MEDIUM
 P07 p07_gif_transparenz.gif
 OK
 OK      GIFF
 
-       110
+       111
 MEDIUM
 P08 p08_bmp_palette.bmp
 OK
 OK      BMPF
 
-       111
+       112
 MEDIUM
 P09 p09_bmp_rle8.bmp
 OK
 OK      BMPF
 
-       112
+       113
 MEDIUM
 P10 p10_bmp_oben_unten.bmp
 OK
 OK      BMPF
 
-       113
+       114
 MEDIUM
 P11 p11_tiff_lzw.tif
 OK
 OK      TIFF
 
-       114
+       115
 MEDIUM
 P12 p12_tiff_mehrseitig.tif
 OK
 OK      TIFF
 
-       115
+       116
 MEDIUM
 P13 p13_tiff_16bit_grau.tif
 OK
 OK      TIFF
 
-       116
+       117
 MEDIUM
 P14 p14_pbm_text.pbm
 OK
 OK      PBMF
 
-       117
+       118
 MEDIUM
 P15 p15_pgm_text.pgm
 OK
 OK      PGMF
 
-       118
+       119
 MEDIUM
 P16 p16_ppm_text.ppm
 OK
 OK      PPMF
 
-       119
+       120
 MEDIUM
 P17 p17_wbmp.wbmp
 OK
 OK      WBMP
 
-       120
+       121
 MEDIUM
 P18 p18_tga_grau.tga
 OK
 OK      TGAF
 
-       121
+       122
 MEDIUM
 P19 p19_tga_palette_rle.tga
 OK
 OK      TGAF
 
-       122
+       123
 MEDIUM
 P20 p20_ras_palette.ras
 OK
 OK      RASF
 
-       123
+       124
 MEDIUM
 Manifest-Abgleich: 107 von 107 bestanden
 OK
-1158 Vergleiche in 1728 ms
+1158 Vergleiche in 674 ms
 
-       124
+       125
 MEDIUM
 Noch nicht geliefert (kommt mit 3c)
 INFO
@@ -1079,13 +1086,13 @@ abtastrate=15 bildrate=6 bits=15 breite=6 dauer_ms=21 dauer_s=21 einzelbilder=6 
 _bits=2 ton_kanaele=2 ton_kodierung=2 zeichensatz=21
 
 
-124 Zeilen ausgewählt.
+125 Zeilen ausgewählt.
 
 
 === 93 Selbsttest Stufe 3b: Bilder (ORDX_IMAGE) ===
 API      manifest.json gelesen (Stand 3b)                  OK      Manifest 3b
 API      init: leeres lokales Bild                         OK      local=1, Attribute x      Byte
-API      set_properties auf leerem Bild (ORA-20701)        FEHLER  ORA-20705: ORDX-0902: Lesefehler: IOException: BLOB-Laenge: Ungültiger leerer LOB-Vorgang
+API      set_properties auf leerem Bild (ORA-20701)        OK      ORA-20701: ORDX-0101: Inhalt ist leer (0 Byte)
 API      init(FILE ..., set_properties => TRUE)            OK      120x80 TIFF 32BITRGBA DEFLATE image/tiff 13810 Byte
 API      aus_blob(BLOB, Name, set_properties => TRUE)      OK      120x80 TIFF 32BITRGBA DEFLATE image/tiff 13810 Byte
 API      Lesemethoden get_*                                OK      120x80 TIFF 32BITRGBA DEFLATE image/tiff 13810
@@ -1156,7 +1163,7 @@ EIGENSCH P17 p17_wbmp.wbmp                                 OK      75x50 WBMP 1B
 EIGENSCH P18 p18_tga_grau.tga                              OK      90x60 TGAF 8BITGRAYSCALE NONE image/x-tga 5418 Byte
 EIGENSCH P19 p19_tga_palette_rle.tga                       OK      90x60 TGAF 8BITLUTRGB TARGARLE image/x-tga 2643 Byte
 EIGENSCH P20 p20_ras_palette.ras                           OK      91x61 RASF 8BITLUTRGB NONE image/x-sun-raster 6412 Byte
-EIGENSCH set_properties: 62 von 62 Bildern                 OK      je set_properties + check_properties, 659 ms
+EIGENSCH set_properties: 62 von 62 Bildern                 OK      je set_properties + check_properties, 612 ms
 FEHLER   F01 f01_leer.jpg                                  OK      ORA-20701: ORDX-0101: Inhalt ist leer (0 Byte)
 FEHLER   F02 f02_jpeg_abgeschnitten.jpg                    OK      ORA-20704: ORDX-0202: Endmarke fehlt: EOI (FFD9) nach den Bilddaten
 FEHLER   F03 f03_png_mit_endung_jpg.jpg                    OK      OK, WARNUNG 1024x768 PNGF 24BITRGB DEFLATE image/png 180332 Byte
@@ -1172,72 +1179,72 @@ FEHLER   F12 f12_bmp_falsche_hoehe.bmp                     OK      ORA-20704: OR
 FEHLER   F13 f13_jpeg_ohne_endung                          OK      OK, WARNUNG 160x120 JFIF 24BITRGB JPEG image/jpeg 7432 Byte
 FEHLER   F14 f14_dublette_von_b01.jpg                      OK      OK, OK 1280x720 JFIF 24BITRGB JPEG image/jpeg 68876 Byte
 FEHLER   set_properties mit p_ergebnis wirft nicht (F05)   OK      ORDX-0203: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc, berechnet 1884aa01
-PIXEL    B01 b01_leuchtturm_westerhever_morgen.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 46 ms
-PIXEL    B02 b02_leuchtturm_westerhever_nacht.jpg          OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 63 ms
-PIXEL    B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp  OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
-PIXEL    B04 b04_leuchtturm_travemuende_mittag.png         OK      OK Pixel 7336d21bbb6e... = Soll, 505 ms
-PIXEL    B05 b05_leuchtturm_dahmeshoeved_abend.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 29 ms
-PIXEL    B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif   OK      OK Pixel 547b94bb00ff... = Soll, 629 ms
-PIXEL    B07 b07_leuchtturm_westerhever_morgen_nebel.pgm   OK      OK Pixel 4a2b18a918db... = Soll, 119 ms
-PIXEL    B08 b08_leuchtturm_westerhever_nacht_animiert.gi  OK      OK Pixel 00ec2fd835b8... = Soll, 105 ms
-PIXEL    B09 b09_robbe_friedrichskoog_mittag.jpg           OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 54 ms
-PIXEL    B10 b10_robbe_helgoland_morgen_bewoelkt.jpg       OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
-PIXEL    B11 b11_robbe_friedrichskoog_abend.png            OK      OK Pixel 7bb8c9fcd360... = Soll, 439 ms
-PIXEL    B12 b12_robbe_helgoland_mittag_nebel.jpg          OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 15 ms
-PIXEL    B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga  OK      OK Pixel c16cf977773d... = Soll, 243 ms
-PIXEL    B14 b14_robbe_helgoland_abend.ppm                 OK      OK Pixel 0a26272b7553... = Soll, 310 ms
-PIXEL    B15 b15_robbe_helgoland_mittag.jpg                OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 37 ms
-PIXEL    B16 b16_hafen_buesum_morgen.jpg                   OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 48 ms
-PIXEL    B17 b17_hafen_niendorf_abend.jpg                  OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 79 ms
-PIXEL    B18 b18_hafen_niendorf_nacht.png                  OK      OK Pixel b03489eb4af3... = Soll, 588 ms
-PIXEL    B19 b19_hafen_buesum_mittag_sturm.jpg             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
-PIXEL    B20 b20_hafen_niendorf_mittag_bewoelkt.bmp        OK      OK Pixel 60defe30d445... = Soll, 256 ms
-PIXEL    B21 b21_hafen_buesum_morgen_nebel.ras             OK      OK Pixel a0476374dcd5... = Soll, 112 ms
-PIXEL    B22 b22_hafen_niendorf_mittag_rle.tif             OK      OK Pixel f56ff3a85a06... = Soll, 264 ms
-PIXEL    B23 b23_strand_timmendorf_mittag.jpg              OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
-PIXEL    B24 b24_strand_timmendorf_abend.png               OK      OK Pixel 31c2402a81e0... = Soll, 563 ms
-PIXEL    B25 b25_strand_timmendorf_morgen_nebel.jpg        OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 41 ms
-PIXEL    B26 b26_strand_westerhever_mittag_bewoelkt.jpg    OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 22 ms
-PIXEL    B27 b27_strand_timmendorf_mittag_bewoelkt.gif     OK      OK Pixel d0fcba1e7225... = Soll, 229 ms
-PIXEL    B28 b28_strand_timmendorf_abend_rle.tga           OK      OK Pixel 1a05569c55e9... = Soll, 321 ms
-PIXEL    B29 b29_strand_timmendorf_mittag.pbm              OK      OK Pixel 37856f241e6c... = Soll, 116 ms
-PIXEL    B30 b30_wetter_westerhever_abend.jpg              OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 86 ms
-PIXEL    B31 b31_wetter_helgoland_mittag_sturm.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 59 ms
-PIXEL    B32 b32_wetter_dahmeshoeved_nacht.png             OK      OK Pixel ca6549527d9c... = Soll, 542 ms
-PIXEL    B33 b33_wetter_timmendorf_morgen_nebel.jpg        OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 23 ms
-PIXEL    B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif  OK      OK Pixel 131f5c3740ba... = Soll, 225 ms
-PIXEL    B35 b35_wetter_buesum_abend_sturm.pnm             OK      OK Pixel 0fb76e0051d8... = Soll, 356 ms
-PIXEL    B36 b36_wetter_travemuende_nacht_sturm_rle.ras    OK      OK Pixel 4333cfd8de69... = Soll, 285 ms
-PIXEL    B37 b37_vogel_niendorf_mittag_nah.jpg             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 40 ms
-PIXEL    B38 b38_vogel_westerhever_abend.jpg               OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 46 ms
-PIXEL    B39 b39_vogel_travemuende_morgen_bewoelkt.png     OK      OK Pixel 9ada55331f46... = Soll, 245 ms
-PIXEL    B40 b40_vogel_helgoland_mittag.gif                OK      OK Pixel 249d0e36cf4a... = Soll, 49 ms
+PIXEL    B01 b01_leuchtturm_westerhever_morgen.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 48 ms
+PIXEL    B02 b02_leuchtturm_westerhever_nacht.jpg          OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 55 ms
+PIXEL    B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp  OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
+PIXEL    B04 b04_leuchtturm_travemuende_mittag.png         OK      OK Pixel 7336d21bbb6e... = Soll, 662 ms
+PIXEL    B05 b05_leuchtturm_dahmeshoeved_abend.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 64 ms
+PIXEL    B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif   OK      OK Pixel 547b94bb00ff... = Soll, 613 ms
+PIXEL    B07 b07_leuchtturm_westerhever_morgen_nebel.pgm   OK      OK Pixel 4a2b18a918db... = Soll, 125 ms
+PIXEL    B08 b08_leuchtturm_westerhever_nacht_animiert.gi  OK      OK Pixel 00ec2fd835b8... = Soll, 34 ms
+PIXEL    B09 b09_robbe_friedrichskoog_mittag.jpg           OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 50 ms
+PIXEL    B10 b10_robbe_helgoland_morgen_bewoelkt.jpg       OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 47 ms
+PIXEL    B11 b11_robbe_friedrichskoog_abend.png            OK      OK Pixel 7bb8c9fcd360... = Soll, 441 ms
+PIXEL    B12 b12_robbe_helgoland_mittag_nebel.jpg          OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 21 ms
+PIXEL    B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga  OK      OK Pixel c16cf977773d... = Soll, 206 ms
+PIXEL    B14 b14_robbe_helgoland_abend.ppm                 OK      OK Pixel 0a26272b7553... = Soll, 272 ms
+PIXEL    B15 b15_robbe_helgoland_mittag.jpg                OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 62 ms
+PIXEL    B16 b16_hafen_buesum_morgen.jpg                   OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 25 ms
+PIXEL    B17 b17_hafen_niendorf_abend.jpg                  OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 81 ms
+PIXEL    B18 b18_hafen_niendorf_nacht.png                  OK      OK Pixel b03489eb4af3... = Soll, 425 ms
+PIXEL    B19 b19_hafen_buesum_mittag_sturm.jpg             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 28 ms
+PIXEL    B20 b20_hafen_niendorf_mittag_bewoelkt.bmp        OK      OK Pixel 60defe30d445... = Soll, 398 ms
+PIXEL    B21 b21_hafen_buesum_morgen_nebel.ras             OK      OK Pixel a0476374dcd5... = Soll, 136 ms
+PIXEL    B22 b22_hafen_niendorf_mittag_rle.tif             OK      OK Pixel f56ff3a85a06... = Soll, 275 ms
+PIXEL    B23 b23_strand_timmendorf_mittag.jpg              OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 61 ms
+PIXEL    B24 b24_strand_timmendorf_abend.png               OK      OK Pixel 31c2402a81e0... = Soll, 704 ms
+PIXEL    B25 b25_strand_timmendorf_morgen_nebel.jpg        OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 43 ms
+PIXEL    B26 b26_strand_westerhever_mittag_bewoelkt.jpg    OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
+PIXEL    B27 b27_strand_timmendorf_mittag_bewoelkt.gif     OK      OK Pixel d0fcba1e7225... = Soll, 128 ms
+PIXEL    B28 b28_strand_timmendorf_abend_rle.tga           OK      OK Pixel 1a05569c55e9... = Soll, 288 ms
+PIXEL    B29 b29_strand_timmendorf_mittag.pbm              OK      OK Pixel 37856f241e6c... = Soll, 102 ms
+PIXEL    B30 b30_wetter_westerhever_abend.jpg              OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 112 ms
+PIXEL    B31 b31_wetter_helgoland_mittag_sturm.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 39 ms
+PIXEL    B32 b32_wetter_dahmeshoeved_nacht.png             OK      OK Pixel ca6549527d9c... = Soll, 575 ms
+PIXEL    B33 b33_wetter_timmendorf_morgen_nebel.jpg        OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 52 ms
+PIXEL    B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif  OK      OK Pixel 131f5c3740ba... = Soll, 227 ms
+PIXEL    B35 b35_wetter_buesum_abend_sturm.pnm             OK      OK Pixel 0fb76e0051d8... = Soll, 316 ms
+PIXEL    B36 b36_wetter_travemuende_nacht_sturm_rle.ras    OK      OK Pixel 4333cfd8de69... = Soll, 329 ms
+PIXEL    B37 b37_vogel_niendorf_mittag_nah.jpg             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 63 ms
+PIXEL    B38 b38_vogel_westerhever_abend.jpg               OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 67 ms
+PIXEL    B39 b39_vogel_travemuende_morgen_bewoelkt.png     OK      OK Pixel 9ada55331f46... = Soll, 340 ms
+PIXEL    B40 b40_vogel_helgoland_mittag.gif                OK      OK Pixel 249d0e36cf4a... = Soll, 34 ms
 PIXEL    B41 b41_vogel_timmendorf_mittag_nah.jpg           OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 0 ms
-PIXEL    B42 b42_vogel_buesum_mittag_sturm.bmp             OK      OK Pixel 63f991e0bfb3... = Soll, 178 ms
-PIXEL    P01 p01_jpeg_progressiv.jpg                       OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
-PIXEL    P02 p02_jpeg_grau.jpg                             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 20 ms
-PIXEL    P03 p03_png_zeilensprung.png                      OK      OK Pixel ade9e42bb422... = Soll, 129 ms
-PIXEL    P04 p04_png_16bit.png                             OK      OK Pixel c953ec95ee74... = Soll, 318 ms
-PIXEL    P05 p05_png_palette_transparenz.png               OK      OK Pixel 70f2de0a180e... = Soll, 32 ms
-PIXEL    P06 p06_png_rgba.png                              OK      OK Pixel 78d952d1ccab... = Soll, 32 ms
-PIXEL    P07 p07_gif_transparenz.gif                       OK      OK Pixel 444ad2f8a2c1... = Soll, 11 ms
-PIXEL    P08 p08_bmp_palette.bmp                           OK      OK Pixel d923b9fded7f... = Soll, 12 ms
-PIXEL    P09 p09_bmp_rle8.bmp                              OK      OK Pixel 5afd2c5219f6... = Soll, 9 ms
-PIXEL    P10 p10_bmp_oben_unten.bmp                        OK      OK Pixel 9832a11d6dcf... = Soll, 8 ms
-PIXEL    P11 p11_tiff_lzw.tif                              OK      OK Pixel 495948f7caa2... = Soll, 30 ms
+PIXEL    B42 b42_vogel_buesum_mittag_sturm.bmp             OK      OK Pixel 63f991e0bfb3... = Soll, 181 ms
+PIXEL    P01 p01_jpeg_progressiv.jpg                       OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 41 ms
+PIXEL    P02 p02_jpeg_grau.jpg                             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 0 ms
+PIXEL    P03 p03_png_zeilensprung.png                      OK      OK Pixel ade9e42bb422... = Soll, 16 ms
+PIXEL    P04 p04_png_16bit.png                             OK      OK Pixel c953ec95ee74... = Soll, 16 ms
+PIXEL    P05 p05_png_palette_transparenz.png               OK      OK Pixel 70f2de0a180e... = Soll, 17 ms
+PIXEL    P06 p06_png_rgba.png                              OK      OK Pixel 78d952d1ccab... = Soll, 16 ms
+PIXEL    P07 p07_gif_transparenz.gif                       OK      OK Pixel 444ad2f8a2c1... = Soll, 3 ms
+PIXEL    P08 p08_bmp_palette.bmp                           OK      OK Pixel d923b9fded7f... = Soll, 0 ms
+PIXEL    P09 p09_bmp_rle8.bmp                              OK      OK Pixel 5afd2c5219f6... = Soll, 13 ms
+PIXEL    P10 p10_bmp_oben_unten.bmp                        OK      OK Pixel 9832a11d6dcf... = Soll, 0 ms
+PIXEL    P11 p11_tiff_lzw.tif                              OK      OK Pixel 495948f7caa2... = Soll, 32 ms
 PIXEL    P12 p12_tiff_mehrseitig.tif                       OK      OK Pixel ee5d2a7ec9f6... = Soll, 16 ms
-PIXEL    P13 p13_tiff_16bit_grau.tif                       OK      OK Pixel 2e51a6ac9eb4... = Soll, 16 ms
-PIXEL    P14 p14_pbm_text.pbm                              OK      OK Pixel 1642c35f83cf... = Soll, 0 ms
-PIXEL    P15 p15_pgm_text.pgm                              OK      OK Pixel 8e5b1f247ada... = Soll, 20 ms
-PIXEL    P16 p16_ppm_text.ppm                              OK      OK Pixel 6f4523490511... = Soll, 12 ms
-PIXEL    P17 p17_wbmp.wbmp                                 OK      OK Pixel 29fca7d2b1ca... = Soll, 15 ms
-PIXEL    P18 p18_tga_grau.tga                              OK      OK Pixel 9d14ff9bb1ca... = Soll, 0 ms
-PIXEL    P19 p19_tga_palette_rle.tga                       OK      OK Pixel de08b074015d... = Soll, 15 ms
-PIXEL    P20 p20_ras_palette.ras                           OK      OK Pixel 680287af5f26... = Soll, 1 ms
-PIXEL    Volle Pruefung: 62 von 62 Bildern                 OK      40 Pixel-Pruefsummen gleich, 8301 ms
-PIXEL    BLOB-Quelle: Pixel-Pruefsumme (P12)               OK      OK ee5d2a7ec9f6..., 38400 Byte RGBA, 10 ms
+PIXEL    P13 p13_tiff_16bit_grau.tif                       OK      OK Pixel 2e51a6ac9eb4... = Soll, 12 ms
+PIXEL    P14 p14_pbm_text.pbm                              OK      OK Pixel 1642c35f83cf... = Soll, 4 ms
+PIXEL    P15 p15_pgm_text.pgm                              OK      OK Pixel 8e5b1f247ada... = Soll, 16 ms
+PIXEL    P16 p16_ppm_text.ppm                              OK      OK Pixel 6f4523490511... = Soll, 28 ms
+PIXEL    P17 p17_wbmp.wbmp                                 OK      OK Pixel 29fca7d2b1ca... = Soll, 3 ms
+PIXEL    P18 p18_tga_grau.tga                              OK      OK Pixel 9d14ff9bb1ca... = Soll, 7 ms
+PIXEL    P19 p19_tga_palette_rle.tga                       OK      OK Pixel de08b074015d... = Soll, 9 ms
+PIXEL    P20 p20_ras_palette.ras                           OK      OK Pixel 680287af5f26... = Soll, 5 ms
+PIXEL    Volle Pruefung: 62 von 62 Bildern                 OK      40 Pixel-Pruefsummen gleich, 8047 ms
+PIXEL    BLOB-Quelle: Pixel-Pruefsumme (P12)               OK      OK ee5d2a7ec9f6..., 38400 Byte RGBA, 16 ms
 --------------------------------------------------------------------------------------------------------------
-Tests: 153   OK: 152   FEHLER: 1   INFO: 0
+Tests: 153   OK: 153   FEHLER: 0   INFO: 0   -> Teil 93 bestanden
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -1268,8 +1275,8 @@ local=1, Attribute x      Byte
          3
 API
 set_properties auf leerem Bild (ORA-20701)
-FEHLER
-ORA-20705: ORDX-0902: Lesefehler: IOException: BLOB-Laenge: Ungültiger leerer LOB-Vorgang
+OK
+ORA-20701: ORDX-0101: Inhalt ist leer (0 Byte)
 
          4
 API
@@ -1695,7 +1702,7 @@ OK
 EIGENSCH
 set_properties: 62 von 62 Bildern
 OK
-je set_properties + check_properties, 659 ms
+je set_properties + check_properties, 612 ms
 
         75
 FEHLER
@@ -1791,241 +1798,241 @@ ORDX-0203: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc
 PIXEL
 B01 b01_leuchtturm_westerhever_morgen.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 46 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 48 ms
 
         91
 PIXEL
 B02 b02_leuchtturm_westerhever_nacht.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 63 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 55 ms
 
         92
 PIXEL
 B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
 
         93
 PIXEL
 B04 b04_leuchtturm_travemuende_mittag.png
 OK
-OK Pixel 7336d21bbb6e... = Soll, 505 ms
+OK Pixel 7336d21bbb6e... = Soll, 662 ms
 
         94
 PIXEL
 B05 b05_leuchtturm_dahmeshoeved_abend.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 29 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 64 ms
 
         95
 PIXEL
 B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif
 OK
-OK Pixel 547b94bb00ff... = Soll, 629 ms
+OK Pixel 547b94bb00ff... = Soll, 613 ms
 
         96
 PIXEL
 B07 b07_leuchtturm_westerhever_morgen_nebel.pgm
 OK
-OK Pixel 4a2b18a918db... = Soll, 119 ms
+OK Pixel 4a2b18a918db... = Soll, 125 ms
 
         97
 PIXEL
 B08 b08_leuchtturm_westerhever_nacht_animiert.gi
 OK
-OK Pixel 00ec2fd835b8... = Soll, 105 ms
+OK Pixel 00ec2fd835b8... = Soll, 34 ms
 
         98
 PIXEL
 B09 b09_robbe_friedrichskoog_mittag.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 54 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 50 ms
 
         99
 PIXEL
 B10 b10_robbe_helgoland_morgen_bewoelkt.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 47 ms
 
        100
 PIXEL
 B11 b11_robbe_friedrichskoog_abend.png
 OK
-OK Pixel 7bb8c9fcd360... = Soll, 439 ms
+OK Pixel 7bb8c9fcd360... = Soll, 441 ms
 
        101
 PIXEL
 B12 b12_robbe_helgoland_mittag_nebel.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 15 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 21 ms
 
        102
 PIXEL
 B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga
 OK
-OK Pixel c16cf977773d... = Soll, 243 ms
+OK Pixel c16cf977773d... = Soll, 206 ms
 
        103
 PIXEL
 B14 b14_robbe_helgoland_abend.ppm
 OK
-OK Pixel 0a26272b7553... = Soll, 310 ms
+OK Pixel 0a26272b7553... = Soll, 272 ms
 
        104
 PIXEL
 B15 b15_robbe_helgoland_mittag.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 37 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 62 ms
 
        105
 PIXEL
 B16 b16_hafen_buesum_morgen.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 48 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 25 ms
 
        106
 PIXEL
 B17 b17_hafen_niendorf_abend.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 79 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 81 ms
 
        107
 PIXEL
 B18 b18_hafen_niendorf_nacht.png
 OK
-OK Pixel b03489eb4af3... = Soll, 588 ms
+OK Pixel b03489eb4af3... = Soll, 425 ms
 
        108
 PIXEL
 B19 b19_hafen_buesum_mittag_sturm.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 28 ms
 
        109
 PIXEL
 B20 b20_hafen_niendorf_mittag_bewoelkt.bmp
 OK
-OK Pixel 60defe30d445... = Soll, 256 ms
+OK Pixel 60defe30d445... = Soll, 398 ms
 
        110
 PIXEL
 B21 b21_hafen_buesum_morgen_nebel.ras
 OK
-OK Pixel a0476374dcd5... = Soll, 112 ms
+OK Pixel a0476374dcd5... = Soll, 136 ms
 
        111
 PIXEL
 B22 b22_hafen_niendorf_mittag_rle.tif
 OK
-OK Pixel f56ff3a85a06... = Soll, 264 ms
+OK Pixel f56ff3a85a06... = Soll, 275 ms
 
        112
 PIXEL
 B23 b23_strand_timmendorf_mittag.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 61 ms
 
        113
 PIXEL
 B24 b24_strand_timmendorf_abend.png
 OK
-OK Pixel 31c2402a81e0... = Soll, 563 ms
+OK Pixel 31c2402a81e0... = Soll, 704 ms
 
        114
 PIXEL
 B25 b25_strand_timmendorf_morgen_nebel.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 41 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 43 ms
 
        115
 PIXEL
 B26 b26_strand_westerhever_mittag_bewoelkt.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 22 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
 
        116
 PIXEL
 B27 b27_strand_timmendorf_mittag_bewoelkt.gif
 OK
-OK Pixel d0fcba1e7225... = Soll, 229 ms
+OK Pixel d0fcba1e7225... = Soll, 128 ms
 
        117
 PIXEL
 B28 b28_strand_timmendorf_abend_rle.tga
 OK
-OK Pixel 1a05569c55e9... = Soll, 321 ms
+OK Pixel 1a05569c55e9... = Soll, 288 ms
 
        118
 PIXEL
 B29 b29_strand_timmendorf_mittag.pbm
 OK
-OK Pixel 37856f241e6c... = Soll, 116 ms
+OK Pixel 37856f241e6c... = Soll, 102 ms
 
        119
 PIXEL
 B30 b30_wetter_westerhever_abend.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 86 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 112 ms
 
        120
 PIXEL
 B31 b31_wetter_helgoland_mittag_sturm.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 59 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 39 ms
 
        121
 PIXEL
 B32 b32_wetter_dahmeshoeved_nacht.png
 OK
-OK Pixel ca6549527d9c... = Soll, 542 ms
+OK Pixel ca6549527d9c... = Soll, 575 ms
 
        122
 PIXEL
 B33 b33_wetter_timmendorf_morgen_nebel.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 23 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 52 ms
 
        123
 PIXEL
 B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif
 OK
-OK Pixel 131f5c3740ba... = Soll, 225 ms
+OK Pixel 131f5c3740ba... = Soll, 227 ms
 
        124
 PIXEL
 B35 b35_wetter_buesum_abend_sturm.pnm
 OK
-OK Pixel 0fb76e0051d8... = Soll, 356 ms
+OK Pixel 0fb76e0051d8... = Soll, 316 ms
 
        125
 PIXEL
 B36 b36_wetter_travemuende_nacht_sturm_rle.ras
 OK
-OK Pixel 4333cfd8de69... = Soll, 285 ms
+OK Pixel 4333cfd8de69... = Soll, 329 ms
 
        126
 PIXEL
 B37 b37_vogel_niendorf_mittag_nah.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 40 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 63 ms
 
        127
 PIXEL
 B38 b38_vogel_westerhever_abend.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 46 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 67 ms
 
        128
 PIXEL
 B39 b39_vogel_travemuende_morgen_bewoelkt.png
 OK
-OK Pixel 9ada55331f46... = Soll, 245 ms
+OK Pixel 9ada55331f46... = Soll, 340 ms
 
        129
 PIXEL
 B40 b40_vogel_helgoland_mittag.gif
 OK
-OK Pixel 249d0e36cf4a... = Soll, 49 ms
+OK Pixel 249d0e36cf4a... = Soll, 34 ms
 
        130
 PIXEL
@@ -2037,73 +2044,73 @@ OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 0 ms
 PIXEL
 B42 b42_vogel_buesum_mittag_sturm.bmp
 OK
-OK Pixel 63f991e0bfb3... = Soll, 178 ms
+OK Pixel 63f991e0bfb3... = Soll, 181 ms
 
        132
 PIXEL
 P01 p01_jpeg_progressiv.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 41 ms
 
        133
 PIXEL
 P02 p02_jpeg_grau.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 20 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 0 ms
 
        134
 PIXEL
 P03 p03_png_zeilensprung.png
 OK
-OK Pixel ade9e42bb422... = Soll, 129 ms
+OK Pixel ade9e42bb422... = Soll, 16 ms
 
        135
 PIXEL
 P04 p04_png_16bit.png
 OK
-OK Pixel c953ec95ee74... = Soll, 318 ms
+OK Pixel c953ec95ee74... = Soll, 16 ms
 
        136
 PIXEL
 P05 p05_png_palette_transparenz.png
 OK
-OK Pixel 70f2de0a180e... = Soll, 32 ms
+OK Pixel 70f2de0a180e... = Soll, 17 ms
 
        137
 PIXEL
 P06 p06_png_rgba.png
 OK
-OK Pixel 78d952d1ccab... = Soll, 32 ms
+OK Pixel 78d952d1ccab... = Soll, 16 ms
 
        138
 PIXEL
 P07 p07_gif_transparenz.gif
 OK
-OK Pixel 444ad2f8a2c1... = Soll, 11 ms
+OK Pixel 444ad2f8a2c1... = Soll, 3 ms
 
        139
 PIXEL
 P08 p08_bmp_palette.bmp
 OK
-OK Pixel d923b9fded7f... = Soll, 12 ms
+OK Pixel d923b9fded7f... = Soll, 0 ms
 
        140
 PIXEL
 P09 p09_bmp_rle8.bmp
 OK
-OK Pixel 5afd2c5219f6... = Soll, 9 ms
+OK Pixel 5afd2c5219f6... = Soll, 13 ms
 
        141
 PIXEL
 P10 p10_bmp_oben_unten.bmp
 OK
-OK Pixel 9832a11d6dcf... = Soll, 8 ms
+OK Pixel 9832a11d6dcf... = Soll, 0 ms
 
        142
 PIXEL
 P11 p11_tiff_lzw.tif
 OK
-OK Pixel 495948f7caa2... = Soll, 30 ms
+OK Pixel 495948f7caa2... = Soll, 32 ms
 
        143
 PIXEL
@@ -2115,61 +2122,61 @@ OK Pixel ee5d2a7ec9f6... = Soll, 16 ms
 PIXEL
 P13 p13_tiff_16bit_grau.tif
 OK
-OK Pixel 2e51a6ac9eb4... = Soll, 16 ms
+OK Pixel 2e51a6ac9eb4... = Soll, 12 ms
 
        145
 PIXEL
 P14 p14_pbm_text.pbm
 OK
-OK Pixel 1642c35f83cf... = Soll, 0 ms
+OK Pixel 1642c35f83cf... = Soll, 4 ms
 
        146
 PIXEL
 P15 p15_pgm_text.pgm
 OK
-OK Pixel 8e5b1f247ada... = Soll, 20 ms
+OK Pixel 8e5b1f247ada... = Soll, 16 ms
 
        147
 PIXEL
 P16 p16_ppm_text.ppm
 OK
-OK Pixel 6f4523490511... = Soll, 12 ms
+OK Pixel 6f4523490511... = Soll, 28 ms
 
        148
 PIXEL
 P17 p17_wbmp.wbmp
 OK
-OK Pixel 29fca7d2b1ca... = Soll, 15 ms
+OK Pixel 29fca7d2b1ca... = Soll, 3 ms
 
        149
 PIXEL
 P18 p18_tga_grau.tga
 OK
-OK Pixel 9d14ff9bb1ca... = Soll, 0 ms
+OK Pixel 9d14ff9bb1ca... = Soll, 7 ms
 
        150
 PIXEL
 P19 p19_tga_palette_rle.tga
 OK
-OK Pixel de08b074015d... = Soll, 15 ms
+OK Pixel de08b074015d... = Soll, 9 ms
 
        151
 PIXEL
 P20 p20_ras_palette.ras
 OK
-OK Pixel 680287af5f26... = Soll, 1 ms
+OK Pixel 680287af5f26... = Soll, 5 ms
 
        152
 PIXEL
 Volle Pruefung: 62 von 62 Bildern
 OK
-40 Pixel-Pruefsummen gleich, 8301 ms
+40 Pixel-Pruefsummen gleich, 8047 ms
 
        153
 PIXEL
 BLOB-Quelle: Pixel-Pruefsumme (P12)
 OK
-OK ee5d2a7ec9f6..., 38400 Byte RGBA, 10 ms
+OK ee5d2a7ec9f6..., 38400 Byte RGBA, 16 ms
 
 
 153 Zeilen ausgewählt.

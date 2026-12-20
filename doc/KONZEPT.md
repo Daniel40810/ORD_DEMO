@@ -130,6 +130,8 @@ Befunde beim Bau von 3b:
 | `BufferedImage.getRGB` rechnet Graustufen über den linearen Farbraum um | Pixel aus den Abtastwerten des Rasters und der Palette |
 | SHA-256 über Pixel wäre in der OJVM zu langsam (3a) | Java schreibt die Pixel in einen temporären BLOB, `DBMS_CRYPTO` rechnet |
 | Der SQL-Export lehnt Zyklen zwischen Quellen ab | gemeinsames TIFF-Modell in eigener Klasse |
+| Ein `EMPTY_BLOB()` in einer PL/SQL-Variablen lässt sich aus Java nicht lesen („ungültiger leerer LOB-Vorgang“, Selbsttest 3b, 1. Lauf); `DBMS_LOB.GETLENGTH` liefert 0 | `ORDX_FORMAT` gibt der Engine bei Länge 0 einen leeren temporären BLOB |
+| Volle Prüfung in der OJVM: 62 Bilder in 8,3 s, PNG bis 0,6 s je Bild; Java schreibt die Pixel in einen temporären BLOB, `DBMS_CRYPTO` rechnet | trägt, auch beim ersten Lauf |
 
 ## Architektur
 
@@ -254,4 +256,3 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 1 ist abgeschlossen (24/24). Ein einmaliger ORA-22288 beim Lesen des Medienordners ließ sich nicht wiederholen – beim Laden in Stufe 4 im Blick behalten. In den Rauchtests der Stufe 3a trat er nicht mehr auf.
 - Stufe 6: Inhalt von `stillimage` – Kopie des Bildes oder nur Merkmale?
 - Stufe 3c: Die Audio-Leser müssen den Zeichensatz der Metadaten je Format beachten und AIFF-Füllbytes überspringen; Java Sound meldet ein abgeschnittenes WAV nicht – ORDX prüft die Datenlänge selbst (F08). Erledigt in 3b: Zeilenauffüllung bei Sun-Raster-RLE, EOI-Prüfung bei JPEG (F02).
-- Stufe 3b: Wie schnell die volle Prüfung in der OJVM beim ersten und zweiten Lauf ist, zeigt erst der Selbsttest 93.
