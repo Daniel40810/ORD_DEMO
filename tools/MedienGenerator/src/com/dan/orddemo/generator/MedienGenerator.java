@@ -9,15 +9,22 @@ import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 
 import com.dan.orddemo.generator.audio.AudioMetadaten;
 import com.dan.orddemo.generator.audio.AudioSchreiber;
 import com.dan.orddemo.generator.audio.KlangSynth;
+import com.dan.orddemo.generator.bild.FilmMaler;
+import com.dan.orddemo.generator.dokument.Dokumente;
+import com.dan.orddemo.generator.fehler.Fehlerfaelle;
 import com.dan.orddemo.generator.bild.SzenenMaler;
 import com.dan.orddemo.generator.format.BildMetadaten;
 import com.dan.orddemo.generator.format.BildSchreiber;
+import com.dan.orddemo.generator.video.AviSchreiber;
+import com.dan.orddemo.generator.video.MovSchreiber;
 
 /**
  * Medien-Generator des Kuestenarchivs (ORD_DEMO, Stufe 2): Bilder (2a) und Klaenge (2b).
@@ -35,12 +42,20 @@ import com.dan.orddemo.generator.format.BildSchreiber;
 public final class MedienGenerator {
 
     /** Stand des Generators; steht im Manifest. */
-    public static final String VERSION = "2b";
+    public static final String VERSION = "2c";
+
+    /**
+     * Software-Angabe in den Medien - ohne Stand, damit sich die Dateien nicht
+     * mit jedem Stand des Generators aendern (wie bei den Bildern).
+     */
+    public static final String SOFTWARE = "ORD_DEMO MedienGenerator";
 
     private static final Charset UTF8 = Charset.forName("UTF-8");
 
     private final File ziel;
     private final List<Ergebnis> ergebnisse = new ArrayList<Ergebnis>();
+    /** Bereits erzeugte Medien nach Kennung - Quellen fuer die Fehlerfaelle. */
+    private final Map<String, byte[]> erzeugt = new HashMap<String, byte[]>();
 
     private MedienGenerator(File ziel) {
         this.ziel = ziel;
@@ -84,6 +99,27 @@ public final class MedienGenerator {
         for (AudioAuftrag a : Katalog.audio()) {
             erzeugeAudio(a);
         }
+        System.out.println();
+        System.out.println("Video");
+        for (VideoAuftrag a : Katalog.videos()) {
+            erzeugeVideo(a);
+        }
+        List<Auftrag> alle = new ArrayList<Auftrag>();
+        alle.addAll(Katalog.bilder());
+        alle.addAll(Katalog.audio());
+        alle.addAll(Katalog.videos());
+        alle.addAll(Katalog.dokumente());
+        alle.addAll(Katalog.fehlerfaelle());
+        System.out.println();
+        System.out.println("Dokumente");
+        for (DokumentAuftrag a : Katalog.dokumente()) {
+            erzeugeDokument(a, alle);
+        }
+        System.out.println();
+        System.out.println("Fehlerfaelle");
+        for (FehlerAuftrag a : Katalog.fehlerfaelle()) {
+            ablegen(a, Fehlerfaelle.erzeuge(a, erzeugt));
+        }
         schreibeManifest();
 
         long summe = 0;
@@ -108,19 +144,55 @@ public final class MedienGenerator {
 
     private void erzeugeAudio(AudioAuftrag a) throws IOException {
         double[][] kanaele = KlangSynth.erzeuge(a);
-        AudioMetadaten m = new AudioMetadaten(a.getTitel(), a.getSammlung().getName(),
-                                              a.getBeschreibung(), a.getSchlagworte(),
-                                              a.getAufnahmedatum(), a.getOrt().getName(),
-                                              a.getOrt().getBreite(), a.getOrt().getLaenge(),
-                                              "ORD_DEMO MedienGenerator " + VERSION);
+        AudioMetadaten m = metadaten(a);
         byte[] daten = AudioSchreiber.kodiere(a.getFormat(), kanaele, a.getAbtastrate(), m);
         ablegen(a, daten);
+    }
+
+    private static AudioMetadaten metadaten(Auftrag a) {
+        return new AudioMetadaten(a.getTitel(), a.getSammlung().getName(), a.getBeschreibung(),
+                                  a.getSchlagworte(), a.getAufnahmedatum(), a.getOrt().getName(),
+                                  a.getOrt().getBreite(), a.getOrt().getLaenge(),
+                                  SOFTWARE);
+    }
+
+    private void erzeugeVideo(VideoAuftrag a) throws IOException {
+        double[][] ton = a.getTon() == null ? null
+            : KlangSynth.fuerFilm(a.getTon(), a.getStartwert() + 1, a.getTonRate(), a.getTonKanaele(),
+                                  a.getTonWerte(), FilmMaler.blitze(a));
+        byte[] daten;
+        if (a.getFormat() == Videoformat.MOV_JPEG) {
+            final MovSchreiber mov = new MovSchreiber(a.getBreite(), a.getHoehe(), a.getBildrate());
+            FilmMaler.male(a, (nr, bild) -> mov.bild(bild));
+            int[] z = a.getAufnahmezeit();
+            long zeit = java.time.LocalDateTime.of(z[0], z[1], z[2], z[3], z[4])
+                            .toEpochSecond(java.time.ZoneOffset.UTC) + 2082844800L;
+            daten = mov.fertig(metadaten(a), zeit);
+        } else {
+            final AviSchreiber avi = new AviSchreiber(a.getBreite(), a.getHoehe(), a.getBildrate(),
+                                                      a.getFormat() == Videoformat.AVI_DIB, ton, a.getTonRate());
+            FilmMaler.male(a, (nr, bild) -> avi.bild(bild));
+            daten = avi.fertig(metadaten(a));
+        }
+        ablegen(a, daten);
+    }
+
+    private void erzeugeDokument(DokumentAuftrag a, List<Auftrag> alle) throws IOException {
+        byte[] bild = null;
+        int bw = 1200;
+        int bh = 800;
+        if (a.getInhalt() == Schriftstueck.POSTKARTE) {
+            BufferedImage b = SzenenMaler.male(a.bild(bw, bh)).get(0);
+            bild = BildSchreiber.jpegSchlicht(b, 0.85f);
+        }
+        ablegen(a, Dokumente.erzeuge(a, alle, bild, bw, bh));
     }
 
     private void ablegen(Auftrag a, byte[] daten) throws IOException {
         File datei = new File(ziel, a.getDatei().replace('/', File.separatorChar));
         schreibe(datei, daten);
         ergebnisse.add(new Ergebnis(a, daten.length, sha256(daten)));
+        erzeugt.put(a.getId(), daten);
         System.out.printf(Locale.ROOT, "  %-4s %-60s %9d Byte%n", a.getId(), a.getDatei(), daten.length);
     }
 
@@ -174,7 +246,7 @@ public final class MedienGenerator {
             j.feld("ort").wert(a.getOrt().getKuerzel());
             j.feld("aufgenommen_am").wert(a.getAufnahmezeitIso());
             j.feld("schlagworte").texte(a.getSchlagworte());
-            j.feld("fehlerfall").wert(false);
+            j.feld("fehlerfall").wert(a.istFehlerfall());
             j.feld("soll").objektAuf();
             a.schreibeSollwerte(j, e.bytes, e.sha256);
             j.objektZu();

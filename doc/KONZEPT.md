@@ -71,6 +71,10 @@ Umsetzung dazu:
 - Audio (2b): 15 Klänge in WAV, AU und AIFF, eigene Schreiber; Metadaten als RIFF-INFO (ISO-8859-1), AU-Anmerkung (UTF-8) und AIFF-Textblöcke (ASCII). Der Zeichensatz steht im Manifest.
 - AIFF-Textblöcke werden auf gerade Länge gebracht, weil Java Sound das Füllbyte sonst nicht überspringt; die spezifikationstreue Variante kommt in 2c als Grenzfall dazu.
 - Die Klangsynthese rechnet mit `StrictMath`, damit die Bytes auf jedem Rechner gleich sind. PNG-Bytes können zwischen Java-Installationen abweichen (zlib), Pixel und Metadaten nicht.
+- Video (2c): 6 Filme, AVI und QuickTime selbst geschrieben – Motion-JPEG, unkomprimiertes DIB (24 Bit, Zeilen auf 4 Byte aufgefüllt) und zwei AVIs mit PCM-Tonspur; beim Gewitter liegen die Donner im Ton hinter den Blitzen im Bild. Metadaten: RIFF-INFO (AVI), QuickTime-Benutzerdaten mit Ort nach ISO 6709 (MOV).
+- Dokumente (2c): 10 Begleittexte in TXT, CSV, HTML, RTF, XML, GPX und PDF, in UTF-8 (mit und ohne BOM), ISO-8859-1 und Windows-1252, mit LF und CRLF. Inhalte fiktiv und als fiktiv gekennzeichnet. Je Dokument stehen Suchbegriffe im Manifest – für den Volltexttest in Stufe 7. PDFs selbst geschrieben, Ströme unkomprimiert (gleiche Bytes überall).
+- Fehlerfälle (2c): 14 Dateien, jede mit Fehlerart und Erwartung (`OK`, `WARNUNG`, `FEHLER`) im Manifest – das ist der Prüfmaßstab für die Formaterkennung in Stufe 3 und das Laden in Stufe 4.
+- Software-Angabe in allen Medien ohne Stand („ORD_DEMO MedienGenerator“), damit sich Dateien nicht mit jedem Generator-Stand ändern.
 
 ## Architektur
 
@@ -130,11 +134,11 @@ Alle Medien erzeugt ein eigener Generator (Stufe 2) – reproduzierbar und frei 
 |---|---|---|
 | Bilder | JPEG (mit EXIF und GPS), PNG, GIF, TIFF, BMP | in Java2D gemalt, maritimer Stil; TIFF und EXIF selbst geschrieben |
 | Audio | WAV, AU, AIFF | synthetisch: Brandung, Nebelhorn, Nebelsignal, Möwen, Robben, Glockenboje, Kutter, Sturm, Gewitter, Regen |
-| Video | AVI (Motion-JPEG) | Bildfolgen, z. B. drehendes Leuchtfeuer; Container selbst geschrieben |
-| Dokumente | TXT, HTML, RTF, XML, PDF | Begleittexte, Logbuch, Gezeitentafel |
-| Fehlerfälle | abgeschnitten, falsche Endung, leer | gezielt beschädigt |
+| Video | AVI (Motion-JPEG, unkomprimiert, mit Ton), QuickTime | Leuchtfeuer, Brandung, Möwen, Kutter, Gewitter, Robben-Zoom; Container selbst geschrieben |
+| Dokumente | TXT, CSV, HTML, RTF, XML, GPX, PDF | Logbuch, Gezeitentafel, Robbenzählung, Begleittexte, Protokoll, Wetterdaten, Wanderstrecke, Merkblatt, Postkarte |
+| Fehlerfälle | leer, abgeschnitten, falsche/fehlende Endung, beschädigt, unbekannt, Grenzfall, Dublette | aus Archivmedien abgeleitet |
 
-Größenordnung: 60–100 Medien, zusammen deutlich unter 50 MB.
+Umfang mit Stufe 2: 87 Medien (42 Bilder, 15 Klänge, 6 Filme, 10 Dokumente, 14 Fehlerfälle), zusammen 41 MB.
 
 ## Datenmodell
 
@@ -195,3 +199,4 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 1 ist abgeschlossen (24/24). Ein einmaliger ORA-22288 beim Lesen des Medienordners ließ sich nicht wiederholen – beim Laden in Stufe 4 im Blick behalten.
 - Stufe 6: Inhalt von `stillimage` – Kopie des Bildes oder nur Merkmale?
 - Stufe 3: Der Sun-Raster-Leser muss die Zeilenauffüllung bei RLE beachten; die Audio-Leser müssen den Zeichensatz der Metadaten je Format beachten und AIFF-Füllbytes überspringen.
+- Stufe 3: Java selbst meldet ein abgeschnittenes JPEG (ImageIO) und ein abgeschnittenes WAV (Java Sound) nicht – ORDX muss EOI-Marke bzw. Datenlänge selbst prüfen (Fehlerfälle F02, F08).

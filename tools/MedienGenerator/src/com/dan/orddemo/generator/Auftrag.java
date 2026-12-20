@@ -45,6 +45,11 @@ public abstract class Auftrag {
         return Collections.emptyList();
     }
 
+    /** Gezielt fehlerhafte Datei (Stufe 2c)? */
+    public boolean istFehlerfall() {
+        return false;
+    }
+
     /** Kennung im Manifest, z. B. B07 oder A03. */
     public String getId() {
         return String.format("%c%02d", getPraefix(), nummer);

@@ -56,3 +56,26 @@ Java Sound steckt auch in der OJVM, liest aber keine Metadaten und scheitert an 
 | AUFF (Sun/NeXT) | 4 – PCM 16 Bit, µ-law | ✅ | eigener Leser: Kopf, Anmerkung (UTF-8) |
 | AIFF | 4 – PCM 16 Bit | ✅ | eigener Leser: `COMM` (80-Bit-Abtastrate), Textblöcke, `SSND`, Füllbytes |
 | AIFC, MP3, MP4 | – | – | nicht vorgesehen |
+
+## Videoformate (Vorschlag für Stufe 3)
+
+Java kennt von sich aus kein Videoformat. ORDX liest die Container selbst (Kopf, Ströme, Bildzahl, Dauer, Metadaten); Einzelbilder aus Motion-JPEG lassen sich mit ImageIO dekodieren, DIB-Bilder direkt.
+
+| Format (`ORDVideo.format`) | Kompression | Prüffälle im Archiv | ORDX-Vorschlag | Weg |
+|---|---|:---:|:---:|---|
+| AVI | `MJPG` (Motion-JPEG) | 3, davon 2 mit PCM-Ton | ✅ | eigener Leser: `avih`, `strh`/`strf`, `LIST/INFO`, `movi`, `idx1` |
+| AVI | `DIB ` (unkomprimiert, 24 Bit) | 1 | ✅ | wie oben; Zeilen von unten, auf 4 Byte aufgefüllt |
+| MOOV (QuickTime) | `jpeg` (Photo-JPEG) | 2 | ✅ | eigener Atom-Leser: `mvhd`, `tkhd`, `mdhd`, `stsd`, `stts`, `stsz`, `stco`, `udta` (Ort nach ISO 6709) |
+| MPEG, MP4 (H.264), ASF, RealMedia | – | – | – | nicht vorgesehen |
+
+## Dokumente (Vorschlag für Stufe 3)
+
+ORDDoc nimmt beliebige Inhalte auf. ORDX erkennt das Format am Inhalt, den Zeichensatz bei Text an BOM, Deklaration oder Bytemuster, und zieht für den Volltext (Stufe 7) den sichtbaren Text heraus.
+
+| Format | Prüffälle | Erkennung | Text für den Volltext |
+|---|:---:|---|---|
+| TXT, CSV | 3 | kein Magic; Text-Heuristik, BOM | direkt, Zeichensatz beachten |
+| HTML | 2 | `<!DOCTYPE html` bzw. `<HTML`; `meta charset` | Tags entfernen, Entitäten auflösen |
+| RTF | 1 | `{\rtf1` | Steuerwörter entfernen, `\'xx` nach `ansicpg` |
+| XML, GPX | 2 | `<?xml`, Wurzelelement | Textknoten; GPX zusätzlich als Linie (Stufe 7) |
+| PDF | 2 | `%PDF-` am Anfang | Textoperatoren der Seiten (unkomprimiert), Infoverzeichnis, XMP |

@@ -21,11 +21,42 @@ public final class KlangSynth {
     private final int n;
     private final double[][] aus;
 
+    /** Zeitpunkte (s) fuer Donner im Film; null = zufaellig wie im Klangarchiv. */
+    private double[] ereignisse;
+
     private KlangSynth(AudioAuftrag a) {
-        this.r = new Random(a.getStartwert());
-        this.fs = a.getAbtastrate();
-        this.n = a.getEinzelwerte();
-        this.aus = new double[a.getKanaele()][n];
+        this(a.getStartwert(), a.getAbtastrate(), a.getEinzelwerte(), a.getKanaele());
+    }
+
+    private KlangSynth(long startwert, int fs, int n, int kanaele) {
+        this.r = new Random(startwert);
+        this.fs = fs;
+        this.n = n;
+        this.aus = new double[kanaele][n];
+    }
+
+    /**
+     * Tonspur fuer einen Film. Beim Gewitter liegen die Donnerschlaege kurz nach
+     * den angegebenen Blitzzeitpunkten.
+     */
+    public static double[][] fuerFilm(com.dan.orddemo.generator.Klang klang, long startwert, int fs,
+                                      int kanaele, int werte, double[] blitze) {
+        KlangSynth s = new KlangSynth(startwert, fs, werte, kanaele);
+        switch (klang) {
+            case WELLEN:   s.brandung(true); break;
+            case BRANDUNG: s.brandung(false); break;
+            case GEWITTER:
+                s.ereignisse = new double[blitze.length];
+                for (int i = 0; i < blitze.length; i++) {
+                    s.ereignisse[i] = blitze[i] + 0.35;
+                }
+                s.regen(0.18, 50);
+                s.gewitter();
+                break;
+            default: throw new IllegalArgumentException("Kein Filmton fuer " + klang);
+        }
+        s.normiere();
+        return s.aus;
     }
 
     /** Abtastwerte je Kanal, normiert auf etwa -1 dBFS. */
@@ -425,9 +456,10 @@ public final class KlangSynth {
     }
 
     private void gewitter() {
-        double[] zeitpunkte = {1.5 + r.nextDouble(), 7.5 + r.nextDouble() * 1.5, 12.5 + r.nextDouble() * 2};
+        double[] zeitpunkte = ereignisse != null ? ereignisse
+            : new double[] {1.5 + r.nextDouble(), 7.5 + r.nextDouble() * 1.5, 12.5 + r.nextDouble() * 2};
         for (double t0 : zeitpunkte) {
-            if (t0 > dauer() - 3) {
+            if (ereignisse == null ? t0 > dauer() - 3 : t0 >= dauer()) {
                 continue;
             }
             double pan = 0.2 + 0.6 * r.nextDouble();

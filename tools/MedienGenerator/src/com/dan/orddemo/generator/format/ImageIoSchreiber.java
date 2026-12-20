@@ -59,6 +59,15 @@ final class ImageIoSchreiber {
         return out.toByteArray();
     }
 
+    /** JPEG ohne Metadaten (Einzelbild fuer Motion-JPEG oder PDF). */
+    static byte[] jpegSchlicht(BufferedImage bild, float qualitaet) throws IOException {
+        ImageWriter w = writer("jpeg");
+        ImageWriteParam p = w.getDefaultWriteParam();
+        p.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+        p.setCompressionQuality(qualitaet);
+        return schreibe(w, bild, p);
+    }
+
     private static void segment(Puffer out, int marker, byte[] nutzdaten) throws IOException {
         if (nutzdaten.length + 2 > 0xFFFF) {
             throw new IOException("APP-Segment zu gross: " + nutzdaten.length);

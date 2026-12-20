@@ -18,7 +18,7 @@ Oracle Multimedia ist seit 19c ohne Support, die Implementierung ist entfernt; i
 |---|---|---|
 | 0 | Prüfung der Datenbank | erledigt |
 | 1 | Fundament: Benutzer, Rechte, Kern-Tabellen | erledigt (Selbsttest 24/24) |
-| 2 | Medien-Generator Küstenarchiv | 2a Bilder (42) und 2b Audio (15) fertig · 2c Video/Dokumente/Fehlerfälle offen |
+| 2 | Medien-Generator Küstenarchiv | erledigt: 42 Bilder, 15 Klänge, 6 Filme, 10 Dokumente, 14 Fehlerfälle (87 Medien, 41 MB) |
 | 3 | ORDX-Kern: Formaterkennung, Eigenschaften | offen |
 | 4 | Laden und Befüllen | offen |
 | 5 | Process-Sprache, Thumbnails, Ableitungen | offen |

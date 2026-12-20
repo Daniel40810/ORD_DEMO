@@ -9,7 +9,7 @@ media/
   manifest.json  Sammlungen, Orte und je Medium die Sollwerte (Format, Maße, Bytes, SHA-256 …)
   bilder/        JPEG (EXIF/GPS, XMP), PNG (XMP), GIF, BMP, TIFF, PBM/PGM/PPM/PNM, TGA, Sun Raster
   audio/         WAV (PCM 8/16 Bit, RIFF-INFO), AU (PCM, µ-law), AIFF
-  video/         AVI (Motion-JPEG)                   (Stufe 2c)
-  dokumente/     TXT, HTML, RTF, XML, PDF            (Stufe 2c)
-  fehlerfaelle/  abgeschnitten, falsche Endung, leer (Stufe 2c)
+  video/         AVI (Motion-JPEG, unkomprimiert, mit Ton), QuickTime (MOV)
+  dokumente/     TXT, CSV, HTML, RTF, XML, GPX, PDF
+  fehlerfaelle/  leer, abgeschnitten, falsche/fehlende Endung, beschädigt, unbekannt, Grenzfall, Dublette
 ```

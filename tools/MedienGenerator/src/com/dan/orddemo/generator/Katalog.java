@@ -158,6 +158,123 @@ public final class Katalog {
         return Collections.unmodifiableList(a);
     }
 
+    /** Stufe 2c: sechs Filme - AVI (Motion-JPEG, unkomprimiert, mit Ton) und QuickTime. */
+    public static List<VideoAuftrag> videos() {
+        List<VideoAuftrag> v = new ArrayList<VideoAuftrag>();
+        v.add(new VideoAuftrag(1, LEUCHTTURM, LEUCHTTURM, WESTERHEVER, NACHT, KLAR, Film.LEUCHTFEUER,
+                640, 360, 12, 8, Videoformat.AVI_MJPG, Klang.WELLEN, 22050, 1,
+                "Leuchtfeuer Westerheversand bei Nacht"));
+        v.add(new VideoAuftrag(2, STRAND, STRAND, WESTERHEVER, MITTAG, KLAR, Film.BRANDUNG,
+                320, 240, 15, 6, Videoformat.AVI_MJPG, null, 0, 0,
+                "Brandung am Westerheversand"));
+        v.add(new VideoAuftrag(3, VOGEL, HAFEN, NIENDORF, MITTAG, KLAR, Film.MOEWEN,
+                480, 270, 12, 6, Videoformat.MOV_JPEG, null, 0, 0,
+                "M\u00f6wen \u00fcber dem Niendorfer Hafen"));
+        v.add(new VideoAuftrag(4, HAFEN, HAFEN, BUESUM, MORGEN, KLAR, Film.KUTTER,
+                640, 360, 10, 8, Videoformat.MOV_JPEG, null, 0, 0,
+                "Kutter l\u00e4uft aus (B\u00fcsum)"));
+        v.add(new VideoAuftrag(5, WETTER, WETTER, HELGOLAND, NACHT, STURM, Film.GEWITTER,
+                640, 360, 10, 8, Videoformat.AVI_MJPG, Klang.GEWITTER, 22050, 2,
+                "Gewitter \u00fcber Helgoland"));
+        v.add(new VideoAuftrag(6, ROBBE, ROBBE, FRIEDRICHSKOOG, MITTAG, KLAR, Film.ROBBEN_ZOOM,
+                210, 118, 5, 6, Videoformat.AVI_DIB, null, 0, 0,
+                "Seehunde auf der Sandbank (unkomprimiert)"));
+        return Collections.unmodifiableList(v);
+    }
+
+    /** Stufe 2c: zehn Begleitdokumente in sieben Formaten und vier Zeichensaetzen. */
+    public static List<DokumentAuftrag> dokumente() {
+        List<DokumentAuftrag> d = new ArrayList<DokumentAuftrag>();
+        d.add(new DokumentAuftrag(1, HAFEN, BUESUM, MORGEN, Schriftstueck.LOGBUCH, Dokumentformat.TXT,
+                "UTF-8", false, "LF", 0, "Logbuch des Kutters Seeschwalbe (fiktiv)",
+                "Seeschwalbe", "Krabben", "Fanggebiet"));
+        d.add(new DokumentAuftrag(2, HAFEN, BUESUM, MITTAG, Schriftstueck.GEZEITEN, Dokumentformat.TXT,
+                "ISO-8859-1", false, "CRLF", 0, "Gezeitentafel B\u00fcsum, Juni 2026 (fiktiv)",
+                "Hochwasser", "Niedrigwasser", "Springzeit"));
+        d.add(new DokumentAuftrag(3, ROBBE, FRIEDRICHSKOOG, MITTAG, Schriftstueck.ROBBENZAEHLUNG, Dokumentformat.CSV,
+                "UTF-8", true, "CRLF", 0, "Robbenz\u00e4hlung Wattenmeer 2026 (fiktiv)",
+                "Seehunde", "Heuler", "Kegelrobben"));
+        d.add(new DokumentAuftrag(4, LEUCHTTURM, WESTERHEVER, MITTAG, Schriftstueck.LEUCHTTURM_SEITE, Dokumentformat.HTML,
+                "UTF-8", false, "LF", 0, "Leuchtturm Westerheversand - Begleittext",
+                "Eiderstedt", "Salzwiesen", "Leuchtfeuer"));
+        d.add(new DokumentAuftrag(5, STRAND, TIMMENDORF, MITTAG, Schriftstueck.STRANDFUEHRER, Dokumentformat.HTML,
+                "ISO-8859-1", false, "CRLF", 0, "Strandf\u00fchrer Timmendorfer Strand",
+                "Strandkorb", "Ostsee", "Badestelle"));
+        d.add(new DokumentAuftrag(6, ROBBE, FRIEDRICHSKOOG, ABEND, Schriftstueck.PROTOKOLL, Dokumentformat.RTF,
+                "windows-1252", false, "CRLF", 0, "Beobachtungsprotokoll Seehundstation Friedrichskoog",
+                "Beobachtungsprotokoll", "Sandbank", "Seehunde"));
+        d.add(new DokumentAuftrag(7, WETTER, HELGOLAND, NACHT, Schriftstueck.WETTERDATEN, Dokumentformat.XML,
+                "UTF-8", false, "LF", 0, "Wetterbeobachtungen Helgoland (fiktiv)",
+                "Gewitter", "Sturmb\u00f6en"));
+        d.add(new DokumentAuftrag(8, LEUCHTTURM, WESTERHEVER, MORGEN, Schriftstueck.WANDERUNG, Dokumentformat.GPX,
+                "UTF-8", false, "LF", 0, "Deichwanderung zum Leuchtturm Westerheversand",
+                "Deichwanderung", "Leuchtturm"));
+        d.add(new DokumentAuftrag(9, LEUCHTTURM, DAHMESHOEVED, MITTAG, Schriftstueck.MERKBLATT, Dokumentformat.PDF,
+                "windows-1252", false, null, 1, "Merkblatt Leuchtt\u00fcrme im K\u00fcstenarchiv",
+                "Merkblatt", "Leuchtturm", "Koordinaten"));
+        d.add(new DokumentAuftrag(10, HAFEN, NIENDORF, ABEND, Schriftstueck.POSTKARTE, Dokumentformat.PDF,
+                "windows-1252", false, null, 2, "Postkarte vom Niendorfer Hafen",
+                "Postkarte", "Niendorf", "Kutter"));
+        return Collections.unmodifiableList(d);
+    }
+
+    /** Stufe 2c: vierzehn Fehlerfaelle - was ORDX beim Laden erkennen und melden soll. */
+    public static List<FehlerAuftrag> fehlerfaelle() {
+        List<FehlerAuftrag> f = new ArrayList<FehlerAuftrag>();
+        f.add(fehler(1, LEUCHTTURM, WESTERHEVER, Fehlerart.LEER, Eingriff.LEER, 0, null,
+                "f01_leer.jpg", "BILD", null, null, "FEHLER", "Leere Datei",
+                "Datei ohne Inhalt (0 Bytes) mit der Endung .jpg"));
+        f.add(fehler(2, LEUCHTTURM, DAHMESHOEVED, Fehlerart.ABGESCHNITTEN, Eingriff.ABSCHNEIDEN, 0.45, "B05",
+                "f02_jpeg_abgeschnitten.jpg", "BILD", "JFIF", "image/jpeg", "FEHLER", "Abgeschnittenes JPEG",
+                "JPEG nach 45 % der Daten abgeschnitten, ohne EOI-Marke"));
+        f.add(fehler(3, LEUCHTTURM, TRAVEMUENDE, Fehlerart.FALSCHE_ENDUNG, Eingriff.KOPIE, 0, "B04",
+                "f03_png_mit_endung_jpg.jpg", "BILD", "PNGF", "image/png", "WARNUNG", "PNG mit Endung .jpg",
+                "PNG-Bild mit der Endung .jpg; der Inhalt ist einwandfrei"));
+        f.add(fehler(4, HAFEN, BUESUM, Fehlerart.FALSCHE_ENDUNG, Eingriff.KOPIE, 0, "A03",
+                "f04_wav_mit_endung_mp3.mp3", "AUDIO", "WAVE", "audio/x-wav", "WARNUNG", "WAV mit Endung .mp3",
+                "WAV-Datei mit der Endung .mp3; der Inhalt ist einwandfrei"));
+        f.add(fehler(5, ROBBE, FRIEDRICHSKOOG, Fehlerart.BESCHAEDIGT, Eingriff.PNG_PRUEFSUMME, 0, "B11",
+                "f05_png_pruefsumme_falsch.png", "BILD", "PNGF", "image/png", "FEHLER", "PNG mit falscher Pr\u00fcfsumme",
+                "Ein Byte im ersten IDAT-Block ver\u00e4ndert; die CRC-Pr\u00fcfsumme passt nicht mehr"));
+        f.add(fehler(6, WETTER, BUESUM, Fehlerart.UNBEKANNT, Eingriff.ZUFALL, 4096, null,
+                "f06_unbekannt.tif", "BILD", null, null, "FEHLER", "Unbekannter Inhalt",
+                "4096 Zufallsbytes mit der Endung .tif; kein bekanntes Format"));
+        f.add(fehler(7, LEUCHTTURM, DAHMESHOEVED, Fehlerart.GRENZFALL, Eingriff.AIFF_UNGERADE, 0, "A05",
+                "f07_aiff_ungerader_block.aif", "AUDIO", "AIFF", "audio/x-aiff", "OK", "AIFF mit ungeradem Block",
+                "G\u00fcltig nach AIFF-Spezifikation: NAME-Block ungerader L\u00e4nge mit F\u00fcllbyte. "
+                + "FFmpeg liest die Datei, Java Sound lehnt sie ab"));
+        f.add(fehler(8, ROBBE, FRIEDRICHSKOOG, Fehlerart.ABGESCHNITTEN, Eingriff.ABSCHNEIDEN, 0.6, "A09",
+                "f08_wav_abgeschnitten.wav", "AUDIO", "WAVE", "audio/x-wav", "WARNUNG", "Abgeschnittenes WAV",
+                "WAV nach 60 % abgeschnitten; der Kopf nennt mehr Daten als vorhanden"));
+        f.add(fehler(9, HAFEN, NIENDORF, Fehlerart.FALSCHE_ENDUNG, Eingriff.TEXT, 0, null,
+                "f09_text_mit_endung_pdf.pdf", "DOKUMENT", null, "text/plain", "FEHLER", "Text mit Endung .pdf",
+                "Reiner Text mit der Endung .pdf; keine PDF-Signatur"));
+        f.add(fehler(10, STRAND, WESTERHEVER, Fehlerart.ABGESCHNITTEN, Eingriff.AVI_OHNE_INDEX, 0, "V02",
+                "f10_avi_ohne_index.avi", "VIDEO", "AVI", "video/x-msvideo", "WARNUNG", "AVI ohne Index",
+                "AVI vor dem Index (idx1) abgeschnitten; die RIFF-L\u00e4nge zeigt \u00fcber das Dateiende, "
+                + "die Einzelbilder sind lesbar"));
+        f.add(fehler(11, VOGEL, HELGOLAND, Fehlerart.ABGESCHNITTEN, Eingriff.KOPF, 13, "B40",
+                "f11_gif_nur_kopf.gif", "BILD", "GIFF", "image/gif", "FEHLER", "GIF nur mit Kopf",
+                "Nur GIF-Signatur und Bildschirmbeschreibung (13 Bytes), keine Bilddaten"));
+        f.add(fehler(12, VOGEL, BUESUM, Fehlerart.BESCHAEDIGT, Eingriff.BMP_HOEHE, 0, "B42",
+                "f12_bmp_falsche_hoehe.bmp", "BILD", "BMPF", "image/bmp", "FEHLER", "BMP mit falscher H\u00f6he",
+                "Der BMP-Kopf nennt die doppelte H\u00f6he; die Bilddaten reichen nicht"));
+        f.add(fehler(13, VOGEL, TIMMENDORF, Fehlerart.OHNE_ENDUNG, Eingriff.KOPIE, 0, "B41",
+                "f13_jpeg_ohne_endung", "BILD", "JFIF", "image/jpeg", "WARNUNG", "JPEG ohne Endung",
+                "JPEG ohne Dateiendung; erkennbar nur am Inhalt"));
+        f.add(fehler(14, LEUCHTTURM, WESTERHEVER, Fehlerart.DUBLETTE, Eingriff.KOPIE, 0, "B01",
+                "f14_dublette_von_b01.jpg", "BILD", "JFIF", "image/jpeg", "WARNUNG", "Dublette von B01",
+                "Byte-gleiche Kopie von B01 (gleicher SHA-256)"));
+        return Collections.unmodifiableList(f);
+    }
+
+    private static FehlerAuftrag fehler(int nr, Sammlung sammlung, Ort ort, Fehlerart fehlerart, Eingriff eingriff,
+                                        double wert, String quelle, String name, String art, String format,
+                                        String mime, String erwartung, String titel, String hinweis) {
+        return new FehlerAuftrag(nr, sammlung, ort, fehlerart, eingriff, wert, quelle, name, art, format, mime,
+                                 erwartung, titel, hinweis);
+    }
+
     private static AudioAuftrag ton(int nr, Sammlung sammlung, Ort ort, Tageszeit zeit, Klang klang,
                                     double dauer, int rate, int kanaele, Audioformat format, String titel) {
         return new AudioAuftrag(nr, sammlung, ort, zeit, klang, dauer, rate, kanaele, format, titel);

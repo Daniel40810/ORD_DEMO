@@ -38,7 +38,8 @@ public final class AudioSchreiber {
 
     // ---------------------------------------------------------------- Werte
 
-    static int pcm16(double x) {
+    /** Abtastwert -1..1 als vorzeichenbehafteter 16-Bit-Wert (gerundet, begrenzt). */
+    public static int pcm16(double x) {
         long v = Math.round(x * 32767.0);
         return (int) Math.max(-32768, Math.min(32767, v));
     }
@@ -93,6 +94,22 @@ public final class AudioSchreiber {
         fmt.u16(blockAlign);
         fmt.u16(bits);
 
+        Lw riff = new Lw();
+        riff.ascii("WAVE");
+        riff.block("fmt ", fmt.bytes());
+        riff.block("LIST", riffInfo(m));
+        riff.block("data", daten.bytes());
+
+        Lw datei = new Lw();
+        datei.block("RIFF", riff.bytes());
+        return datei.bytes();
+    }
+
+    /**
+     * Inhalt eines RIFF-Blocks LIST/INFO (beginnt mit "INFO") - fuer WAV und AVI.
+     * Texte in ISO-8859-1, nullterminiert, auf gerade Laenge aufgefuellt.
+     */
+    public static byte[] riffInfo(AudioMetadaten m) {
         Lw info = new Lw();
         info.ascii("INFO");
         infoFeld(info, "INAM", m.getTitel());
@@ -103,16 +120,7 @@ public final class AudioSchreiber {
         infoFeld(info, "IKEY", m.getSchlagworteText());
         infoFeld(info, "ICOP", AudioMetadaten.RECHTE);
         infoFeld(info, "ISFT", m.getSoftware());
-
-        Lw riff = new Lw();
-        riff.ascii("WAVE");
-        riff.block("fmt ", fmt.bytes());
-        riff.block("LIST", info.bytes());
-        riff.block("data", daten.bytes());
-
-        Lw datei = new Lw();
-        datei.block("RIFF", riff.bytes());
-        return datei.bytes();
+        return info.bytes();
     }
 
     /** INFO-Unterblock: nullterminierter Text in ISO-8859-1, auf gerade Laenge aufgefuellt. */

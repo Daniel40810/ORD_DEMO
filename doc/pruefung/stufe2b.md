@@ -59,3 +59,7 @@ Der Zeichensatz steht je Medium im Manifest (`soll.zeichensatz`), damit die ORDX
 
 - 2c: Video (AVI/Motion-JPEG), Dokumente, Fehlerfälle
 - Lauf des Generators auf deinem Rechner über NetBeans (F6) mit Stand 2b
+
+## Nachtrag aus Stufe 2c
+
+Die Software-Angabe in den Klängen lautet jetzt „ORD_DEMO MedienGenerator“ ohne Stand – wie bei den Bildern –, damit sich die Dateien nicht mit jedem Generator-Stand ändern. Dadurch haben sich die Bytes und SHA-256 aller 15 Klänge einmalig geändert (Größe 0 bis 4 Bytes kleiner); die Abtastwerte sind unverändert (FFmpeg-MD5 der dekodierten Daten gleich).

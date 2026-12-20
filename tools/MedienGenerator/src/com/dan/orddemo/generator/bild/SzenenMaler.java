@@ -46,7 +46,21 @@ public final class SzenenMaler {
         return Collections.unmodifiableList(bilder);
     }
 
+    /**
+     * Einzelbild fuer einen Film. Ohne die Teile, die der Filmmaler je Bild selbst
+     * zeichnet: Blitz und Regen beim Sturm, den Dalben im Vordergrund des Hafens.
+     *
+     * @param phase Stellung des Leuchtfeuers 0..1 oder NaN fuer die Vorgabe
+     */
+    public static BufferedImage filmbild(BildAuftrag a, double phase) {
+        return einzelbild(a, phase, true);
+    }
+
     private static BufferedImage einzelbild(BildAuftrag a, double phase) {
+        return einzelbild(a, phase, false);
+    }
+
+    private static BufferedImage einzelbild(BildAuftrag a, double phase, boolean film) {
         int w = a.getBreite();
         int h = a.getHoehe();
         BufferedImage bild = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
@@ -57,7 +71,7 @@ public final class SzenenMaler {
             g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
             g.setRenderingHint(RenderingHints.KEY_COLOR_RENDERING, RenderingHints.VALUE_COLOR_RENDER_QUALITY);
 
-            Szene s = new Szene(g, a, phase);
+            Szene s = new Szene(g, a, phase, film);
             switch (a.getMotiv()) {
                 case LEUCHTTURM: s.leuchtturm(); break;
                 case ROBBE:      s.robben(); break;
@@ -84,10 +98,11 @@ public final class SzenenMaler {
         final int h;
         final double s;
         final double phase;
+        final boolean film;
         int horizont;
         double gestirnX;
 
-        Szene(Graphics2D g, BildAuftrag a, double phase) {
+        Szene(Graphics2D g, BildAuftrag a, double phase, boolean film) {
             this.g = g;
             this.a = a;
             this.st = new Stimmung(a.getTageszeit(), a.getWetter());
@@ -96,6 +111,7 @@ public final class SzenenMaler {
             this.h = a.getHoehe();
             this.s = Math.min(w, h) / 720.0;
             this.phase = phase;
+            this.film = film;
         }
 
         boolean hochformat() {
@@ -139,7 +155,7 @@ public final class SzenenMaler {
         }
 
         void abschluss() {
-            if (st.wetter == Wetter.STURM) {
+            if (st.wetter == Wetter.STURM && !film) {
                 Landschaft.regen(g, r, w, h, s, st.istNacht() ? rgb(0x9AA7C0) : rgb(0xD0D8E0));
             }
             if (st.wetter == Wetter.NEBEL) {
@@ -369,7 +385,9 @@ public final class SzenenMaler {
                 Figuren.kutter(g, st, r, kx, wy, laenge, rumpf[(i + a.getNummer()) % rumpf.length],
                                r.nextBoolean(), 0.4 * (1 - t));
             }
-            Figuren.dalben(g, st, w * 0.62, h * 0.98, h * 0.3, 0.0);
+            if (!film) {
+                Figuren.dalben(g, st, w * 0.62, h * 0.98, h * 0.3, 0.0);
+            }
         }
 
         // ------------------------------------------------------------ Strand
@@ -491,7 +509,7 @@ public final class SzenenMaler {
                 Figuren.leuchtturm(g, st, w * 0.18, horizont + h * 0.005, h * 0.08,
                                    Figuren.Turm.WEISS_ROT, 190, 0.6);
             }
-            if (st.wetter == Wetter.STURM) {
+            if (st.wetter == Wetter.STURM && !film) {
                 double bx = w * (0.3 + 0.4 * r.nextDouble());
                 Landschaft.blitz(g, r, bx, h * 0.18, horizont, s, w, h);
             }

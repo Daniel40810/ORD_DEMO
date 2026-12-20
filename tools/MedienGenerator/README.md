@@ -1,6 +1,6 @@
 # MedienGenerator
 
-Erzeugt die Medien des Küstenarchivs (ORD_DEMO, Stufe 2: Bilder und Audio) – reproduzierbar: gleicher Stand, Byte für Byte gleiche Dateien. Dazu das Manifest `media/manifest.json` mit den Sollwerten jeder Datei.
+Erzeugt die Medien des Küstenarchivs (ORD_DEMO, Stufe 2: Bilder, Audio, Video, Dokumente, Fehlerfälle) – reproduzierbar: gleicher Stand, Byte für Byte gleiche Dateien. Dazu das Manifest `media/manifest.json` mit den Sollwerten jeder Datei.
 
 NetBeans-Projekt (Ant), Paket `com.dan.orddemo.generator`, Java-8-kompatibel, ohne fremde Bibliotheken.
 
@@ -15,10 +15,13 @@ Vorhandene Dateien gleichen Namens werden überschrieben, andere bleiben unberü
 
 | Paket | Inhalt |
 |---|---|
-| `com.dan.orddemo.generator` | `MedienGenerator` (Hauptprogramm, Manifest), `Katalog` (was erzeugt wird), `Sammlung`, `Ort`, `Tageszeit`, `Wetter`, `Auftrag` (gemeinsame Grundlage), `BildAuftrag`, `Bildformat`, `AudioAuftrag`, `Audioformat`, `Klang` |
-| `…generator.bild` | `SzenenMaler` (sechs Motive), `Landschaft` (Himmel, Meer, Wolken, Wetter), `Figuren` (Leuchtturm, Robben, Kutter, Strandkorb, Möwen), `Stimmung` (Licht und Farben) |
+| `com.dan.orddemo.generator` | `MedienGenerator` (Hauptprogramm, Manifest), `Katalog` (was erzeugt wird), `Sammlung`, `Ort`, `Tageszeit`, `Wetter`, `Auftrag` (gemeinsame Grundlage), `BildAuftrag`/`Bildformat`, `AudioAuftrag`/`Audioformat`/`Klang`, `VideoAuftrag`/`Videoformat`/`Film`, `DokumentAuftrag`/`Dokumentformat`/`Schriftstueck`, `FehlerAuftrag`/`Fehlerart`/`Eingriff` |
+| `…generator.bild` | `SzenenMaler` (sechs Motive), `FilmMaler` (Bewegung je Einzelbild), `Landschaft` (Himmel, Meer, Wolken, Wetter), `Figuren` (Leuchtturm, Robben, Kutter, Strandkorb, Möwen), `Stimmung` (Licht und Farben) |
 | `…generator.format` | `BildSchreiber` (Einstieg), `ImageIoSchreiber` (JPEG, PNG, GIF, BMP), `RohSchreiber` (TIFF, Netpbm, TGA, Sun Raster), `Exif`, `Xmp`, `Ifd` |
-| `…generator.audio` | `KlangSynth` (15 Klänge), `Dsp` (Filter, Hüllkurven, Schwankungen), `AudioSchreiber` (WAV, AU, AIFF samt µ-law), `AudioMetadaten` |
+| `…generator.audio` | `KlangSynth` (15 Klänge und Filmton), `Dsp` (Filter, Hüllkurven, Schwankungen), `AudioSchreiber` (WAV, AU, AIFF samt µ-law, RIFF-INFO), `AudioMetadaten` |
+| `…generator.video` | `AviSchreiber` (MJPEG, DIB, PCM-Ton, Index), `MovSchreiber` (QuickTime Photo-JPEG, Benutzerdaten) |
+| `…generator.dokument` | `Dokumente` (Inhalte), `PdfSchreiber` (PDF 1.4 mit Text, JPEG, XMP) |
+| `…generator.fehler` | `Fehlerfaelle` (leer, abschneiden, Kopie, Prüfsumme, Kopfangaben, AIFF, AVI ohne Index) |
 
 ## Stand 2a: Bilder
 
@@ -48,3 +51,22 @@ Den Katalog ändern: `Katalog.bilder()`. Format-, Inhalts- und Kompressionskennu
 | AIFF | PCM 16 Bit | 22.050 – 44.100 Hz | NAME, AUTH, (c), ANNO (ASCII) |
 
 Den Katalog ändern: `Katalog.audio()`. Die Synthese rechnet mit `StrictMath`, damit jeder Rechner dieselben Bytes erzeugt. Alle Klänge werden auf −1 dBFS normiert.
+
+## Stand 2c: Video, Dokumente, Fehlerfälle
+
+**6 Filme** – Szene vom `SzenenMaler`, Bewegung vom `FilmMaler`:
+
+| Kennung | Film | Format | Größe, Bildrate, Dauer | Ton |
+|---|---|---|---|---|
+| V01 | Leuchtfeuer bei Nacht (jedes Bild neu gemalt) | AVI, Motion-JPEG | 640 × 360, 12 B/s, 8 s | PCM 22.050 Hz mono |
+| V02 | Schwenk über die Brandung | AVI, Motion-JPEG | 320 × 240, 15 B/s, 6 s | – |
+| V03 | Kreisende Möwen am Hafen | QuickTime, Photo-JPEG | 480 × 270, 12 B/s, 6 s | – |
+| V04 | Kutter läuft aus | QuickTime, Photo-JPEG | 640 × 360, 10 B/s, 8 s | – |
+| V05 | Gewitter mit Blitzen und Regen | AVI, Motion-JPEG | 640 × 360, 10 B/s, 8 s | PCM 22.050 Hz stereo, Donner nach den Blitzen |
+| V06 | Zoom auf die Robben | AVI, unkomprimiert (DIB 24 Bit) | 210 × 118, 5 B/s, 6 s | – |
+
+**10 Dokumente** in sieben Formaten und vier Zeichensätzen (UTF-8, UTF-8 mit BOM, ISO-8859-1, Windows-1252), LF und CRLF. Jedes Dokument hat Suchbegriffe im Manifest, die der Generator selbst im sichtbaren Text prüft.
+
+**14 Fehlerfälle** in `fehlerfaelle/`, abgeleitet aus Archivmedien. Im Manifest stehen Fehlerart, Quelle, das erwartete Format nach Inhalt und die Erwartung an ORDX (`OK`, `WARNUNG`, `FEHLER`).
+
+Kataloge ändern: `Katalog.videos()`, `Katalog.dokumente()`, `Katalog.fehlerfaelle()`.

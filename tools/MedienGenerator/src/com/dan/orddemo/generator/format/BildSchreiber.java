@@ -17,6 +17,11 @@ public final class BildSchreiber {
     private BildSchreiber() {
     }
 
+    /** Schlichtes JPEG ohne EXIF/XMP, z. B. als Einzelbild eines Films oder fuer ein PDF. */
+    public static byte[] jpegSchlicht(BufferedImage bild, float qualitaet) throws IOException {
+        return ImageIoSchreiber.jpegSchlicht(bild, qualitaet);
+    }
+
     /**
      * Kodiert die Einzelbilder im gewuenschten Format. Ausser beim animierten
      * GIF wird nur das erste Einzelbild verwendet.
