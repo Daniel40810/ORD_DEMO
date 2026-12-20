@@ -9,8 +9,8 @@
 -- intern; sie brauchen weder Synonym noch Recht.
 --
 -- ORD_DEMO bekommt EXECUTE auf die oeffentliche API (ORDX_INFO, ORDX_FEHLER,
--- ORDX_SOURCE, ORDX_FORMAT) und SELECT auf ORDX_FORMATE. ORDX_ENGINE und
--- ORDX_INTERN bleiben intern.
+-- ORDX_SOURCE, ORDX_FORMAT, ab 3b ORDX_IMAGE) und SELECT auf ORDX_FORMATE.
+-- ORDX_ENGINE und ORDX_INTERN bleiben intern.
 -- ===========================================================================
 
 PROMPT
@@ -23,4 +23,5 @@ GRANT EXECUTE ON ordx.ordx_info   TO ord_demo;
 GRANT EXECUTE ON ordx.ordx_fehler TO ord_demo;
 GRANT EXECUTE ON ordx.ordx_source TO ord_demo;
 GRANT EXECUTE ON ordx.ordx_format TO ord_demo;
+GRANT EXECUTE ON ordx.ordx_image  TO ord_demo;
 GRANT SELECT  ON ordx.ordx_formate TO ord_demo;

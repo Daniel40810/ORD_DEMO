@@ -68,6 +68,16 @@ final class Puffer {
         return bytes(s.getBytes(ASCII));
     }
 
+    /** Liest 16 Bit Little-Endian aus einem Feld (fuer Kontrollen). */
+    static int le16(byte[] b, int p) {
+        return (b[p] & 0xFF) | ((b[p + 1] & 0xFF) << 8);
+    }
+
+    /** Liest 32 Bit Little-Endian (vorzeichenbehaftet) aus einem Feld. */
+    static int le32(byte[] b, int p) {
+        return (b[p] & 0xFF) | ((b[p + 1] & 0xFF) << 8) | ((b[p + 2] & 0xFF) << 16) | ((b[p + 3] & 0xFF) << 24);
+    }
+
     int groesse() {
         return daten.size();
     }

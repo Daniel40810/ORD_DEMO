@@ -23,4 +23,12 @@ public class BLOB {
     public InputStream getBinaryStream() throws SQLException {
         throw new UnsupportedOperationException("Platzhalter");
     }
+
+    public int setBytes(long pos, byte[] bytes) throws SQLException {
+        throw new UnsupportedOperationException("Platzhalter");
+    }
+
+    public void truncate(long len) throws SQLException {
+        throw new UnsupportedOperationException("Platzhalter");
+    }
 }

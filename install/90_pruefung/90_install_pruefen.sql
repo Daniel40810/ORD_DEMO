@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 90: Installation pruefen (als SYS, Stand 3a)
+-- ORD_DEMO - Stufe 1 / 90: Installation pruefen (als SYS, Stand 3b)
 -- Zeigt, was angelegt wurde, und bricht mit Fehler ab, wenn Objekte
 -- ungueltig sind, LOBs nicht als SecureFile angelegt wurden, der Java-Einstieg
 -- nicht sichtbar ist oder Java- und PL/SQL-Seite verschiedene Versionen haben.

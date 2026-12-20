@@ -1,0 +1,2176 @@
+
+=== 91 Selbsttest Stufe 1 ===
+UMGEBUNG  Benutzer und Standard-Tablespace              OK      ORD_DEMO / ORD_DEMO_DATA
+UMGEBUNG  Alle eigenen Objekte gueltig                  OK      0 ungueltig
+UMGEBUNG  Directory ORD_DEMO_MEDIEN lesbar              OK      media/README.md gefunden, 1022 Byte
+ORDX      ORDX_INFO.version / stufe                     OK      Version 0.3.0-3b, Stufe 3
+ORDX      ORDX_INFO.jdk_version                         OK      1.8.0_301
+ORDX      ORDSYS-Methoden aktiv? (erwartet NEIN)        OK      NEIN
+STAMM     Sammlung anlegen (ID per Trigger)             OK      sammlung_id = 1
+STAMM     Farbcode-Pruefung (muss abweisen)             OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_SAMMLUNG_FARBE_CK) verletzt
+STAMM     Ort mit Punkt in SRID 8307 anlegen            OK      ort_id = 1
+STAMM     SRID-Pruefung (muss abweisen)                 OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_ORT_SRID_CK) verletzt
+BILD      ORDImage + SI_StillImage speichern            OK      medium_id = 1000
+BILD      Zuruecklesen byte-genau                       OK      image/png 2x2, 80 Byte
+BILD      Ablage als SecureFile                         OK      SecureFile: ja
+BILD      SI_StillImage zuruecklesen                    OK      image/png 2x2
+BILD      Art-Kopplung (Audio an Bild muss scheitern)   OK      ORA-02291: Integritäts-Constraint (ORD_DEMO.KA_AUDIO_MEDIUM_FK) verletzt - übergeordneter Schlüssel nicht gefunden
+AUDIO     ORDAudio speichern und zuruecklesen           OK      8000 Hz, 60 Byte
+VIDEO     ORDVideo + Standbild speichern                OK      video/x-msvideo 2x2, Standbild image/png
+DOKUMENT  ORDDoc speichern und zuruecklesen             OK      text/plain, 63 Byte
+SICHTEN   KA_MEDIUM_UEBERSICHT (4 Medien)               OK      4 Zeilen, Bild: image/png, 80 Byte
+SICHTEN   ONLINE_MEDIA (PM-Stil)                        OK      1 Foto, 1 Audio, 1 Video, 1 Dokument
+TRIGGER   geaendert_am bei UPDATE                       OK      20.12.2026 06:17:48
+TRIGGER   Status-Pruefung (muss abweisen)               OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_MEDIUM_STATUS_CK) verletzt
+KASKADE   Medium loeschen entfernt Detailsatz           OK      0 Detailsaetze uebrig
+ABSCHLUSS Zurueckgerollt, Archiv leer                   OK      0 Testsammlungen uebrig
+----------------------------------------------------------------------------------------------------
+Tests: 24   OK: 24   FEHLER: 0   -> Stufe 1 bestanden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+ResultSet #1
+
+        NR
+----------
+BEREICH
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEST
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STATUS
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+MELDUNG
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         1
+UMGEBUNG
+Benutzer und Standard-Tablespace
+OK
+ORD_DEMO / ORD_DEMO_DATA
+
+         2
+UMGEBUNG
+Alle eigenen Objekte gueltig
+OK
+0 ungueltig
+
+         3
+UMGEBUNG
+Directory ORD_DEMO_MEDIEN lesbar
+OK
+media/README.md gefunden, 1022 Byte
+
+         4
+ORDX
+ORDX_INFO.version / stufe
+OK
+Version 0.3.0-3b, Stufe 3
+
+         5
+ORDX
+ORDX_INFO.jdk_version
+OK
+1.8.0_301
+
+         6
+ORDX
+ORDSYS-Methoden aktiv? (erwartet NEIN)
+OK
+NEIN
+
+         7
+STAMM
+Sammlung anlegen (ID per Trigger)
+OK
+sammlung_id = 1
+
+         8
+STAMM
+Farbcode-Pruefung (muss abweisen)
+OK
+ORA-02290: CHECK-Constraint (ORD_DEMO.KA_SAMMLUNG_FARBE_CK) verletzt
+
+         9
+STAMM
+Ort mit Punkt in SRID 8307 anlegen
+OK
+ort_id = 1
+
+        10
+STAMM
+SRID-Pruefung (muss abweisen)
+OK
+ORA-02290: CHECK-Constraint (ORD_DEMO.KA_ORT_SRID_CK) verletzt
+
+        11
+BILD
+ORDImage + SI_StillImage speichern
+OK
+medium_id = 1000
+
+        12
+BILD
+Zuruecklesen byte-genau
+OK
+image/png 2x2, 80 Byte
+
+        13
+BILD
+Ablage als SecureFile
+OK
+SecureFile: ja
+
+        14
+BILD
+SI_StillImage zuruecklesen
+OK
+image/png 2x2
+
+        15
+BILD
+Art-Kopplung (Audio an Bild muss scheitern)
+OK
+ORA-02291: Integritäts-Constraint (ORD_DEMO.KA_AUDIO_MEDIUM_FK) verletzt - übergeordneter Schlüssel nicht gefunden
+
+        16
+AUDIO
+ORDAudio speichern und zuruecklesen
+OK
+8000 Hz, 60 Byte
+
+        17
+VIDEO
+ORDVideo + Standbild speichern
+OK
+video/x-msvideo 2x2, Standbild image/png
+
+        18
+DOKUMENT
+ORDDoc speichern und zuruecklesen
+OK
+text/plain, 63 Byte
+
+        19
+SICHTEN
+KA_MEDIUM_UEBERSICHT (4 Medien)
+OK
+4 Zeilen, Bild: image/png, 80 Byte
+
+        20
+SICHTEN
+ONLINE_MEDIA (PM-Stil)
+OK
+1 Foto, 1 Audio, 1 Video, 1 Dokument
+
+        21
+TRIGGER
+geaendert_am bei UPDATE
+OK
+20.12.2026 06:17:48
+
+        22
+TRIGGER
+Status-Pruefung (muss abweisen)
+OK
+ORA-02290: CHECK-Constraint (ORD_DEMO.KA_MEDIUM_STATUS_CK) verletzt
+
+        23
+KASKADE
+Medium loeschen entfernt Detailsatz
+OK
+0 Detailsaetze uebrig
+
+        24
+ABSCHLUSS
+Zurueckgerollt, Archiv leer
+OK
+0 Testsammlungen uebrig
+
+
+24 Zeilen ausgewählt.
+
+
+=== 92 Selbsttest Stufe 3: ORDX-Kern ===
+ENGINE   Version PL/SQL = Java-Engine                      OK      PL/SQL 0.3.0-3b, Java 0.3.0-3b, Stufe 3, Teilstufe 3b
+ENGINE   Formatkatalog ORDX_FORMATE                        OK      24 Formate, davon 12 Bildformate im SQL/MM-Katalog
+ENGINE   manifest.json gelesen (Stand 3b)                  OK      Manifest 3b, B01 = bilder/b01_leuchtturm_westerhever_morgen.jpg
+QUELLE   init: leere lokale Quelle                         OK      local=1, Laenge 0
+QUELLE   init(FILE ...): Datei im Unterordner              OK      file://ORD_DEMO_MEDIEN/bilder/b01_leuchtturm_westerhever_morgen.jpg, 68876 Byte
+QUELLE   pruefsumme: FILE-Quelle (DBMS_CRYPTO)             OK      d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b, 0 ms
+QUELLE   aus_blob: lokale Quelle, Pruefsumme               OK      68876 Byte, Name b01.jpg
+QUELLE   get_bfile auf lokaler Quelle (ORA-20707)          OK      ORA-20707: ORDX: get_bfile: Quelle ist keine Datei (srcType NULL)
+FORMAT   erkennen(BLOB) ohne Namen                         OK      OK JFIF
+FORMAT   erkennen(BFILE), Name aus dem BFILE               OK      OK JFIF
+FORMAT   pruefen(ORDSource): mit Pruefsumme                OK      OK JFIF  sha256 d185efa4cea6...
+FORMAT   erwartete Art AUDIO fuer ein JPEG (ORA-20703)     OK      ORA-20703: ORDX-0104: Inhalt ist BILD (JFIF), erwartet wird AUDIO
+FORMAT   fehlende Datei: Befund statt Ausnahme             OK      FEHLER - ORDX-0901: Kein Inhalt: ORD_DEMO_MEDIEN/bilder/gibt_es_nicht.jpg: ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich Das System kann
+die angegebene Da
+FORMAT   HTTP-Quelle wird nicht gelesen (ORA-20705)        OK      FEHLER - ORDX-0901: Kein Inhalt: HTTP-Quellen liest ORDX nicht (http://www.example.org/medien/b01.jpg)
+FORMAT   ungueltige Option (ORA-20707)                     OK      FEHLER - ORDX-0905: Ungueltige Option: tiefe=gruendlich (erlaubt: struktur, voll) (in 'tiefe=gruendlich')
+MEDIUM   B01 b01_leuchtturm_westerhever_morgen.jpg         OK      OK      JFIF
+MEDIUM   B02 b02_leuchtturm_westerhever_nacht.jpg          OK      OK      JFIF
+MEDIUM   B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp  OK      OK      JFIF
+MEDIUM   B04 b04_leuchtturm_travemuende_mittag.png         OK      OK      PNGF
+MEDIUM   B05 b05_leuchtturm_dahmeshoeved_abend.jpg         OK      OK      JFIF
+MEDIUM   B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif   OK      OK      TIFF
+MEDIUM   B07 b07_leuchtturm_westerhever_morgen_nebel.pgm   OK      OK      PGMF
+MEDIUM   B08 b08_leuchtturm_westerhever_nacht_animiert.gi  OK      OK      GIFF
+MEDIUM   B09 b09_robbe_friedrichskoog_mittag.jpg           OK      OK      JFIF
+MEDIUM   B10 b10_robbe_helgoland_morgen_bewoelkt.jpg       OK      OK      JFIF
+MEDIUM   B11 b11_robbe_friedrichskoog_abend.png            OK      OK      PNGF
+MEDIUM   B12 b12_robbe_helgoland_mittag_nebel.jpg          OK      OK      JFIF
+MEDIUM   B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga  OK      OK      TGAF
+MEDIUM   B14 b14_robbe_helgoland_abend.ppm                 OK      OK      PPMF
+MEDIUM   B15 b15_robbe_helgoland_mittag.jpg                OK      OK      JFIF
+MEDIUM   B16 b16_hafen_buesum_morgen.jpg                   OK      OK      JFIF
+MEDIUM   B17 b17_hafen_niendorf_abend.jpg                  OK      OK      JFIF
+MEDIUM   B18 b18_hafen_niendorf_nacht.png                  OK      OK      PNGF
+MEDIUM   B19 b19_hafen_buesum_mittag_sturm.jpg             OK      OK      JFIF
+MEDIUM   B20 b20_hafen_niendorf_mittag_bewoelkt.bmp        OK      OK      BMPF
+MEDIUM   B21 b21_hafen_buesum_morgen_nebel.ras             OK      OK      RASF
+MEDIUM   B22 b22_hafen_niendorf_mittag_rle.tif             OK      OK      TIFF
+MEDIUM   B23 b23_strand_timmendorf_mittag.jpg              OK      OK      JFIF
+MEDIUM   B24 b24_strand_timmendorf_abend.png               OK      OK      PNGF
+MEDIUM   B25 b25_strand_timmendorf_morgen_nebel.jpg        OK      OK      JFIF
+MEDIUM   B26 b26_strand_westerhever_mittag_bewoelkt.jpg    OK      OK      JFIF
+MEDIUM   B27 b27_strand_timmendorf_mittag_bewoelkt.gif     OK      OK      GIFF
+MEDIUM   B28 b28_strand_timmendorf_abend_rle.tga           OK      OK      TGAF
+MEDIUM   B29 b29_strand_timmendorf_mittag.pbm              OK      OK      PBMF
+MEDIUM   B30 b30_wetter_westerhever_abend.jpg              OK      OK      JFIF
+MEDIUM   B31 b31_wetter_helgoland_mittag_sturm.jpg         OK      OK      JFIF
+MEDIUM   B32 b32_wetter_dahmeshoeved_nacht.png             OK      OK      PNGF
+MEDIUM   B33 b33_wetter_timmendorf_morgen_nebel.jpg        OK      OK      JFIF
+MEDIUM   B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif  OK      OK      TIFF
+MEDIUM   B35 b35_wetter_buesum_abend_sturm.pnm             OK      OK      PNMF
+MEDIUM   B36 b36_wetter_travemuende_nacht_sturm_rle.ras    OK      OK      RASF
+MEDIUM   B37 b37_vogel_niendorf_mittag_nah.jpg             OK      OK      JFIF
+MEDIUM   B38 b38_vogel_westerhever_abend.jpg               OK      OK      JFIF
+MEDIUM   B39 b39_vogel_travemuende_morgen_bewoelkt.png     OK      OK      PNGF
+MEDIUM   B40 b40_vogel_helgoland_mittag.gif                OK      OK      GIFF
+MEDIUM   B41 b41_vogel_timmendorf_mittag_nah.jpg           OK      OK      JFIF
+MEDIUM   B42 b42_vogel_buesum_mittag_sturm.bmp             OK      OK      BMPF
+MEDIUM   A01 a01_strand_westerhever_brandung.wav           OK      OK      WAVE
+MEDIUM   A02 a02_strand_timmendorf_wellen.aif              OK      OK      AIFF
+MEDIUM   A03 a03_hafen_buesum_nebelhorn.wav                OK      OK      WAVE
+MEDIUM   A04 a04_leuchtturm_westerhever_nebelsignal_zweit  OK      OK      AUFF
+MEDIUM   A05 a05_leuchtturm_dahmeshoeved_nebelsignal.aif   OK      OK      AIFF
+MEDIUM   A06 a06_vogel_niendorf_moewe_rufe.wav             OK      OK      WAVE
+MEDIUM   A07 a07_vogel_helgoland_moewe_lachen.au           OK      OK      AUFF
+MEDIUM   A08 a08_vogel_travemuende_moewe_kurz.wav          OK      OK      WAVE
+MEDIUM   A09 a09_robbe_friedrichskoog_seehund.wav          OK      OK      WAVE
+MEDIUM   A10 a10_robbe_helgoland_kegelrobbe.aif            OK      OK      AIFF
+MEDIUM   A11 a11_hafen_travemuende_glockenboje.wav         OK      OK      WAVE
+MEDIUM   A12 a12_hafen_niendorf_kuttermotor.au             OK      OK      AUFF
+MEDIUM   A13 a13_wetter_buesum_sturmwind.wav               OK      OK      WAVE
+MEDIUM   A14 a14_wetter_helgoland_gewitter.aif             OK      OK      AIFF
+MEDIUM   A15 a15_wetter_timmendorf_regen.au                OK      OK      AUFF
+MEDIUM   V01 v01_leuchtturm_westerhever_nacht.avi          OK      OK      AVI
+MEDIUM   V02 v02_strand_westerhever_mittag.avi             OK      OK      AVI
+MEDIUM   V03 v03_vogel_niendorf_mittag.mov                 OK      OK      MOOV
+MEDIUM   V04 v04_hafen_buesum_morgen.mov                   OK      OK      MOOV
+MEDIUM   V05 v05_wetter_helgoland_nacht_sturm.avi          OK      OK      AVI
+MEDIUM   V06 v06_robbe_friedrichskoog_mittag_unkomprimier  OK      OK      AVI
+MEDIUM   D01 d01_hafen_buesum_logbuch.txt                  OK      OK      TXT
+MEDIUM   D02 d02_hafen_buesum_gezeiten.txt                 OK      OK      TXT
+MEDIUM   D03 d03_robbe_friedrichskoog_robbenzaehlung.csv   OK      OK      CSV
+MEDIUM   D04 d04_leuchtturm_westerhever_leuchtturm_seite.  OK      OK      HTML
+MEDIUM   D05 d05_strand_timmendorf_strandfuehrer.html      OK      OK      HTML
+MEDIUM   D06 d06_robbe_friedrichskoog_protokoll.rtf        OK      OK      RTF
+MEDIUM   D07 d07_wetter_helgoland_wetterdaten.xml          OK      OK      XML
+MEDIUM   D08 d08_leuchtturm_westerhever_wanderung.gpx      OK      OK      GPX
+MEDIUM   D09 d09_leuchtturm_dahmeshoeved_merkblatt.pdf     OK      OK      PDF
+MEDIUM   D10 d10_hafen_niendorf_postkarte.pdf              OK      OK      PDF
+MEDIUM   F01 f01_leer.jpg                                  OK      FEHLER  -
+MEDIUM   F02 f02_jpeg_abgeschnitten.jpg                    OK      FEHLER  JFIF
+MEDIUM   F03 f03_png_mit_endung_jpg.jpg                    OK      WARNUNG PNGF
+MEDIUM   F04 f04_wav_mit_endung_mp3.mp3                    OK      WARNUNG WAVE
+MEDIUM   F05 f05_png_pruefsumme_falsch.png                 OK      FEHLER  PNGF
+MEDIUM   F06 f06_unbekannt.tif                             OK      FEHLER  -
+MEDIUM   F07 f07_aiff_ungerader_block.aif                  OK      OK      AIFF
+MEDIUM   F08 f08_wav_abgeschnitten.wav                     OK      OK      WAVE (Status WARNUNG ab 3c)
+MEDIUM   F09 f09_text_mit_endung_pdf.pdf                   OK      FEHLER  -
+MEDIUM   F10 f10_avi_ohne_index.avi                        OK      OK      AVI (Status WARNUNG ab 3c)
+MEDIUM   F11 f11_gif_nur_kopf.gif                          OK      FEHLER  GIFF
+MEDIUM   F12 f12_bmp_falsche_hoehe.bmp                     OK      FEHLER  BMPF
+MEDIUM   F13 f13_jpeg_ohne_endung                          OK      WARNUNG JFIF
+MEDIUM   F14 f14_dublette_von_b01.jpg                      OK      OK      JFIF (Status WARNUNG ab 4)
+MEDIUM   P01 p01_jpeg_progressiv.jpg                       OK      OK      JFIF
+MEDIUM   P02 p02_jpeg_grau.jpg                             OK      OK      JFIF
+MEDIUM   P03 p03_png_zeilensprung.png                      OK      OK      PNGF
+MEDIUM   P04 p04_png_16bit.png                             OK      OK      PNGF
+MEDIUM   P05 p05_png_palette_transparenz.png               OK      OK      PNGF
+MEDIUM   P06 p06_png_rgba.png                              OK      OK      PNGF
+MEDIUM   P07 p07_gif_transparenz.gif                       OK      OK      GIFF
+MEDIUM   P08 p08_bmp_palette.bmp                           OK      OK      BMPF
+MEDIUM   P09 p09_bmp_rle8.bmp                              OK      OK      BMPF
+MEDIUM   P10 p10_bmp_oben_unten.bmp                        OK      OK      BMPF
+MEDIUM   P11 p11_tiff_lzw.tif                              OK      OK      TIFF
+MEDIUM   P12 p12_tiff_mehrseitig.tif                       OK      OK      TIFF
+MEDIUM   P13 p13_tiff_16bit_grau.tif                       OK      OK      TIFF
+MEDIUM   P14 p14_pbm_text.pbm                              OK      OK      PBMF
+MEDIUM   P15 p15_pgm_text.pgm                              OK      OK      PGMF
+MEDIUM   P16 p16_ppm_text.ppm                              OK      OK      PPMF
+MEDIUM   P17 p17_wbmp.wbmp                                 OK      OK      WBMP
+MEDIUM   P18 p18_tga_grau.tga                              OK      OK      TGAF
+MEDIUM   P19 p19_tga_palette_rle.tga                       OK      OK      TGAF
+MEDIUM   P20 p20_ras_palette.ras                           OK      OK      RASF
+MEDIUM   Manifest-Abgleich: 107 von 107 bestanden          OK      1158 Vergleiche in 1728 ms
+MEDIUM   Noch nicht geliefert (kommt mit 3c)               INFO    abtastrate=15 bildrate=6 bits=15 breite=6 dauer_ms=21 dauer_s=21 einzelbilder=6 einzelwerte=15 farbtiefe=6 gps=6 hoehe=6 kanaele=15 kodierung=15
+kompression=21 metadaten=
+--------------------------------------------------------------------------------------------------------------
+Tests: 124   OK: 123   FEHLER: 0   INFO: 1   -> Teil 92 bestanden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+ResultSet #1
+
+        NR
+----------
+BEREICH
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEST
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STATUS
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+MELDUNG
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         1
+ENGINE
+Version PL/SQL = Java-Engine
+OK
+PL/SQL 0.3.0-3b, Java 0.3.0-3b, Stufe 3, Teilstufe 3b
+
+         2
+ENGINE
+Formatkatalog ORDX_FORMATE
+OK
+24 Formate, davon 12 Bildformate im SQL/MM-Katalog
+
+         3
+ENGINE
+manifest.json gelesen (Stand 3b)
+OK
+Manifest 3b, B01 = bilder/b01_leuchtturm_westerhever_morgen.jpg
+
+         4
+QUELLE
+init: leere lokale Quelle
+OK
+local=1, Laenge 0
+
+         5
+QUELLE
+init(FILE ...): Datei im Unterordner
+OK
+file://ORD_DEMO_MEDIEN/bilder/b01_leuchtturm_westerhever_morgen.jpg, 68876 Byte
+
+         6
+QUELLE
+pruefsumme: FILE-Quelle (DBMS_CRYPTO)
+OK
+d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b, 0 ms
+
+         7
+QUELLE
+aus_blob: lokale Quelle, Pruefsumme
+OK
+68876 Byte, Name b01.jpg
+
+         8
+QUELLE
+get_bfile auf lokaler Quelle (ORA-20707)
+OK
+ORA-20707: ORDX: get_bfile: Quelle ist keine Datei (srcType NULL)
+
+         9
+FORMAT
+erkennen(BLOB) ohne Namen
+OK
+OK JFIF
+
+        10
+FORMAT
+erkennen(BFILE), Name aus dem BFILE
+OK
+OK JFIF
+
+        11
+FORMAT
+pruefen(ORDSource): mit Pruefsumme
+OK
+OK JFIF  sha256 d185efa4cea6...
+
+        12
+FORMAT
+erwartete Art AUDIO fuer ein JPEG (ORA-20703)
+OK
+ORA-20703: ORDX-0104: Inhalt ist BILD (JFIF), erwartet wird AUDIO
+
+        13
+FORMAT
+fehlende Datei: Befund statt Ausnahme
+OK
+FEHLER - ORDX-0901: Kein Inhalt: ORD_DEMO_MEDIEN/bilder/gibt_es_nicht.jpg: ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich Das System kann die angegebene Datei nicht finden.
+
+        14
+FORMAT
+HTTP-Quelle wird nicht gelesen (ORA-20705)
+OK
+FEHLER - ORDX-0901: Kein Inhalt: HTTP-Quellen liest ORDX nicht (http://www.example.org/medien/b01.jpg)
+
+        15
+FORMAT
+ungueltige Option (ORA-20707)
+OK
+FEHLER - ORDX-0905: Ungueltige Option: tiefe=gruendlich (erlaubt: struktur, voll) (in 'tiefe=gruendlich')
+
+        16
+MEDIUM
+B01 b01_leuchtturm_westerhever_morgen.jpg
+OK
+OK      JFIF
+
+        17
+MEDIUM
+B02 b02_leuchtturm_westerhever_nacht.jpg
+OK
+OK      JFIF
+
+        18
+MEDIUM
+B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp
+OK
+OK      JFIF
+
+        19
+MEDIUM
+B04 b04_leuchtturm_travemuende_mittag.png
+OK
+OK      PNGF
+
+        20
+MEDIUM
+B05 b05_leuchtturm_dahmeshoeved_abend.jpg
+OK
+OK      JFIF
+
+        21
+MEDIUM
+B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif
+OK
+OK      TIFF
+
+        22
+MEDIUM
+B07 b07_leuchtturm_westerhever_morgen_nebel.pgm
+OK
+OK      PGMF
+
+        23
+MEDIUM
+B08 b08_leuchtturm_westerhever_nacht_animiert.gi
+OK
+OK      GIFF
+
+        24
+MEDIUM
+B09 b09_robbe_friedrichskoog_mittag.jpg
+OK
+OK      JFIF
+
+        25
+MEDIUM
+B10 b10_robbe_helgoland_morgen_bewoelkt.jpg
+OK
+OK      JFIF
+
+        26
+MEDIUM
+B11 b11_robbe_friedrichskoog_abend.png
+OK
+OK      PNGF
+
+        27
+MEDIUM
+B12 b12_robbe_helgoland_mittag_nebel.jpg
+OK
+OK      JFIF
+
+        28
+MEDIUM
+B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga
+OK
+OK      TGAF
+
+        29
+MEDIUM
+B14 b14_robbe_helgoland_abend.ppm
+OK
+OK      PPMF
+
+        30
+MEDIUM
+B15 b15_robbe_helgoland_mittag.jpg
+OK
+OK      JFIF
+
+        31
+MEDIUM
+B16 b16_hafen_buesum_morgen.jpg
+OK
+OK      JFIF
+
+        32
+MEDIUM
+B17 b17_hafen_niendorf_abend.jpg
+OK
+OK      JFIF
+
+        33
+MEDIUM
+B18 b18_hafen_niendorf_nacht.png
+OK
+OK      PNGF
+
+        34
+MEDIUM
+B19 b19_hafen_buesum_mittag_sturm.jpg
+OK
+OK      JFIF
+
+        35
+MEDIUM
+B20 b20_hafen_niendorf_mittag_bewoelkt.bmp
+OK
+OK      BMPF
+
+        36
+MEDIUM
+B21 b21_hafen_buesum_morgen_nebel.ras
+OK
+OK      RASF
+
+        37
+MEDIUM
+B22 b22_hafen_niendorf_mittag_rle.tif
+OK
+OK      TIFF
+
+        38
+MEDIUM
+B23 b23_strand_timmendorf_mittag.jpg
+OK
+OK      JFIF
+
+        39
+MEDIUM
+B24 b24_strand_timmendorf_abend.png
+OK
+OK      PNGF
+
+        40
+MEDIUM
+B25 b25_strand_timmendorf_morgen_nebel.jpg
+OK
+OK      JFIF
+
+        41
+MEDIUM
+B26 b26_strand_westerhever_mittag_bewoelkt.jpg
+OK
+OK      JFIF
+
+        42
+MEDIUM
+B27 b27_strand_timmendorf_mittag_bewoelkt.gif
+OK
+OK      GIFF
+
+        43
+MEDIUM
+B28 b28_strand_timmendorf_abend_rle.tga
+OK
+OK      TGAF
+
+        44
+MEDIUM
+B29 b29_strand_timmendorf_mittag.pbm
+OK
+OK      PBMF
+
+        45
+MEDIUM
+B30 b30_wetter_westerhever_abend.jpg
+OK
+OK      JFIF
+
+        46
+MEDIUM
+B31 b31_wetter_helgoland_mittag_sturm.jpg
+OK
+OK      JFIF
+
+        47
+MEDIUM
+B32 b32_wetter_dahmeshoeved_nacht.png
+OK
+OK      PNGF
+
+        48
+MEDIUM
+B33 b33_wetter_timmendorf_morgen_nebel.jpg
+OK
+OK      JFIF
+
+        49
+MEDIUM
+B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif
+OK
+OK      TIFF
+
+        50
+MEDIUM
+B35 b35_wetter_buesum_abend_sturm.pnm
+OK
+OK      PNMF
+
+        51
+MEDIUM
+B36 b36_wetter_travemuende_nacht_sturm_rle.ras
+OK
+OK      RASF
+
+        52
+MEDIUM
+B37 b37_vogel_niendorf_mittag_nah.jpg
+OK
+OK      JFIF
+
+        53
+MEDIUM
+B38 b38_vogel_westerhever_abend.jpg
+OK
+OK      JFIF
+
+        54
+MEDIUM
+B39 b39_vogel_travemuende_morgen_bewoelkt.png
+OK
+OK      PNGF
+
+        55
+MEDIUM
+B40 b40_vogel_helgoland_mittag.gif
+OK
+OK      GIFF
+
+        56
+MEDIUM
+B41 b41_vogel_timmendorf_mittag_nah.jpg
+OK
+OK      JFIF
+
+        57
+MEDIUM
+B42 b42_vogel_buesum_mittag_sturm.bmp
+OK
+OK      BMPF
+
+        58
+MEDIUM
+A01 a01_strand_westerhever_brandung.wav
+OK
+OK      WAVE
+
+        59
+MEDIUM
+A02 a02_strand_timmendorf_wellen.aif
+OK
+OK      AIFF
+
+        60
+MEDIUM
+A03 a03_hafen_buesum_nebelhorn.wav
+OK
+OK      WAVE
+
+        61
+MEDIUM
+A04 a04_leuchtturm_westerhever_nebelsignal_zweit
+OK
+OK      AUFF
+
+        62
+MEDIUM
+A05 a05_leuchtturm_dahmeshoeved_nebelsignal.aif
+OK
+OK      AIFF
+
+        63
+MEDIUM
+A06 a06_vogel_niendorf_moewe_rufe.wav
+OK
+OK      WAVE
+
+        64
+MEDIUM
+A07 a07_vogel_helgoland_moewe_lachen.au
+OK
+OK      AUFF
+
+        65
+MEDIUM
+A08 a08_vogel_travemuende_moewe_kurz.wav
+OK
+OK      WAVE
+
+        66
+MEDIUM
+A09 a09_robbe_friedrichskoog_seehund.wav
+OK
+OK      WAVE
+
+        67
+MEDIUM
+A10 a10_robbe_helgoland_kegelrobbe.aif
+OK
+OK      AIFF
+
+        68
+MEDIUM
+A11 a11_hafen_travemuende_glockenboje.wav
+OK
+OK      WAVE
+
+        69
+MEDIUM
+A12 a12_hafen_niendorf_kuttermotor.au
+OK
+OK      AUFF
+
+        70
+MEDIUM
+A13 a13_wetter_buesum_sturmwind.wav
+OK
+OK      WAVE
+
+        71
+MEDIUM
+A14 a14_wetter_helgoland_gewitter.aif
+OK
+OK      AIFF
+
+        72
+MEDIUM
+A15 a15_wetter_timmendorf_regen.au
+OK
+OK      AUFF
+
+        73
+MEDIUM
+V01 v01_leuchtturm_westerhever_nacht.avi
+OK
+OK      AVI
+
+        74
+MEDIUM
+V02 v02_strand_westerhever_mittag.avi
+OK
+OK      AVI
+
+        75
+MEDIUM
+V03 v03_vogel_niendorf_mittag.mov
+OK
+OK      MOOV
+
+        76
+MEDIUM
+V04 v04_hafen_buesum_morgen.mov
+OK
+OK      MOOV
+
+        77
+MEDIUM
+V05 v05_wetter_helgoland_nacht_sturm.avi
+OK
+OK      AVI
+
+        78
+MEDIUM
+V06 v06_robbe_friedrichskoog_mittag_unkomprimier
+OK
+OK      AVI
+
+        79
+MEDIUM
+D01 d01_hafen_buesum_logbuch.txt
+OK
+OK      TXT
+
+        80
+MEDIUM
+D02 d02_hafen_buesum_gezeiten.txt
+OK
+OK      TXT
+
+        81
+MEDIUM
+D03 d03_robbe_friedrichskoog_robbenzaehlung.csv
+OK
+OK      CSV
+
+        82
+MEDIUM
+D04 d04_leuchtturm_westerhever_leuchtturm_seite.
+OK
+OK      HTML
+
+        83
+MEDIUM
+D05 d05_strand_timmendorf_strandfuehrer.html
+OK
+OK      HTML
+
+        84
+MEDIUM
+D06 d06_robbe_friedrichskoog_protokoll.rtf
+OK
+OK      RTF
+
+        85
+MEDIUM
+D07 d07_wetter_helgoland_wetterdaten.xml
+OK
+OK      XML
+
+        86
+MEDIUM
+D08 d08_leuchtturm_westerhever_wanderung.gpx
+OK
+OK      GPX
+
+        87
+MEDIUM
+D09 d09_leuchtturm_dahmeshoeved_merkblatt.pdf
+OK
+OK      PDF
+
+        88
+MEDIUM
+D10 d10_hafen_niendorf_postkarte.pdf
+OK
+OK      PDF
+
+        89
+MEDIUM
+F01 f01_leer.jpg
+OK
+FEHLER  -
+
+        90
+MEDIUM
+F02 f02_jpeg_abgeschnitten.jpg
+OK
+FEHLER  JFIF
+
+        91
+MEDIUM
+F03 f03_png_mit_endung_jpg.jpg
+OK
+WARNUNG PNGF
+
+        92
+MEDIUM
+F04 f04_wav_mit_endung_mp3.mp3
+OK
+WARNUNG WAVE
+
+        93
+MEDIUM
+F05 f05_png_pruefsumme_falsch.png
+OK
+FEHLER  PNGF
+
+        94
+MEDIUM
+F06 f06_unbekannt.tif
+OK
+FEHLER  -
+
+        95
+MEDIUM
+F07 f07_aiff_ungerader_block.aif
+OK
+OK      AIFF
+
+        96
+MEDIUM
+F08 f08_wav_abgeschnitten.wav
+OK
+OK      WAVE (Status WARNUNG ab 3c)
+
+        97
+MEDIUM
+F09 f09_text_mit_endung_pdf.pdf
+OK
+FEHLER  -
+
+        98
+MEDIUM
+F10 f10_avi_ohne_index.avi
+OK
+OK      AVI (Status WARNUNG ab 3c)
+
+        99
+MEDIUM
+F11 f11_gif_nur_kopf.gif
+OK
+FEHLER  GIFF
+
+       100
+MEDIUM
+F12 f12_bmp_falsche_hoehe.bmp
+OK
+FEHLER  BMPF
+
+       101
+MEDIUM
+F13 f13_jpeg_ohne_endung
+OK
+WARNUNG JFIF
+
+       102
+MEDIUM
+F14 f14_dublette_von_b01.jpg
+OK
+OK      JFIF (Status WARNUNG ab 4)
+
+       103
+MEDIUM
+P01 p01_jpeg_progressiv.jpg
+OK
+OK      JFIF
+
+       104
+MEDIUM
+P02 p02_jpeg_grau.jpg
+OK
+OK      JFIF
+
+       105
+MEDIUM
+P03 p03_png_zeilensprung.png
+OK
+OK      PNGF
+
+       106
+MEDIUM
+P04 p04_png_16bit.png
+OK
+OK      PNGF
+
+       107
+MEDIUM
+P05 p05_png_palette_transparenz.png
+OK
+OK      PNGF
+
+       108
+MEDIUM
+P06 p06_png_rgba.png
+OK
+OK      PNGF
+
+       109
+MEDIUM
+P07 p07_gif_transparenz.gif
+OK
+OK      GIFF
+
+       110
+MEDIUM
+P08 p08_bmp_palette.bmp
+OK
+OK      BMPF
+
+       111
+MEDIUM
+P09 p09_bmp_rle8.bmp
+OK
+OK      BMPF
+
+       112
+MEDIUM
+P10 p10_bmp_oben_unten.bmp
+OK
+OK      BMPF
+
+       113
+MEDIUM
+P11 p11_tiff_lzw.tif
+OK
+OK      TIFF
+
+       114
+MEDIUM
+P12 p12_tiff_mehrseitig.tif
+OK
+OK      TIFF
+
+       115
+MEDIUM
+P13 p13_tiff_16bit_grau.tif
+OK
+OK      TIFF
+
+       116
+MEDIUM
+P14 p14_pbm_text.pbm
+OK
+OK      PBMF
+
+       117
+MEDIUM
+P15 p15_pgm_text.pgm
+OK
+OK      PGMF
+
+       118
+MEDIUM
+P16 p16_ppm_text.ppm
+OK
+OK      PPMF
+
+       119
+MEDIUM
+P17 p17_wbmp.wbmp
+OK
+OK      WBMP
+
+       120
+MEDIUM
+P18 p18_tga_grau.tga
+OK
+OK      TGAF
+
+       121
+MEDIUM
+P19 p19_tga_palette_rle.tga
+OK
+OK      TGAF
+
+       122
+MEDIUM
+P20 p20_ras_palette.ras
+OK
+OK      RASF
+
+       123
+MEDIUM
+Manifest-Abgleich: 107 von 107 bestanden
+OK
+1158 Vergleiche in 1728 ms
+
+       124
+MEDIUM
+Noch nicht geliefert (kommt mit 3c)
+INFO
+abtastrate=15 bildrate=6 bits=15 breite=6 dauer_ms=21 dauer_s=21 einzelbilder=6 einzelwerte=15 farbtiefe=6 gps=6 hoehe=6 kanaele=15 kodierung=15 kompression=21 metadaten=21 seiten=10 sprache=10 ton=6 ton_abtastrate=2 ton
+_bits=2 ton_kanaele=2 ton_kodierung=2 zeichensatz=21
+
+
+124 Zeilen ausgewählt.
+
+
+=== 93 Selbsttest Stufe 3b: Bilder (ORDX_IMAGE) ===
+API      manifest.json gelesen (Stand 3b)                  OK      Manifest 3b
+API      init: leeres lokales Bild                         OK      local=1, Attribute x      Byte
+API      set_properties auf leerem Bild (ORA-20701)        FEHLER  ORA-20705: ORDX-0902: Lesefehler: IOException: BLOB-Laenge: Ungültiger leerer LOB-Vorgang
+API      init(FILE ..., set_properties => TRUE)            OK      120x80 TIFF 32BITRGBA DEFLATE image/tiff 13810 Byte
+API      aus_blob(BLOB, Name, set_properties => TRUE)      OK      120x80 TIFF 32BITRGBA DEFLATE image/tiff 13810 Byte
+API      Lesemethoden get_*                                OK      120x80 TIFF 32BITRGBA DEFLATE image/tiff 13810
+API      set_mime_type, set_update_time                    OK      image/x-test, 24.12.2026
+API      set_source: Datei statt BLOB, clear_local         OK      file://ORD_DEMO_MEDIEN/varianten/p12_tiff_mehrseitig.tif
+API      set_local, clear_local                            OK      local -> nicht local
+API      delete_content: localData leer                    OK      0 Byte
+API      check_properties_nr in SQL: 1, verfaelscht 0      OK      passend 1, Hoehe + 1: 0
+EIGENSCH B01 b01_leuchtturm_westerhever_morgen.jpg         OK      1280x720 JFIF 24BITRGB JPEG image/jpeg 68876 Byte
+EIGENSCH B02 b02_leuchtturm_westerhever_nacht.jpg          OK      1920x1080 JFIF 24BITRGB JPEG image/jpeg 102301 Byte
+EIGENSCH B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp  OK      600x800 JFIF 24BITRGB JPEG image/jpeg 49604 Byte
+EIGENSCH B04 b04_leuchtturm_travemuende_mittag.png         OK      1024x768 PNGF 24BITRGB DEFLATE image/png 180332 Byte
+EIGENSCH B05 b05_leuchtturm_dahmeshoeved_abend.jpg         OK      1280x720 JFIF 24BITRGB JPEG image/jpeg 66628 Byte
+EIGENSCH B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif   OK      800x600 TIFF 24BITRGB NONE image/tiff 1440308 Byte
+EIGENSCH B07 b07_leuchtturm_westerhever_morgen_nebel.pgm   OK      640x480 PGMF 8BITGRAYSCALE RAW image/x-portable-graymap 307240 Byte
+EIGENSCH B08 b08_leuchtturm_westerhever_nacht_animiert.gi  OK      320x240 GIFF 8BITLUTRGB GIFLZW-INTERLACED image/gif 157217 Byte
+EIGENSCH B09 b09_robbe_friedrichskoog_mittag.jpg           OK      1280x720 JFIF 24BITRGB JPEG image/jpeg 85191 Byte
+EIGENSCH B10 b10_robbe_helgoland_morgen_bewoelkt.jpg       OK      1280x720 JFIF 24BITRGB JPEG image/jpeg 95342 Byte
+EIGENSCH B11 b11_robbe_friedrichskoog_abend.png            OK      1024x768 PNGF 24BITRGB DEFLATE image/png 278445 Byte
+EIGENSCH B12 b12_robbe_helgoland_mittag_nebel.jpg          OK      800x600 JFIF 24BITRGB JPEG image/jpeg 31209 Byte
+EIGENSCH B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga  OK      640x480 TGAF 24BITRGB NONE image/x-tga 921666 Byte
+EIGENSCH B14 b14_robbe_helgoland_abend.ppm                 OK      640x480 PPMF 24BITRGB RAW image/x-portable-pixmap 921640 Byte
+EIGENSCH B15 b15_robbe_helgoland_mittag.jpg                OK      1080x1080 JFIF 24BITRGB JPEG image/jpeg 119749 Byte
+EIGENSCH B16 b16_hafen_buesum_morgen.jpg                   OK      1280x720 JFIF 24BITRGB JPEG image/jpeg 116161 Byte
+EIGENSCH B17 b17_hafen_niendorf_abend.jpg                  OK      1920x1080 JFIF 24BITRGB JPEG image/jpeg 248862 Byte
+EIGENSCH B18 b18_hafen_niendorf_nacht.png                  OK      1024x768 PNGF 24BITRGB DEFLATE image/png 306012 Byte
+EIGENSCH B19 b19_hafen_buesum_mittag_sturm.jpg             OK      800x600 JFIF 24BITRGB JPEG image/jpeg 86426 Byte
+EIGENSCH B20 b20_hafen_niendorf_mittag_bewoelkt.bmp        OK      800x600 BMPF 24BITRGB NONE image/bmp 1440054 Byte
+EIGENSCH B21 b21_hafen_buesum_morgen_nebel.ras             OK      640x480 RASF 24BITRGB NONE image/x-sun-raster 921632 Byte
+EIGENSCH B22 b22_hafen_niendorf_mittag_rle.tif             OK      640x480 TIFF 24BITRGB PACKBITS image/tiff 939944 Byte
+EIGENSCH B23 b23_strand_timmendorf_mittag.jpg              OK      1280x720 JFIF 24BITRGB JPEG image/jpeg 92175 Byte
+EIGENSCH B24 b24_strand_timmendorf_abend.png               OK      1280x720 PNGF 24BITRGB DEFLATE image/png 234183 Byte
+EIGENSCH B25 b25_strand_timmendorf_morgen_nebel.jpg        OK      1024x768 JFIF 24BITRGB JPEG image/jpeg 43227 Byte
+EIGENSCH B26 b26_strand_westerhever_mittag_bewoelkt.jpg    OK      800x600 JFIF 24BITRGB JPEG image/jpeg 44187 Byte
+EIGENSCH B27 b27_strand_timmendorf_mittag_bewoelkt.gif     OK      640x480 GIFF 8BITLUTRGB GIFLZW-INTERLACED image/gif 39206 Byte
+EIGENSCH B28 b28_strand_timmendorf_abend_rle.tga           OK      640x480 TGAF 24BITRGB TARGARLE image/x-tga 215545 Byte
+EIGENSCH B29 b29_strand_timmendorf_mittag.pbm              OK      640x480 PBMF 1BITMONOCHROME RAW image/x-portable-bitmap 38436 Byte
+EIGENSCH B30 b30_wetter_westerhever_abend.jpg              OK      1920x1080 JFIF 24BITRGB JPEG image/jpeg 145570 Byte
+EIGENSCH B31 b31_wetter_helgoland_mittag_sturm.jpg         OK      1280x720 JFIF 24BITRGB JPEG image/jpeg 113784 Byte
+EIGENSCH B32 b32_wetter_dahmeshoeved_nacht.png             OK      1280x720 PNGF 24BITRGB DEFLATE image/png 224415 Byte
+EIGENSCH B33 b33_wetter_timmendorf_morgen_nebel.jpg        OK      1024x768 JFIF 24BITRGB JPEG image/jpeg 34565 Byte
+EIGENSCH B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif  OK      800x600 TIFF 8BITGRAYSCALE NONE image/tiff 480310 Byte
+EIGENSCH B35 b35_wetter_buesum_abend_sturm.pnm             OK      640x480 PNMF 24BITRGB RAW image/x-portable-anymap 921640 Byte
+EIGENSCH B36 b36_wetter_travemuende_nacht_sturm_rle.ras    OK      640x480 RASF 24BITRGB SUNRLE image/x-sun-raster 921880 Byte
+EIGENSCH B37 b37_vogel_niendorf_mittag_nah.jpg             OK      1024x768 JFIF 24BITRGB JPEG image/jpeg 105268 Byte
+EIGENSCH B38 b38_vogel_westerhever_abend.jpg               OK      1280x720 JFIF 24BITRGB JPEG image/jpeg 111548 Byte
+EIGENSCH B39 b39_vogel_travemuende_morgen_bewoelkt.png     OK      800x600 PNGF 24BITRGB DEFLATE image/png 235566 Byte
+EIGENSCH B40 b40_vogel_helgoland_mittag.gif                OK      320x240 GIFF 8BITLUTRGB GIFLZW-INTERLACED image/gif 19625 Byte
+EIGENSCH B41 b41_vogel_timmendorf_mittag_nah.jpg           OK      160x120 JFIF 24BITRGB JPEG image/jpeg 7432 Byte
+EIGENSCH B42 b42_vogel_buesum_mittag_sturm.bmp             OK      640x480 BMPF 24BITRGB NONE image/bmp 921654 Byte
+EIGENSCH P01 p01_jpeg_progressiv.jpg                       OK      320x200 JFIF 24BITRGB JPEG-PROGRESSIVE image/jpeg 7820 Byte
+EIGENSCH P02 p02_jpeg_grau.jpg                             OK      240x180 JFIF 8BITGRAYSCALE JPEG image/jpeg 5737 Byte
+EIGENSCH P03 p03_png_zeilensprung.png                      OK      203x127 PNGF 24BITRGB DEFLATE-ADAM7 image/png 28919 Byte
+EIGENSCH P04 p04_png_16bit.png                             OK      160x100 PNGF 48BITRGB DEFLATE image/png 34438 Byte
+EIGENSCH P05 p05_png_palette_transparenz.png               OK      150x100 PNGF 8BITLUTRGBA DEFLATE image/png 3520 Byte
+EIGENSCH P06 p06_png_rgba.png                              OK      180x120 PNGF 32BITRGBA DEFLATE image/png 37689 Byte
+EIGENSCH P07 p07_gif_transparenz.gif                       OK      160x120 GIFF 8BITLUTRGBT GIFLZW image/gif 2494 Byte
+EIGENSCH P08 p08_bmp_palette.bmp                           OK      101x67 BMPF 8BITLUTRGB NONE image/bmp 8046 Byte
+EIGENSCH P09 p09_bmp_rle8.bmp                              OK      101x67 BMPF 8BITLUTRGB BMPRLE image/bmp 3424 Byte
+EIGENSCH P10 p10_bmp_oben_unten.bmp                        OK      99x65 BMPF 24BITRGB NONE image/bmp 19554 Byte
+EIGENSCH P11 p11_tiff_lzw.tif                              OK      150x100 TIFF 24BITRGB LZWHDIFF image/tiff 11056 Byte
+EIGENSCH P12 p12_tiff_mehrseitig.tif                       OK      120x80 TIFF 32BITRGBA DEFLATE image/tiff 13810 Byte
+EIGENSCH P13 p13_tiff_16bit_grau.tif                       OK      100x70 TIFF 16BITGRAYSCALE NONE image/tiff 14218 Byte
+EIGENSCH P14 p14_pbm_text.pbm                              OK      64x40 PBMF 1BITMONOCHROME ASCII image/x-portable-bitmap 2686 Byte
+EIGENSCH P15 p15_pgm_text.pgm                              OK      64x40 PGMF 4BITGRAYSCALE ASCII image/x-portable-graymap 5334 Byte
+EIGENSCH P16 p16_ppm_text.ppm                              OK      48x32 PPMF 24BITRGB ASCII image/x-portable-pixmap 16471 Byte
+EIGENSCH P17 p17_wbmp.wbmp                                 OK      75x50 WBMP 1BITMONOCHROME NONE image/vnd.wap.wbmp 504 Byte
+EIGENSCH P18 p18_tga_grau.tga                              OK      90x60 TGAF 8BITGRAYSCALE NONE image/x-tga 5418 Byte
+EIGENSCH P19 p19_tga_palette_rle.tga                       OK      90x60 TGAF 8BITLUTRGB TARGARLE image/x-tga 2643 Byte
+EIGENSCH P20 p20_ras_palette.ras                           OK      91x61 RASF 8BITLUTRGB NONE image/x-sun-raster 6412 Byte
+EIGENSCH set_properties: 62 von 62 Bildern                 OK      je set_properties + check_properties, 659 ms
+FEHLER   F01 f01_leer.jpg                                  OK      ORA-20701: ORDX-0101: Inhalt ist leer (0 Byte)
+FEHLER   F02 f02_jpeg_abgeschnitten.jpg                    OK      ORA-20704: ORDX-0202: Endmarke fehlt: EOI (FFD9) nach den Bilddaten
+FEHLER   F03 f03_png_mit_endung_jpg.jpg                    OK      OK, WARNUNG 1024x768 PNGF 24BITRGB DEFLATE image/png 180332 Byte
+FEHLER   F04 f04_wav_mit_endung_mp3.mp3                    OK      ORA-20703: ORDX-0104: Inhalt ist AUDIO (WAVE), erwartet wird BILD
+FEHLER   F05 f05_png_pruefsumme_falsch.png                 OK      ORA-20704: ORDX-0203: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc, berechnet 1884aa01
+FEHLER   F06 f06_unbekannt.tif                             OK      ORA-20702: ORDX-0102: Format nicht erkannt: keine bekannte Signatur und kein Text
+FEHLER   F07 f07_aiff_ungerader_block.aif                  OK      ORA-20703: ORDX-0104: Inhalt ist AUDIO (AIFF), erwartet wird BILD
+FEHLER   F08 f08_wav_abgeschnitten.wav                     OK      ORA-20703: ORDX-0104: Inhalt ist AUDIO (WAVE), erwartet wird BILD
+FEHLER   F09 f09_text_mit_endung_pdf.pdf                   OK      ORA-20702: ORDX-0112: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
+FEHLER   F10 f10_avi_ohne_index.avi                        OK      ORA-20703: ORDX-0104: Inhalt ist VIDEO (AVI), erwartet wird BILD
+FEHLER   F11 f11_gif_nur_kopf.gif                          OK      ORA-20704: ORDX-0201: Bildkopf unvollstaendig: Inhalt endet bei Byte 13, gebraucht bis 781
+FEHLER   F12 f12_bmp_falsche_hoehe.bmp                     OK      ORA-20704: ORDX-0204: Bilddaten unvollstaendig: Kopf nennt 640 x 960 Pixel (1843200 Byte), vorhanden sind 921600 Byte
+FEHLER   F13 f13_jpeg_ohne_endung                          OK      OK, WARNUNG 160x120 JFIF 24BITRGB JPEG image/jpeg 7432 Byte
+FEHLER   F14 f14_dublette_von_b01.jpg                      OK      OK, OK 1280x720 JFIF 24BITRGB JPEG image/jpeg 68876 Byte
+FEHLER   set_properties mit p_ergebnis wirft nicht (F05)   OK      ORDX-0203: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc, berechnet 1884aa01
+PIXEL    B01 b01_leuchtturm_westerhever_morgen.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 46 ms
+PIXEL    B02 b02_leuchtturm_westerhever_nacht.jpg          OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 63 ms
+PIXEL    B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp  OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
+PIXEL    B04 b04_leuchtturm_travemuende_mittag.png         OK      OK Pixel 7336d21bbb6e... = Soll, 505 ms
+PIXEL    B05 b05_leuchtturm_dahmeshoeved_abend.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 29 ms
+PIXEL    B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif   OK      OK Pixel 547b94bb00ff... = Soll, 629 ms
+PIXEL    B07 b07_leuchtturm_westerhever_morgen_nebel.pgm   OK      OK Pixel 4a2b18a918db... = Soll, 119 ms
+PIXEL    B08 b08_leuchtturm_westerhever_nacht_animiert.gi  OK      OK Pixel 00ec2fd835b8... = Soll, 105 ms
+PIXEL    B09 b09_robbe_friedrichskoog_mittag.jpg           OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 54 ms
+PIXEL    B10 b10_robbe_helgoland_morgen_bewoelkt.jpg       OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
+PIXEL    B11 b11_robbe_friedrichskoog_abend.png            OK      OK Pixel 7bb8c9fcd360... = Soll, 439 ms
+PIXEL    B12 b12_robbe_helgoland_mittag_nebel.jpg          OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 15 ms
+PIXEL    B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga  OK      OK Pixel c16cf977773d... = Soll, 243 ms
+PIXEL    B14 b14_robbe_helgoland_abend.ppm                 OK      OK Pixel 0a26272b7553... = Soll, 310 ms
+PIXEL    B15 b15_robbe_helgoland_mittag.jpg                OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 37 ms
+PIXEL    B16 b16_hafen_buesum_morgen.jpg                   OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 48 ms
+PIXEL    B17 b17_hafen_niendorf_abend.jpg                  OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 79 ms
+PIXEL    B18 b18_hafen_niendorf_nacht.png                  OK      OK Pixel b03489eb4af3... = Soll, 588 ms
+PIXEL    B19 b19_hafen_buesum_mittag_sturm.jpg             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
+PIXEL    B20 b20_hafen_niendorf_mittag_bewoelkt.bmp        OK      OK Pixel 60defe30d445... = Soll, 256 ms
+PIXEL    B21 b21_hafen_buesum_morgen_nebel.ras             OK      OK Pixel a0476374dcd5... = Soll, 112 ms
+PIXEL    B22 b22_hafen_niendorf_mittag_rle.tif             OK      OK Pixel f56ff3a85a06... = Soll, 264 ms
+PIXEL    B23 b23_strand_timmendorf_mittag.jpg              OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
+PIXEL    B24 b24_strand_timmendorf_abend.png               OK      OK Pixel 31c2402a81e0... = Soll, 563 ms
+PIXEL    B25 b25_strand_timmendorf_morgen_nebel.jpg        OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 41 ms
+PIXEL    B26 b26_strand_westerhever_mittag_bewoelkt.jpg    OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 22 ms
+PIXEL    B27 b27_strand_timmendorf_mittag_bewoelkt.gif     OK      OK Pixel d0fcba1e7225... = Soll, 229 ms
+PIXEL    B28 b28_strand_timmendorf_abend_rle.tga           OK      OK Pixel 1a05569c55e9... = Soll, 321 ms
+PIXEL    B29 b29_strand_timmendorf_mittag.pbm              OK      OK Pixel 37856f241e6c... = Soll, 116 ms
+PIXEL    B30 b30_wetter_westerhever_abend.jpg              OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 86 ms
+PIXEL    B31 b31_wetter_helgoland_mittag_sturm.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 59 ms
+PIXEL    B32 b32_wetter_dahmeshoeved_nacht.png             OK      OK Pixel ca6549527d9c... = Soll, 542 ms
+PIXEL    B33 b33_wetter_timmendorf_morgen_nebel.jpg        OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 23 ms
+PIXEL    B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif  OK      OK Pixel 131f5c3740ba... = Soll, 225 ms
+PIXEL    B35 b35_wetter_buesum_abend_sturm.pnm             OK      OK Pixel 0fb76e0051d8... = Soll, 356 ms
+PIXEL    B36 b36_wetter_travemuende_nacht_sturm_rle.ras    OK      OK Pixel 4333cfd8de69... = Soll, 285 ms
+PIXEL    B37 b37_vogel_niendorf_mittag_nah.jpg             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 40 ms
+PIXEL    B38 b38_vogel_westerhever_abend.jpg               OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 46 ms
+PIXEL    B39 b39_vogel_travemuende_morgen_bewoelkt.png     OK      OK Pixel 9ada55331f46... = Soll, 245 ms
+PIXEL    B40 b40_vogel_helgoland_mittag.gif                OK      OK Pixel 249d0e36cf4a... = Soll, 49 ms
+PIXEL    B41 b41_vogel_timmendorf_mittag_nah.jpg           OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 0 ms
+PIXEL    B42 b42_vogel_buesum_mittag_sturm.bmp             OK      OK Pixel 63f991e0bfb3... = Soll, 178 ms
+PIXEL    P01 p01_jpeg_progressiv.jpg                       OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
+PIXEL    P02 p02_jpeg_grau.jpg                             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 20 ms
+PIXEL    P03 p03_png_zeilensprung.png                      OK      OK Pixel ade9e42bb422... = Soll, 129 ms
+PIXEL    P04 p04_png_16bit.png                             OK      OK Pixel c953ec95ee74... = Soll, 318 ms
+PIXEL    P05 p05_png_palette_transparenz.png               OK      OK Pixel 70f2de0a180e... = Soll, 32 ms
+PIXEL    P06 p06_png_rgba.png                              OK      OK Pixel 78d952d1ccab... = Soll, 32 ms
+PIXEL    P07 p07_gif_transparenz.gif                       OK      OK Pixel 444ad2f8a2c1... = Soll, 11 ms
+PIXEL    P08 p08_bmp_palette.bmp                           OK      OK Pixel d923b9fded7f... = Soll, 12 ms
+PIXEL    P09 p09_bmp_rle8.bmp                              OK      OK Pixel 5afd2c5219f6... = Soll, 9 ms
+PIXEL    P10 p10_bmp_oben_unten.bmp                        OK      OK Pixel 9832a11d6dcf... = Soll, 8 ms
+PIXEL    P11 p11_tiff_lzw.tif                              OK      OK Pixel 495948f7caa2... = Soll, 30 ms
+PIXEL    P12 p12_tiff_mehrseitig.tif                       OK      OK Pixel ee5d2a7ec9f6... = Soll, 16 ms
+PIXEL    P13 p13_tiff_16bit_grau.tif                       OK      OK Pixel 2e51a6ac9eb4... = Soll, 16 ms
+PIXEL    P14 p14_pbm_text.pbm                              OK      OK Pixel 1642c35f83cf... = Soll, 0 ms
+PIXEL    P15 p15_pgm_text.pgm                              OK      OK Pixel 8e5b1f247ada... = Soll, 20 ms
+PIXEL    P16 p16_ppm_text.ppm                              OK      OK Pixel 6f4523490511... = Soll, 12 ms
+PIXEL    P17 p17_wbmp.wbmp                                 OK      OK Pixel 29fca7d2b1ca... = Soll, 15 ms
+PIXEL    P18 p18_tga_grau.tga                              OK      OK Pixel 9d14ff9bb1ca... = Soll, 0 ms
+PIXEL    P19 p19_tga_palette_rle.tga                       OK      OK Pixel de08b074015d... = Soll, 15 ms
+PIXEL    P20 p20_ras_palette.ras                           OK      OK Pixel 680287af5f26... = Soll, 1 ms
+PIXEL    Volle Pruefung: 62 von 62 Bildern                 OK      40 Pixel-Pruefsummen gleich, 8301 ms
+PIXEL    BLOB-Quelle: Pixel-Pruefsumme (P12)               OK      OK ee5d2a7ec9f6..., 38400 Byte RGBA, 10 ms
+--------------------------------------------------------------------------------------------------------------
+Tests: 153   OK: 152   FEHLER: 1   INFO: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+ResultSet #1
+
+        NR
+----------
+BEREICH
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEST
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STATUS
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+MELDUNG
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         1
+API
+manifest.json gelesen (Stand 3b)
+OK
+Manifest 3b
+
+         2
+API
+init: leeres lokales Bild
+OK
+local=1, Attribute x      Byte
+
+         3
+API
+set_properties auf leerem Bild (ORA-20701)
+FEHLER
+ORA-20705: ORDX-0902: Lesefehler: IOException: BLOB-Laenge: Ungültiger leerer LOB-Vorgang
+
+         4
+API
+init(FILE ..., set_properties => TRUE)
+OK
+120x80 TIFF 32BITRGBA DEFLATE image/tiff 13810 Byte
+
+         5
+API
+aus_blob(BLOB, Name, set_properties => TRUE)
+OK
+120x80 TIFF 32BITRGBA DEFLATE image/tiff 13810 Byte
+
+         6
+API
+Lesemethoden get_*
+OK
+120x80 TIFF 32BITRGBA DEFLATE image/tiff 13810
+
+         7
+API
+set_mime_type, set_update_time
+OK
+image/x-test, 24.12.2026
+
+         8
+API
+set_source: Datei statt BLOB, clear_local
+OK
+file://ORD_DEMO_MEDIEN/varianten/p12_tiff_mehrseitig.tif
+
+         9
+API
+set_local, clear_local
+OK
+local -> nicht local
+
+        10
+API
+delete_content: localData leer
+OK
+0 Byte
+
+        11
+API
+check_properties_nr in SQL: 1, verfaelscht 0
+OK
+passend 1, Hoehe + 1: 0
+
+        12
+EIGENSCH
+B01 b01_leuchtturm_westerhever_morgen.jpg
+OK
+1280x720 JFIF 24BITRGB JPEG image/jpeg 68876 Byte
+
+        13
+EIGENSCH
+B02 b02_leuchtturm_westerhever_nacht.jpg
+OK
+1920x1080 JFIF 24BITRGB JPEG image/jpeg 102301 Byte
+
+        14
+EIGENSCH
+B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp
+OK
+600x800 JFIF 24BITRGB JPEG image/jpeg 49604 Byte
+
+        15
+EIGENSCH
+B04 b04_leuchtturm_travemuende_mittag.png
+OK
+1024x768 PNGF 24BITRGB DEFLATE image/png 180332 Byte
+
+        16
+EIGENSCH
+B05 b05_leuchtturm_dahmeshoeved_abend.jpg
+OK
+1280x720 JFIF 24BITRGB JPEG image/jpeg 66628 Byte
+
+        17
+EIGENSCH
+B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif
+OK
+800x600 TIFF 24BITRGB NONE image/tiff 1440308 Byte
+
+        18
+EIGENSCH
+B07 b07_leuchtturm_westerhever_morgen_nebel.pgm
+OK
+640x480 PGMF 8BITGRAYSCALE RAW image/x-portable-graymap 307240 Byte
+
+        19
+EIGENSCH
+B08 b08_leuchtturm_westerhever_nacht_animiert.gi
+OK
+320x240 GIFF 8BITLUTRGB GIFLZW-INTERLACED image/gif 157217 Byte
+
+        20
+EIGENSCH
+B09 b09_robbe_friedrichskoog_mittag.jpg
+OK
+1280x720 JFIF 24BITRGB JPEG image/jpeg 85191 Byte
+
+        21
+EIGENSCH
+B10 b10_robbe_helgoland_morgen_bewoelkt.jpg
+OK
+1280x720 JFIF 24BITRGB JPEG image/jpeg 95342 Byte
+
+        22
+EIGENSCH
+B11 b11_robbe_friedrichskoog_abend.png
+OK
+1024x768 PNGF 24BITRGB DEFLATE image/png 278445 Byte
+
+        23
+EIGENSCH
+B12 b12_robbe_helgoland_mittag_nebel.jpg
+OK
+800x600 JFIF 24BITRGB JPEG image/jpeg 31209 Byte
+
+        24
+EIGENSCH
+B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga
+OK
+640x480 TGAF 24BITRGB NONE image/x-tga 921666 Byte
+
+        25
+EIGENSCH
+B14 b14_robbe_helgoland_abend.ppm
+OK
+640x480 PPMF 24BITRGB RAW image/x-portable-pixmap 921640 Byte
+
+        26
+EIGENSCH
+B15 b15_robbe_helgoland_mittag.jpg
+OK
+1080x1080 JFIF 24BITRGB JPEG image/jpeg 119749 Byte
+
+        27
+EIGENSCH
+B16 b16_hafen_buesum_morgen.jpg
+OK
+1280x720 JFIF 24BITRGB JPEG image/jpeg 116161 Byte
+
+        28
+EIGENSCH
+B17 b17_hafen_niendorf_abend.jpg
+OK
+1920x1080 JFIF 24BITRGB JPEG image/jpeg 248862 Byte
+
+        29
+EIGENSCH
+B18 b18_hafen_niendorf_nacht.png
+OK
+1024x768 PNGF 24BITRGB DEFLATE image/png 306012 Byte
+
+        30
+EIGENSCH
+B19 b19_hafen_buesum_mittag_sturm.jpg
+OK
+800x600 JFIF 24BITRGB JPEG image/jpeg 86426 Byte
+
+        31
+EIGENSCH
+B20 b20_hafen_niendorf_mittag_bewoelkt.bmp
+OK
+800x600 BMPF 24BITRGB NONE image/bmp 1440054 Byte
+
+        32
+EIGENSCH
+B21 b21_hafen_buesum_morgen_nebel.ras
+OK
+640x480 RASF 24BITRGB NONE image/x-sun-raster 921632 Byte
+
+        33
+EIGENSCH
+B22 b22_hafen_niendorf_mittag_rle.tif
+OK
+640x480 TIFF 24BITRGB PACKBITS image/tiff 939944 Byte
+
+        34
+EIGENSCH
+B23 b23_strand_timmendorf_mittag.jpg
+OK
+1280x720 JFIF 24BITRGB JPEG image/jpeg 92175 Byte
+
+        35
+EIGENSCH
+B24 b24_strand_timmendorf_abend.png
+OK
+1280x720 PNGF 24BITRGB DEFLATE image/png 234183 Byte
+
+        36
+EIGENSCH
+B25 b25_strand_timmendorf_morgen_nebel.jpg
+OK
+1024x768 JFIF 24BITRGB JPEG image/jpeg 43227 Byte
+
+        37
+EIGENSCH
+B26 b26_strand_westerhever_mittag_bewoelkt.jpg
+OK
+800x600 JFIF 24BITRGB JPEG image/jpeg 44187 Byte
+
+        38
+EIGENSCH
+B27 b27_strand_timmendorf_mittag_bewoelkt.gif
+OK
+640x480 GIFF 8BITLUTRGB GIFLZW-INTERLACED image/gif 39206 Byte
+
+        39
+EIGENSCH
+B28 b28_strand_timmendorf_abend_rle.tga
+OK
+640x480 TGAF 24BITRGB TARGARLE image/x-tga 215545 Byte
+
+        40
+EIGENSCH
+B29 b29_strand_timmendorf_mittag.pbm
+OK
+640x480 PBMF 1BITMONOCHROME RAW image/x-portable-bitmap 38436 Byte
+
+        41
+EIGENSCH
+B30 b30_wetter_westerhever_abend.jpg
+OK
+1920x1080 JFIF 24BITRGB JPEG image/jpeg 145570 Byte
+
+        42
+EIGENSCH
+B31 b31_wetter_helgoland_mittag_sturm.jpg
+OK
+1280x720 JFIF 24BITRGB JPEG image/jpeg 113784 Byte
+
+        43
+EIGENSCH
+B32 b32_wetter_dahmeshoeved_nacht.png
+OK
+1280x720 PNGF 24BITRGB DEFLATE image/png 224415 Byte
+
+        44
+EIGENSCH
+B33 b33_wetter_timmendorf_morgen_nebel.jpg
+OK
+1024x768 JFIF 24BITRGB JPEG image/jpeg 34565 Byte
+
+        45
+EIGENSCH
+B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif
+OK
+800x600 TIFF 8BITGRAYSCALE NONE image/tiff 480310 Byte
+
+        46
+EIGENSCH
+B35 b35_wetter_buesum_abend_sturm.pnm
+OK
+640x480 PNMF 24BITRGB RAW image/x-portable-anymap 921640 Byte
+
+        47
+EIGENSCH
+B36 b36_wetter_travemuende_nacht_sturm_rle.ras
+OK
+640x480 RASF 24BITRGB SUNRLE image/x-sun-raster 921880 Byte
+
+        48
+EIGENSCH
+B37 b37_vogel_niendorf_mittag_nah.jpg
+OK
+1024x768 JFIF 24BITRGB JPEG image/jpeg 105268 Byte
+
+        49
+EIGENSCH
+B38 b38_vogel_westerhever_abend.jpg
+OK
+1280x720 JFIF 24BITRGB JPEG image/jpeg 111548 Byte
+
+        50
+EIGENSCH
+B39 b39_vogel_travemuende_morgen_bewoelkt.png
+OK
+800x600 PNGF 24BITRGB DEFLATE image/png 235566 Byte
+
+        51
+EIGENSCH
+B40 b40_vogel_helgoland_mittag.gif
+OK
+320x240 GIFF 8BITLUTRGB GIFLZW-INTERLACED image/gif 19625 Byte
+
+        52
+EIGENSCH
+B41 b41_vogel_timmendorf_mittag_nah.jpg
+OK
+160x120 JFIF 24BITRGB JPEG image/jpeg 7432 Byte
+
+        53
+EIGENSCH
+B42 b42_vogel_buesum_mittag_sturm.bmp
+OK
+640x480 BMPF 24BITRGB NONE image/bmp 921654 Byte
+
+        54
+EIGENSCH
+P01 p01_jpeg_progressiv.jpg
+OK
+320x200 JFIF 24BITRGB JPEG-PROGRESSIVE image/jpeg 7820 Byte
+
+        55
+EIGENSCH
+P02 p02_jpeg_grau.jpg
+OK
+240x180 JFIF 8BITGRAYSCALE JPEG image/jpeg 5737 Byte
+
+        56
+EIGENSCH
+P03 p03_png_zeilensprung.png
+OK
+203x127 PNGF 24BITRGB DEFLATE-ADAM7 image/png 28919 Byte
+
+        57
+EIGENSCH
+P04 p04_png_16bit.png
+OK
+160x100 PNGF 48BITRGB DEFLATE image/png 34438 Byte
+
+        58
+EIGENSCH
+P05 p05_png_palette_transparenz.png
+OK
+150x100 PNGF 8BITLUTRGBA DEFLATE image/png 3520 Byte
+
+        59
+EIGENSCH
+P06 p06_png_rgba.png
+OK
+180x120 PNGF 32BITRGBA DEFLATE image/png 37689 Byte
+
+        60
+EIGENSCH
+P07 p07_gif_transparenz.gif
+OK
+160x120 GIFF 8BITLUTRGBT GIFLZW image/gif 2494 Byte
+
+        61
+EIGENSCH
+P08 p08_bmp_palette.bmp
+OK
+101x67 BMPF 8BITLUTRGB NONE image/bmp 8046 Byte
+
+        62
+EIGENSCH
+P09 p09_bmp_rle8.bmp
+OK
+101x67 BMPF 8BITLUTRGB BMPRLE image/bmp 3424 Byte
+
+        63
+EIGENSCH
+P10 p10_bmp_oben_unten.bmp
+OK
+99x65 BMPF 24BITRGB NONE image/bmp 19554 Byte
+
+        64
+EIGENSCH
+P11 p11_tiff_lzw.tif
+OK
+150x100 TIFF 24BITRGB LZWHDIFF image/tiff 11056 Byte
+
+        65
+EIGENSCH
+P12 p12_tiff_mehrseitig.tif
+OK
+120x80 TIFF 32BITRGBA DEFLATE image/tiff 13810 Byte
+
+        66
+EIGENSCH
+P13 p13_tiff_16bit_grau.tif
+OK
+100x70 TIFF 16BITGRAYSCALE NONE image/tiff 14218 Byte
+
+        67
+EIGENSCH
+P14 p14_pbm_text.pbm
+OK
+64x40 PBMF 1BITMONOCHROME ASCII image/x-portable-bitmap 2686 Byte
+
+        68
+EIGENSCH
+P15 p15_pgm_text.pgm
+OK
+64x40 PGMF 4BITGRAYSCALE ASCII image/x-portable-graymap 5334 Byte
+
+        69
+EIGENSCH
+P16 p16_ppm_text.ppm
+OK
+48x32 PPMF 24BITRGB ASCII image/x-portable-pixmap 16471 Byte
+
+        70
+EIGENSCH
+P17 p17_wbmp.wbmp
+OK
+75x50 WBMP 1BITMONOCHROME NONE image/vnd.wap.wbmp 504 Byte
+
+        71
+EIGENSCH
+P18 p18_tga_grau.tga
+OK
+90x60 TGAF 8BITGRAYSCALE NONE image/x-tga 5418 Byte
+
+        72
+EIGENSCH
+P19 p19_tga_palette_rle.tga
+OK
+90x60 TGAF 8BITLUTRGB TARGARLE image/x-tga 2643 Byte
+
+        73
+EIGENSCH
+P20 p20_ras_palette.ras
+OK
+91x61 RASF 8BITLUTRGB NONE image/x-sun-raster 6412 Byte
+
+        74
+EIGENSCH
+set_properties: 62 von 62 Bildern
+OK
+je set_properties + check_properties, 659 ms
+
+        75
+FEHLER
+F01 f01_leer.jpg
+OK
+ORA-20701: ORDX-0101: Inhalt ist leer (0 Byte)
+
+        76
+FEHLER
+F02 f02_jpeg_abgeschnitten.jpg
+OK
+ORA-20704: ORDX-0202: Endmarke fehlt: EOI (FFD9) nach den Bilddaten
+
+        77
+FEHLER
+F03 f03_png_mit_endung_jpg.jpg
+OK
+OK, WARNUNG 1024x768 PNGF 24BITRGB DEFLATE image/png 180332 Byte
+
+        78
+FEHLER
+F04 f04_wav_mit_endung_mp3.mp3
+OK
+ORA-20703: ORDX-0104: Inhalt ist AUDIO (WAVE), erwartet wird BILD
+
+        79
+FEHLER
+F05 f05_png_pruefsumme_falsch.png
+OK
+ORA-20704: ORDX-0203: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc, berechnet 1884aa01
+
+        80
+FEHLER
+F06 f06_unbekannt.tif
+OK
+ORA-20702: ORDX-0102: Format nicht erkannt: keine bekannte Signatur und kein Text
+
+        81
+FEHLER
+F07 f07_aiff_ungerader_block.aif
+OK
+ORA-20703: ORDX-0104: Inhalt ist AUDIO (AIFF), erwartet wird BILD
+
+        82
+FEHLER
+F08 f08_wav_abgeschnitten.wav
+OK
+ORA-20703: ORDX-0104: Inhalt ist AUDIO (WAVE), erwartet wird BILD
+
+        83
+FEHLER
+F09 f09_text_mit_endung_pdf.pdf
+OK
+ORA-20702: ORDX-0112: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
+
+        84
+FEHLER
+F10 f10_avi_ohne_index.avi
+OK
+ORA-20703: ORDX-0104: Inhalt ist VIDEO (AVI), erwartet wird BILD
+
+        85
+FEHLER
+F11 f11_gif_nur_kopf.gif
+OK
+ORA-20704: ORDX-0201: Bildkopf unvollstaendig: Inhalt endet bei Byte 13, gebraucht bis 781
+
+        86
+FEHLER
+F12 f12_bmp_falsche_hoehe.bmp
+OK
+ORA-20704: ORDX-0204: Bilddaten unvollstaendig: Kopf nennt 640 x 960 Pixel (1843200 Byte), vorhanden sind 921600 Byte
+
+        87
+FEHLER
+F13 f13_jpeg_ohne_endung
+OK
+OK, WARNUNG 160x120 JFIF 24BITRGB JPEG image/jpeg 7432 Byte
+
+        88
+FEHLER
+F14 f14_dublette_von_b01.jpg
+OK
+OK, OK 1280x720 JFIF 24BITRGB JPEG image/jpeg 68876 Byte
+
+        89
+FEHLER
+set_properties mit p_ergebnis wirft nicht (F05)
+OK
+ORDX-0203: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc, berechnet 1884aa01
+
+        90
+PIXEL
+B01 b01_leuchtturm_westerhever_morgen.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 46 ms
+
+        91
+PIXEL
+B02 b02_leuchtturm_westerhever_nacht.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 63 ms
+
+        92
+PIXEL
+B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
+
+        93
+PIXEL
+B04 b04_leuchtturm_travemuende_mittag.png
+OK
+OK Pixel 7336d21bbb6e... = Soll, 505 ms
+
+        94
+PIXEL
+B05 b05_leuchtturm_dahmeshoeved_abend.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 29 ms
+
+        95
+PIXEL
+B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif
+OK
+OK Pixel 547b94bb00ff... = Soll, 629 ms
+
+        96
+PIXEL
+B07 b07_leuchtturm_westerhever_morgen_nebel.pgm
+OK
+OK Pixel 4a2b18a918db... = Soll, 119 ms
+
+        97
+PIXEL
+B08 b08_leuchtturm_westerhever_nacht_animiert.gi
+OK
+OK Pixel 00ec2fd835b8... = Soll, 105 ms
+
+        98
+PIXEL
+B09 b09_robbe_friedrichskoog_mittag.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 54 ms
+
+        99
+PIXEL
+B10 b10_robbe_helgoland_morgen_bewoelkt.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
+
+       100
+PIXEL
+B11 b11_robbe_friedrichskoog_abend.png
+OK
+OK Pixel 7bb8c9fcd360... = Soll, 439 ms
+
+       101
+PIXEL
+B12 b12_robbe_helgoland_mittag_nebel.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 15 ms
+
+       102
+PIXEL
+B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga
+OK
+OK Pixel c16cf977773d... = Soll, 243 ms
+
+       103
+PIXEL
+B14 b14_robbe_helgoland_abend.ppm
+OK
+OK Pixel 0a26272b7553... = Soll, 310 ms
+
+       104
+PIXEL
+B15 b15_robbe_helgoland_mittag.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 37 ms
+
+       105
+PIXEL
+B16 b16_hafen_buesum_morgen.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 48 ms
+
+       106
+PIXEL
+B17 b17_hafen_niendorf_abend.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 79 ms
+
+       107
+PIXEL
+B18 b18_hafen_niendorf_nacht.png
+OK
+OK Pixel b03489eb4af3... = Soll, 588 ms
+
+       108
+PIXEL
+B19 b19_hafen_buesum_mittag_sturm.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
+
+       109
+PIXEL
+B20 b20_hafen_niendorf_mittag_bewoelkt.bmp
+OK
+OK Pixel 60defe30d445... = Soll, 256 ms
+
+       110
+PIXEL
+B21 b21_hafen_buesum_morgen_nebel.ras
+OK
+OK Pixel a0476374dcd5... = Soll, 112 ms
+
+       111
+PIXEL
+B22 b22_hafen_niendorf_mittag_rle.tif
+OK
+OK Pixel f56ff3a85a06... = Soll, 264 ms
+
+       112
+PIXEL
+B23 b23_strand_timmendorf_mittag.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
+
+       113
+PIXEL
+B24 b24_strand_timmendorf_abend.png
+OK
+OK Pixel 31c2402a81e0... = Soll, 563 ms
+
+       114
+PIXEL
+B25 b25_strand_timmendorf_morgen_nebel.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 41 ms
+
+       115
+PIXEL
+B26 b26_strand_westerhever_mittag_bewoelkt.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 22 ms
+
+       116
+PIXEL
+B27 b27_strand_timmendorf_mittag_bewoelkt.gif
+OK
+OK Pixel d0fcba1e7225... = Soll, 229 ms
+
+       117
+PIXEL
+B28 b28_strand_timmendorf_abend_rle.tga
+OK
+OK Pixel 1a05569c55e9... = Soll, 321 ms
+
+       118
+PIXEL
+B29 b29_strand_timmendorf_mittag.pbm
+OK
+OK Pixel 37856f241e6c... = Soll, 116 ms
+
+       119
+PIXEL
+B30 b30_wetter_westerhever_abend.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 86 ms
+
+       120
+PIXEL
+B31 b31_wetter_helgoland_mittag_sturm.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 59 ms
+
+       121
+PIXEL
+B32 b32_wetter_dahmeshoeved_nacht.png
+OK
+OK Pixel ca6549527d9c... = Soll, 542 ms
+
+       122
+PIXEL
+B33 b33_wetter_timmendorf_morgen_nebel.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 23 ms
+
+       123
+PIXEL
+B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif
+OK
+OK Pixel 131f5c3740ba... = Soll, 225 ms
+
+       124
+PIXEL
+B35 b35_wetter_buesum_abend_sturm.pnm
+OK
+OK Pixel 0fb76e0051d8... = Soll, 356 ms
+
+       125
+PIXEL
+B36 b36_wetter_travemuende_nacht_sturm_rle.ras
+OK
+OK Pixel 4333cfd8de69... = Soll, 285 ms
+
+       126
+PIXEL
+B37 b37_vogel_niendorf_mittag_nah.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 40 ms
+
+       127
+PIXEL
+B38 b38_vogel_westerhever_abend.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 46 ms
+
+       128
+PIXEL
+B39 b39_vogel_travemuende_morgen_bewoelkt.png
+OK
+OK Pixel 9ada55331f46... = Soll, 245 ms
+
+       129
+PIXEL
+B40 b40_vogel_helgoland_mittag.gif
+OK
+OK Pixel 249d0e36cf4a... = Soll, 49 ms
+
+       130
+PIXEL
+B41 b41_vogel_timmendorf_mittag_nah.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 0 ms
+
+       131
+PIXEL
+B42 b42_vogel_buesum_mittag_sturm.bmp
+OK
+OK Pixel 63f991e0bfb3... = Soll, 178 ms
+
+       132
+PIXEL
+P01 p01_jpeg_progressiv.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
+
+       133
+PIXEL
+P02 p02_jpeg_grau.jpg
+OK
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 20 ms
+
+       134
+PIXEL
+P03 p03_png_zeilensprung.png
+OK
+OK Pixel ade9e42bb422... = Soll, 129 ms
+
+       135
+PIXEL
+P04 p04_png_16bit.png
+OK
+OK Pixel c953ec95ee74... = Soll, 318 ms
+
+       136
+PIXEL
+P05 p05_png_palette_transparenz.png
+OK
+OK Pixel 70f2de0a180e... = Soll, 32 ms
+
+       137
+PIXEL
+P06 p06_png_rgba.png
+OK
+OK Pixel 78d952d1ccab... = Soll, 32 ms
+
+       138
+PIXEL
+P07 p07_gif_transparenz.gif
+OK
+OK Pixel 444ad2f8a2c1... = Soll, 11 ms
+
+       139
+PIXEL
+P08 p08_bmp_palette.bmp
+OK
+OK Pixel d923b9fded7f... = Soll, 12 ms
+
+       140
+PIXEL
+P09 p09_bmp_rle8.bmp
+OK
+OK Pixel 5afd2c5219f6... = Soll, 9 ms
+
+       141
+PIXEL
+P10 p10_bmp_oben_unten.bmp
+OK
+OK Pixel 9832a11d6dcf... = Soll, 8 ms
+
+       142
+PIXEL
+P11 p11_tiff_lzw.tif
+OK
+OK Pixel 495948f7caa2... = Soll, 30 ms
+
+       143
+PIXEL
+P12 p12_tiff_mehrseitig.tif
+OK
+OK Pixel ee5d2a7ec9f6... = Soll, 16 ms
+
+       144
+PIXEL
+P13 p13_tiff_16bit_grau.tif
+OK
+OK Pixel 2e51a6ac9eb4... = Soll, 16 ms
+
+       145
+PIXEL
+P14 p14_pbm_text.pbm
+OK
+OK Pixel 1642c35f83cf... = Soll, 0 ms
+
+       146
+PIXEL
+P15 p15_pgm_text.pgm
+OK
+OK Pixel 8e5b1f247ada... = Soll, 20 ms
+
+       147
+PIXEL
+P16 p16_ppm_text.ppm
+OK
+OK Pixel 6f4523490511... = Soll, 12 ms
+
+       148
+PIXEL
+P17 p17_wbmp.wbmp
+OK
+OK Pixel 29fca7d2b1ca... = Soll, 15 ms
+
+       149
+PIXEL
+P18 p18_tga_grau.tga
+OK
+OK Pixel 9d14ff9bb1ca... = Soll, 0 ms
+
+       150
+PIXEL
+P19 p19_tga_palette_rle.tga
+OK
+OK Pixel de08b074015d... = Soll, 15 ms
+
+       151
+PIXEL
+P20 p20_ras_palette.ras
+OK
+OK Pixel 680287af5f26... = Soll, 1 ms
+
+       152
+PIXEL
+Volle Pruefung: 62 von 62 Bildern
+OK
+40 Pixel-Pruefsummen gleich, 8301 ms
+
+       153
+PIXEL
+BLOB-Quelle: Pixel-Pruefsumme (P12)
+OK
+OK ee5d2a7ec9f6..., 38400 Byte RGBA, 10 ms
+
+
+153 Zeilen ausgewählt.
+

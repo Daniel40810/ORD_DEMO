@@ -45,6 +45,11 @@ public abstract class Auftrag {
         return Collections.emptyList();
     }
 
+    /** Pruefbild einer Formatvariante (Nachtrag 3b), nicht Teil des Archivs? */
+    public boolean istVariante() {
+        return false;
+    }
+
     /** Gezielt fehlerhafte Datei (Stufe 2c)? */
     public boolean istFehlerfall() {
         return false;

@@ -6,22 +6,25 @@ package com.dan.orddemo.generator;
  * Format-, Inhalts- und Kompressionskennungen folgen den Bezeichnungen von
  * Oracle Multimedia (ORDImage.fileFormat, contentFormat, compressionFormat
  * bzw. SI_IMAGE_FORMATS). Sie sind die Sollwerte, gegen die ORDX in Stufe 3
- * seine Formaterkennung prueft.
+ * seine Formaterkennung prueft. Nachtrag 3b: GIF mit Zeilensprung heisst
+ * GIFLZW-INTERLACED, binaeres Netpbm RAW (Oracle-Tabelle der Bildformate).
  */
 public enum Bildformat {
 
     JPEG("jpg", "image/jpeg", "JFIF", "24BITRGB", "JPEG"),
     PNG("png", "image/png", "PNGF", "24BITRGB", "DEFLATE"),
-    GIF("gif", "image/gif", "GIFF", "8BITLUTRGB", "GIFLZW"),
-    GIF_ANIMIERT("gif", "image/gif", "GIFF", "8BITLUTRGB", "GIFLZW"),
+    // ImageIO schreibt GIF mit Zeilensprung (interlaced); Oracle: GIFLZW-INTERLACED (Nachtrag 3b)
+    GIF("gif", "image/gif", "GIFF", "8BITLUTRGB", "GIFLZW-INTERLACED"),
+    GIF_ANIMIERT("gif", "image/gif", "GIFF", "8BITLUTRGB", "GIFLZW-INTERLACED"),
     BMP("bmp", "image/bmp", "BMPF", "24BITRGB", "NONE"),
     TIFF("tif", "image/tiff", "TIFF", "24BITRGB", "NONE"),
     TIFF_PACKBITS("tif", "image/tiff", "TIFF", "24BITRGB", "PACKBITS"),
     TIFF_GRAU("tif", "image/tiff", "TIFF", "8BITGRAYSCALE", "NONE"),
-    PBM("pbm", "image/x-portable-bitmap", "PBMF", "1BITMONOCHROME", "NONE"),
-    PGM("pgm", "image/x-portable-graymap", "PGMF", "8BITGRAYSCALE", "NONE"),
-    PPM("ppm", "image/x-portable-pixmap", "PPMF", "24BITRGB", "NONE"),
-    PNM("pnm", "image/x-portable-anymap", "PNMF", "24BITRGB", "NONE"),
+    // Netpbm binaer heisst bei Oracle RAW, als Text ASCII (Nachtrag 3b)
+    PBM("pbm", "image/x-portable-bitmap", "PBMF", "1BITMONOCHROME", "RAW"),
+    PGM("pgm", "image/x-portable-graymap", "PGMF", "8BITGRAYSCALE", "RAW"),
+    PPM("ppm", "image/x-portable-pixmap", "PPMF", "24BITRGB", "RAW"),
+    PNM("pnm", "image/x-portable-anymap", "PNMF", "24BITRGB", "RAW"),
     TGA("tga", "image/x-tga", "TGAF", "24BITRGB", "NONE"),
     TGA_RLE("tga", "image/x-tga", "TGAF", "24BITRGB", "TARGARLE"),
     RAS("ras", "image/x-sun-raster", "RASF", "24BITRGB", "NONE"),
@@ -72,6 +75,11 @@ public enum Bildformat {
     /** Ob der Generator in dieses Format ein XMP-Paket schreibt. */
     public boolean mitXmp() {
         return this == JPEG || this == PNG;
+    }
+
+    /** Verlustfrei gespeichert: Pixel-Pruefsumme im Manifest (alles ausser JPEG). */
+    public boolean istVerlustfrei() {
+        return this != JPEG;
     }
 
     /** Ob das Format nur Graustufen bzw. Schwarzweiss speichert. */

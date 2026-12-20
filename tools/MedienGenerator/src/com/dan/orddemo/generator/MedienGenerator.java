@@ -23,11 +23,15 @@ import com.dan.orddemo.generator.fehler.Fehlerfaelle;
 import com.dan.orddemo.generator.bild.SzenenMaler;
 import com.dan.orddemo.generator.format.BildMetadaten;
 import com.dan.orddemo.generator.format.BildSchreiber;
+import com.dan.orddemo.generator.format.PixelSumme;
+import com.dan.orddemo.generator.format.PruefbildSchreiber;
 import com.dan.orddemo.generator.video.AviSchreiber;
 import com.dan.orddemo.generator.video.MovSchreiber;
 
 /**
- * Medien-Generator des Kuestenarchivs (ORD_DEMO, Stufe 2): Bilder (2a) und Klaenge (2b).
+ * Medien-Generator des Kuestenarchivs (ORD_DEMO, Stufe 2): Bilder (2a), Klaenge (2b),
+ * Filme, Dokumente und Fehlerfaelle (2c); Nachtrag 3b: Pruefbilder in
+ * Formatvarianten und die Pixel-Pruefsumme der verlustfreien Bilder.
  *
  * Erzeugt alle Medien reproduzierbar - gleicher Stand, gleiche Dateien - und
  * schreibt das Manifest media/manifest.json mit den Sollwerten jeder Datei.
@@ -42,7 +46,7 @@ import com.dan.orddemo.generator.video.MovSchreiber;
 public final class MedienGenerator {
 
     /** Stand des Generators; steht im Manifest. */
-    public static final String VERSION = "2c";
+    public static final String VERSION = "3b";
 
     /**
      * Software-Angabe in den Medien - ohne Stand, damit sich die Dateien nicht
@@ -120,6 +124,11 @@ public final class MedienGenerator {
         for (FehlerAuftrag a : Katalog.fehlerfaelle()) {
             ablegen(a, Fehlerfaelle.erzeuge(a, erzeugt));
         }
+        System.out.println();
+        System.out.println("Pruefbilder (Formatvarianten)");
+        for (PruefbildAuftrag a : Katalog.pruefbilder()) {
+            erzeugePruefbild(a);
+        }
         schreibeManifest();
 
         long summe = 0;
@@ -139,7 +148,20 @@ public final class MedienGenerator {
                                             a.getOrt().getGemeinde(), a.getOrt().getBreite(),
                                             a.getOrt().getLaenge());
         byte[] daten = BildSchreiber.kodiere(a.getFormat(), bilder, m);
+        a.setPixelSha256(PixelSumme.archiv(a.getFormat(), bilder, daten));
         ablegen(a, daten);
+    }
+
+    private void erzeugePruefbild(PruefbildAuftrag a) throws IOException {
+        BildAuftrag motiv = a.motiv();
+        BufferedImage bild = SzenenMaler.male(motiv).get(0);
+        BildMetadaten m = new BildMetadaten(a.getTitel(), a.getBeschreibung(), a.getSchlagworte(),
+                                            a.getAufnahmezeitIso(), a.getAufnahmezeitExif(),
+                                            a.getOrt().getGemeinde(), a.getOrt().getBreite(),
+                                            a.getOrt().getLaenge());
+        PruefbildSchreiber.Pruefbild p = PruefbildSchreiber.kodiere(a.getFormat(), bild, m);
+        a.setPixelSha256(p.pixelSha256);
+        ablegen(a, p.daten);
     }
 
     private void erzeugeAudio(AudioAuftrag a) throws IOException {
@@ -247,6 +269,7 @@ public final class MedienGenerator {
             j.feld("aufgenommen_am").wert(a.getAufnahmezeitIso());
             j.feld("schlagworte").texte(a.getSchlagworte());
             j.feld("fehlerfall").wert(a.istFehlerfall());
+            j.feld("variante").wert(a.istVariante());
             j.feld("soll").objektAuf();
             a.schreibeSollwerte(j, e.bytes, e.sha256);
             j.objektZu();

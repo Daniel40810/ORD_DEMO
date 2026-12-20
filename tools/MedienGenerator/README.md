@@ -1,6 +1,6 @@
 # MedienGenerator
 
-Erzeugt die Medien des Küstenarchivs (ORD_DEMO, Stufe 2: Bilder, Audio, Video, Dokumente, Fehlerfälle) – reproduzierbar: gleicher Stand, Byte für Byte gleiche Dateien. Dazu das Manifest `media/manifest.json` mit den Sollwerten jeder Datei.
+Erzeugt die Medien des Küstenarchivs (ORD_DEMO, Stufe 2: Bilder, Audio, Video, Dokumente, Fehlerfälle; Nachtrag 3b: Prüfbilder) – reproduzierbar: gleicher Stand, Byte für Byte gleiche Dateien. Dazu das Manifest `media/manifest.json` mit den Sollwerten jeder Datei.
 
 NetBeans-Projekt (Ant), Paket `com.dan.orddemo.generator`, Java-8-kompatibel, ohne fremde Bibliotheken.
 
@@ -15,9 +15,9 @@ Vorhandene Dateien gleichen Namens werden überschrieben, andere bleiben unberü
 
 | Paket | Inhalt |
 |---|---|
-| `com.dan.orddemo.generator` | `MedienGenerator` (Hauptprogramm, Manifest), `Katalog` (was erzeugt wird), `Sammlung`, `Ort`, `Tageszeit`, `Wetter`, `Auftrag` (gemeinsame Grundlage), `BildAuftrag`/`Bildformat`, `AudioAuftrag`/`Audioformat`/`Klang`, `VideoAuftrag`/`Videoformat`/`Film`, `DokumentAuftrag`/`Dokumentformat`/`Schriftstueck`, `FehlerAuftrag`/`Fehlerart`/`Eingriff` |
+| `com.dan.orddemo.generator` | `MedienGenerator` (Hauptprogramm, Manifest), `Katalog` (was erzeugt wird), `Sammlung`, `Ort`, `Tageszeit`, `Wetter`, `Auftrag` (gemeinsame Grundlage), `BildAuftrag`/`Bildformat`, `AudioAuftrag`/`Audioformat`/`Klang`, `VideoAuftrag`/`Videoformat`/`Film`, `DokumentAuftrag`/`Dokumentformat`/`Schriftstueck`, `FehlerAuftrag`/`Fehlerart`/`Eingriff`, `PruefbildAuftrag`/`Pruefformat` |
 | `…generator.bild` | `SzenenMaler` (sechs Motive), `FilmMaler` (Bewegung je Einzelbild), `Landschaft` (Himmel, Meer, Wolken, Wetter), `Figuren` (Leuchtturm, Robben, Kutter, Strandkorb, Möwen), `Stimmung` (Licht und Farben) |
-| `…generator.format` | `BildSchreiber` (Einstieg), `ImageIoSchreiber` (JPEG, PNG, GIF, BMP), `RohSchreiber` (TIFF, Netpbm, TGA, Sun Raster), `Exif`, `Xmp`, `Ifd` |
+| `…generator.format` | `BildSchreiber` (Einstieg), `ImageIoSchreiber` (JPEG, PNG, GIF, BMP), `RohSchreiber` (TIFF, Netpbm, TGA, Sun Raster), `Exif`, `Xmp`, `Ifd`, `PixelSumme` (Pixel-Prüfsumme), `PruefbildSchreiber` (Prüfbilder, Nachtrag 3b) |
 | `…generator.audio` | `KlangSynth` (15 Klänge und Filmton), `Dsp` (Filter, Hüllkurven, Schwankungen), `AudioSchreiber` (WAV, AU, AIFF samt µ-law, RIFF-INFO), `AudioMetadaten` |
 | `…generator.video` | `AviSchreiber` (MJPEG, DIB, PCM-Ton, Index), `MovSchreiber` (QuickTime Photo-JPEG, Benutzerdaten) |
 | `…generator.dokument` | `Dokumente` (Inhalte), `PdfSchreiber` (PDF 1.4 mit Text, JPEG, XMP) |
@@ -70,3 +70,13 @@ Den Katalog ändern: `Katalog.audio()`. Die Synthese rechnet mit `StrictMath`, d
 **14 Fehlerfälle** in `fehlerfaelle/`, abgeleitet aus Archivmedien. Im Manifest stehen Fehlerart, Quelle, das erwartete Format nach Inhalt und die Erwartung an ORDX (`OK`, `WARNUNG`, `FEHLER`).
 
 Kataloge ändern: `Katalog.videos()`, `Katalog.dokumente()`, `Katalog.fehlerfaelle()`.
+
+## Nachtrag 3b: Prüfbilder und Pixel-Prüfsumme
+
+**20 Prüfbilder** in `varianten/` – kleine Bilder in Formatvarianten, die das Archiv nicht enthält, damit jeder Zweig der ORDX-Bildleser einen Prüffall hat: progressives und Graustufen-JPEG; PNG mit Zeilensprung, 16 Bit, Palette mit tRNS, RGBA; GIF transparent ohne Zeilensprung; BMP mit Palette, RLE8, von oben nach unten; TIFF mit LZW und Prädiktor, mehrseitig (Big-Endian, Deflate, EXIF/GPS/XMP, 4-Bit-Palette mit PackBits), 16-Bit-Graustufen; PBM, PGM, PPM als Text; WBMP; TGA Graustufen und Farbtabelle mit RLE; Sun Raster mit Farbtabelle. Im Manifest stehen sie mit `"variante": true` (Kennungen P01 … P20); sie gehören nicht zum Archiv.
+
+**Pixel-Prüfsumme** `pixel_sha256` für alle verlustfreien Bilder (Archiv und Prüfbilder): SHA-256 über das erste Einzelbild als RGBA, 8 Bit je Kanal, Zeilen von oben; mehr als 8 Bit zählen mit den oberen 8 Bit. Der Generator rechnet aus genau den Werten, die er schreibt; wo ImageIO Farben wählt (GIF, BMP-Palette, WBMP), liest er die Datei zurück und vergleicht.
+
+**Berichtigte Sollwerte** (die Dateien bleiben gleich): GIF mit Zeilensprung heißt bei Oracle `GIFLZW-INTERLACED`, binäres Netpbm `RAW`.
+
+Den Katalog ändern: `Katalog.pruefbilder()`. Ein Lauf erzeugt jetzt 107 Medien.

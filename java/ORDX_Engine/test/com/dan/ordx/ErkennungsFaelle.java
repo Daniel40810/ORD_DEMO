@@ -49,8 +49,10 @@ public final class ErkennungsFaelle {
         fall("RTF ohne ansicpg", txt("{\\rtf1\\ansi Moin}"), "x.rtf", "RTF", "OK", "zeichensatz=windows-1252");
 
         // binaere Formate und Fremdformate
-        fall("PNG ohne Namen", b(0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0), null, "PNGF", "OK");
-        fall("JPEG mit .jpeg", b(0xFF, 0xD8, 0xFF, 0xE0, 0, 0), "x.JPEG", "JFIF", "OK");
+        // seit 3b liest ORDX die Struktur: gueltige Kleinstbilder statt Signatur-Stummel
+        fall("PNG ohne Namen", PNG_1X1, null, "PNGF", "OK");
+        fall("JPEG mit .jpeg", jpeg1x1(), "x.JPEG", "JFIF", "OK");
+        fall("PNG-Stummel (nur Signatur)", b(0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0), null, "PNGF", "FEHLER");
         fall("Netpbm P5 mit .ppm", txt("P5\n2 2\n255\nabcd"), "x.ppm", "PGMF", "WARNUNG");
         fall("Netpbm P1 mit .pnm", txt("P1\n2 2\n0 1\n1 0\n"), "x.pnm", "PNMF", "OK");
         fall("MP3 mit ID3", txt("ID3\u0003\u0000xxxxxxxx"), "lied.mp3", null, "FEHLER", "erkannt=MP3");
@@ -70,7 +72,7 @@ public final class ErkennungsFaelle {
         fall("Leer ohne Namen", new byte[0], null, null, "FEHLER");
 
         // erwartete Art
-        artFall("PNG als BILD erwartet", b(0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A), "BILD", "OK");
+        artFall("PNG als BILD erwartet", PNG_1X1, "BILD", "OK");
         artFall("WAV als BILD erwartet", cat(txt("RIFF"), b(4, 0, 0, 0), txt("WAVE")), "BILD", "FEHLER");
         artFall("WAV als DOKUMENT erwartet", cat(txt("RIFF"), b(4, 0, 0, 0), txt("WAVE")), "DOKUMENT", "OK");
 
@@ -129,6 +131,22 @@ public final class ErkennungsFaelle {
 
     private static String name(Format f) {
         return f == null ? null : f.name();
+    }
+
+    /** Kleinstes gueltiges PNG: 1 x 1 Pixel, Graustufen 8 Bit. */
+    private static final byte[] PNG_1X1 = b(
+            0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A,
+            0, 0, 0, 13, 'I', 'H', 'D', 'R', 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0, 0, 0, 0x3A, 0x7E, 0x9B, 0x55,
+            0, 0, 0, 10, 'I', 'D', 'A', 'T', 0x78, 0x9C, 0x63, 0x60, 0, 0, 0, 2, 0, 1, 0x48, 0xAF, 0xA4, 0x71,
+            0, 0, 0, 0, 'I', 'E', 'N', 'D', 0xAE, 0x42, 0x60, 0x82);
+
+    /** Kleinstes JPEG ueber ImageIO (1 x 1 Pixel). */
+    private static byte[] jpeg1x1() throws IOException {
+        java.awt.image.BufferedImage b = new java.awt.image.BufferedImage(1, 1,
+                java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(b, "jpeg", out);
+        return out.toByteArray();
     }
 
     private static byte[] txt(String s) {

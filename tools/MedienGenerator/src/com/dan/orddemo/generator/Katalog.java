@@ -280,6 +280,41 @@ public final class Katalog {
         return new AudioAuftrag(nr, sammlung, ort, zeit, klang, dauer, rate, kanaele, format, titel);
     }
 
+    /**
+     * Nachtrag 3b: 20 Pruefbilder in Formatvarianten, die das Archiv nicht
+     * enthaelt (media/varianten/, im Manifest mit "variante": true). Kleine,
+     * oft ungerade Groessen, damit Zeilenauffuellung und Streifen greifen.
+     */
+    public static List<PruefbildAuftrag> pruefbilder() {
+        List<PruefbildAuftrag> p = new ArrayList<PruefbildAuftrag>();
+        p.add(pruef(1, LEUCHTTURM, WESTERHEVER, ABEND, KLAR, 320, 200, Pruefformat.JPEG_PROGRESSIV));
+        p.add(pruef(2, ROBBE, HELGOLAND, MITTAG, KLAR, 240, 180, Pruefformat.JPEG_GRAU));
+        p.add(pruef(3, HAFEN, BUESUM, MORGEN, KLAR, 203, 127, Pruefformat.PNG_ZEILENSPRUNG));
+        p.add(pruef(4, STRAND, TIMMENDORF, MITTAG, KLAR, 160, 100, Pruefformat.PNG_16BIT));
+        p.add(pruef(5, VOGEL, NIENDORF, MITTAG, BEWOELKT, 150, 100, Pruefformat.PNG_PALETTE));
+        p.add(pruef(6, LEUCHTTURM, DAHMESHOEVED, NACHT, KLAR, 180, 120, Pruefformat.PNG_RGBA));
+        p.add(pruef(7, WETTER, HELGOLAND, MITTAG, STURM, 160, 120, Pruefformat.GIF_TRANSPARENZ));
+        p.add(pruef(8, HAFEN, NIENDORF, ABEND, KLAR, 101, 67, Pruefformat.BMP_PALETTE));
+        p.add(pruef(9, HAFEN, NIENDORF, ABEND, KLAR, 101, 67, Pruefformat.BMP_RLE8));
+        p.add(pruef(10, ROBBE, FRIEDRICHSKOOG, MORGEN, NEBEL, 99, 65, Pruefformat.BMP_OBEN_UNTEN));
+        p.add(pruef(11, STRAND, WESTERHEVER, ABEND, BEWOELKT, 150, 100, Pruefformat.TIFF_LZW));
+        p.add(pruef(12, LEUCHTTURM, TRAVEMUENDE, MORGEN, KLAR, 120, 80, Pruefformat.TIFF_MEHRSEITIG));
+        p.add(pruef(13, WETTER, BUESUM, ABEND, STURM, 100, 70, Pruefformat.TIFF_16BIT_GRAU));
+        p.add(pruef(14, VOGEL, HELGOLAND, MITTAG, KLAR, 64, 40, Pruefformat.PBM_TEXT));
+        p.add(pruef(15, ROBBE, HELGOLAND, ABEND, KLAR, 64, 40, Pruefformat.PGM_TEXT));
+        p.add(pruef(16, STRAND, TIMMENDORF, ABEND, KLAR, 48, 32, Pruefformat.PPM_TEXT));
+        p.add(pruef(17, LEUCHTTURM, WESTERHEVER, NACHT, KLAR, 75, 50, Pruefformat.WBMP));
+        p.add(pruef(18, WETTER, TIMMENDORF, MORGEN, NEBEL, 90, 60, Pruefformat.TGA_GRAU));
+        p.add(pruef(19, HAFEN, BUESUM, MITTAG, KLAR, 90, 60, Pruefformat.TGA_PALETTE_RLE));
+        p.add(pruef(20, VOGEL, TRAVEMUENDE, MORGEN, BEWOELKT, 91, 61, Pruefformat.RAS_PALETTE));
+        return Collections.unmodifiableList(p);
+    }
+
+    private static PruefbildAuftrag pruef(int nr, Sammlung motiv, Ort ort, Tageszeit zeit, Wetter wetter,
+                                          int breite, int hoehe, Pruefformat format) {
+        return new PruefbildAuftrag(nr, motiv, ort, zeit, wetter, breite, hoehe, format);
+    }
+
     private static BildAuftrag bild(int nr, Sammlung motiv, Ort ort, Tageszeit zeit, Wetter wetter,
                                     int breite, int hoehe, Bildformat format, String variante,
                                     String titel) {

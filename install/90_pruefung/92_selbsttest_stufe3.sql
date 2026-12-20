@@ -1,14 +1,17 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 92: Selbsttest ORDX-Kern als ORD_DEMO (Stand 3a)
+-- ORD_DEMO - Stufe 3 / 92: Selbsttest ORDX-Kern als ORD_DEMO (Stand 3b)
 --
 -- ENGINE    Version PL/SQL = Java, Formatkatalog ORDX_FORMATE
 -- QUELLE    ORDX_SOURCE: Fabrikfunktionen, Lesemethoden, Laenge, Pruefsumme
 -- FORMAT    ORDX_FORMAT/ORDX_FEHLER: BLOB, BFILE, ORDSource, erwartete Art,
 --           fehlende Datei, HTTP-Quelle, ungueltige Option
 -- MEDIUM    Manifest-Abgleich: alle Medien aus media/manifest.json ueber
---           FILE-Quellen analysieren (mit Pruefsumme) und jeden Soll-Schluessel
---           vergleichen, den ORDX schon liefert. Die uebrigen zaehlen als
---           "offen" (kommen mit 3b/3c). Bei Fehlerfaellen wird der Status mit
+--           FILE-Quellen analysieren (Struktur, mit Pruefsumme) und jeden
+--           Soll-Schluessel vergleichen, den ORDX schon liefert - seit 3b auch
+--           Masse, Inhalts- und Kompressionsformat, Einzelbilder, EXIF/XMP/GPS
+--           der Bilder und die 20 Pruefbilder (media/varianten). Die Pixel-
+--           Pruefsumme vergleicht 93 (volle Pruefung). Die uebrigen Schluessel
+--           zaehlen als "offen" (kommen mit 3c). Bei Fehlerfaellen wird der Status mit
 --           der Erwartung verglichen, sobald die Teilstufe dafuer erreicht
 --           ist (Liste unten, gleich wie im Prueflauf der Engine).
 --
@@ -161,6 +164,7 @@ DECLARE
     l_keys := l_soll.get_keys;
     FOR i IN 1 .. l_keys.COUNT LOOP
       l_key := l_keys(i);
+      CONTINUE WHEN l_key = 'pixel_sha256';   -- volle Pruefung in 93
       CONTINUE WHEN l_key IN ('fehlerart', 'erwartung', 'quelle', 'hinweis', 'suchbegriffe',
                               'format', 'mime');
       CONTINUE WHEN l_soll.get(l_key).is_null();
@@ -212,10 +216,6 @@ DECLARE
 BEGIN
   -- Fehlerfaelle, deren Status erst eine spaetere Teilstufe pruefen kann
   -- (gleiche Liste wie com.dan.ordx.werkzeug.Prueflauf)
-  l_spaeter('F02') := '3b';   -- JPEG ohne EOI
-  l_spaeter('F05') := '3b';   -- PNG mit falscher CRC
-  l_spaeter('F11') := '3b';   -- GIF nur Kopf
-  l_spaeter('F12') := '3b';   -- BMP mit falscher Hoehe
   l_spaeter('F08') := '3c';   -- WAV abgeschnitten
   l_spaeter('F10') := '3c';   -- AVI ohne Index
   l_spaeter('F14') := '4';    -- Dublette: braucht den Archivbestand
@@ -256,10 +256,14 @@ BEGIN
                       sha256 VARCHAR2(64)  PATH '$.soll.sha256',
                       bytes  NUMBER        PATH '$.soll.bytes'))
      WHERE id = 'B01';
-    melde('ENGINE', 'manifest.json gelesen', TRUE, 'B01 = ' || l_b01);
+    SELECT JSON_VALUE(l_manifest, '$.version') INTO l_text FROM dual;
+    melde('ENGINE', 'manifest.json gelesen (Stand 3b)', ja(l_text >= '3b'),
+          'Manifest ' || l_text || ', B01 = ' || l_b01 ||
+          CASE WHEN NOT ja(l_text >= '3b') THEN
+            ' - Medien-Generator neu laufen lassen (Nachtrag 3b: Pruefbilder)' END);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('ENGINE', 'manifest.json gelesen', FALSE, SQLERRM);
+      melde('ENGINE', 'manifest.json gelesen (Stand 3b)', FALSE, SQLERRM);
   END;
 
   -- -------------------------------------------------------------- QUELLE
@@ -433,15 +437,15 @@ BEGIN
     l_text2 := l_offen.NEXT(l_text2);
   END LOOP;
   melde('MEDIUM', 'Manifest-Abgleich: ' || l_bestanden || ' von ' || l_medien || ' bestanden',
-        l_medien = 87 AND l_bestanden = l_medien,
+        l_medien = 107 AND l_bestanden = l_medien,
         l_vergleiche || ' Vergleiche in ' || ms_seit(l_t0) || ' ms');
-  melde('MEDIUM', 'Noch nicht geliefert (kommt mit 3b/3c)', NULL, NVL(l_text, 'nichts'));
+  melde('MEDIUM', 'Noch nicht geliefert (kommt mit 3c)', NULL, NVL(l_text, 'nichts'));
 
   -- ------------------------------------------------------------ ABSCHLUSS
   DBMS_OUTPUT.PUT_LINE(RPAD('-', 110, '-'));
   DBMS_OUTPUT.PUT_LINE('Tests: ' || (l_ok + l_fehl + l_info) || '   OK: ' || l_ok ||
                        '   FEHLER: ' || l_fehl || '   INFO: ' || l_info ||
-                       CASE WHEN l_fehl = 0 THEN '   -> Stufe 3a bestanden' END);
+                       CASE WHEN l_fehl = 0 THEN '   -> Teil 92 bestanden' END);
 
   OPEN l_cur FOR
     SELECT ROWNUM AS nr,

@@ -139,15 +139,19 @@ final class RohSchreiber {
         for (int y = 0; y < h; y++) {
             byte[] zeile = new byte[zeilenBytes];
             for (int x = 0; x < w; x++) {
-                int hell = helligkeit(bild.getRGB(x, y));
-                int schwelle = (BAYER[y & 7][x & 7] * 255 + 128) / 64;
-                if (hell < schwelle) {
+                if (pbmSchwarz(bild.getRGB(x, y), x, y)) {
                     zeile[x >> 3] |= (byte) (0x80 >>> (x & 7));
                 }
             }
             p.bytes(zeile);
         }
         return p.toByteArray();
+    }
+
+    /** Ein Pixel wird im PBM schwarz (Bit 1): geordnetes Dithering mit Bayer 8x8. */
+    static boolean pbmSchwarz(int rgb, int x, int y) {
+        int schwelle = (BAYER[y & 7][x & 7] * 255 + 128) / 64;
+        return helligkeit(rgb) < schwelle;
     }
 
     /** P5: 8-Bit-Graustufen. */

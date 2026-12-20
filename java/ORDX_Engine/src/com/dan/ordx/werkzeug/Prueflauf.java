@@ -26,6 +26,8 @@ import java.util.TreeMap;
  * Prueflauf ausserhalb der Datenbank: analysiert alle Medien aus
  * media/manifest.json und vergleicht Ist (ORDX) mit Soll (Manifest).
  *
+ * Analysiert wird voll (tiefe=voll, mit Pruefsumme), damit auch die
+ * Pixel-Pruefsumme der verlustfreien Bilder verglichen wird.
  * Verglichen wird jeder Soll-Schluessel, den ORDX schon liefert; die
  * uebrigen zaehlen als "offen" und kommen mit den naechsten Teilstufen dazu.
  * Bei Fehlerfaellen wird zusaetzlich der Status mit der Erwartung
@@ -41,10 +43,6 @@ public final class Prueflauf {
     private static final Map<String, String> SPAETER = new HashMap<>();
 
     static {
-        SPAETER.put("F02", "3b");   // JPEG ohne EOI
-        SPAETER.put("F05", "3b");   // PNG mit falscher CRC
-        SPAETER.put("F11", "3b");   // GIF nur Kopf
-        SPAETER.put("F12", "3b");   // BMP mit falscher Hoehe
         SPAETER.put("F08", "3c");   // WAV abgeschnitten
         SPAETER.put("F10", "3c");   // AVI ohne Index
         SPAETER.put("F14", "4");    // Dublette: braucht den Archivbestand
@@ -134,7 +132,7 @@ public final class Prueflauf {
 
         Ergebnis e;
         try (DateiQuelle q = new DateiQuelle(new File(media, datei))) {
-            e = Ordx.analysieren(q, datei, Optionen.standard().pruefsumme(true));
+            e = Ordx.analysieren(q, datei, Optionen.standard().pruefsumme(true).tiefe(Optionen.Tiefe.VOLL));
         }
         Map<String, Object> ist = e.alsMap();
         List<String> abw = new ArrayList<>();

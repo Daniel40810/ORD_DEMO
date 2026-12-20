@@ -7,7 +7,8 @@ import java.util.Locale;
  * {@code "tiefe=voll; pruefsumme=ja; art=BILD"}.
  *
  * tiefe       STRUKTUR (Standard): Kopf, Blockfolge, Laengen, Pruefsummen und
- *             Endmarken des Formats - VOLL: zusaetzlich vollstaendig dekodieren
+ *             Endmarken des Formats - VOLL: zusaetzlich vollstaendig dekodieren;
+ *             bei verlustfreien Bildern mit Pixel-Pruefsumme (pixel_sha256)
  * pruefsumme  ja: SHA-256 ueber den ganzen Inhalt
  * art         erwartete Medienart; ein anderer Inhalt ist ein FEHLER
  *             (DOKUMENT nimmt jeden Inhalt, wie ORDDoc)

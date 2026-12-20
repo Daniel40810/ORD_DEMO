@@ -94,7 +94,7 @@ final class Exif {
     }
 
     /** Grad als drei rationale Zahlen: Grad/1, Minuten/1, Sekunden*100/100. */
-    private static long[] gradMinSek(double grad) {
+    static long[] gradMinSek(double grad) {
         long g = (long) Math.floor(grad);
         double restMin = (grad - g) * 60.0;
         long min = (long) Math.floor(restMin);

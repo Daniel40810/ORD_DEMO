@@ -14,6 +14,7 @@ public final class BildAuftrag extends Auftrag {
     private final int hoehe;
     private final Bildformat format;
     private final String variante;
+    private String pixelSha256;
 
     BildAuftrag(int nummer, Sammlung motiv, Ort ort, Tageszeit tageszeit, Wetter wetter,
                 int breite, int hoehe, Bildformat format, String variante, String titel) {
@@ -59,6 +60,11 @@ public final class BildAuftrag extends Auftrag {
     /** Motivvariante, z. B. "nah" fuer die Nahaufnahme; sonst leer. */
     public String getVariante() {
         return variante == null ? "" : variante;
+    }
+
+    /** Vom Generator nach dem Schreiben gesetzt (Nachtrag 3b); null fuer JPEG. */
+    void setPixelSha256(String pixelSha256) {
+        this.pixelSha256 = pixelSha256;
     }
 
     /** Anzahl Einzelbilder (nur beim animierten GIF groesser 1). */
@@ -137,5 +143,8 @@ public final class BildAuftrag extends Auftrag {
         j.feld("exif").wert(format.mitExif());
         j.feld("xmp").wert(format.mitXmp());
         j.feld("gps").wert(format.mitExif() || format.mitXmp());
+        if (pixelSha256 != null) {
+            j.feld("pixel_sha256").wert(pixelSha256);
+        }
     }
 }

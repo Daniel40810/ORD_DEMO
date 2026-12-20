@@ -33,7 +33,7 @@ public final class OrdxDb {
     private OrdxDb() {
     }
 
-    /** Engine-Version, z. B. 0.3.0-3a. */
+    /** Engine-Version, z. B. 0.3.0-3b. */
     public static String version() {
         return Version.ENGINE;
     }
@@ -54,8 +54,42 @@ public final class OrdxDb {
         }
     }
 
+    /**
+     * Analyse mit tiefe=voll: die Pixel des ersten Einzelbilds (RGBA) gehen in
+     * pixel[0], einen temporaeren BLOB von ORDX_FORMAT; das JSON nennt dann
+     * pixel_bytes, und PL/SQL traegt pixel_sha256 nach (DBMS_CRYPTO).
+     * Ist pixel[0] NULL, rechnet Java die Pruefsumme selbst.
+     */
+    public static String analysierenBlobVoll(BLOB inhalt, String name, String optionen, BLOB[] pixel) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        Optionen o = optionen(optionen);
+        if (o == null) {
+            return option(optionen);
+        }
+        try {
+            return json(Ordx.analysieren(new PufferQuelle(new LobQuelle(inhalt)), name, o, senke(pixel)));
+        } catch (IOException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie analysierenBlobVoll fuer ein BFILE (siehe analysierenBfile). */
+    public static String analysierenBfileVoll(BFILE datei, String name, String optionen, BLOB[] pixel) {
+        return bfile(datei, name, optionen, senke(pixel));
+    }
+
+    private static BlobSenke senke(BLOB[] pixel) {
+        return pixel == null || pixel.length == 0 || pixel[0] == null ? null : new BlobSenke(pixel[0]);
+    }
+
     /** Analyse eines BFILE (Quellart FILE); name wie oben, sonst der Dateiname des BFILE. */
     public static String analysierenBfile(BFILE datei, String name, String optionen) {
+        return bfile(datei, name, optionen, null);
+    }
+
+    private static String bfile(BFILE datei, String name, String optionen, BlobSenke senke) {
         if (datei == null) {
             return fehlt("BFILE ist NULL");
         }
@@ -75,7 +109,7 @@ public final class OrdxDb {
                 selbstGeoeffnet = true;
             }
             String n = name != null ? name : datei.getName();
-            return json(Ordx.analysieren(new PufferQuelle(new LobQuelle(datei)), n, o));
+            return json(Ordx.analysieren(new PufferQuelle(new LobQuelle(datei)), n, o, senke));
         } catch (SQLException | IOException | RuntimeException e) {
             return intern(e);
         } finally {

@@ -9,10 +9,10 @@ package com.dan.ordx;
 public final class Version {
 
     /** Engine-Version; Teilstufe als Zusatz, bis Stufe 3 abgeschlossen ist. */
-    public static final String ENGINE = "0.3.0-3a";
+    public static final String ENGINE = "0.3.0-3b";
 
     /** Ausbaustufe laut Stufenplan (doc/KONZEPT.md). */
-    public static final String TEILSTUFE = "3a";
+    public static final String TEILSTUFE = "3b";
 
     private Version() {
     }

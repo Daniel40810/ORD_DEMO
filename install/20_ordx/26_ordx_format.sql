@@ -11,11 +11,16 @@
 --   art       BILD | AUDIO | VIDEO | DOKUMENT
 --   format    JFIF, PNGF ... (Kennungen nach Oracle Multimedia)
 --   mime, bytes, endung, erkannt (nicht unterstuetztes Format)
+--   breite, hoehe, inhaltsformat, kompression, einzelbilder, exif, xmp, gps
+--             (Bilder, ab Stufe 3b)
 --   zeichensatz, bom, zeilenende (Dokumente), sha256 (mit pruefsumme=ja)
+--   pixel_sha256, pixel_bytes (verlustfreie Bilder mit tiefe=voll, ab 3b)
 --   befunde   [{code, stufe, text}], fehlernummer, fehlertext, ordx
 --
 -- Optionen (Text, Trenner ; oder ,):
---   tiefe=struktur|voll   Pruefumfang (voll dekodiert zusaetzlich, ab Stufe 3b)
+--   tiefe=struktur|voll   Pruefumfang: voll dekodiert zusaetzlich; bei verlust-
+--                         freien Bildern mit Pixel-Pruefsumme (Java schreibt die
+--                         Pixel in einen temporaeren BLOB, DBMS_CRYPTO rechnet)
 --   pruefsumme=ja         SHA-256 ueber den ganzen Inhalt (rechnet DBMS_CRYPTO,
 --                         nicht die Java-Engine: siehe ORDX_INTERN)
 --   art=BILD|AUDIO|VIDEO|DOKUMENT   erwartete Art (DOKUMENT nimmt alles)
@@ -45,7 +50,7 @@ CREATE OR REPLACE PACKAGE ordx_format AUTHID CURRENT_USER AS
   -- Volle Pruefung mit Pruefsumme: tiefe=voll; pruefsumme=ja
   FUNCTION pruefen(p_quelle ORDSYS.ORDSource) RETURN VARCHAR2;
 
-  -- Ergebnis des letzten Aufrufs in dieser Sitzung (auch fuer set_properties ab 3b)
+  -- Ergebnis des letzten Aufrufs in dieser Sitzung (auch nach ORDX_IMAGE.set_properties)
   FUNCTION letztes_ergebnis RETURN VARCHAR2;
 
 END ordx_format;
@@ -56,6 +61,31 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
   g_letztes VARCHAR2(32767);
 
   c_pruefsumme CONSTANT VARCHAR2(100) := '(^|[;,])\s*pruefsumme\s*=\s*[^;,]*';
+
+  -- tiefe=voll in den Optionen?
+  FUNCTION mit_voll(p_optionen VARCHAR2) RETURN BOOLEAN IS
+  BEGIN
+    RETURN REGEXP_LIKE(p_optionen, '(^|[;,])\s*tiefe\s*=\s*voll\s*([;,]|$)', 'i');
+  END mit_voll;
+
+  -- traegt pixel_sha256 ein, wenn Java die Pixel vollstaendig in den BLOB geschrieben hat
+  FUNCTION pixel_eintragen(p_json VARCHAR2, p_pixel BLOB) RETURN VARCHAR2 IS
+    l_obj JSON_OBJECT_T := JSON_OBJECT_T.parse(p_json);
+  BEGIN
+    IF p_pixel IS NULL OR NOT l_obj.has('pixel_bytes') OR l_obj.has('pixel_sha256')
+       OR l_obj.get_number('pixel_bytes') <> DBMS_LOB.GETLENGTH(p_pixel) THEN
+      RETURN p_json;
+    END IF;
+    l_obj.put('pixel_sha256', ordx_intern.sha256(p_pixel));
+    RETURN l_obj.to_string;
+  END pixel_eintragen;
+
+  PROCEDURE frei(p_lob IN OUT NOCOPY BLOB) IS
+  BEGIN
+    IF p_lob IS NOT NULL AND DBMS_LOB.ISTEMPORARY(p_lob) = 1 THEN
+      DBMS_LOB.FREETEMPORARY(p_lob);
+    END IF;
+  END frei;
 
   FUNCTION merken(p_json VARCHAR2) RETURN VARCHAR2 IS
   BEGIN
@@ -88,16 +118,30 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
   END sha_eintragen;
 
   FUNCTION analysieren(p_inhalt BLOB, p_name VARCHAR2, p_optionen VARCHAR2) RETURN VARCHAR2 IS
+    l_json  VARCHAR2(32767);
+    l_pixel BLOB;
   BEGIN
     IF p_inhalt IS NULL THEN
       RETURN merken(ordx_engine.fehler_json('BLOB ist NULL'));
     END IF;
-    IF mit_pruefsumme(p_optionen) THEN
-      RETURN merken(sha_eintragen(
-        ordx_engine.analysieren_blob(p_inhalt, p_name, fuer_engine(p_optionen)),
-        ordx_intern.sha256(p_inhalt)));
+    IF mit_voll(p_optionen) THEN
+      DBMS_LOB.CREATETEMPORARY(l_pixel, TRUE, DBMS_LOB.SESSION);
+      BEGIN
+        l_json := pixel_eintragen(
+          ordx_engine.analysieren_blob_voll(p_inhalt, p_name, fuer_engine(p_optionen), l_pixel), l_pixel);
+      EXCEPTION
+        WHEN OTHERS THEN
+          frei(l_pixel);
+          RAISE;
+      END;
+      frei(l_pixel);
+    ELSE
+      l_json := ordx_engine.analysieren_blob(p_inhalt, p_name, fuer_engine(p_optionen));
     END IF;
-    RETURN merken(ordx_engine.analysieren_blob(p_inhalt, p_name, p_optionen));
+    IF mit_pruefsumme(p_optionen) THEN
+      l_json := sha_eintragen(l_json, ordx_intern.sha256(p_inhalt));
+    END IF;
+    RETURN merken(l_json);
   END analysieren;
 
   FUNCTION analysieren(p_datei BFILE, p_name VARCHAR2, p_optionen VARCHAR2) RETURN VARCHAR2 IS
@@ -106,6 +150,7 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
     l_name   VARCHAR2(4000);
     l_json   VARCHAR2(32767);
     l_offen  BOOLEAN := FALSE;
+    l_pixel  BLOB;
   BEGIN
     IF l_datei IS NULL THEN
       RETURN merken(ordx_engine.fehler_json('BFILE ist NULL'));
@@ -122,7 +167,13 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
         RETURN merken(ordx_engine.fehler_json(l_dir || '/' || l_name || ': ' || SQLERRM));
     END;
     BEGIN
-      l_json := ordx_engine.analysieren_bfile(l_datei, NVL(p_name, l_name), fuer_engine(p_optionen));
+      IF mit_voll(p_optionen) THEN
+        DBMS_LOB.CREATETEMPORARY(l_pixel, TRUE, DBMS_LOB.SESSION);
+        l_json := pixel_eintragen(ordx_engine.analysieren_bfile_voll(l_datei, NVL(p_name, l_name),
+                                                                     fuer_engine(p_optionen), l_pixel), l_pixel);
+      ELSE
+        l_json := ordx_engine.analysieren_bfile(l_datei, NVL(p_name, l_name), fuer_engine(p_optionen));
+      END IF;
       IF mit_pruefsumme(p_optionen) THEN
         l_json := sha_eintragen(l_json, ordx_source.pruefsumme(l_datei));
       END IF;
@@ -130,6 +181,7 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
       WHEN OTHERS THEN
         l_json := ordx_engine.fehler_json(SQLERRM);
     END;
+    frei(l_pixel);
     IF l_offen THEN
       DBMS_LOB.FILECLOSE(l_datei);
     END IF;

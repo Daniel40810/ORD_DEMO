@@ -1,6 +1,6 @@
-ORDX Prueflauf - Engine 0.3.0-3a, Teilstufe 3a
-Lauf 20.12.2026 05:04:58 - Java 21.0.13.1
-Manifest 2c - 87 Medien - /home/claude/repo/media
+ORDX Prueflauf - Engine 0.3.0-3b, Teilstufe 3b
+Lauf 20.12.2026 06:13:06 - Java 21.0.8
+Manifest 3b - 107 Medien - C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
 
 ID   Datei                                        Art   Format   MIME                       Status   Ergebnis
 ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -79,12 +79,14 @@ D09  d09_leuchtturm_dahmeshoeved_merkblatt.pdf    DOKUM PDF      application/pdf
 D10  d10_hafen_niendorf_postkarte.pdf             DOKUM PDF      application/pdf            OK       ok
 F01  f01_leer.jpg                                 -     -        -                          FEHLER   ok
        ORDX-0101 FEHLER: Inhalt ist leer (0 Byte)
-F02  f02_jpeg_abgeschnitten.jpg                   BILD  JFIF     image/jpeg                 OK       ok (Status FEHLER ab 3b)
+F02  f02_jpeg_abgeschnitten.jpg                   BILD  JFIF     image/jpeg                 FEHLER   ok
+       ORDX-0202 FEHLER: Endmarke fehlt: EOI (FFD9) nach den Bilddaten
 F03  f03_png_mit_endung_jpg.jpg                   BILD  PNGF     image/png                  WARNUNG  ok
        ORDX-0110 WARNUNG: Dateiendung .jpg passt nicht zum Inhalt (PNGF)
 F04  f04_wav_mit_endung_mp3.mp3                   AUDIO WAVE     audio/x-wav                WARNUNG  ok
        ORDX-0113 WARNUNG: Endung .mp3 ist unbekannt; Inhalt als WAVE erkannt
-F05  f05_png_pruefsumme_falsch.png                BILD  PNGF     image/png                  OK       ok (Status FEHLER ab 3b)
+F05  f05_png_pruefsumme_falsch.png                BILD  PNGF     image/png                  FEHLER   ok
+       ORDX-0203 FEHLER: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc, berechnet 1884aa01
 F06  f06_unbekannt.tif                            -     -        -                          FEHLER   ok
        ORDX-0102 FEHLER: Format nicht erkannt: keine bekannte Signatur und kein Text
 F07  f07_aiff_ungerader_block.aif                 AUDIO AIFF     audio/x-aiff               OK       ok
@@ -92,13 +94,35 @@ F08  f08_wav_abgeschnitten.wav                    AUDIO WAVE     audio/x-wav    
 F09  f09_text_mit_endung_pdf.pdf                  -     -        text/plain                 FEHLER   ok
        ORDX-0112 FEHLER: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
 F10  f10_avi_ohne_index.avi                       VIDEO AVI      video/x-msvideo            OK       ok (Status WARNUNG ab 3c)
-F11  f11_gif_nur_kopf.gif                         BILD  GIFF     image/gif                  OK       ok (Status FEHLER ab 3b)
-F12  f12_bmp_falsche_hoehe.bmp                    BILD  BMPF     image/bmp                  OK       ok (Status FEHLER ab 3b)
+F11  f11_gif_nur_kopf.gif                         BILD  GIFF     image/gif                  FEHLER   ok
+       ORDX-0201 FEHLER: Bildkopf unvollstaendig: Inhalt endet bei Byte 13, gebraucht bis 781
+F12  f12_bmp_falsche_hoehe.bmp                    BILD  BMPF     image/bmp                  FEHLER   ok
+       ORDX-0204 FEHLER: Bilddaten unvollstaendig: Kopf nennt 640 x 960 Pixel (1843200 Byte), vorhanden sind 921600 Byte
 F13  f13_jpeg_ohne_endung                         BILD  JFIF     image/jpeg                 WARNUNG  ok
        ORDX-0111 WARNUNG: Datei ohne Endung; Format JFIF am Inhalt erkannt
 F14  f14_dublette_von_b01.jpg                     BILD  JFIF     image/jpeg                 OK       ok (Status WARNUNG ab 4)
+P01  p01_jpeg_progressiv.jpg                      BILD  JFIF     image/jpeg                 OK       ok
+P02  p02_jpeg_grau.jpg                            BILD  JFIF     image/jpeg                 OK       ok
+P03  p03_png_zeilensprung.png                     BILD  PNGF     image/png                  OK       ok
+P04  p04_png_16bit.png                            BILD  PNGF     image/png                  OK       ok
+P05  p05_png_palette_transparenz.png              BILD  PNGF     image/png                  OK       ok
+P06  p06_png_rgba.png                             BILD  PNGF     image/png                  OK       ok
+P07  p07_gif_transparenz.gif                      BILD  GIFF     image/gif                  OK       ok
+P08  p08_bmp_palette.bmp                          BILD  BMPF     image/bmp                  OK       ok
+P09  p09_bmp_rle8.bmp                             BILD  BMPF     image/bmp                  OK       ok
+P10  p10_bmp_oben_unten.bmp                       BILD  BMPF     image/bmp                  OK       ok
+P11  p11_tiff_lzw.tif                             BILD  TIFF     image/tiff                 OK       ok
+P12  p12_tiff_mehrseitig.tif                      BILD  TIFF     image/tiff                 OK       ok
+P13  p13_tiff_16bit_grau.tif                      BILD  TIFF     image/tiff                 OK       ok
+P14  p14_pbm_text.pbm                             BILD  PBMF     image/x-portable-bitmap    OK       ok
+P15  p15_pgm_text.pgm                             BILD  PGMF     image/x-portable-graymap   OK       ok
+P16  p16_ppm_text.ppm                             BILD  PPMF     image/x-portable-pixmap    OK       ok
+P17  p17_wbmp.wbmp                                BILD  WBMP     image/vnd.wap.wbmp         OK       ok
+P18  p18_tga_grau.tga                             BILD  TGAF     image/x-tga                OK       ok
+P19  p19_tga_palette_rle.tga                      BILD  TGAF     image/x-tga                OK       ok
+P20  p20_ras_palette.ras                          BILD  RASF     image/x-sun-raster         OK       ok
 ------------------------------------------------------------------------------------------------------------------------------------------------------
-Medien 87  bestanden 87  abweichend 0  Vergleiche 538  Zeit 211 ms
-Status-Erwartung spaeter geprueft: 7 Fehlerfaelle {F10=3c, F12=3b, F11=3b, F14=4, F02=3b, F05=3b, F08=3c}
-Noch nicht geliefert (offen, kommt mit den naechsten Teilstufen): {abtastrate=15, bildrate=6, bits=15, breite=48, dauer_ms=21, dauer_s=21, einzelbilder=48, einzelwerte=15, exif=42, farbtiefe=6, gps=48, hoehe=48, inhaltsformat=42, kanaele=15, kodierung=15, kompression=63, metadaten=21, seiten=10, sprache=10, ton=6, ton_abtastrate=2, ton_bits=2, ton_kanaele=2, ton_kodierung=2, xmp=42, zeichensatz=21}
+Medien 107  bestanden 107  abweichend 0  Vergleiche 1198  Zeit 788 ms
+Status-Erwartung spaeter geprueft: 3 Fehlerfaelle {F10=3c, F14=4, F08=3c}
+Noch nicht geliefert (offen, kommt mit den naechsten Teilstufen): {abtastrate=15, bildrate=6, bits=15, breite=6, dauer_ms=21, dauer_s=21, einzelbilder=6, einzelwerte=15, farbtiefe=6, gps=6, hoehe=6, kanaele=15, kodierung=15, kompression=21, metadaten=21, seiten=10, sprache=10, ton=6, ton_abtastrate=2, ton_bits=2, ton_kanaele=2, ton_kodierung=2, zeichensatz=21}
 -> Prueflauf bestanden

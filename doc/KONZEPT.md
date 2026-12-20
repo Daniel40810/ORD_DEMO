@@ -107,6 +107,30 @@ Befunde des OJVM-Rauchtests (3a, Details in [pruefung/stufe3a.md](pruefung/stufe
 | ImageIO (lesen, schreiben, Graphics2D) und Java Sound laufen headless; die OJVM speichert übersetzten Code dauerhaft (JPEG 1,4 s beim ersten Lauf, danach 42 ms) | Grundlage für 3b und Stufe 5 |
 | Rückgabe aus Java höchstens 32.767 Byte | JSON ist reines ASCII (`\uXXXX`), höchstens 32.000 Zeichen |
 
+### Stufe 3b (20.12.2026)
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Formatvarianten | Generator-Nachtrag mit 20 Prüfbildern in `media/varianten/` (im Manifest `"variante": true`), damit jeder Leserzweig einen Prüffall hat |
+| 2 | Pixel-Prüfsumme | `pixel_sha256` = SHA-256 über das erste Einzelbild als RGBA, 8 Bit je Kanal, Zeilen von oben; mehr als 8 Bit: die oberen 8 Bit; nur verlustfreie Formate. Der Generator rechnet aus den Werten, die er schreibt |
+| 3 | JPEG in STRUKTUR | Segmentkette und EOI am Ende; die Entropiedaten durchläuft erst VOLL. PNG-CRC bleibt in STRUKTUR |
+| 4 | TIFF-Dekoder | ohne Kompression, PackBits, LZW (mit Prädiktor), Deflate; 1/2/4/8/16 Bit, Graustufen, RGB, Palette, je mit Alpha. CCITT, JPEG, Kacheln, CMYK: Eigenschaften ja, VOLL warnt (ORDX-0207) |
+| 5 | Warnungen aus `set_properties` | Überladung mit `p_ergebnis OUT` (JSON, wirft nicht); `letztes_ergebnis` bleibt |
+| 6 | `setProperties(description)` für Fremdbilder | nicht in 3b |
+
+Kennungen des Inhaltsformats (`contentFormat`) nach dem Schema von Oracle Multimedia: Bittiefe des ganzen Pixels, dann die Art – `1BITMONOCHROME`, `{n}BITGRAYSCALE` (mit Alpha `…A`), `{n}BITRGB`, `{n}BITRGBA`, `{n}BITCMYK`, Palette `{n}BITLUTRGB` bzw. `LUTGRAY` mit `T` (eine transparente Farbe) oder `A` (Alphawerte). Kompression wie in Oracles Tabelle der Bildformate, z. B. `JPEG-PROGRESSIVE`, `DEFLATE-ADAM7`, `GIFLZW-INTERLACED`, `BMPRLE`, `LZWHDIFF` (LZW mit Prädiktor), `RAW`/`ASCII` (Netpbm). Der Nachtrag berichtigt danach zwei Sollwerte im Manifest: GIF mit Zeilensprung und binäres Netpbm (Details in [pruefung/stufe3b.md](pruefung/stufe3b.md)).
+
+Befunde beim Bau von 3b:
+
+| Befund | Folge |
+|---|---|
+| ImageIO schreibt GIF standardmäßig mit Zeilensprung | Sollwert der Archiv-GIFs ist `GIFLZW-INTERLACED` |
+| PNG-Bytes des Generators hängen vom zlib des Betriebssystems ab, alle anderen Dateien sind überall gleich | Pixel-Prüfsumme ist davon unabhängig; Datei-Prüfsumme kommt je Rechner ins Manifest |
+| ImageIO wendet tRNS bei PNG-Graustufen und -RGB erst ab Java 11 an | ORDX wendet tRNS selbst an (Java 8 in der OJVM = Java 21 außerhalb) |
+| `BufferedImage.getRGB` rechnet Graustufen über den linearen Farbraum um | Pixel aus den Abtastwerten des Rasters und der Palette |
+| SHA-256 über Pixel wäre in der OJVM zu langsam (3a) | Java schreibt die Pixel in einen temporären BLOB, `DBMS_CRYPTO` rechnet |
+| Der SQL-Export lehnt Zyklen zwischen Quellen ab | gemeinsames TIFF-Modell in eigener Klasse |
+
 ## Architektur
 
 ```
@@ -229,5 +253,5 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 
 - Stufe 1 ist abgeschlossen (24/24). Ein einmaliger ORA-22288 beim Lesen des Medienordners ließ sich nicht wiederholen – beim Laden in Stufe 4 im Blick behalten. In den Rauchtests der Stufe 3a trat er nicht mehr auf.
 - Stufe 6: Inhalt von `stillimage` – Kopie des Bildes oder nur Merkmale?
-- Stufe 3: Der Sun-Raster-Leser muss die Zeilenauffüllung bei RLE beachten; die Audio-Leser müssen den Zeichensatz der Metadaten je Format beachten und AIFF-Füllbytes überspringen.
-- Stufe 3: Java selbst meldet ein abgeschnittenes JPEG (ImageIO) und ein abgeschnittenes WAV (Java Sound) nicht – ORDX muss EOI-Marke bzw. Datenlänge selbst prüfen (Fehlerfälle F02, F08).
+- Stufe 3c: Die Audio-Leser müssen den Zeichensatz der Metadaten je Format beachten und AIFF-Füllbytes überspringen; Java Sound meldet ein abgeschnittenes WAV nicht – ORDX prüft die Datenlänge selbst (F08). Erledigt in 3b: Zeilenauffüllung bei Sun-Raster-RLE, EOI-Prüfung bei JPEG (F02).
+- Stufe 3b: Wie schnell die volle Prüfung in der OJVM beim ersten und zweiten Lauf ist, zeigt erst der Selbsttest 93.
