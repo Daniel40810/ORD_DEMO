@@ -1,7 +1,7 @@
 # Kompatibilitätsmatrix ORDSYS ↔ ORDX
 
 Was bietet Oracle Multimedia auf 21c noch, und was übernimmt ORDX?
-Stand: 20.12.2026, nach Stufe 3b (Datenbank: 1. Lauf 152 von 153, behoben, 2. Lauf steht aus). Wird mit jeder Stufe fortgeschrieben; in Stufe 9 erzeugt ein Selbsttest-Paket diese Tabelle automatisch.
+Stand: 20.12.2026, nach Stufe 3b (Selbsttest in der Datenbank bestanden). Wird mit jeder Stufe fortgeschrieben; in Stufe 9 erzeugt ein Selbsttest-Paket diese Tabelle automatisch.
 
 Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht geprüft
 
@@ -13,7 +13,7 @@ Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht gepr
 | Ablage in Tabellen (Objektspalten, LOB im ORDSource, SecureFile) | ✅ | wird direkt genutzt (Selbsttest Stufe 1) | 1 |
 | Konstruktoren mit Logik (`ORDImage()`, `ORDImage(BLOB)`, `init()` …) | ❌ | ORDSource: `ordx_source.init`, `aus_blob` ✅ (3a) · Bild: `ordx_image.init`, `init(src_type, …, p_set_properties)`, `aus_blob` (3b) · Ton/Film/Dokument folgen | 3a / 3b / 3c |
 | Lesemethoden (`getMimeType`, `getWidth`, `isLocal`, `getContent` …) | ❌ | ORDSource: `ordx_source.is_local`, `get_source_name`, `get_content_length` … ✅ (3a) · Bild: `ordx_image.get_height`, `get_width`, `get_file_format` … (3b) · übrige in den Typ-Paketen | 3a / 3b / 3c |
-| `setProperties`, `checkProperties` (Bild, Audio, Video, Dokument) | ❌ | Formaterkennung `ordx_format.erkennen` ✅ (3a, Manifest-Abgleich 87/87 in der DB) · Bild: `ordx_image.set_properties`, `check_properties` (3b, 12 Formate, Prüflauf 107/107) · Ton/Film/Dokument folgen | 3a / 3b / 3c |
+| `setProperties`, `checkProperties` (Bild, Audio, Video, Dokument) | ❌ | Formaterkennung `ordx_format.erkennen` ✅ (3a, Manifest-Abgleich 87/87 in der DB) · Bild: `ordx_image.set_properties`, `check_properties` ✅ (3b, 12 Formate, 62/62 Bilder in der DB) · Ton/Film/Dokument folgen | 3a / 3b / 3c |
 | `setProperties(description)` für Fremdbilder (Rohpixel ohne Kopf) | ❌ | nicht vorgesehen bis Stufe 9 | – |
 | Lesen über BFILE und Directory `ORD_DEMO_MEDIEN` (Datenbankfunktion, nicht ORDSYS) | ✅ | Grundlage für FILE-Quellen | 1 |
 | `import`, `importFrom`, `export` (FILE-Quellen) | ◻ | Laden über BFILE/DIRECTORY | 4 |

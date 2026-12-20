@@ -19,7 +19,7 @@ Oracle Multimedia ist seit 19c ohne Support, die Implementierung ist entfernt; i
 | 0 | Prüfung der Datenbank | erledigt |
 | 1 | Fundament: Benutzer, Rechte, Kern-Tabellen | erledigt (Selbsttest 24/24) |
 | 2 | Medien-Generator Küstenarchiv | erledigt: 42 Bilder, 15 Klänge, 6 Filme, 10 Dokumente, 14 Fehlerfälle (87 Medien, 41 MB); Nachtrag 3b: 20 Prüfbilder in Formatvarianten, Pixel-Prüfsumme |
-| 3 | ORDX-Kern: Formaterkennung, Eigenschaften | 3a erledigt: Engine-Fundament und Formaterkennung (Selbsttest 103 OK, 0 Fehler; Manifest-Abgleich 87/87) · 3b gebaut: Bildleser für 12 Formate, Dekoder, Pixel-Prüfsumme, `ORDX_IMAGE` (Prüflauf 107/107; Datenbank 1. Lauf 152/153, Fehler behoben, 2. Lauf steht aus) · 3c Ton, Film, Dokument offen |
+| 3 | ORDX-Kern: Formaterkennung, Eigenschaften | 3a erledigt: Engine-Fundament und Formaterkennung (Selbsttest 103 OK, 0 Fehler; Manifest-Abgleich 87/87) · 3b erledigt: Bildleser für 12 Formate, Dekoder, Pixel-Prüfsumme, `ORDX_IMAGE` (Selbsttest 92: 124 OK, 0 Fehler, Manifest-Abgleich 107/107; 93: 153/153, 40 Pixel-Prüfsummen gleich) · 3c Ton, Film, Dokument offen |
 | 4 | Laden und Befüllen | offen |
 | 5 | Process-Sprache, Thumbnails, Ableitungen | offen |
 | 6 | SQL/MM Still Image, Ähnlichkeitssuche | offen |

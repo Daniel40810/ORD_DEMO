@@ -2,8 +2,9 @@
 
 Stand 20.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 3b“.
 
-> **Ergebnis außerhalb der Datenbank: bestanden.** Prüflauf **107 von 107** Medien (1.198 Vergleiche, alle 40 Pixel-Prüfsummen) unter Java 21 und Java 8 und auf Daniels Rechner, Gegenprobe mit Pillow 40/40, Grenzfälle Bild 36/36, Erkennung 39/39, Belastungstest 4.812 Läufe ohne internen Fehler.
-> **In der Datenbank, 1. Lauf (20.12.2026, 05:15):** Installation in Ordnung (42 Java-Quellen, Engine 0.3.0-3b), Stufe 1 24/24, Teil 92 **123 OK, 0 FEHLER, 1 INFO** (Manifest-Abgleich 107/107), Teil 93 **152 von 153** – ein leerer Locator ließ sich aus Java nicht lesen (siehe unten), behoben. **2. Lauf steht aus.**
+> **Ergebnis: bestanden.** Installation in Ordnung (42 Java-Quellen, Engine 0.3.0-3b), Selbsttest Stufe 1 **24/24**, Teil 92 **124 OK, 0 FEHLER, 1 INFO** (Manifest-Abgleich **107 von 107**), Teil 93 **153 von 153** – alle 62 Bilder mit `set_properties` wie im Soll, volle Prüfung 62/62, alle **40 Pixel-Prüfsummen gleich**. Lauf vom 20.12.2026, 06:24 (2. Lauf). Protokolle: [stufe3b_install.txt](stufe3b_install.txt), [stufe3b_selbsttest.txt](stufe3b_selbsttest.txt)
+>
+> Außerhalb der Datenbank: Prüflauf 107/107 unter Java 21 und Java 8 und auf Daniels Rechner, Gegenprobe mit Pillow 40/40, Grenzfälle Bild 36/36, Erkennung 39/39, Belastungstest 4.812 Läufe ohne internen Fehler.
 
 ## Was 3b liefert
 
@@ -127,6 +128,13 @@ Ablauf: Generator neu laufen lassen (F6), `install.sql` als SYS, `selbsttest.sql
 
 **Tempo in der OJVM (1. Lauf):** JPEG dekodieren 15–86 ms je Bild (ImageIO), PNG 0,1–0,6 s je Bild (Entpacken, Filter und Pixelwandlung in Java), TIFF, TGA, Sun Raster und Netpbm 0,1–0,6 s bei 640 × 480 bis 800 × 600, Prüfbilder meist unter 30 ms. Die SHA-256 über die Pixel rechnet `DBMS_CRYPTO`; der Weg über den temporären BLOB trägt.
 
-### 2. Lauf
+### 2. Lauf (bestanden)
 
-Steht aus.
+| Teil | Ergebnis |
+|---|---|
+| Installation | in Ordnung, 42 Java-Quellen, Engine 0.3.0-3b |
+| 91 Stufe 1 | 24 von 24 |
+| 92 ORDX-Kern | 124 OK, 0 FEHLER, 1 INFO; neu `leere lokale Quelle (EMPTY_BLOB)` → ORDX-0101. Manifest-Abgleich 107 von 107, 1.158 Vergleiche in 0,7 s. Die INFO-Zeile nennt die Schlüssel, die erst 3c liefert (Ton, Film, Dokument) |
+| 93 Bilder | **153 von 153**: `set_properties` auf ein leeres Bild jetzt ORA-20701; `set_properties` + `check_properties` auf 62 Bilder 0,6 s; volle Prüfung 62/62 mit 40 gleichen Pixel-Prüfsummen in 8,0 s |
+
+Die volle Prüfung ist im 2. Lauf kaum schneller (8,0 statt 8,3 s): Die Installation legt die Java-Klassen neu an, der übersetzte Code des 1. Laufs gilt dann nicht mehr. Wie viel ein späterer Lauf ohne Neuinstallation gewinnt, zeigt sich beim Laden in Stufe 4.
