@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 92: Selbsttest ORDX-Kern als ORD_DEMO (Stand 3b)
+-- ORD_DEMO - Stufe 3 / 92: Selbsttest ORDX-Kern als ORD_DEMO (Stand 3c)
 --
 -- ENGINE    Version PL/SQL = Java, Formatkatalog ORDX_FORMATE
 -- QUELLE    ORDX_SOURCE: Fabrikfunktionen, Lesemethoden, Laenge, Pruefsumme
@@ -7,11 +7,13 @@
 --           fehlende Datei, HTTP-Quelle, ungueltige Option
 -- MEDIUM    Manifest-Abgleich: alle Medien aus media/manifest.json ueber
 --           FILE-Quellen analysieren (Struktur, mit Pruefsumme) und jeden
---           Soll-Schluessel vergleichen, den ORDX schon liefert - seit 3b auch
---           Masse, Inhalts- und Kompressionsformat, Einzelbilder, EXIF/XMP/GPS
---           der Bilder und die 20 Pruefbilder (media/varianten). Die Pixel-
---           Pruefsumme vergleicht 93 (volle Pruefung). Die uebrigen Schluessel
---           zaehlen als "offen" (kommen mit 3c). Bei Fehlerfaellen wird der Status mit
+--           Soll-Schluessel vergleichen - seit 3b Masse, Inhalts- und
+--           Kompressionsformat, Einzelbilder, EXIF/XMP/GPS der Bilder, seit 3c
+--           alle Eigenschaften von Ton, Film und Dokument und die 42
+--           Pruefdateien (media/varianten). Pixel- und Ton-Pruefsumme
+--           vergleichen 93 und 94 (volle Pruefung). sprache liefert ORDX nur
+--           aus Angaben im Dokument; ohne Angabe kommt sie mit Stufe 7 (wird
+--           gezaehlt, nicht verglichen). Bei Fehlerfaellen wird der Status mit
 --           der Erwartung verglichen, sobald die Teilstufe dafuer erreicht
 --           ist (Liste unten, gleich wie im Prueflauf der Engine).
 --
@@ -38,6 +40,7 @@ DECLARE
 
   l_spaeter  t_text_liste;
   l_offen    t_zaehler;
+  l_stufe7   PLS_INTEGER := 0;
   l_manifest CLOB;
   l_json     VARCHAR2(32767);
   l_obj      JSON_OBJECT_T;
@@ -164,12 +167,14 @@ DECLARE
     l_keys := l_soll.get_keys;
     FOR i IN 1 .. l_keys.COUNT LOOP
       l_key := l_keys(i);
-      CONTINUE WHEN l_key = 'pixel_sha256';   -- volle Pruefung in 93
-      CONTINUE WHEN l_key IN ('fehlerart', 'erwartung', 'quelle', 'hinweis', 'suchbegriffe',
-                              'format', 'mime');
+      CONTINUE WHEN l_key IN ('pixel_sha256', 'ton_sha256');   -- volle Pruefung in 93/94
+      CONTINUE WHEN l_key IN ('fehlerart', 'erwartung', 'erwartung_voll', 'quelle', 'hinweis',
+                              'suchbegriffe', 'format', 'mime');
       CONTINUE WHEN l_soll.get(l_key).is_null();
       IF l_ist.has(l_key) THEN
         vergleiche(l_key, l_soll.get(l_key), l_ist.get(l_key));
+      ELSIF l_key = 'sprache' THEN
+        l_stufe7 := l_stufe7 + 1;   -- ohne Angabe im Dokument: Erkennung am Text in Stufe 7
       ELSE
         l_offen(l_key) := CASE WHEN l_offen.EXISTS(l_key) THEN l_offen(l_key) ELSE 0 END + 1;
       END IF;
@@ -216,8 +221,6 @@ DECLARE
 BEGIN
   -- Fehlerfaelle, deren Status erst eine spaetere Teilstufe pruefen kann
   -- (gleiche Liste wie com.dan.ordx.werkzeug.Prueflauf)
-  l_spaeter('F08') := '3c';   -- WAV abgeschnitten
-  l_spaeter('F10') := '3c';   -- AVI ohne Index
   l_spaeter('F14') := '4';    -- Dublette: braucht den Archivbestand
 
   -- -------------------------------------------------------------- ENGINE
@@ -237,7 +240,7 @@ BEGIN
            LISTAGG(CASE WHEN art = 'BILD' AND sqlmm_katalog = 'NEIN' THEN format END, ',')
       INTO l_n, l_b01_n, l_text
       FROM ordx.ordx_formate;
-    melde('ENGINE', 'Formatkatalog ORDX_FORMATE', ja(l_n = 24 AND l_b01_n = 12),
+    melde('ENGINE', 'Formatkatalog ORDX_FORMATE', ja(l_n = 27 AND l_b01_n = 12),
           l_n || ' Formate, davon ' || l_b01_n || ' Bildformate im SQL/MM-Katalog' ||
           CASE WHEN l_text IS NOT NULL THEN '; Bild ohne SQL/MM: ' || l_text END);
   EXCEPTION
@@ -257,13 +260,13 @@ BEGIN
                       bytes  NUMBER        PATH '$.soll.bytes'))
      WHERE id = 'B01';
     SELECT JSON_VALUE(l_manifest, '$.version') INTO l_text FROM dual;
-    melde('ENGINE', 'manifest.json gelesen (Stand 3b)', ja(l_text >= '3b'),
+    melde('ENGINE', 'manifest.json gelesen (Stand 3c)', ja(l_text >= '3c'),
           'Manifest ' || l_text || ', B01 = ' || l_b01 ||
-          CASE WHEN NOT ja(l_text >= '3b') THEN
-            ' - Medien-Generator neu laufen lassen (Nachtrag 3b: Pruefbilder)' END);
+          CASE WHEN NOT ja(l_text >= '3c') THEN
+            ' - Medien-Generator neu laufen lassen (Nachtrag 3c: Pruefdateien P21-P42, F15-F19)' END);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('ENGINE', 'manifest.json gelesen (Stand 3b)', FALSE, SQLERRM);
+      melde('ENGINE', 'manifest.json gelesen (Stand 3c)', FALSE, SQLERRM);
   END;
 
   -- -------------------------------------------------------------- QUELLE
@@ -447,9 +450,11 @@ BEGIN
     l_text2 := l_offen.NEXT(l_text2);
   END LOOP;
   melde('MEDIUM', 'Manifest-Abgleich: ' || l_bestanden || ' von ' || l_medien || ' bestanden',
-        l_medien = 107 AND l_bestanden = l_medien,
+        l_medien = 134 AND l_bestanden = l_medien,
         l_vergleiche || ' Vergleiche in ' || ms_seit(l_t0) || ' ms');
-  melde('MEDIUM', 'Noch nicht geliefert (kommt mit 3c)', NULL, NVL(l_text, 'nichts'));
+  melde('MEDIUM', 'Nicht geliefert (offen)', ja(l_text IS NULL), NVL(l_text, 'nichts'));
+  melde('MEDIUM', 'sprache ohne Angabe im Dokument (Stufe 7)', NULL,
+        l_stufe7 || ' Dokumente: Erkennung am Text kommt mit dem Volltext');
 
   -- ------------------------------------------------------------ ABSCHLUSS
   DBMS_OUTPUT.PUT_LINE(RPAD('-', 110, '-'));

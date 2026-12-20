@@ -15,6 +15,9 @@ import java.util.Map;
  * Manifest des Kuestenarchivs (breite, hoehe, zeichensatz ...). So vergleicht
  * der Selbsttest Soll und Ist ohne Sonderfaelle, und das JSON ist zugleich
  * das Format der Migrationsspur (Stufe 8).
+ *
+ * Ab 3c sammelt das Ergebnis zusaetzlich die Metadatenfelder der Datei; sie
+ * stehen nur im XML (comments), nicht im JSON.
  */
 public final class Ergebnis {
 
@@ -26,6 +29,7 @@ public final class Ergebnis {
     private String erkannt;
     private final Map<String, Object> werte = new LinkedHashMap<>();
     private final List<Befund> befunde = new ArrayList<>();
+    private final List<Metadatum> metadaten = new ArrayList<>();
 
     // ------------------------------------------------------------ Kopfdaten
 
@@ -97,10 +101,32 @@ public final class Ergebnis {
         return Collections.unmodifiableMap(werte);
     }
 
+    // ------------------------------------------------------------- Metadaten
+
+    /**
+     * Ein Feld aus den Metadaten der Datei (RIFF-INFO, AU-Anmerkung, AIFF-Text,
+     * QuickTime-Benutzerdaten, PDF-Infoverzeichnis ...). Nicht im JSON - zu lang
+     * fuer VARCHAR2 -, sondern im XML fuer comments (com.dan.ordx.xml.MediumXml).
+     */
+    public void metadatum(String quelle, String id, String name, String text) {
+        if (text != null) {
+            metadaten.add(new Metadatum(quelle, id, name, text));
+        }
+    }
+
+    public List<Metadatum> metadaten() {
+        return Collections.unmodifiableList(metadaten);
+    }
+
     // --------------------------------------------------------------- Befunde
 
     public void befund(Meldung m, Object... w) {
         befunde.add(new Befund(m, w));
+    }
+
+    /** Uebernimmt einen fertigen Befund (z. B. aus einer anderen Analyse). */
+    public void befund(Befund b) {
+        befunde.add(b);
     }
 
     public List<Befund> befunde() {
@@ -134,7 +160,7 @@ public final class Ergebnis {
         Stufe status = status();
         m.put("status", status.name());
         m.put("art", art == null ? null : art.name());
-        m.put("format", format == null ? null : format.name());
+        m.put("format", format == null ? null : format.kennung());
         m.put("mime", mime);
         m.put("bytes", bytes < 0 ? null : bytes);
         m.put("endung", endung);

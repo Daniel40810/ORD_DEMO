@@ -13,6 +13,7 @@ public final class AudioAuftrag extends Auftrag {
     private final int abtastrate;
     private final int kanaele;
     private final Audioformat format;
+    private String tonSha256;
 
     AudioAuftrag(int nummer, Sammlung sammlung, Ort ort, Tageszeit tageszeit, Klang klang,
                  double dauer, int abtastrate, int kanaele, Audioformat format, String titel) {
@@ -53,6 +54,11 @@ public final class AudioAuftrag extends Auftrag {
 
     public Audioformat getFormat() {
         return format;
+    }
+
+    /** Vom Generator gesetzt (Nachtrag 3c): Ton-Pruefsumme der geschriebenen Werte. */
+    void setTonSha256(String tonSha256) {
+        this.tonSha256 = tonSha256;
     }
 
     /** Anzahl Abtastwerte je Kanal. */
@@ -101,5 +107,8 @@ public final class AudioAuftrag extends Auftrag {
         j.feld("sha256").wert(sha256);
         j.feld("metadaten").wert(format.getMetadaten());
         j.feld("zeichensatz").wert(format.getZeichensatz());
+        if (tonSha256 != null) {
+            j.feld("ton_sha256").wert(tonSha256);
+        }
     }
 }

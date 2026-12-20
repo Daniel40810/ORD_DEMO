@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 93: Selbsttest Bilder (ORDX_IMAGE) als ORD_DEMO (Stand 3b)
+-- ORD_DEMO - Stufe 3 / 93: Selbsttest Bilder (ORDX_IMAGE) als ORD_DEMO (Stand 3c)
 --
 -- API      ORDX_IMAGE: init, aus_blob, Lese- und Setzmethoden, delete_content,
 --          check_properties in SQL
@@ -20,7 +20,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE OFF
 
 PROMPT
-PROMPT === 93 Selbsttest Stufe 3b: Bilder (ORDX_IMAGE) ===
+PROMPT === 93 Selbsttest Stufe 3b/3c: Bilder (ORDX_IMAGE) ===
 DECLARE
   c_sep      CONSTANT VARCHAR2(1)  := CHR(31);
   c_dir      CONSTANT VARCHAR2(30) := 'ORD_DEMO_MEDIEN';
@@ -163,14 +163,19 @@ BEGIN
   l_erwartet('F12') := 'ORA-20704';   -- BMP mit falscher Hoehe
   l_erwartet('F13') := 'OK';          -- JPEG ohne Endung: Warnung
   l_erwartet('F14') := 'OK';          -- Dublette (erkennt erst Stufe 4)
+  l_erwartet('F15') := 'ORA-20703';   -- PDF ohne Querverweise (lesbar) ist kein Bild
+  l_erwartet('F16') := 'ORA-20704';   -- MOV mit Verweis hinter das Ende: beschaedigt
+  l_erwartet('F17') := 'ORA-20704';   -- AIFF ohne SSND: beschaedigt
+  l_erwartet('F18') := 'ORA-20704';   -- AU mit Versatz hinter das Ende: beschaedigt
+  l_erwartet('F19') := 'ORA-20703';   -- XML nicht wohlgeformt (lesbar) ist kein Bild
 
   BEGIN
     manifest_laden;
     SELECT JSON_VALUE(l_manifest, '$.version') INTO l_text FROM dual;
-    melde('API', 'manifest.json gelesen (Stand 3b)', ja(l_text >= '3b'),
+    melde('API', 'manifest.json gelesen (Stand 3c)', ja(l_text >= '3c'),
           'Manifest ' || l_text ||
-          CASE WHEN NOT ja(l_text >= '3b') THEN
-            ' - Medien-Generator neu laufen lassen (Nachtrag 3b: Pruefbilder)' END);
+          CASE WHEN NOT ja(l_text >= '3c') THEN
+            ' - Medien-Generator neu laufen lassen (Nachtrag 3c)' END);
     SELECT datei, soll INTO l_p12, l_p12_soll
       FROM JSON_TABLE(l_manifest, '$.medien[*]'
              COLUMNS (id    VARCHAR2(10)   PATH '$.id',
@@ -179,7 +184,7 @@ BEGIN
      WHERE id = 'P12';
   EXCEPTION
     WHEN OTHERS THEN
-      melde('API', 'manifest.json gelesen (Stand 3b)', FALSE, SQLERRM);
+      melde('API', 'manifest.json gelesen (Stand 3c)', FALSE, SQLERRM);
   END;
 
   -- ----------------------------------------------------------------- API

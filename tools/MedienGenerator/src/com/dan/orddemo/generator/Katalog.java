@@ -265,6 +265,27 @@ public final class Katalog {
         f.add(fehler(14, LEUCHTTURM, WESTERHEVER, Fehlerart.DUBLETTE, Eingriff.KOPIE, 0, "B01",
                 "f14_dublette_von_b01.jpg", "BILD", "JFIF", "image/jpeg", "WARNUNG", "Dublette von B01",
                 "Byte-gleiche Kopie von B01 (gleicher SHA-256)"));
+        // Nachtrag 3c: Ton, Film, Dokument
+        f.add(fehler(15, LEUCHTTURM, DAHMESHOEVED, Fehlerart.ABGESCHNITTEN, Eingriff.PDF_OHNE_XREF, 0, "D09",
+                "f15_pdf_ohne_querverweise.pdf", "DOKUMENT", "PDF", "application/pdf", "WARNUNG",
+                "PDF ohne Querverweise",
+                "PDF vor der Querverweistabelle abgeschnitten; alle Objekte sind da, xref, trailer und "
+                + "startxref fehlen - ORDX sucht die Objekte selbst"));
+        f.add(fehler(16, VOGEL, NIENDORF, Fehlerart.BESCHAEDIGT, Eingriff.MOV_VERWEIS, 0, "V03",
+                "f16_mov_verweis_hinter_ende.mov", "VIDEO", "MOOV", "video/quicktime", "FEHLER",
+                "QuickTime mit Verweis hinter das Dateiende",
+                "Der letzte Eintrag in stco zeigt 4096 Bytes hinter das Dateiende; das letzte Einzelbild fehlt"));
+        f.add(fehler(17, LEUCHTTURM, DAHMESHOEVED, Fehlerart.BESCHAEDIGT, Eingriff.AIFF_OHNE_SSND, 0, "A05",
+                "f17_aiff_ohne_ssnd.aif", "AUDIO", "AIFF", "audio/x-aiff", "FEHLER", "AIFF ohne Tondaten",
+                "Der SSND-Block fehlt; COMM nennt weiter 176400 Tonrahmen"));
+        f.add(fehler(18, VOGEL, HELGOLAND, Fehlerart.BESCHAEDIGT, Eingriff.AU_VERSATZ, 0, "A07",
+                "f18_au_versatz_hinter_ende.au", "AUDIO", "AUFF", "audio/basic", "FEHLER",
+                "AU mit Datenversatz hinter dem Dateiende",
+                "Der Kopf nennt einen Datenversatz 64 Bytes hinter dem Dateiende"));
+        f.add(fehler(19, WETTER, HELGOLAND, Fehlerart.BESCHAEDIGT, Eingriff.XML_KAPUTT, 0, "D07",
+                "f19_xml_nicht_wohlgeformt.xml", "DOKUMENT", "XML", "application/xml", "WARNUNG",
+                "XML nicht wohlgeformt",
+                "Ein schlie\u00dfendes Element fehlt; das Dokument ist als Text lesbar, aber kein wohlgeformtes XML"));
         return Collections.unmodifiableList(f);
     }
 
@@ -307,6 +328,44 @@ public final class Katalog {
         p.add(pruef(18, WETTER, TIMMENDORF, MORGEN, NEBEL, 90, 60, Pruefformat.TGA_GRAU));
         p.add(pruef(19, HAFEN, BUESUM, MITTAG, KLAR, 90, 60, Pruefformat.TGA_PALETTE_RLE));
         p.add(pruef(20, VOGEL, TRAVEMUENDE, MORGEN, BEWOELKT, 91, 61, Pruefformat.RAS_PALETTE));
+        return Collections.unmodifiableList(p);
+    }
+
+    /** Nachtrag 3c: 10 Prueftoene in Formatvarianten (P21 ... P30). */
+    public static List<PrueftonAuftrag> prueftoene() {
+        List<PrueftonAuftrag> p = new ArrayList<PrueftonAuftrag>();
+        p.add(new PrueftonAuftrag(21, HAFEN, TRAVEMUENDE, ABEND, Pruefton.WAV_24BIT_EXT));
+        p.add(new PrueftonAuftrag(22, HAFEN, BUESUM, MORGEN, Pruefton.WAV_FLOAT));
+        p.add(new PrueftonAuftrag(23, VOGEL, TRAVEMUENDE, MITTAG, Pruefton.WAV_MULAW));
+        p.add(new PrueftonAuftrag(24, HAFEN, NIENDORF, MORGEN, Pruefton.WAV_ALAW));
+        p.add(new PrueftonAuftrag(25, ROBBE, FRIEDRICHSKOOG, MITTAG, Pruefton.WAV_IMA_ADPCM));
+        p.add(new PrueftonAuftrag(26, LEUCHTTURM, DAHMESHOEVED, MORGEN, Pruefton.WAV_UNGERADE));
+        p.add(new PrueftonAuftrag(27, WETTER, TIMMENDORF, MORGEN, Pruefton.AU_ALAW_OFFEN));
+        p.add(new PrueftonAuftrag(28, STRAND, TIMMENDORF, ABEND, Pruefton.AU_LINEAR8));
+        p.add(new PrueftonAuftrag(29, STRAND, WESTERHEVER, MITTAG, Pruefton.AIFF_24BIT));
+        p.add(new PrueftonAuftrag(30, LEUCHTTURM, DAHMESHOEVED, MORGEN, Pruefton.AIFC_SOWT));
+        return Collections.unmodifiableList(p);
+    }
+
+    /** Nachtrag 3c: 6 Pruef-Filme in Formatvarianten (P31 ... P36). */
+    public static List<PruefFilmAuftrag> prueffilme() {
+        List<PruefFilmAuftrag> p = new ArrayList<PruefFilmAuftrag>();
+        int nr = 31;
+        for (Prueffilm f : Prueffilm.values()) {
+            p.add(new PruefFilmAuftrag(nr++, f));
+        }
+        return Collections.unmodifiableList(p);
+    }
+
+    /** Nachtrag 3c: 6 Pruef-Dokumente in Formatvarianten (P37 ... P42). */
+    public static List<PruefdokumentAuftrag> pruefdokumente() {
+        List<PruefdokumentAuftrag> p = new ArrayList<PruefdokumentAuftrag>();
+        p.add(new PruefdokumentAuftrag(37, LEUCHTTURM, WESTERHEVER, MITTAG, Pruefdokument.PDF15));
+        p.add(new PruefdokumentAuftrag(38, LEUCHTTURM, DAHMESHOEVED, ABEND, Pruefdokument.PDF_INKREMENTELL));
+        p.add(new PruefdokumentAuftrag(39, HAFEN, TRAVEMUENDE, MORGEN, Pruefdokument.TXT_UTF16));
+        p.add(new PruefdokumentAuftrag(40, HAFEN, BUESUM, MITTAG, Pruefdokument.XML_LATIN1));
+        p.add(new PruefdokumentAuftrag(41, STRAND, TIMMENDORF, MITTAG, Pruefdokument.HTML_1252));
+        p.add(new PruefdokumentAuftrag(42, ROBBE, FRIEDRICHSKOOG, ABEND, Pruefdokument.RTF_UNICODE));
         return Collections.unmodifiableList(p);
     }
 

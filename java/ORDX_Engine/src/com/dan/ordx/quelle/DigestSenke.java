@@ -1,12 +1,12 @@
-package com.dan.ordx.bild;
+package com.dan.ordx.quelle;
 
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 
-/** Pixel-Pruefsumme in Java (ausserhalb der Datenbank, z. B. Prueflauf und ORD_Studio). */
-public final class DigestSenke extends PixelSenke {
+/** Pruefsumme in Java (ausserhalb der Datenbank, z. B. Prueflauf und ORD_Studio). */
+public final class DigestSenke extends Senke {
 
     private MessageDigest md;
 
@@ -15,8 +15,8 @@ public final class DigestSenke extends PixelSenke {
     }
 
     @Override
-    public void schreiben(byte[] rgba, int off, int len) {
-        md.update(rgba, off, len);
+    public void schreiben(byte[] b, int off, int len) {
+        md.update(b, off, len);
     }
 
     @Override

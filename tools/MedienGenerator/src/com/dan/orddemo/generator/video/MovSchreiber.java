@@ -52,6 +52,15 @@ public final class MovSchreiber {
         samples.add(BildSchreiber.jpegSchlicht(b, AviSchreiber.JPEG_QUALITAET));
     }
 
+    /** Bilddaten ohne Atomkoepfe (fuer die Bitrate im Manifest, Nachtrag 3c). */
+    public long nutzBytes() {
+        long summe = 0;
+        for (byte[] s : samples) {
+            summe += s.length;
+        }
+        return summe;
+    }
+
     /**
      * @param zeit Aufnahmezeit in Sekunden seit 1904-01-01 (QuickTime-Zeitrechnung)
      */

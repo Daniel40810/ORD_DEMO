@@ -1,6 +1,6 @@
 # MedienGenerator
 
-Erzeugt die Medien des Küstenarchivs (ORD_DEMO, Stufe 2: Bilder, Audio, Video, Dokumente, Fehlerfälle; Nachtrag 3b: Prüfbilder) – reproduzierbar: gleicher Stand, Byte für Byte gleiche Dateien. Dazu das Manifest `media/manifest.json` mit den Sollwerten jeder Datei.
+Erzeugt die Medien des Küstenarchivs (ORD_DEMO, Stufe 2: Bilder, Audio, Video, Dokumente, Fehlerfälle; Nachtrag 3b: Prüfbilder; Nachtrag 3c: Prüftöne, Prüffilme, Prüfdokumente, Fehlerfälle F15–F19) – reproduzierbar: gleicher Stand, Byte für Byte gleiche Dateien. Dazu das Manifest `media/manifest.json` mit den Sollwerten jeder Datei.
 
 NetBeans-Projekt (Ant), Paket `com.dan.orddemo.generator`, Java-8-kompatibel, ohne fremde Bibliotheken.
 
@@ -15,13 +15,13 @@ Vorhandene Dateien gleichen Namens werden überschrieben, andere bleiben unberü
 
 | Paket | Inhalt |
 |---|---|
-| `com.dan.orddemo.generator` | `MedienGenerator` (Hauptprogramm, Manifest), `Katalog` (was erzeugt wird), `Sammlung`, `Ort`, `Tageszeit`, `Wetter`, `Auftrag` (gemeinsame Grundlage), `BildAuftrag`/`Bildformat`, `AudioAuftrag`/`Audioformat`/`Klang`, `VideoAuftrag`/`Videoformat`/`Film`, `DokumentAuftrag`/`Dokumentformat`/`Schriftstueck`, `FehlerAuftrag`/`Fehlerart`/`Eingriff`, `PruefbildAuftrag`/`Pruefformat` |
+| `com.dan.orddemo.generator` | `MedienGenerator` (Hauptprogramm, Manifest), `Katalog` (was erzeugt wird), `Sammlung`, `Ort`, `Tageszeit`, `Wetter`, `Auftrag` (gemeinsame Grundlage), `BildAuftrag`/`Bildformat`, `AudioAuftrag`/`Audioformat`/`Klang`, `VideoAuftrag`/`Videoformat`/`Film`, `DokumentAuftrag`/`Dokumentformat`/`Schriftstueck`, `FehlerAuftrag`/`Fehlerart`/`Eingriff`, `PruefbildAuftrag`/`Pruefformat`; Nachtrag 3c: `PrueftonAuftrag`/`Pruefton`, `PruefFilmAuftrag`/`Prueffilm`, `PruefdokumentAuftrag`/`Pruefdokument`, `Filmsoll` (Sollwerte aller Filme) |
 | `…generator.bild` | `SzenenMaler` (sechs Motive), `FilmMaler` (Bewegung je Einzelbild), `Landschaft` (Himmel, Meer, Wolken, Wetter), `Figuren` (Leuchtturm, Robben, Kutter, Strandkorb, Möwen), `Stimmung` (Licht und Farben) |
 | `…generator.format` | `BildSchreiber` (Einstieg), `ImageIoSchreiber` (JPEG, PNG, GIF, BMP), `RohSchreiber` (TIFF, Netpbm, TGA, Sun Raster), `Exif`, `Xmp`, `Ifd`, `PixelSumme` (Pixel-Prüfsumme), `PruefbildSchreiber` (Prüfbilder, Nachtrag 3b) |
-| `…generator.audio` | `KlangSynth` (15 Klänge und Filmton), `Dsp` (Filter, Hüllkurven, Schwankungen), `AudioSchreiber` (WAV, AU, AIFF samt µ-law, RIFF-INFO), `AudioMetadaten` |
-| `…generator.video` | `AviSchreiber` (MJPEG, DIB, PCM-Ton, Index), `MovSchreiber` (QuickTime Photo-JPEG, Benutzerdaten) |
-| `…generator.dokument` | `Dokumente` (Inhalte), `PdfSchreiber` (PDF 1.4 mit Text, JPEG, XMP) |
-| `…generator.fehler` | `Fehlerfaelle` (leer, abschneiden, Kopie, Prüfsumme, Kopfangaben, AIFF, AVI ohne Index) |
+| `…generator.audio` | `KlangSynth` (15 Klänge und Filmton), `Dsp` (Filter, Hüllkurven, Schwankungen), `AudioSchreiber` (WAV, AU, AIFF samt µ-law, RIFF-INFO), `AudioMetadaten`, `PrueftonSchreiber` (Prüftöne, 3c), `TonSumme` (Ton-Prüfsumme, G.711) |
+| `…generator.video` | `AviSchreiber` (MJPEG, DIB 24/8 Bit mit Palette, PCM-Ton, `idx1` oder OpenDML-Index, Bildrate als Bruch), `MovSchreiber` (QuickTime Photo-JPEG, Benutzerdaten), `AtomSchreiber` (QuickTime und MP4 für die Prüffilme: `mdat` vorn, `co64`, Edit-Liste, Ton `twos`, `esds`, iTunes-Metadaten) |
+| `…generator.dokument` | `Dokumente` (Inhalte), `PdfSchreiber` (PDF 1.4 mit Text, JPEG, XMP), `Pruefdokumente` (PDF 1.5 mit Objektströmen, inkrementelles PDF, Textdokumente der Prüfdateien), `Flate` (eigener zlib-Kodierer, damit jeder Rechner dieselben Bytes schreibt) |
+| `…generator.fehler` | `Fehlerfaelle` (leer, abschneiden, Kopie, Prüfsumme, Kopfangaben, AIFF, AVI ohne Index; 3c: PDF ohne Querverweise, MOV-Verweis hinter dem Ende, AIFF ohne SSND, AU-Versatz, XML nicht wohlgeformt) |
 
 ## Stand 2a: Bilder
 
@@ -80,3 +80,19 @@ Kataloge ändern: `Katalog.videos()`, `Katalog.dokumente()`, `Katalog.fehlerfael
 **Berichtigte Sollwerte** (die Dateien bleiben gleich): GIF mit Zeilensprung heißt bei Oracle `GIFLZW-INTERLACED`, binäres Netpbm `RAW`.
 
 Den Katalog ändern: `Katalog.pruefbilder()`. Ein Lauf erzeugt jetzt 107 Medien.
+
+## Nachtrag 3c: Prüftöne, Prüffilme, Prüfdokumente, Ton-Prüfsumme
+
+**22 Prüfdateien** in `varianten/` (Kennungen P21 … P42, `"variante": true`), damit jeder Zweig der ORDX-Leser für Ton, Film und Dokument einen Prüffall hat:
+
+- **10 Prüftöne:** WAV 24 Bit (WAVE_FORMAT_EXTENSIBLE), Gleitkomma mit `fact`, µ-law, A-law, IMA-ADPCM, ungerader `LIST`-Block mit Füllbyte; AU A-law mit Länge „unbekannt“, AU 8 Bit Stereo; AIFF 24 Bit; AIFC `sowt`. P26 (WAV) und P30 (AIFC) tragen dieselben Abtastwerte.
+- **6 Prüffilme:** AVI mit NTSC-Bildrate 30000/1001 und Ton, AVI DIB 8 Bit mit 64-Farben-Palette und 72 dpi, AVI mit OpenDML-Index; QuickTime mit `mdat` vor `moov` und Stereo-Ton, QuickTime `raw ` mit `co64`; MP4 mit JPEG (`mp4v`) und iTunes-Metadaten samt GPS.
+- **6 Prüfdokumente:** PDF 1.5 mit Objektströmen und Querverweis-Strom (Flate mit PNG-Prädiktor), PDF mit inkrementeller Änderung; Text UTF-16LE, XML in ISO-8859-1 mit `xml:lang`, HTML in Windows-1252 mit `lang`, RTF mit Unicode und `\deflang`.
+
+**5 Fehlerfälle** F15–F19: PDF ohne Querverweistabelle, QuickTime mit Verweis hinter das Dateiende, AIFF ohne `SSND`, AU mit Datenversatz hinter dem Ende, XML nicht wohlgeformt.
+
+**Ton-Prüfsumme** `ton_sha256` für alle Klänge, Prüftöne und Filmtonspuren, die ORDX dekodieren kann: SHA-256 über alle Abtastwerte als 16 Bit signed little endian, Kanäle verschränkt – mehr als 16 Bit mit den oberen 16 Bit, 8 Bit unsigned als (v − 128) · 256, signed als v · 256, µ-law/A-law nach G.711, Gleitkomma · 32768 gerundet und begrenzt. Der Generator rechnet aus den Werten, die er schreibt. Dazu `pixel_sha256` für die verlustfreien Filme (V06, P32, P35).
+
+**Neue und berichtigte Sollwerte:** `kompression` der Archivklänge mit Oracles Kennung (WAV `MS_PCM`, AIFF `TWOS`, AU `MULAW`/`LINEAR` statt `NONE`/`ULAW`); bei Filmen `bildrate_genau`, `farben`, `bitrate`, `ton_kompression`, `aufloesung`; bei PDF `pdf_version`, `fassungen`. Ein Prüfton ohne Dekoder (P25) trägt `"erwartung_voll": "WARNUNG"`.
+
+Die 107 Medien aus Stufe 2 und Nachtrag 3b bleiben Byte für Byte gleich. Den Katalog ändern: `Katalog.prueftoene()`, `Katalog.prueffilme()`, `Katalog.pruefdokumente()`, `Katalog.fehlerfaelle()`. Ein Lauf erzeugt jetzt **134 Medien** (46 MB).

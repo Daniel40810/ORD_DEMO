@@ -1,7 +1,7 @@
 # Kompatibilitätsmatrix ORDSYS ↔ ORDX
 
 Was bietet Oracle Multimedia auf 21c noch, und was übernimmt ORDX?
-Stand: 20.12.2026, nach Stufe 3b (Selbsttest in der Datenbank bestanden). Wird mit jeder Stufe fortgeschrieben; in Stufe 9 erzeugt ein Selbsttest-Paket diese Tabelle automatisch.
+Stand: 20.12.2026, Stufe 3c gebaut (außerhalb der Datenbank geprüft, Selbsttest in der Datenbank steht aus). Wird mit jeder Stufe fortgeschrieben; in Stufe 9 erzeugt ein Selbsttest-Paket diese Tabelle automatisch.
 
 Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht geprüft
 
@@ -11,9 +11,13 @@ Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht gepr
 |---|:---:|---|:---:|
 | Typen als Datencontainer (Attribut-Konstruktor, Attribute lesen/schreiben) | ✅ | wird direkt genutzt | 1 |
 | Ablage in Tabellen (Objektspalten, LOB im ORDSource, SecureFile) | ✅ | wird direkt genutzt (Selbsttest Stufe 1) | 1 |
-| Konstruktoren mit Logik (`ORDImage()`, `ORDImage(BLOB)`, `init()` …) | ❌ | ORDSource: `ordx_source.init`, `aus_blob` ✅ (3a) · Bild: `ordx_image.init`, `init(src_type, …, p_set_properties)`, `aus_blob` (3b) · Ton/Film/Dokument folgen | 3a / 3b / 3c |
-| Lesemethoden (`getMimeType`, `getWidth`, `isLocal`, `getContent` …) | ❌ | ORDSource: `ordx_source.is_local`, `get_source_name`, `get_content_length` … ✅ (3a) · Bild: `ordx_image.get_height`, `get_width`, `get_file_format` … (3b) · übrige in den Typ-Paketen | 3a / 3b / 3c |
-| `setProperties`, `checkProperties` (Bild, Audio, Video, Dokument) | ❌ | Formaterkennung `ordx_format.erkennen` ✅ (3a, Manifest-Abgleich 87/87 in der DB) · Bild: `ordx_image.set_properties`, `check_properties` ✅ (3b, 12 Formate, 62/62 Bilder in der DB) · Ton/Film/Dokument folgen | 3a / 3b / 3c |
+| Konstruktoren mit Logik (`ORDImage()`, `ORDImage(BLOB)`, `init()` …) | ❌ | ORDSource: `ordx_source.init`, `aus_blob` ✅ (3a) · Bild: `ordx_image.init`, `init(src_type, …, p_set_properties)`, `aus_blob` ✅ (3b) · Ton, Film, Dokument: `ordx_audio`/`ordx_video`/`ordx_doc.init`, `init(…)`, `aus_blob` (3c) | 3a / 3b / 3c |
+| Lese- und Setzmethoden (`getMimeType`, `getWidth`, `isLocal`, `getContent`, `setFormat` …) | ❌ | ORDSource: `ordx_source.is_local`, `get_source_name`, `get_content_length` … ✅ (3a) · Bild: `ordx_image.get_height` … ✅ (3b) · Ton, Film, Dokument: alle `get…`/`set…` von ORDAudio, ORDVideo, ORDDoc, auch `setKnownAttributes`, `getFrameSize`; Setzmethoden setzen `updateTime` und lehnen NULL ab wie Oracle (3c) | 3a / 3b / 3c |
+| `setProperties`, `checkProperties` (Bild, Audio, Video, Dokument) | ❌ | Formaterkennung `ordx_format.erkennen` ✅ (3a, Manifest-Abgleich 87/87 in der DB) · Bild: `ordx_image.set_properties`, `check_properties` ✅ (3b, 12 Formate, 62/62 Bilder in der DB) · Ton, Film, Dokument: `ordx_audio`/`ordx_video.set_properties`, `check_properties`, `ordx_doc.set_properties` (3c; Prüflauf 134/134) | 3a / 3b / 3c |
+| `setProperties(ctx, setComments => TRUE)`: Eigenschaften als XML in `comments` | ❌ | XML im Namensraum `urn:ordx:medium:1` mit den Metadaten der Datei; Schema-Registrierung in Stufe 7 | 3c / 7 |
+| `getAllAttributes`, `getAttribute`, `getContentInLob`, `getContentLength(ctx)` | ❌ | `get_all_attributes` („Name=Wert, …“ in Oracles Reihenfolge), `get_attribute` (anders als Oracle für alle Formate: Oracle-Name oder JSON-Schlüssel), `get_content_in_lob`, `get_content_length` | 3c |
+| comment-Methoden von ORDAudio/ORDVideo (`appendToComments` … `getCommentLength`, seit 9.0.1 abgekündigt) | ❌ | alle elf in `ordx_audio`/`ordx_video` | 3c |
+| `processAudioCommand`, `processVideoCommand`, `processSourceCommand` (Format- und Quellen-Plugins) | ❌ | nicht vorgesehen: wirft ORA-20706 | – |
 | `setProperties(description)` für Fremdbilder (Rohpixel ohne Kopf) | ❌ | nicht vorgesehen bis Stufe 9 | – |
 | Lesen über BFILE und Directory `ORD_DEMO_MEDIEN` (Datenbankfunktion, nicht ORDSYS) | ✅ | Grundlage für FILE-Quellen | 1 |
 | `import`, `importFrom`, `export` (FILE-Quellen) | ◻ | Laden über BFILE/DIRECTORY | 4 |
@@ -29,20 +33,25 @@ Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht gepr
 | OJVM: JDK 1.8.0_301, headless, ImageIO, Java Sound, XML | ✅ | Grundlage der Engine; Rauchtest 3a: ImageIO lesen/schreiben, Graphics2D, Java Sound, BLOB/BFILE, Java 8 ohne Default-Methoden | 3a |
 | Java-Klassen mit Aufruferrechten (`AUTHID CURRENT_USER`) | – | Einstiegsklasse über öffentliches Synonym sichtbar (sonst ORA-29540) | 3a |
 | Prüfsumme | – | `ordx_source.pruefsumme` über `DBMS_CRYPTO` (SHA-256); Java-SHA-256 in der OJVM zu langsam | 3a |
-| Pixel-Prüfsumme (dekodierte Pixel, unabhängig von Kompression und Kodierer) | – | `ordx_image.pruefen`, `ordx_format.analysieren(…, 'tiefe=voll')`: Java schreibt RGBA in einen BLOB, `DBMS_CRYPTO` rechnet | 3b |
+| Pixel-Prüfsumme (dekodierte Pixel, unabhängig von Kompression und Kodierer) | – | `ordx_image.pruefen`, `ordx_format.analysieren(…, 'tiefe=voll')`: Java schreibt RGBA in einen BLOB, `DBMS_CRYPTO` rechnet; ab 3c auch für das erste Einzelbild verlustfreier Filme | 3b / 3c |
+| Ton-Prüfsumme (alle Abtastwerte als 16 Bit, unabhängig vom Container) | – | `ordx_audio.pruefen`, `ordx_video.pruefen` (Tonspur) | 3c |
+| Einzelbild aus einem Film | – | `ordx_video.einzelbild(film, nr)`: JPEG unverändert, DIB/raw als BMP | 3c |
 
-## ORDX-API (Stand 3b)
+## ORDX-API (Stand 3c)
 
 | Paket | Ersetzt | Inhalt |
 |---|---|---|
 | `ORDX_INFO` | – | Version (PL/SQL und Java), Stufe, Teilstufe, JDK |
-| `ORDX_SOURCE` | Methoden von `ORDSource` | `init`, `init(src_type, src_location, src_name)`, `aus_blob`, `is_local`, `get_local_content`, `get_source_type`, `get_source_location`, `get_source_name`, `get_source_information`, `get_update_time`, `get_bfile`, `get_content_length`, `set_local`, `clear_local`, `set_source_information`, `set_update_time` · neu: `quellart`, `pruefsumme` |
-| `ORDX_FORMAT` | Formaterkennung von `setProperties` | `erkennen`, `analysieren` (mit Optionen), `pruefen`, `letztes_ergebnis` – für BLOB, BFILE und ORDSource; Ergebnis als JSON, wirft nie. Ab 3b mit Bildeigenschaften und, bei `tiefe=voll`, Pixel-Prüfsumme |
+| `ORDX_SOURCE` | Methoden von `ORDSource` | `init`, `init(src_type, src_location, src_name)`, `aus_blob`, `is_local`, `get_local_content`, `get_source_type`, `get_source_location`, `get_source_name`, `get_source_information`, `get_update_time`, `get_bfile`, `get_content_length`, `set_local`, `clear_local`, `set_source_information`, `set_update_time` · neu: `quellart`, `pruefsumme`, ab 3c `get_content_in_lob` |
+| `ORDX_FORMAT` | Formaterkennung von `setProperties` | `erkennen`, `analysieren` (mit Optionen), `pruefen`, `letztes_ergebnis` – für BLOB, BFILE und ORDSource; Ergebnis als JSON, wirft nie. Ab 3b mit Bildeigenschaften und, bei `tiefe=voll`, Pixel-Prüfsumme; ab 3c alle Arten, Ton-Prüfsumme, `analysieren(…, p_xml)` (Ergebnis zusätzlich als XML), `einzelbild`, `wert` (ein Schlüssel aus dem JSON) |
 | `ORDX_IMAGE` | Methoden von `ORDImage` | `init`, `init(src_type, src_location, src_name, p_set_properties)`, `aus_blob`, `set_properties` (auch ohne Ausnahme mit `p_ergebnis`), `check_properties`, `check_properties_nr` (für SQL), `get_height`, `get_width`, `get_content_length`, `get_file_format`, `get_content_format`, `get_compression_format`, `get_mime_type`, `get_content`, `get_bfile`, `get_source`, `get_source_type`, `get_source_location`, `get_source_name`, `get_update_time`, `is_local`, `set_mime_type`, `set_source`, `set_local`, `clear_local`, `set_update_time`, `delete_content` · neu: `pruefen` (volle Prüfung mit Pixel-Prüfsumme) |
+| `ORDX_AUDIO` | Methoden von `ORDAudio` | `init`, `init(…, p_set_properties)`, `aus_blob`, `set_properties` (mit `p_set_comments`; ohne Ausnahme mit `p_ergebnis`), `check_properties`, `check_properties_nr`, `get_all_attributes`, `get_attribute`, `get_description`, `get_format`, `get_encoding`, `get_number_of_channels`, `get_sampling_rate`, `get_sample_size`, `get_compression_type`, `get_audio_duration`, `get_mime_type`, `get_content_length`, `get_content_in_lob`, `get_content`, `get_bfile`, `get_source…`, `get_update_time`, `is_local`, `set_description`, `set_format`, `set_encoding`, `set_number_of_channels`, `set_sampling_rate`, `set_sample_size`, `set_compression_type`, `set_audio_duration`, `set_known_attributes`, `set_mime_type`, `set_source`, `set_local`, `clear_local`, `set_update_time`, `delete_content`, die elf comment-Methoden, `process_audio_command`/`process_source_command` (ORA-20706) · neu: `pruefen` (mit Ton-Prüfsumme) |
+| `ORDX_VIDEO` | Methoden von `ORDVideo` | wie `ORDX_AUDIO` mit den Filmattributen: `get_frame_size`, `get_frame_resolution`, `get_frame_rate`, `get_video_duration`, `get_number_of_frames`, `get_number_of_colors`, `get_bit_rate` und die `set_…` dazu, `set_known_attributes` (10 Werte), `process_video_command` (ORA-20706) · neu: `pruefen` (Pixel- und Ton-Prüfsumme), `einzelbild` |
+| `ORDX_DOC` | Methoden von `ORDDoc` | `init`, `init(…)`, `aus_blob`, `set_properties` (format, mimeType, contentLength; mit `p_set_comments`), `get_format`, `get_mime_type`, `get_content_length`, `get_content_in_lob`, `get_content`, `get_bfile`, `get_source…`, `get_update_time`, `is_local`, `set_format`, `set_mime_type`, `set_source`, `set_local`, `clear_local`, `set_update_time`, `delete_content`, `process_source_command` (ORA-20706) · neu: `pruefen` |
 | `ORDX_FEHLER` | Ausnahmen von `ORDImageExceptions` … | ORA-20701 leer · 20702 unbekannt · 20703 falsche Art · 20704 beschädigt · 20705 Quelle · 20706 nicht unterstützt · 20707 Aufruf · 20709 Engine; `pruefen(ergebnis)` löst aus |
-| Sicht `ORDX_FORMATE` | `SI_IMAGE_FORMATS` | 24 Formate der Engine mit Abgleich gegen den SQL/MM-Katalog |
+| Sicht `ORDX_FORMATE` | `SI_IMAGE_FORMATS` | 27 Formate der Engine (Spalte `NAME` eindeutig, `FORMAT` = Kennung; MP4 als Ton und als Film) mit Abgleich gegen den SQL/MM-Katalog |
 
-Intern (ohne Recht für Anwendungen): `ORDX_ENGINE` (Aufrufe der Java-Engine), `ORDX_INTERN` (SHA-256 über `DBMS_CRYPTO`).
+Intern (ohne Recht für Anwendungen): `ORDX_ENGINE` (Aufrufe der Java-Engine), `ORDX_INTERN` (SHA-256 über `DBMS_CRYPTO`), `ORDX_KOMMENTAR` (comments-CLOB). Noch nicht in ORDX: `import`, `importFrom`, `export`, `openSource`, `closeSource`, `readFromSource`, `writeToSource`, `trimSource` (Stufe 4).
 
 ## Bildformate (Stand 3b)
 
@@ -63,36 +72,40 @@ Oracle führt 17 Formate. ORDX liest 12 davon mit eigenem Strukturleser (Kopf, B
 | RPIX (Oracle Raw Pixel) | ✅ Katalog | ◻ | – | optional, Oracles eigenes Rohformat |
 | CALS, FPIX, PICT | ✅ Katalog | – | – | nicht vorgesehen |
 
-## Audioformate (Vorschlag für Stufe 3)
+## Audioformate (Stand 3c)
 
-Java Sound steckt auch in der OJVM, liest aber keine Metadaten und scheitert an spezifikationstreuen AIFF-Dateien mit ungerade langen Blöcken (siehe [stufe2b.md](pruefung/stufe2b.md)). ORDX liest Kopf und Metadaten deshalb selbst; Java Sound bleibt für die Wiedergabe in ORD_Studio.
+Java Sound steckt auch in der OJVM, kennt aber kein WAVE_FORMAT_EXTENSIBLE mit 24 Bit, liest keine Metadaten, scheitert an spezifikationstreuen AIFF-Dateien mit ungerade langen Blöcken ([stufe2b.md](pruefung/stufe2b.md)) und meldet ein abgeschnittenes WAV nicht. ORDX liest und dekodiert deshalb selbst; Java Sound bleibt für die Wiedergabe in ORD_Studio. Prüffälle: Archiv (A), Prüftöne (P), Fehlerfälle (F).
 
-| Format (`ORDAudio.format`) | Prüffälle im Archiv | ORDX-Vorschlag | Weg |
-|---|:---:|:---:|---|
-| WAVE (RIFF) | 6 – PCM 16 und 8 Bit | ✅ | eigener Leser: `fmt`, `LIST/INFO` (ISO-8859-1), `data` |
-| AUFF (Sun/NeXT) | 4 – PCM 16 Bit, µ-law | ✅ | eigener Leser: Kopf, Anmerkung (UTF-8) |
-| AIFF | 4 – PCM 16 Bit | ✅ | eigener Leser: `COMM` (80-Bit-Abtastrate), Textblöcke, `SSND`, Füllbytes |
-| AIFC, MP3, MP4 | – | – | nicht vorgesehen |
+| Format (`ORDAudio.format`) | ORDX | `encoding`/`compressionType` | dekodiert (VOLL, `ton_sha256`) | Prüffälle |
+|---|:---:|---|---|---|
+| WAVE (RIFF) | ✅ 3c | MS_PCM, IEEE_FLOAT, MULAW, ALAW, DVI_ADPCM, MS_ADPCM … | PCM 8–32 Bit, Gleitkomma, µ-law, A-law | PCM 16/8 Bit (A), 24 Bit Extensible, Gleitkomma, µ-law, A-law, IMA-ADPCM (nur Eigenschaften), ungerader Block (P21–P26), abgeschnitten (F08), Endung .mp3 (F04) |
+| AUFF (Sun/NeXT) | ✅ 3c | Oracles Codes 0–27: LINEAR, MULAW, ALAW, FLOAT, DOUBLE, ADPCM_G721 … | PCM 8–32 Bit, Gleitkomma, µ-law, A-law | PCM 16 Bit, µ-law (A), A-law mit offener Länge, 8 Bit Stereo (P27, P28), Versatz hinter dem Ende (F18) |
+| AIFF | ✅ 3c | TWOS | PCM 8–32 Bit | PCM 16 Bit (A), 24 Bit (P29), ungerader Block (F07), ohne SSND (F17) |
+| AIFC | ✅ 3c | Kennung aus COMM, groß: NONE, SOWT, FL32, FL64, ULAW, ALAW … | PCM, Gleitkomma, µ-law, A-law | `sowt` (P30) |
+| MP4 (nur Ton, M4A) | ✅ 3c | Kennung aus `stsd`, groß (TWOS, SOWT …) | PCM | Grenzfall im Test (`MedienFaelle`) |
+| MP3, AAC, Ogg | – | – | – | nicht vorgesehen; MP3 erkannt, nicht unterstützt |
 
-## Videoformate (Vorschlag für Stufe 3)
+## Videoformate (Stand 3c)
 
-Java kennt von sich aus kein Videoformat. ORDX liest die Container selbst (Kopf, Ströme, Bildzahl, Dauer, Metadaten); Einzelbilder aus Motion-JPEG lassen sich mit ImageIO dekodieren, DIB-Bilder direkt.
+Java kennt von sich aus kein Videoformat. ORDX liest die Container selbst; Einzelbilder aus Motion-JPEG und Photo-JPEG dekodiert ImageIO, DIB und QuickTime `raw ` dekodiert ORDX.
 
-| Format (`ORDVideo.format`) | Kompression | Prüffälle im Archiv | ORDX-Vorschlag | Weg |
-|---|---|:---:|:---:|---|
-| AVI | `MJPG` (Motion-JPEG) | 3, davon 2 mit PCM-Ton | ✅ | eigener Leser: `avih`, `strh`/`strf`, `LIST/INFO`, `movi`, `idx1` |
-| AVI | `DIB ` (unkomprimiert, 24 Bit) | 1 | ✅ | wie oben; Zeilen von unten, auf 4 Byte aufgefüllt |
-| MOOV (QuickTime) | `jpeg` (Photo-JPEG) | 2 | ✅ | eigener Atom-Leser: `mvhd`, `tkhd`, `mdhd`, `stsd`, `stts`, `stsz`, `stco`, `udta` (Ort nach ISO 6709) |
-| MPEG, MP4 (H.264), ASF, RealMedia | – | – | – | nicht vorgesehen |
+| Format (`ORDVideo.format`) | Kompression | ORDX | Prüffälle |
+|---|---|:---:|---|
+| AVI | `MJPG` (Motion-JPEG) | ✅ 3c | 3 im Archiv, davon 2 mit PCM-Ton; NTSC-Bildrate 30000/1001 mit Ton (P31); OpenDML-Index (P33); ohne Index (F10) |
+| AVI | `DIB ` (unkomprimiert, 8/24/32 Bit) | ✅ 3c | 24 Bit (V06), 8 Bit mit Palette und 72 dpi (P32); Pixel-Prüfsumme |
+| MOOV (QuickTime) | `jpeg` (Photo-JPEG), `raw ` | ✅ 3c | 2 im Archiv; `mdat` vor `moov` mit Ton `twos` (P34); `raw ` mit `co64` (P35); Verweis hinter dem Ende (F16) |
+| MP4 | `mp4v` mit JPEG (ObjectType 0x6C) | ✅ 3c | P36 mit iTunes-Metadaten und GPS |
+| MP4 | H.264 (`avc1`), H.265, MPEG-4 Visual | Eigenschaften | VOLL warnt (ORDX-0406); keine Prüfdatei (der Generator schreibt keinen Videokodierer) |
+| MPEG-PS, ASF, RealMedia, 3GP, HEIF | – | – | nicht vorgesehen; 3GP und HEIF erkannt, nicht unterstützt |
 
-## Dokumente (Vorschlag für Stufe 3)
+## Dokumente (Stand 3c)
 
-ORDDoc nimmt beliebige Inhalte auf. ORDX erkennt das Format am Inhalt, den Zeichensatz bei Text an BOM, Deklaration oder Bytemuster, und zieht für den Volltext (Stufe 7) den sichtbaren Text heraus.
+ORDDoc nimmt beliebige Inhalte auf; `ordx_doc.set_properties` setzt wie Oracle format, mimeType und contentLength, das XML in `comments` trägt alles Weitere. Den sichtbaren Text für den Volltext zieht Stufe 7 heraus.
 
-| Format | Prüffälle | Erkennung | Text für den Volltext |
-|---|:---:|---|---|
-| TXT, CSV | 3 | kein Magic; Text-Heuristik, BOM | direkt, Zeichensatz beachten |
-| HTML | 2 | `<!DOCTYPE html` bzw. `<HTML`; `meta charset` | Tags entfernen, Entitäten auflösen |
-| RTF | 1 | `{\rtf1` | Steuerwörter entfernen, `\'xx` nach `ansicpg` |
-| XML, GPX | 2 | `<?xml`, Wurzelelement | Textknoten; GPX zusätzlich als Linie (Stufe 7) |
-| PDF | 2 | `%PDF-` am Anfang | Textoperatoren der Seiten (unkomprimiert), Infoverzeichnis, XMP |
+| Format | ORDX 3c | Prüffälle |
+|---|---|---|
+| TXT, CSV | Zeichensatz (BOM, Bytemuster), Zeilenende | Archiv (UTF-8, ISO-8859-1, Windows-1252), UTF-16LE mit BOM (P39) |
+| HTML | Zeichensatz aus `meta`, Sprache aus `lang`/`xml:lang`/Content-Language | Archiv, Windows-1252 mit `lang` (P41) |
+| RTF | Zeichensatz aus `\ansicpg`, Sprache aus `\deflang`/`\lang` | Archiv, Unicode `\uN` mit `\deflang1031` (P42) |
+| XML, GPX | Zeichensatz aus der Deklaration, Wohlgeformtheit (ohne externe Entitäten), Sprache aus `xml:lang` | Archiv, ISO-8859-1 mit `xml:lang` (P40), nicht wohlgeformt (F19) |
+| PDF | Version, Seiten (Seitenbaum, mit `/Count` verglichen), Fassungen, Infoverzeichnis, XMP, Sprache, Verschlüsselung; Querverweistabelle und -strom, Objektströme, Wiederherstellung ohne Querverweise | Archiv (1.4), 1.5 mit Objektströmen (P37), inkrementell (P38), ohne Querverweise (F15), Text mit Endung .pdf (F09) |

@@ -113,6 +113,10 @@ public final class DokumentAuftrag extends Auftrag {
         j.feld("zeilenende").wert(zeilenende);
         j.feld("sprache").wert("de");
         j.feld("seiten").wert(seiten);
+        if (format == Dokumentformat.PDF) {
+            j.feld("pdf_version").wert("1.4");
+            j.feld("fassungen").wert(1);
+        }
         j.feld("suchbegriffe").texte(suchbegriffe);
         j.feld("bytes").wert(bytes);
         j.feld("sha256").wert(sha256);

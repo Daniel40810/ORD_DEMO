@@ -28,8 +28,10 @@ import java.util.TreeMap;
  *
  * Analysiert wird voll (tiefe=voll, mit Pruefsumme), damit auch die
  * Pixel-Pruefsumme der verlustfreien Bilder verglichen wird.
- * Verglichen wird jeder Soll-Schluessel, den ORDX schon liefert; die
- * uebrigen zaehlen als "offen" und kommen mit den naechsten Teilstufen dazu.
+ * Verglichen wird jeder Soll-Schluessel, den ORDX liefert (ab 3c auch Ton,
+ * Film, Dokument und die Ton-Pruefsumme). Was erst eine spaetere Stufe
+ * liefert (sprache ohne Angabe im Dokument: Stufe 7), wird gesondert gezaehlt;
+ * alles andere, was fehlt, ist "offen".
  * Bei Fehlerfaellen wird zusaetzlich der Status mit der Erwartung
  * verglichen (OK, WARNUNG, FEHLER), sobald die Teilstufe dafuer erreicht ist.
  *
@@ -43,14 +45,23 @@ public final class Prueflauf {
     private static final Map<String, String> SPAETER = new HashMap<>();
 
     static {
-        SPAETER.put("F08", "3c");   // WAV abgeschnitten
-        SPAETER.put("F10", "3c");   // AVI ohne Index
         SPAETER.put("F14", "4");    // Dublette: braucht den Archivbestand
+    }
+
+    /**
+     * Soll-Schluessel, die ORDX erst in einer spaeteren Stufe ganz liefert:
+     * sprache liest 3c nur aus Angaben im Dokument; die Erkennung am Text kommt
+     * mit dem Volltext in Stufe 7. Fehlt der Wert, zaehlt das nicht als offen.
+     */
+    private static final Map<String, String> SCHLUESSEL_SPAETER = new HashMap<>();
+
+    static {
+        SCHLUESSEL_SPAETER.put("sprache", "7");
     }
 
     /** Soll-Angaben, die nur das Manifest beschreiben und nicht verglichen werden. */
     private static final Set<String> NICHT_VERGLEICHEN = new HashSet<>(Arrays.asList(
-            "fehlerart", "erwartung", "quelle", "hinweis", "suchbegriffe", "format", "mime"));
+            "fehlerart", "erwartung", "erwartung_voll", "quelle", "hinweis", "suchbegriffe", "format", "mime"));
 
     private final StringBuilder protokoll = new StringBuilder();
     private final Map<String, Integer> offen = new TreeMap<>();
@@ -59,6 +70,7 @@ public final class Prueflauf {
     private int abweichend;
     private int vergleiche;
     private int statusSpaeter;
+    private final Map<String, Integer> spaeter = new TreeMap<>();
 
     public static void main(String[] args) throws IOException {
         File repo = repo(args.length > 0 ? new File(args[0]) : new File(System.getProperty("user.dir")));
@@ -108,8 +120,11 @@ public final class Prueflauf {
         if (statusSpaeter > 0) {
             zeile("Status-Erwartung spaeter geprueft: " + statusSpaeter + " Fehlerfaelle " + SPAETER);
         }
+        if (!spaeter.isEmpty()) {
+            zeile("Erst in einer spaeteren Stufe verglichen: " + spaeter);
+        }
         if (!offen.isEmpty()) {
-            zeile("Noch nicht geliefert (offen, kommt mit den naechsten Teilstufen): " + offen);
+            zeile("Nicht geliefert (offen): " + offen);
         }
         zeile(abweichend == 0 ? "-> Prueflauf bestanden" : "-> Prueflauf NICHT bestanden");
 
@@ -149,13 +164,18 @@ public final class Prueflauf {
             }
             if (ist.containsKey(k)) {
                 vergleiche(abw, k, s.getValue(), ist.get(k));
+            } else if (SCHLUESSEL_SPAETER.containsKey(k)) {
+                spaeter.merge(k + " (Stufe " + SCHLUESSEL_SPAETER.get(k) + ")", 1, Integer::sum);
             } else {
                 offen.merge(k, 1, Integer::sum);
             }
         }
 
         String status = (String) ist.get("status");
-        String erwartung = fehlerfall ? (String) soll.get("erwartung") : "OK";
+        // Der Prueflauf liest mit tiefe=voll; erwartung_voll gilt fuer Medien, die
+        // ORDX beschreiben, aber nicht dekodieren kann (P25 IMA-ADPCM)
+        String erwartung = fehlerfall ? (String) soll.get("erwartung")
+                : soll.get("erwartung_voll") != null ? (String) soll.get("erwartung_voll") : "OK";
         String ergebnis;
         if (fehlerfall && SPAETER.containsKey(id)) {
             statusSpaeter++;

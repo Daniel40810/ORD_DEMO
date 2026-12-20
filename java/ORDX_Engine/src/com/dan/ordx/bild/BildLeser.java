@@ -5,6 +5,7 @@ import com.dan.ordx.Format;
 import com.dan.ordx.Meldung;
 import com.dan.ordx.Optionen;
 import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.quelle.Senke;
 import java.io.EOFException;
 import java.io.IOException;
 
@@ -29,7 +30,7 @@ public final class BildLeser {
      *
      * @param senke nimmt in VOLL die Pixel auf; null = keine Pixel-Pruefsumme
      */
-    public static void lesen(Quelle q, Ergebnis e, Optionen o, PixelSenke senke) throws IOException {
+    public static void lesen(Quelle q, Ergebnis e, Optionen o, Senke senke) throws IOException {
         Format f = e.format();
         Bildkontext k = new Bildkontext(q, e, o.tiefe() == Optionen.Tiefe.VOLL, senke);
         try {

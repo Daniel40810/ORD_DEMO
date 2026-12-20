@@ -1,17 +1,18 @@
 package com.dan.ordx.db;
 
-import com.dan.ordx.bild.PixelSenke;
+import com.dan.ordx.quelle.Senke;
 import java.io.IOException;
 import java.sql.SQLException;
 import oracle.sql.BLOB;
 
 /**
- * Schreibt die Pixel in einen temporaeren BLOB, den PL/SQL bereitstellt
- * (ORDX_FORMAT). Die SHA-256 darueber rechnet DBMS_CRYPTO in ORDX_INTERN -
- * in der OJVM ist SHA-256 in Java zu langsam (Rauchtest Stufe 3a: 18 s fuer
- * 3,5 MB); ein Bild mit 1280 x 720 Pixeln hat 3,7 MB RGBA.
+ * Schreibt die Pixel (Stufe 3b) oder Abtastwerte (Stufe 3c) in einen
+ * temporaeren BLOB, den PL/SQL bereitstellt (ORDX_FORMAT). Die SHA-256
+ * darueber rechnet DBMS_CRYPTO in ORDX_INTERN - in der OJVM ist SHA-256 in
+ * Java zu langsam (Rauchtest Stufe 3a: 18 s fuer 3,5 MB); ein Bild mit
+ * 1280 x 720 Pixeln hat 3,7 MB RGBA, ein Klang mit 20 s Stereo 3,5 MB.
  */
-final class BlobSenke extends PixelSenke {
+final class BlobSenke extends Senke {
 
     private static final int BLOCK = 256 * 1024;
 
@@ -50,7 +51,7 @@ final class BlobSenke extends PixelSenke {
         try {
             blob.setBytes(pos, b);
         } catch (SQLException e) {
-            throw new IOException("Pixel-BLOB schreiben ab Byte " + pos + ": " + e.getMessage(), e);
+            throw new IOException("BLOB schreiben ab Byte " + pos + ": " + e.getMessage(), e);
         }
         pos += gefuellt;
         gefuellt = 0;
@@ -63,7 +64,7 @@ final class BlobSenke extends PixelSenke {
         try {
             blob.truncate(0);
         } catch (SQLException e) {
-            throw new IOException("Pixel-BLOB leeren: " + e.getMessage(), e);
+            throw new IOException("BLOB leeren: " + e.getMessage(), e);
         }
     }
 

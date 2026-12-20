@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 26: Paket ORDX_FORMAT
+-- ORD_DEMO - Stufe 3 / 26: Paket ORDX_FORMAT (Stand 3c)
 --
 -- Formaterkennung und Pruefung fuer BLOB, BFILE und ORDSource. Liefert das
 -- Ergebnis als JSON (reines ASCII, hoechstens 32000 Zeichen) und wirft nie;
@@ -9,18 +9,32 @@
 -- Aufbau des JSON (Schluessel wie "soll" im Manifest, doc/KONZEPT.md):
 --   status    OK | WARNUNG | FEHLER
 --   art       BILD | AUDIO | VIDEO | DOKUMENT
---   format    JFIF, PNGF ... (Kennungen nach Oracle Multimedia)
+--   format    JFIF, PNGF, WAVE, AIFF, AVI, MOOV, MP4, PDF ... (Kennungen nach
+--             Oracle Multimedia)
 --   mime, bytes, endung, erkannt (nicht unterstuetztes Format)
 --   breite, hoehe, inhaltsformat, kompression, einzelbilder, exif, xmp, gps
 --             (Bilder, ab Stufe 3b)
---   zeichensatz, bom, zeilenende (Dokumente), sha256 (mit pruefsumme=ja)
---   pixel_sha256, pixel_bytes (verlustfreie Bilder mit tiefe=voll, ab 3b)
+--   kodierung, kompression, kanaele, abtastrate, bits, einzelwerte, dauer_ms,
+--   dauer_s, metadaten (Ton, ab 3c; kompression = Oracle-Kennung fuer
+--   encoding und compressionType, kodierung = Name nach Java Sound)
+--   kompression, breite, hoehe, farbtiefe, farben, aufloesung, bildrate,
+--   bildrate_genau, einzelbilder, dauer_ms, dauer_s, bitrate, ton, ton_* (Film, ab 3c)
+--   zeichensatz, bom, zeilenende, sprache, seiten, pdf_version, fassungen,
+--   verschluesselt (Dokumente; sprache nur aus Angaben im Dokument)
+--   sha256    mit pruefsumme=ja
+--   pixel_sha256, pixel_bytes (verlustfreie Bilder und Filme mit tiefe=voll)
+--   ton_sha256, ton_bytes (Ton und Tonspur mit tiefe=voll, ab 3c)
 --   befunde   [{code, stufe, text}], fehlernummer, fehlertext, ordx
+--
+-- comments (ab 3c): Die Varianten mit p_xml schreiben das Ergebnis zusaetzlich
+-- als XML in einen CLOB (Namensraum urn:ordx:medium:1, mit den Metadaten der
+-- Datei im Wortlaut) - fuer set_properties(p_set_comments => TRUE).
 --
 -- Optionen (Text, Trenner ; oder ,):
 --   tiefe=struktur|voll   Pruefumfang: voll dekodiert zusaetzlich; bei verlust-
---                         freien Bildern mit Pixel-Pruefsumme (Java schreibt die
---                         Pixel in einen temporaeren BLOB, DBMS_CRYPTO rechnet)
+--                         freien Bildern und Filmen mit Pixel-Pruefsumme, bei Ton
+--                         mit Ton-Pruefsumme (Java schreibt Pixel und Abtastwerte
+--                         in temporaere BLOBs, DBMS_CRYPTO rechnet)
 --   pruefsumme=ja         SHA-256 ueber den ganzen Inhalt (rechnet DBMS_CRYPTO,
 --                         nicht die Java-Engine: siehe ORDX_INTERN)
 --   art=BILD|AUDIO|VIDEO|DOKUMENT   erwartete Art (DOKUMENT nimmt alles)
@@ -47,11 +61,31 @@ CREATE OR REPLACE PACKAGE ordx_format AUTHID CURRENT_USER AS
   FUNCTION analysieren(p_datei BFILE, p_name VARCHAR2, p_optionen VARCHAR2) RETURN VARCHAR2;
   FUNCTION analysieren(p_quelle ORDSYS.ORDSource, p_optionen VARCHAR2) RETURN VARCHAR2;
 
+  -- Wie oben, dazu das Ergebnis als XML in p_xml (ab 3c, fuer comments). Ist
+  -- p_xml NULL oder kein temporaerer LOB, legt die Funktion einen temporaeren
+  -- CLOB an (Dauer: Sitzung); sonst wird er geleert und neu beschrieben.
+  FUNCTION analysieren(p_inhalt BLOB, p_name VARCHAR2, p_optionen VARCHAR2,
+                       p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2;
+  FUNCTION analysieren(p_datei BFILE, p_name VARCHAR2, p_optionen VARCHAR2,
+                       p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2;
+  FUNCTION analysieren(p_quelle ORDSYS.ORDSource, p_optionen VARCHAR2,
+                       p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2;
+
   -- Volle Pruefung mit Pruefsumme: tiefe=voll; pruefsumme=ja
   FUNCTION pruefen(p_quelle ORDSYS.ORDSource) RETURN VARCHAR2;
 
+  -- Einzelbild p_nr (ab 1) eines Films (ab 3c): p_ziel bekommt das Bild als
+  -- temporaeren BLOB - JPEG unveraendert, DIB und unkomprimierte QuickTime-
+  -- Bilder als BMP. Liefert das JSON (format, mime, bytes, breite, hoehe,
+  -- einzelbild, einzelbilder) und wirft nicht; bei FEHLER bleibt p_ziel NULL.
+  FUNCTION einzelbild(p_quelle ORDSYS.ORDSource, p_nr NUMBER, p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+
   -- Ergebnis des letzten Aufrufs in dieser Sitzung (auch nach ORDX_IMAGE.set_properties)
   FUNCTION letztes_ergebnis RETURN VARCHAR2;
+
+  -- Wert eines Schluessels aus einem Ergebnis-JSON als Text (Zahlen und
+  -- Wahrheitswerte wie im JSON geschrieben); NULL, wenn er fehlt (ab 3c)
+  FUNCTION wert(p_ergebnis VARCHAR2, p_schluessel VARCHAR2) RETURN VARCHAR2;
 
 END ordx_format;
 /
@@ -68,24 +102,55 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
     RETURN REGEXP_LIKE(p_optionen, '(^|[;,])\s*tiefe\s*=\s*voll\s*([;,]|$)', 'i');
   END mit_voll;
 
-  -- traegt pixel_sha256 ein, wenn Java die Pixel vollstaendig in den BLOB geschrieben hat
-  FUNCTION pixel_eintragen(p_json VARCHAR2, p_pixel BLOB) RETURN VARCHAR2 IS
-    l_obj JSON_OBJECT_T := JSON_OBJECT_T.parse(p_json);
+  -- traegt <p_praefix>_sha256 ein, wenn Java die Daten vollstaendig in den
+  -- BLOB geschrieben hat (<p_praefix>_bytes = Laenge des BLOB)
+  PROCEDURE summe_eintragen(p_obj IN OUT NOCOPY JSON_OBJECT_T, p_praefix VARCHAR2, p_lob BLOB) IS
   BEGIN
-    IF p_pixel IS NULL OR NOT l_obj.has('pixel_bytes') OR l_obj.has('pixel_sha256')
-       OR l_obj.get_number('pixel_bytes') <> DBMS_LOB.GETLENGTH(p_pixel) THEN
+    IF p_lob IS NULL OR NOT p_obj.has(p_praefix || '_bytes') OR p_obj.has(p_praefix || '_sha256')
+       OR p_obj.get_number(p_praefix || '_bytes') <> DBMS_LOB.GETLENGTH(p_lob) THEN
+      RETURN;
+    END IF;
+    p_obj.put(p_praefix || '_sha256', ordx_intern.sha256(p_lob));
+  END summe_eintragen;
+
+  -- Pixel- und Ton-Pruefsumme nachtragen (tiefe=voll)
+  FUNCTION summen_eintragen(p_json VARCHAR2, p_pixel BLOB, p_ton BLOB) RETURN VARCHAR2 IS
+    l_obj JSON_OBJECT_T;
+  BEGIN
+    IF p_pixel IS NULL AND p_ton IS NULL THEN
       RETURN p_json;
     END IF;
-    l_obj.put('pixel_sha256', ordx_intern.sha256(p_pixel));
+    l_obj := JSON_OBJECT_T.parse(p_json);
+    summe_eintragen(l_obj, 'pixel', p_pixel);
+    summe_eintragen(l_obj, 'ton', p_ton);
     RETURN l_obj.to_string;
-  END pixel_eintragen;
+  END summen_eintragen;
 
   PROCEDURE frei(p_lob IN OUT NOCOPY BLOB) IS
   BEGIN
     IF p_lob IS NOT NULL AND DBMS_LOB.ISTEMPORARY(p_lob) = 1 THEN
       DBMS_LOB.FREETEMPORARY(p_lob);
     END IF;
+    p_lob := NULL;
   END frei;
+
+  -- temporaerer BLOB fuer Pixel oder Abtastwerte
+  FUNCTION neu_blob RETURN BLOB IS
+    l_lob BLOB;
+  BEGIN
+    DBMS_LOB.CREATETEMPORARY(l_lob, TRUE, DBMS_LOB.SESSION);
+    RETURN l_lob;
+  END neu_blob;
+
+  -- p_xml beschreibbar machen: ein temporaerer CLOB bleibt (Java leert ihn),
+  -- sonst (NULL, Locator einer Tabelle, EMPTY_CLOB) ein neuer temporaerer CLOB
+  PROCEDURE xml_vorbereiten(p_xml IN OUT NOCOPY CLOB) IS
+  BEGIN
+    IF p_xml IS NULL OR DBMS_LOB.ISTEMPORARY(p_xml) <> 1 THEN
+      p_xml := NULL;
+      DBMS_LOB.CREATETEMPORARY(p_xml, TRUE, DBMS_LOB.SESSION);
+    END IF;
+  END xml_vorbereiten;
 
   FUNCTION merken(p_json VARCHAR2) RETURN VARCHAR2 IS
   BEGIN
@@ -117,22 +182,31 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
     RETURN l_obj.to_string;
   END sha_eintragen;
 
-  -- Aufruf der Engine fuer einen lesbaren BLOB (Laenge > 0 oder temporaer)
-  FUNCTION blob_analysieren(p_inhalt BLOB, p_name VARCHAR2, p_optionen VARCHAR2) RETURN VARCHAR2 IS
+  -- Aufruf der Engine fuer einen lesbaren BLOB (Laenge > 0 oder temporaer);
+  -- p_mit_xml: das XML fuer comments in p_xml schreiben
+  FUNCTION blob_analysieren(p_inhalt BLOB, p_name VARCHAR2, p_optionen VARCHAR2,
+                            p_mit_xml BOOLEAN, p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
     l_json  VARCHAR2(32767);
     l_pixel BLOB;
+    l_ton   BLOB;
   BEGIN
-    IF mit_voll(p_optionen) THEN
-      DBMS_LOB.CREATETEMPORARY(l_pixel, TRUE, DBMS_LOB.SESSION);
+    IF mit_voll(p_optionen) OR p_mit_xml THEN
+      IF mit_voll(p_optionen) THEN
+        l_pixel := neu_blob;
+        l_ton   := neu_blob;
+      END IF;
       BEGIN
-        l_json := pixel_eintragen(
-          ordx_engine.analysieren_blob_voll(p_inhalt, p_name, fuer_engine(p_optionen), l_pixel), l_pixel);
+        l_json := summen_eintragen(
+          ordx_engine.analysieren_blob_voll(p_inhalt, p_name, fuer_engine(p_optionen), l_pixel, l_ton, p_xml),
+          l_pixel, l_ton);
       EXCEPTION
         WHEN OTHERS THEN
           frei(l_pixel);
+          frei(l_ton);
           RAISE;
       END;
       frei(l_pixel);
+      frei(l_ton);
     ELSE
       l_json := ordx_engine.analysieren_blob(p_inhalt, p_name, fuer_engine(p_optionen));
     END IF;
@@ -142,7 +216,8 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
     RETURN l_json;
   END blob_analysieren;
 
-  FUNCTION analysieren(p_inhalt BLOB, p_name VARCHAR2, p_optionen VARCHAR2) RETURN VARCHAR2 IS
+  FUNCTION blob_lesen(p_inhalt BLOB, p_name VARCHAR2, p_optionen VARCHAR2,
+                      p_mit_xml BOOLEAN, p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
     l_json VARCHAR2(32767);
     l_leer BLOB;
   BEGIN
@@ -154,9 +229,9 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
     -- Selbsttest 3b). Die Engine bekommt dann einen leeren temporaeren BLOB und
     -- meldet wie bei jeder leeren Quelle ORDX-0101 (ORA-20701).
     IF DBMS_LOB.GETLENGTH(p_inhalt) = 0 THEN
-      DBMS_LOB.CREATETEMPORARY(l_leer, TRUE, DBMS_LOB.SESSION);
+      l_leer := neu_blob;
       BEGIN
-        l_json := blob_analysieren(l_leer, p_name, p_optionen);
+        l_json := blob_analysieren(l_leer, p_name, p_optionen, p_mit_xml, p_xml);
       EXCEPTION
         WHEN OTHERS THEN
           frei(l_leer);
@@ -165,16 +240,18 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
       frei(l_leer);
       RETURN merken(l_json);
     END IF;
-    RETURN merken(blob_analysieren(p_inhalt, p_name, p_optionen));
-  END analysieren;
+    RETURN merken(blob_analysieren(p_inhalt, p_name, p_optionen, p_mit_xml, p_xml));
+  END blob_lesen;
 
-  FUNCTION analysieren(p_datei BFILE, p_name VARCHAR2, p_optionen VARCHAR2) RETURN VARCHAR2 IS
+  FUNCTION bfile_lesen(p_datei BFILE, p_name VARCHAR2, p_optionen VARCHAR2,
+                       p_mit_xml BOOLEAN, p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
     l_datei  BFILE := p_datei;
     l_dir    VARCHAR2(128);
     l_name   VARCHAR2(4000);
     l_json   VARCHAR2(32767);
     l_offen  BOOLEAN := FALSE;
     l_pixel  BLOB;
+    l_ton    BLOB;
   BEGIN
     IF l_datei IS NULL THEN
       RETURN merken(ordx_engine.fehler_json('BFILE ist NULL'));
@@ -191,10 +268,13 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
         RETURN merken(ordx_engine.fehler_json(l_dir || '/' || l_name || ': ' || SQLERRM));
     END;
     BEGIN
-      IF mit_voll(p_optionen) THEN
-        DBMS_LOB.CREATETEMPORARY(l_pixel, TRUE, DBMS_LOB.SESSION);
-        l_json := pixel_eintragen(ordx_engine.analysieren_bfile_voll(l_datei, NVL(p_name, l_name),
-                                                                     fuer_engine(p_optionen), l_pixel), l_pixel);
+      IF mit_voll(p_optionen) OR p_mit_xml THEN
+        IF mit_voll(p_optionen) THEN
+          l_pixel := neu_blob;
+          l_ton   := neu_blob;
+        END IF;
+        l_json := summen_eintragen(ordx_engine.analysieren_bfile_voll(l_datei, NVL(p_name, l_name),
+                                     fuer_engine(p_optionen), l_pixel, l_ton, p_xml), l_pixel, l_ton);
       ELSE
         l_json := ordx_engine.analysieren_bfile(l_datei, NVL(p_name, l_name), fuer_engine(p_optionen));
       END IF;
@@ -206,26 +286,69 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
         l_json := ordx_engine.fehler_json(SQLERRM);
     END;
     frei(l_pixel);
+    frei(l_ton);
     IF l_offen THEN
       DBMS_LOB.FILECLOSE(l_datei);
     END IF;
     RETURN merken(l_json);
-  END analysieren;
+  END bfile_lesen;
 
-  FUNCTION analysieren(p_quelle ORDSYS.ORDSource, p_optionen VARCHAR2) RETURN VARCHAR2 IS
+  FUNCTION quelle_lesen(p_quelle ORDSYS.ORDSource, p_optionen VARCHAR2,
+                        p_mit_xml BOOLEAN, p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
     l_art VARCHAR2(10) := ordx_source.quellart(p_quelle);
   BEGIN
     CASE l_art
       WHEN 'LOCAL' THEN
-        RETURN analysieren(p_quelle.localData, p_quelle.srcName, p_optionen);
+        RETURN blob_lesen(p_quelle.localData, p_quelle.srcName, p_optionen, p_mit_xml, p_xml);
       WHEN 'FILE' THEN
-        RETURN analysieren(ordx_source.get_bfile(p_quelle), p_quelle.srcName, p_optionen);
+        RETURN bfile_lesen(ordx_source.get_bfile(p_quelle), p_quelle.srcName, p_optionen, p_mit_xml, p_xml);
       WHEN 'HTTP' THEN
         RETURN merken(ordx_engine.fehler_json('HTTP-Quellen liest ORDX nicht ('
                || ordx_source.get_source_information(p_quelle) || ')'));
       ELSE
         RETURN merken(ordx_engine.fehler_json('Quelle ohne Inhalt (weder localData noch Datei)'));
     END CASE;
+  END quelle_lesen;
+
+  -- ------------------------------------------------------------ oeffentlich
+
+  FUNCTION analysieren(p_inhalt BLOB, p_name VARCHAR2, p_optionen VARCHAR2) RETURN VARCHAR2 IS
+    l_kein CLOB;
+  BEGIN
+    RETURN blob_lesen(p_inhalt, p_name, p_optionen, FALSE, l_kein);
+  END analysieren;
+
+  FUNCTION analysieren(p_datei BFILE, p_name VARCHAR2, p_optionen VARCHAR2) RETURN VARCHAR2 IS
+    l_kein CLOB;
+  BEGIN
+    RETURN bfile_lesen(p_datei, p_name, p_optionen, FALSE, l_kein);
+  END analysieren;
+
+  FUNCTION analysieren(p_quelle ORDSYS.ORDSource, p_optionen VARCHAR2) RETURN VARCHAR2 IS
+    l_kein CLOB;
+  BEGIN
+    RETURN quelle_lesen(p_quelle, p_optionen, FALSE, l_kein);
+  END analysieren;
+
+  FUNCTION analysieren(p_inhalt BLOB, p_name VARCHAR2, p_optionen VARCHAR2,
+                       p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
+  BEGIN
+    xml_vorbereiten(p_xml);
+    RETURN blob_lesen(p_inhalt, p_name, p_optionen, TRUE, p_xml);
+  END analysieren;
+
+  FUNCTION analysieren(p_datei BFILE, p_name VARCHAR2, p_optionen VARCHAR2,
+                       p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
+  BEGIN
+    xml_vorbereiten(p_xml);
+    RETURN bfile_lesen(p_datei, p_name, p_optionen, TRUE, p_xml);
+  END analysieren;
+
+  FUNCTION analysieren(p_quelle ORDSYS.ORDSource, p_optionen VARCHAR2,
+                       p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
+  BEGIN
+    xml_vorbereiten(p_xml);
+    RETURN quelle_lesen(p_quelle, p_optionen, TRUE, p_xml);
   END analysieren;
 
   FUNCTION erkennen(p_inhalt BLOB, p_name VARCHAR2 DEFAULT NULL) RETURN VARCHAR2 IS
@@ -248,10 +371,78 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
     RETURN analysieren(p_quelle, 'tiefe=voll; pruefsumme=ja');
   END pruefen;
 
+  FUNCTION einzelbild(p_quelle ORDSYS.ORDSource, p_nr NUMBER, p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_art   VARCHAR2(10) := ordx_source.quellart(p_quelle);
+    l_datei BFILE;
+    l_leer  BLOB;
+    l_nr    VARCHAR2(50);
+    l_offen BOOLEAN := FALSE;
+    l_json  VARCHAR2(32767);
+  BEGIN
+    -- die Nummer geht als Text an die Engine: NULL, 1.5 oder 0 meldet sie als
+    -- ORDX-0413 (ORA-20707) mit der Zahl der Einzelbilder
+    l_nr := NVL(TO_CHAR(p_nr, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,'''), 'NULL');
+    frei(p_ziel);
+    p_ziel := neu_blob;
+    BEGIN
+      IF l_art = 'LOCAL' AND DBMS_LOB.GETLENGTH(p_quelle.localData) = 0 THEN
+        -- leerer Locator: wie bei analysieren ein leerer temporaerer BLOB (ORDX-0101)
+        l_leer := neu_blob;
+        l_json := ordx_engine.einzelbild_blob(l_leer, p_quelle.srcName, l_nr, p_ziel);
+        frei(l_leer);
+      ELSIF l_art = 'LOCAL' THEN
+        l_json := ordx_engine.einzelbild_blob(p_quelle.localData, p_quelle.srcName, l_nr, p_ziel);
+      ELSIF l_art = 'FILE' THEN
+        l_datei := ordx_source.get_bfile(p_quelle);
+        IF DBMS_LOB.FILEISOPEN(l_datei) = 0 THEN
+          DBMS_LOB.FILEOPEN(l_datei, DBMS_LOB.FILE_READONLY);
+          l_offen := TRUE;
+        END IF;
+        l_json := ordx_engine.einzelbild_bfile(l_datei, p_quelle.srcName, l_nr, p_ziel);
+        IF l_offen THEN
+          DBMS_LOB.FILECLOSE(l_datei);
+          l_offen := FALSE;
+        END IF;
+      ELSE
+        l_json := ordx_engine.fehler_json('einzelbild: Quelle ohne lesbaren Inhalt (' || l_art || ')');
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        IF l_offen THEN
+          DBMS_LOB.FILECLOSE(l_datei);
+        END IF;
+        frei(l_leer);
+        l_json := ordx_engine.fehler_json('einzelbild: ' || SQLERRM);
+    END;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei(p_ziel);
+    END IF;
+    RETURN merken(l_json);
+  END einzelbild;
+
   FUNCTION letztes_ergebnis RETURN VARCHAR2 IS
   BEGIN
     RETURN g_letztes;
   END letztes_ergebnis;
+
+  FUNCTION wert(p_ergebnis VARCHAR2, p_schluessel VARCHAR2) RETURN VARCHAR2 IS
+    l_obj JSON_OBJECT_T;
+    l_el  JSON_ELEMENT_T;
+  BEGIN
+    IF p_ergebnis IS NULL OR p_schluessel IS NULL THEN
+      RETURN NULL;
+    END IF;
+    l_obj := JSON_OBJECT_T.parse(p_ergebnis);
+    l_el  := l_obj.get(p_schluessel);
+    IF l_el IS NULL THEN
+      RETURN NULL;
+    ELSIF l_el.is_null THEN
+      RETURN NULL;
+    ELSIF l_el.is_string THEN
+      RETURN l_obj.get_string(p_schluessel);
+    END IF;
+    RETURN l_el.to_string;
+  END wert;
 
 END ordx_format;
 /

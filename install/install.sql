@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Installation (Stand: Stufe 3b - ORDX-Kern, Bildleser, ORDX_IMAGE)
+-- ORD_DEMO - Installation (Stand: Stufe 3c - ORDX 0.3.0: Bild, Ton, Film, Dokument)
 --
 -- Aufruf als SYS AS SYSDBA direkt in der PDB, aus dem Repo-Verzeichnis:
 --   sqlplus sys@pdborcl as sysdba
@@ -11,7 +11,7 @@
 -- im Ordner media/ bleiben unberuehrt.
 --
 -- Abgefragt werden: Bestaetigung, Passwort fuer ORD_DEMO (verdeckt, steht in
--- keiner Datei) und der Medienordner. Protokoll: doc/pruefung/stufe3b_install.txt
+-- keiner Datei) und der Medienordner. Protokoll: doc/pruefung/stufe3c_install.txt
 -- Danach als ORD_DEMO den Selbsttest ausfuehren: @install/selbsttest.sql
 --
 -- Alle Unterskripte werden relativ zum Repo-Verzeichnis aufgerufen
@@ -29,7 +29,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT ORD_DEMO - Installation Stufe 3b (Fundament + ORDX-Kern mit Bildlesern)
+PROMPT ORD_DEMO - Installation Stufe 3c (Fundament + ORDX 0.3.0: Bild, Ton, Film, Dokument)
 PROMPT ===========================================
 PROMPT Vorhandene Benutzer ORD_DEMO und ORDX, die oeffentlichen Synonyme auf ORDX,
 PROMPT das Directory ORD_DEMO_MEDIEN und der Tablespace ORD_DEMO_DATA werden
@@ -42,10 +42,10 @@ ACCEPT ord_medien       CHAR DEFAULT 'C:\Users\Dan40810\Documents\NetBeansProjec
 
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 WHENEVER OSERROR EXIT FAILURE ROLLBACK
-SPOOL doc/pruefung/stufe3b_install.txt
+SPOOL doc/pruefung/stufe3c_install.txt
 
 PROMPT
-PROMPT Start: Installation Stufe 3b
+PROMPT Start: Installation Stufe 3c
 SELECT SYS_CONTEXT('USERENV', 'CON_NAME') AS container,
        TO_CHAR(SYSDATE, 'DD.MM.YYYY HH24:MI:SS') AS zeitpunkt,
        '&ord_medien' AS medienordner
@@ -69,6 +69,10 @@ SET DEFINE OFF
 @install/20_ordx/26_ordx_format.sql
 @install/20_ordx/27_ordx_formate.sql
 @install/20_ordx/28_ordx_image.sql
+@install/20_ordx/28a_ordx_kommentar.sql
+@install/20_ordx/28b_ordx_audio.sql
+@install/20_ordx/28c_ordx_video.sql
+@install/20_ordx/28d_ordx_doc.sql
 @install/20_ordx/29_ordx_rechte.sql
 @install/30_ord_demo/30_sequenzen.sql
 @install/30_ord_demo/31_tabellen.sql
@@ -80,7 +84,7 @@ ALTER SESSION SET CURRENT_SCHEMA = SYS;
 @install/90_pruefung/90_install_pruefen.sql
 
 PROMPT
-PROMPT Installation Stufe 3b abgeschlossen.
+PROMPT Installation Stufe 3c abgeschlossen.
 PROMPT Naechster Schritt als ORD_DEMO:  @install/selbsttest.sql
 
 SPOOL OFF

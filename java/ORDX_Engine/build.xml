@@ -3,8 +3,8 @@
     ORDX_Engine - Ersatz-Engine fuer Oracle Multimedia (ORD_DEMO, Stufe 3).
 
     Eigene Ziele zusaetzlich zum NetBeans-Build (nbproject/build-impl.xml):
-      -pre-compile   uebersetzt die Kompilier-Platzhalter fuer oracle.sql.BLOB
-                     und oracle.sql.BFILE (stub/) nach build/stub-classes. Sie
+      -pre-compile   uebersetzt die Kompilier-Platzhalter fuer oracle.sql.BLOB,
+                     BFILE und CLOB (stub/) nach build/stub-classes. Sie
                      stehen nur auf dem Klassenpfad (javac.classpath), kommen
                      weder ins JAR noch in die Datenbank.
       -post-compile  schreibt die Java-Quellen als SQL-Skript fuer die

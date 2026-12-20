@@ -19,6 +19,9 @@ public final class VideoAuftrag extends Auftrag {
     private final Klang ton;
     private final int tonRate;
     private final int tonKanaele;
+    private long nutzBytes;
+    private String pixelSha256;
+    private String tonSha256;
 
     VideoAuftrag(int nummer, Sammlung sammlung, Sammlung motiv, Ort ort, Tageszeit tageszeit, Wetter wetter,
                  Film film, int breite, int hoehe, int bildrate, int dauer, Videoformat format,
@@ -151,30 +154,45 @@ public final class VideoAuftrag extends Auftrag {
         return s;
     }
 
+    /** Vom Generator gesetzt (Nachtrag 3c): Nutzdaten, Pixel- und Ton-Pruefsumme. */
+    void setErgebnis(long nutzBytes, String pixelSha256, String tonSha256) {
+        this.nutzBytes = nutzBytes;
+        this.pixelSha256 = pixelSha256;
+        this.tonSha256 = tonSha256;
+    }
+
     @Override
     void schreibeSollwerte(Json j, long bytes, String sha256) {
-        long ms = dauer * 1000L;
-        j.feld("mime").wert(format.getMime());
-        j.feld("format").wert(format.getDateiformat());
-        j.feld("kompression").wert(format.getKompression());
-        j.feld("breite").wert(breite);
-        j.feld("hoehe").wert(hoehe);
-        j.feld("farbtiefe").wert(24);
-        j.feld("bildrate").wert(bildrate);
-        j.feld("einzelbilder").wert(getEinzelbilder());
-        j.feld("dauer_ms").wert(ms);
-        j.feld("dauer_s").wert(dauer);
-        j.feld("ton").wert(ton != null);
-        if (ton != null) {
-            j.feld("ton_kodierung").wert("PCM_SIGNED");
-            j.feld("ton_abtastrate").wert(tonRate);
-            j.feld("ton_kanaele").wert(tonKanaele);
-            j.feld("ton_bits").wert(16);
+        Filmsoll f = new Filmsoll();
+        f.mime = format.getMime();
+        f.format = format.getDateiformat();
+        f.kompression = format.getKompression();
+        f.breite = breite;
+        f.hoehe = hoehe;
+        f.farbtiefe = 24;
+        f.aufloesung = format == Videoformat.MOV_JPEG ? Integer.valueOf(72) : null;
+        f.rate = bildrate;
+        f.scale = 1;
+        f.einzelbilder = getEinzelbilder();
+        if (format == Videoformat.MOV_JPEG) {
+            f.dauerZaehler = (long) getEinzelbilder() * 1000 / bildrate;    // mvhd, Zeitbasis 1000
+            f.dauerNenner = 1000;
+        } else {
+            f.dauerZaehler = getEinzelbilder();
+            f.dauerNenner = bildrate;
         }
-        j.feld("bytes").wert(bytes);
-        j.feld("sha256").wert(sha256);
-        j.feld("metadaten").wert(format.getMetadaten());
-        j.feld("zeichensatz").wert(format.getZeichensatz());
-        j.feld("gps").wert(format == Videoformat.MOV_JPEG);
+        f.nutzBytes = nutzBytes;
+        f.ton = ton != null;
+        f.tonKodierung = "PCM_SIGNED";
+        f.tonKompression = "MS_PCM";
+        f.tonRate = tonRate;
+        f.tonKanaele = tonKanaele;
+        f.tonBits = 16;
+        f.metadaten = format.getMetadaten();
+        f.zeichensatz = format.getZeichensatz();
+        f.gps = format == Videoformat.MOV_JPEG;
+        f.pixelSha256 = pixelSha256;
+        f.tonSha256 = tonSha256;
+        f.schreiben(j, bytes, sha256);
     }
 }

@@ -57,12 +57,20 @@ public final class ErkennungsFaelle {
         fall("Netpbm P1 mit .pnm", txt("P1\n2 2\n0 1\n1 0\n"), "x.pnm", "PNMF", "OK");
         fall("MP3 mit ID3", txt("ID3\u0003\u0000xxxxxxxx"), "lied.mp3", null, "FEHLER", "erkannt=MP3");
         fall("ZIP", b('P', 'K', 3, 4, 0, 0, 0, 0), "x.docx", null, "FEHLER");
-        fall("MP4 (ftyp isom)", cat(b(0, 0, 0, 0x18), txt("ftypisom"), b(0, 0, 2, 0), txt("isommp41")), "x.mp4",
-                null, "FEHLER", "erkannt=MP4");
-        fall("QuickTime ohne ftyp (moov zuerst)", cat(b(0, 0, 0, 0x10), txt("moov"), b(0, 0, 0, 8), txt("mvhd")),
-                "x.mov", "MOOV", "OK");
+        // seit 3c liest ORDX Ton und Film: Stummel aus Kopf und Signatur sind erkannt, aber beschaedigt
+        fall("MP4 (ftyp isom), ohne moov", cat(b(0, 0, 0, 0x18), txt("ftypisom"), b(0, 0, 2, 0), txt("isommp41")),
+                "x.mp4", "MP4", "FEHLER", "art=VIDEO", "fehlernummer=20704");
+        fall("M4A (ftyp M4A), ohne moov", cat(b(0, 0, 0, 0x18), txt("ftypM4A "), b(0, 0, 2, 0), txt("M4A isom")),
+                "x.m4a", "MP4", "FEHLER", "art=AUDIO", "mime=audio/mp4");
+        fall("3GP bleibt nicht unterstuetzt", cat(b(0, 0, 0, 0x14), txt("ftyp3gp4"), b(0, 0, 2, 0), txt("3gp4")),
+                "x.3gp", null, "FEHLER", "erkannt=3GP");
+        fall("QuickTime ohne ftyp, moov abgeschnitten", cat(b(0, 0, 0, 0x10), txt("moov"), b(0, 0, 0, 8),
+                txt("mvhd")), "x.mov", "MOOV", "FEHLER");
         fall("WebP", cat(txt("RIFF"), b(0x10, 0, 0, 0), txt("WEBPVP8 ")), "x.webp", null, "FEHLER", "erkannt=WebP");
-        fall("AIFC", cat(txt("FORM"), b(0, 0, 0, 0x10), txt("AIFCFVER")), "x.aifc", null, "FEHLER", "erkannt=AIFC");
+        fall("AIFC ohne COMM", cat(txt("FORM"), b(0, 0, 0, 0x10), txt("AIFCFVER")), "x.aifc", "AIFC", "FEHLER",
+                "fehlernummer=20704");
+        fall("WAV 8 kHz, 2 Abtastwerte", wav(), "x.wav", "WAVE", "OK", "kompression=MS_PCM", "einzelwerte=2",
+                "dauer_ms=0");
         fall("TGA ohne Fusszeile, Endung .tga", b(0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 2, 0, 24, 0,
                 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12), "x.tga", "TGAF", "OK");
         fall("TGA-Kopf ohne Endung bleibt unbekannt", b(0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 2, 0, 24, 0,
@@ -74,7 +82,8 @@ public final class ErkennungsFaelle {
         // erwartete Art
         artFall("PNG als BILD erwartet", PNG_1X1, "BILD", "OK");
         artFall("WAV als BILD erwartet", cat(txt("RIFF"), b(4, 0, 0, 0), txt("WAVE")), "BILD", "FEHLER");
-        artFall("WAV als DOKUMENT erwartet", cat(txt("RIFF"), b(4, 0, 0, 0), txt("WAVE")), "DOKUMENT", "OK");
+        artFall("WAV als DOKUMENT erwartet", wav(), "DOKUMENT", "OK");
+        artFall("WAV als AUDIO erwartet", wav(), "AUDIO", "OK");
 
         // Pufferquelle: Bloecke kleiner als der Kopf
         byte[] gross = new byte[300000];
@@ -139,6 +148,12 @@ public final class ErkennungsFaelle {
             0, 0, 0, 13, 'I', 'H', 'D', 'R', 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0, 0, 0, 0x3A, 0x7E, 0x9B, 0x55,
             0, 0, 0, 10, 'I', 'D', 'A', 'T', 0x78, 0x9C, 0x63, 0x60, 0, 0, 0, 2, 0, 1, 0x48, 0xAF, 0xA4, 0x71,
             0, 0, 0, 0, 'I', 'E', 'N', 'D', 0xAE, 0x42, 0x60, 0x82);
+
+    /** Kleinstes WAV: PCM 16 Bit mono, 8000 Hz, zwei Abtastwerte. */
+    private static byte[] wav() {
+        return cat(txt("RIFF"), b(40, 0, 0, 0), txt("WAVEfmt "), b(16, 0, 0, 0, 1, 0, 1, 0, 0x40, 0x1F, 0, 0,
+                0x80, 0x3E, 0, 0, 2, 0, 16, 0), txt("data"), b(4, 0, 0, 0, 1, 0, 0xFF, 0xFF));
+    }
 
     /** Kleinstes JPEG ueber ImageIO (1 x 1 Pixel). */
     private static byte[] jpeg1x1() throws IOException {

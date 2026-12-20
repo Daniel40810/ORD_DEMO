@@ -5,6 +5,7 @@ package com.dan.ordx;
  *
  * Nummernkreise: 01xx Erkennung und Endung - 02xx Bild - 03xx Ton -
  * 04xx Film - 05xx Dokument und Text - 09xx Quelle und Engine.
+ * Bedeutung und Pruefaelle: doc/pruefung/stufe3b.md (02xx), stufe3c.md (03xx-05xx).
  * Die Fehlergruppe bestimmt die Oracle-Fehlernummer, mit der PL/SQL bei
  * FEHLER abbricht (ORA-20701 ... ORA-20709, siehe Paket ORDX_FEHLER).
  * Texte bewusst ohne Umlaute (ae/oe/ue): Die Java-Quellen sind reines ASCII.
@@ -57,6 +58,54 @@ public enum Meldung {
     DEKODER_WARNUNG(213, Stufe.WARNUNG, Gruppe.KEINE,
             "Dekoder meldet: %s"),
 
+    // ----------------------------------------------------------------- Ton
+    TON_KOPF(301, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Tonkopf unvollstaendig oder ungueltig: %s"),
+    TON_KUERZER(302, Stufe.WARNUNG, Gruppe.KEINE,
+            "Tondaten kuerzer als angegeben: %s"),
+    TON_FEHLT(303, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Tondaten fehlen: %s"),
+    TON_STRUKTUR(304, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Struktur fehlerhaft: %s"),
+    TON_NICHT_DEKODIERT(305, Stufe.WARNUNG, Gruppe.KEINE,
+            "Tondaten nicht dekodiert: %s"),
+    TON_METADATEN(306, Stufe.WARNUNG, Gruppe.KEINE,
+            "Metadaten fehlerhaft: %s"),
+    TON_KOPF_ABWEICHUNG(307, Stufe.OK, Gruppe.KEINE,
+            "Kopfangabe weicht ab: %s"),
+    TON_NACH_ENDE(308, Stufe.OK, Gruppe.KEINE,
+            "%d Byte nach dem Ende der Tondaten"),
+    TON_VARIANTE(309, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "Variante nicht unterstuetzt: %s"),
+
+    // ---------------------------------------------------------------- Film
+    FILM_KOPF(401, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Filmkopf unvollstaendig oder ungueltig: %s"),
+    INDEX_FEHLT(402, Stufe.WARNUNG, Gruppe.KEINE,
+            "Index fehlt: %s"),
+    CONTAINER_LAENGE(403, Stufe.WARNUNG, Gruppe.KEINE,
+            "Containerlaenge zeigt ueber das Dateiende: %s"),
+    VERWEIS_HINTER_ENDE(404, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Verweis hinter das Dateiende: %s"),
+    FILM_KOPF_ABWEICHUNG(405, Stufe.OK, Gruppe.KEINE,
+            "Kopfangabe weicht ab: %s"),
+    BILDER_NICHT_DEKODIERT(406, Stufe.WARNUNG, Gruppe.KEINE,
+            "Einzelbilder nicht dekodiert: %s"),
+    EINZELBILD_FEHLER(407, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Einzelbild nicht dekodierbar: %s"),
+    FILM_METADATEN(408, Stufe.WARNUNG, Gruppe.KEINE,
+            "Metadaten fehlerhaft: %s"),
+    FILM_NACH_ENDE(409, Stufe.OK, Gruppe.KEINE,
+            "%d Byte nach dem Ende der Filmdaten"),
+    FILM_STRUKTUR(410, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Struktur fehlerhaft: %s"),
+    TONSPUR_NICHT_DEKODIERT(411, Stufe.WARNUNG, Gruppe.KEINE,
+            "Tonspur nicht dekodiert: %s"),
+    FILM_VARIANTE(412, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "Variante nicht unterstuetzt: %s"),
+    EINZELBILD_NUMMER(413, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Einzelbild %s gibt es nicht (1 bis %d)"),
+
     // ------------------------------------------------------- Dokument/Text
     ZEICHENSATZ_WIDERSPRUCH(501, Stufe.WARNUNG, Gruppe.KEINE,
             "Zeichensatz-Angabe %s passt nicht zum Inhalt (%s)"),
@@ -66,6 +115,20 @@ public enum Meldung {
             "Zeichensatz nach den ersten %d Byte bestimmt"),
     STEUERZEICHEN_C1(504, Stufe.OK, Gruppe.KEINE,
             "Angabe ISO-8859-1, der Inhalt enthaelt aber Zeichen 0x80-0x9F (vermutlich windows-1252)"),
+    PDF_STRUKTUR(505, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "PDF-Struktur unbrauchbar: %s"),
+    PDF_WIEDERHERGESTELLT(506, Stufe.WARNUNG, Gruppe.KEINE,
+            "Querverweise fehlen oder sind fehlerhaft, Objekte selbst gesucht: %s"),
+    PDF_VERSCHLUESSELT(507, Stufe.WARNUNG, Gruppe.KEINE,
+            "PDF verschluesselt (%s): Eigenschaften gelesen, Inhalt nicht"),
+    XML_NICHT_WOHLGEFORMT(508, Stufe.WARNUNG, Gruppe.KEINE,
+            "XML nicht wohlgeformt: %s"),
+    PDF_FASSUNGEN(509, Stufe.OK, Gruppe.KEINE,
+            "PDF mit %d Fassungen (inkrementelle Aenderungen)"),
+    DOKUMENT_KOPF_ABWEICHUNG(510, Stufe.OK, Gruppe.KEINE,
+            "Kopfangabe weicht ab: %s"),
+    DOKUMENT_METADATEN(511, Stufe.WARNUNG, Gruppe.KEINE,
+            "Metadaten fehlerhaft: %s"),
 
     // ------------------------------------------------------ Quelle/Engine
     QUELLE_FEHLT(901, Stufe.FEHLER, Gruppe.QUELLE,

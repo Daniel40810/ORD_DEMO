@@ -5,7 +5,8 @@
 -- werfen (Stufe 0c): Fabrikfunktionen statt Konstruktoren mit Logik,
 -- Lese- und Setzmethoden, Laenge und Pruefsumme des Inhalts.
 -- Namen wie bei Oracle (isLocal -> is_local ...); neu sind aus_blob und
--- pruefsumme. import/importFrom/export folgen mit Stufe 4.
+-- pruefsumme, ab 3c get_content_in_lob (fuer ORDAudio, ORDVideo und ORDDoc
+-- .getContentInLob). import/importFrom/export folgen mit Stufe 4.
 --
 -- Quellarten:
 --   local = 1     Inhalt in localData (BLOB)
@@ -72,6 +73,13 @@ CREATE OR REPLACE PACKAGE ordx_source AUTHID CURRENT_USER AS
   FUNCTION pruefsumme(p_quelle ORDSYS.ORDSource) RETURN VARCHAR2;
   -- SHA-256 einer Datei; liest sie mit den Rechten des Aufrufers
   FUNCTION pruefsumme(p_datei BFILE) RETURN VARCHAR2;
+
+  -- Kopiert den ganzen Inhalt nach p_ziel (ab 3c). Ist p_ziel NULL, entsteht
+  -- ein temporaerer BLOB (Dauer: Sitzung); ein vorhandener wird vorher
+  -- geleert (ein BLOB einer Tabelle braucht wie bei Oracle die Zeilensperre).
+  -- Wie bei Oracle darf p_ziel nicht localData derselben Quelle sein (das
+  -- Leeren vorab traefe sonst den Inhalt selbst).
+  PROCEDURE get_content_in_lob(p_quelle ORDSYS.ORDSource, p_ziel IN OUT NOCOPY BLOB);
 
 END ordx_source;
 /
@@ -243,6 +251,47 @@ CREATE OR REPLACE PACKAGE BODY ordx_source AS
     END CASE;
     RETURN NULL;
   END pruefsumme;
+
+  PROCEDURE get_content_in_lob(p_quelle ORDSYS.ORDSource, p_ziel IN OUT NOCOPY BLOB) IS
+    l_art   VARCHAR2(10) := quellart(p_quelle);
+    l_datei BFILE;
+    l_ziel  INTEGER := 1;
+    l_quell INTEGER := 1;
+    l_offen BOOLEAN := FALSE;
+  BEGIN
+    IF l_art NOT IN ('LOCAL', 'FILE') THEN
+      ordx_fehler.aufruf('get_content_in_lob: Quelle ohne lesbaren Inhalt (' || l_art || ')');
+    END IF;
+    IF p_ziel IS NULL THEN
+      DBMS_LOB.CREATETEMPORARY(p_ziel, TRUE, DBMS_LOB.SESSION);
+    ELSE
+      DBMS_LOB.TRIM(p_ziel, 0);
+    END IF;
+    IF l_art = 'LOCAL' THEN
+      IF DBMS_LOB.GETLENGTH(p_quelle.localData) > 0 THEN
+        DBMS_LOB.COPY(p_ziel, p_quelle.localData, DBMS_LOB.GETLENGTH(p_quelle.localData), 1, 1);
+      END IF;
+    ELSE
+      l_datei := get_bfile(p_quelle);
+      IF DBMS_LOB.FILEISOPEN(l_datei) = 0 THEN
+        DBMS_LOB.FILEOPEN(l_datei, DBMS_LOB.FILE_READONLY);
+        l_offen := TRUE;
+      END IF;
+      IF DBMS_LOB.GETLENGTH(l_datei) > 0 THEN
+        DBMS_LOB.LOADBLOBFROMFILE(p_ziel, l_datei, DBMS_LOB.LOBMAXSIZE, l_ziel, l_quell);
+      END IF;
+      IF l_offen THEN
+        DBMS_LOB.FILECLOSE(l_datei);
+        l_offen := FALSE;
+      END IF;
+    END IF;
+  EXCEPTION
+    WHEN OTHERS THEN
+      IF l_offen THEN
+        DBMS_LOB.FILECLOSE(l_datei);
+      END IF;
+      RAISE;
+  END get_content_in_lob;
 
 END ordx_source;
 /

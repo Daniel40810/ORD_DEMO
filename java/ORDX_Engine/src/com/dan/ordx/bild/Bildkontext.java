@@ -5,6 +5,7 @@ import com.dan.ordx.Format;
 import com.dan.ordx.Meldung;
 import com.dan.ordx.quelle.Leser;
 import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.quelle.Senke;
 import java.io.EOFException;
 import java.io.IOException;
 
@@ -24,7 +25,7 @@ final class Bildkontext {
     final Ergebnis e;
     final Format format;
     final boolean voll;
-    private final PixelSenke senke;
+    private final Senke senke;
 
     /** true, sobald Kopf und Masse gelesen sind (fuer die Art des Befunds bei Dateiende). */
     boolean kopfGelesen;
@@ -43,7 +44,7 @@ final class Bildkontext {
     private boolean pixelLaeuft;
     private long pixelBytes;
 
-    Bildkontext(Quelle q, Ergebnis e, boolean voll, PixelSenke senke) throws IOException {
+    Bildkontext(Quelle q, Ergebnis e, boolean voll, Senke senke) throws IOException {
         this.q = q;
         this.n = q.laenge();
         this.e = e;

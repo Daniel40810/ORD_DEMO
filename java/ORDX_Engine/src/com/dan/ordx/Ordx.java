@@ -1,11 +1,14 @@
 package com.dan.ordx;
 
 import com.dan.ordx.bild.BildLeser;
-import com.dan.ordx.bild.DigestSenke;
-import com.dan.ordx.bild.PixelSenke;
+import com.dan.ordx.dokument.DokumentLeser;
 import com.dan.ordx.erkennung.Erkennung;
+import com.dan.ordx.film.FilmLeser;
+import com.dan.ordx.quelle.DigestSenke;
 import com.dan.ordx.quelle.Pruefsumme;
 import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.quelle.Senke;
+import com.dan.ordx.ton.TonLeser;
 import java.io.IOException;
 
 /**
@@ -16,7 +19,8 @@ import java.io.IOException;
  * nur diese Klasse auf.
  *
  * Ausbau: 3a Erkennung und Textangaben - 3b Bildleser (Struktur, Dekoder,
- * Pixel-Pruefsumme) - 3c Ton, Film, Dokument.
+ * Pixel-Pruefsumme) - 3c Ton (WAV, AU, AIFF/AIFC), Film (AVI, QuickTime,
+ * MP4), Dokument (PDF, Sprache, XML), Ton-Pruefsumme.
  */
 public final class Ordx {
 
@@ -34,23 +38,33 @@ public final class Ordx {
      * @param o    Optionen
      */
     public static Ergebnis analysieren(Quelle q, String name, Optionen o) {
-        return analysieren(q, name, o, null);
+        return analysieren(q, name, o, null, null);
     }
 
     /**
-     * Wie oben, mit eigener Senke fuer die Pixel (in der Datenbank ein BLOB,
-     * siehe com.dan.ordx.db). Ohne Senke rechnet Java die Pixel-Pruefsumme.
+     * Wie oben, mit eigenen Senken fuer die Pruefsummen in VOLL (in der
+     * Datenbank je ein BLOB, siehe com.dan.ordx.db): pixel nimmt das erste
+     * Einzelbild als RGBA auf (Bilder, verlustfreie Filme), ton die Abtastwerte
+     * (Klaenge, Tonspuren). Ohne Senke rechnet Java die Pruefsumme selbst.
      */
-    public static Ergebnis analysieren(Quelle q, String name, Optionen o, PixelSenke senke) {
+    public static Ergebnis analysieren(Quelle q, String name, Optionen o, Senke pixel, Senke ton) {
         Ergebnis e = new Ergebnis();
         try {
             Erkennung.erkennen(q, name, e);
-            if (e.format() != null && e.art() == Art.BILD) {
-                PixelSenke s = senke;
-                if (s == null && o.tiefe() == Optionen.Tiefe.VOLL) {
-                    s = new DigestSenke();
+            boolean voll = o.tiefe() == Optionen.Tiefe.VOLL;
+            Senke p = pixel == null && voll ? new DigestSenke() : pixel;
+            Senke t = ton == null && voll ? new DigestSenke() : ton;
+            if (e.format() != null) {
+                if (e.art() == Art.BILD) {
+                    BildLeser.lesen(q, e, o, p);
+                } else if (e.format() == Format.MOOV || e.format() == Format.MP4 || e.format() == Format.MP4A
+                           || e.format() == Format.AVI) {
+                    FilmLeser.lesen(q, e, o, p, t);
+                } else if (e.art() == Art.AUDIO) {
+                    TonLeser.lesen(q, e, o, t);
+                } else if (e.art() == Art.DOKUMENT) {
+                    DokumentLeser.lesen(q, e, o);
                 }
-                BildLeser.lesen(q, e, o, s);
             }
             artPruefen(e, o);
             if (o.pruefsumme()) {

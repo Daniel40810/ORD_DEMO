@@ -1,6 +1,7 @@
 package com.dan.ordx.bild;
 
 import com.dan.ordx.Meldung;
+import com.dan.ordx.quelle.QuellenStrom;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;

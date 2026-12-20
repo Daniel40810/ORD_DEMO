@@ -36,6 +36,28 @@ public final class AudioSchreiber {
         }
     }
 
+    /**
+     * Ton-Pruefsumme (Nachtrag 3c) der Werte, die kodiere() fuer dieses Format
+     * schreibt - Regeln in TonSumme.
+     */
+    public static String tonSha256(Audioformat f, double[][] k) {
+        TonSumme t = new TonSumme();
+        int n = k[0].length;
+        for (int i = 0; i < n; i++) {
+            for (double[] kanal : k) {
+                int v = pcm16(kanal[i]);
+                if (f == Audioformat.WAV_PCM8) {
+                    t.wert((pcm8u(kanal[i]) - 128) << 8);
+                } else if (f == Audioformat.AU_ULAW) {
+                    t.wert(TonSumme.ulawZuLinear(ulaw(v)));
+                } else {
+                    t.wert(v);
+                }
+            }
+        }
+        return t.sha256();
+    }
+
     // ---------------------------------------------------------------- Werte
 
     /** Abtastwert -1..1 als vorzeichenbehafteter 16-Bit-Wert (gerundet, begrenzt). */
@@ -44,13 +66,14 @@ public final class AudioSchreiber {
         return (int) Math.max(-32768, Math.min(32767, v));
     }
 
-    static int pcm8u(double x) {
+    /** Abtastwert -1..1 als 8-Bit-Wert ohne Vorzeichen (gerundet, begrenzt). */
+    public static int pcm8u(double x) {
         long v = Math.round(x * 127.0) + 128;
         return (int) Math.max(0, Math.min(255, v));
     }
 
     /** G.711 mu-law aus 16-Bit-Linearwert (Standardverfahren mit Bias 0x84). */
-    static int ulaw(int pcm) {
+    public static int ulaw(int pcm) {
         final int bias = 0x84;
         final int clip = 32635;
         int vorzeichen = (pcm >> 8) & 0x80;
@@ -225,7 +248,7 @@ public final class AudioSchreiber {
      * Java Sound (AiffFileReader) ueberspringt dieses Fuellbyte nicht und lehnt die
      * Datei dann ab. Deshalb wird ein Leerzeichen angehaengt und mitgezaehlt.
      */
-    static byte[] text(String s) {
+    public static byte[] text(String s) {
         byte[] b = ascii(s);
         if ((b.length & 1) == 0) {
             return b;
@@ -245,7 +268,7 @@ public final class AudioSchreiber {
     }
 
     /** Abtastrate als 80-Bit-IEEE-754-Gleitkommazahl (extended), wie COMM sie verlangt. */
-    static byte[] extended80(int wert) {
+    public static byte[] extended80(int wert) {
         byte[] b = new byte[10];
         if (wert <= 0) {
             return b;

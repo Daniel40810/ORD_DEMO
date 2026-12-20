@@ -133,6 +133,32 @@ Befunde beim Bau von 3b:
 | Ein `EMPTY_BLOB()` in einer PL/SQL-Variablen lässt sich aus Java nicht lesen („ungültiger leerer LOB-Vorgang“, Selbsttest 3b, 1. Lauf); `DBMS_LOB.GETLENGTH` liefert 0 | `ORDX_FORMAT` gibt der Engine bei Länge 0 einen leeren temporären BLOB |
 | Volle Prüfung in der OJVM: 62 Bilder in 8,3 s, PNG bis 0,6 s je Bild; Java schreibt die Pixel in einen temporären BLOB, `DBMS_CRYPTO` rechnet | trägt, auch beim ersten Lauf |
 
+### Stufe 3c (20.12.2026)
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Formatumfang | die Archivformate WAVE, AUFF, AIFF, AVI, MOOV, PDF und die Textformate, dazu AIFC (im AIFF-Leser) und MP4/M4A (im QuickTime-Leser). Eigenschaften für alle Kodierungen; dekodiert wird, was Java ohne fremde Bibliothek kann: PCM 8–32 Bit, Gleitkomma, µ-law, A-law, JPEG, DIB, unkomprimierte Bilder. Andere Kodierungen (ADPCM, H.264, AAC …): Eigenschaften ja, VOLL warnt |
+| 2 | Generator-Nachtrag | 22 Prüfdateien P21–P42 in `media/varianten/` (10 Töne, 6 Filme, 6 Dokumente) und 5 Fehlerfälle F15–F19; die Archivmedien bleiben Byte für Byte gleich |
+| 3 | Kennungen | `encoding` und `compressionType` mit Oracles Kennungen: WAV `MS_PCM`, `MULAW`, `ALAW`, `IEEE_FLOAT`, `DVI_ADPCM` …, AIFF `TWOS`, AIFC die Kennung aus COMM in Großbuchstaben (`SOWT`, `FL32` …), AU `LINEAR`, `MULAW`, `ALAW`, `FLOAT` …; die Kodierung nach Java Sound bleibt als JSON-Schlüssel `kodierung`. Der Nachtrag berichtigt `kompression` der Archivklänge |
+| 4 | Einheiten | `audioDuration`/`videoDuration` ganze Sekunden, kaufmännisch gerundet (genau: `dauer_ms`); `frameRate` gerundet (genau als Bruch: `bildrate_genau`, z. B. `30000/1001`); AVI-Bildrate aus `strh` (dwRate/dwScale); `sampleSize` = Bit je Abtastwert; `numberOfColors` = Palettengröße, sonst 2^Farbtiefe (höchstens 2^24); `frameResolution` = Punkte je Zoll, wenn die Datei sie nennt (QuickTime `stsd`, AVI `biXPelsPerMeter`), sonst NULL; `bitRate` = mittlere Datenrate aus den Datenblöcken aller Spuren |
+| 5 | comments | XML im eigenen Namensraum `urn:ordx:medium:1` (Wurzel `medium`): Eigenschaften, die Metadatenfelder der Datei im Wortlaut, Befunde. Java schreibt in einen temporären CLOB; ein XML-Schema wird erst mit Stufe 7 registriert. Der Selbsttest listet die XML-Schemata von ORDSYS (INFO) |
+| 6 | VOLL | Ton: alle Abtastwerte dekodieren, `ton_sha256` über die Werte als 16 Bit (siehe [stufe3c.md](pruefung/stufe3c.md)); Film: alle Einzelbilder dekodieren, `pixel_sha256` des ersten Einzelbilds bei verlustfreien Filmen, `ton_sha256` der Tonspur. In der DB schreibt Java in temporäre BLOBs, `DBMS_CRYPTO` rechnet |
+| 7 | Abgeschnittene Medien | Eigenschaften aus dem, was da ist; der Wert aus dem Kopf steht im Befund und im XML; WARNUNG, solange lesbar (F08, F10, F15) |
+| 8 | PL/SQL | `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC` mit den Methoden von Oracle ohne `ctx` (auch `setKnownAttributes`, `getAllAttributes` als „Name=Wert, …“, `getAttribute`, `getContentInLob`, die comment-Methoden); `process*Command` → ORA-20706; `import`/`importFrom`/`export` in Stufe 4. Neu: `pruefen` (alle drei) und `ordx_video.einzelbild(nr)` – JPEG unverändert, DIB/raw als BMP. `description` setzt nur der Aufrufer |
+| 9 | Sprache | `sprache` nur aus Angaben im Dokument (HTML `lang`, `xml:lang`, RTF `\deflang`/`\lang`, PDF `/Lang`, XMP `dc:language`); Erkennung am Text kommt mit dem Volltext in Stufe 7 (Option AUTO_FILTER). Der Prüflauf vergleicht `sprache` ohne Angabe im Dokument erst dann |
+
+Befunde beim Bau von 3c (Details in [pruefung/stufe3c.md](pruefung/stufe3c.md)):
+
+| Befund | Folge |
+|---|---|
+| Java Sound (auch in der OJVM) kennt kein WAVE_FORMAT_EXTENSIBLE mit 24 Bit, liest keine Metadaten und meldet ein abgeschnittenes WAV nicht | eigene Leser und eigener Dekoder für PCM, Gleitkomma, µ-law und A-law (G.711); Java Sound wird nicht gebraucht |
+| ffmpeg dekodiert alle Prüftöne und Filmtonspuren zu denselben 16-Bit-Werten wie Generator und ORDX (`ton_sha256` 28 von 28 gleich), das erste Einzelbild von V06, P32, P35 zu denselben Pixeln | Regeln der Ton-Prüfsumme bestätigt; G.711 nach der Referenz `g711.c` |
+| poppler und qpdf geben bei F15 auf („Couldn’t find trailer dictionary“) | ORDX sucht die Objekte selbst (ORDX-0506, WARNUNG) und liest Seiten und Infoverzeichnis trotzdem |
+| Die Zeichenfolge `~'` beendet im SQL-Skript ein Java-Quelltextstück (`q'~…~'`) | der Export lehnt sie ab; der ASCII85-Dekoder prüft das Endezeichen als Zahl (0x7E) |
+| Private verschachtelte Klassen erzeugen beim Übersetzen eine versteckte Hilfsklasse `Name$1` (Zugriffskonstruktor) – wie die, an der die OJVM beim `switch` über Enums scheiterte | vorsorglich vermieden: verschachtelte Klassen ohne `private`; außer der bekannten in `PufferQuelle` gibt es keine `Name$1` |
+| Belastungstest (73.226 Läufe mit abgeschnittenen und verfälschten Ton-, Film- und Dokumentdateien) fand zwei Lücken: eine Ausnahme des PDF-Parsers aus einem beschädigten Objektstrom und einen XML-Zeichensatz, den der Parser nicht kennt | beide abgefangen und als Befund gemeldet; danach kein interner Fehler mehr |
+| MP4 ohne Bildspur ist Ton (`audio/mp4`), die Marken M4A/M4B/M4P ebenso; 3GP und HEIF bleiben nicht unterstützt | Formatkatalog mit 27 Einträgen; die Kennung MP4 steht zweimal (Ton und Film), Spalte `NAME` der Sicht `ORDX_FORMATE` ist eindeutig |
+
 ## Architektur
 
 ```
@@ -190,12 +216,12 @@ Alle Medien erzeugt ein eigener Generator (Stufe 2) – reproduzierbar und frei 
 | Art | Formate | Erzeugung |
 |---|---|---|
 | Bilder | JPEG (mit EXIF und GPS), PNG, GIF, TIFF, BMP | in Java2D gemalt, maritimer Stil; TIFF und EXIF selbst geschrieben |
-| Audio | WAV, AU, AIFF | synthetisch: Brandung, Nebelhorn, Nebelsignal, Möwen, Robben, Glockenboje, Kutter, Sturm, Gewitter, Regen |
-| Video | AVI (Motion-JPEG, unkomprimiert, mit Ton), QuickTime | Leuchtfeuer, Brandung, Möwen, Kutter, Gewitter, Robben-Zoom; Container selbst geschrieben |
+| Audio | WAV, AU, AIFF; Prüftöne auch AIFC, WAV 24 Bit/Gleitkomma/µ-law/A-law/IMA-ADPCM | synthetisch: Brandung, Nebelhorn, Nebelsignal, Möwen, Robben, Glockenboje, Kutter, Sturm, Gewitter, Regen |
+| Video | AVI (Motion-JPEG, unkomprimiert, mit Ton), QuickTime; Prüffilme auch AVI mit Palette und OpenDML-Index, MP4 | Leuchtfeuer, Brandung, Möwen, Kutter, Gewitter, Robben-Zoom; Container selbst geschrieben |
 | Dokumente | TXT, CSV, HTML, RTF, XML, GPX, PDF | Logbuch, Gezeitentafel, Robbenzählung, Begleittexte, Protokoll, Wetterdaten, Wanderstrecke, Merkblatt, Postkarte |
 | Fehlerfälle | leer, abgeschnitten, falsche/fehlende Endung, beschädigt, unbekannt, Grenzfall, Dublette | aus Archivmedien abgeleitet |
 
-Umfang mit Stufe 2: 87 Medien (42 Bilder, 15 Klänge, 6 Filme, 10 Dokumente, 14 Fehlerfälle), zusammen 41 MB.
+Umfang mit Stufe 2: 87 Medien (42 Bilder, 15 Klänge, 6 Filme, 10 Dokumente, 14 Fehlerfälle), zusammen 41 MB. Dazu die Prüfdateien in Formatvarianten, die nicht zum Archiv gehören: 20 Prüfbilder (Nachtrag 3b), 10 Prüftöne, 6 Prüffilme, 6 Prüfdokumente und 5 weitere Fehlerfälle (Nachtrag 3c) – zusammen 134 Medien, 46 MB.
 
 ## Datenmodell
 
@@ -255,4 +281,6 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 
 - Stufe 1 ist abgeschlossen (24/24). Ein einmaliger ORA-22288 beim Lesen des Medienordners ließ sich nicht wiederholen – beim Laden in Stufe 4 im Blick behalten. In den Rauchtests der Stufe 3a trat er nicht mehr auf.
 - Stufe 6: Inhalt von `stillimage` – Kopie des Bildes oder nur Merkmale?
-- Stufe 3c: Die Audio-Leser müssen den Zeichensatz der Metadaten je Format beachten und AIFF-Füllbytes überspringen; Java Sound meldet ein abgeschnittenes WAV nicht – ORDX prüft die Datenlänge selbst (F08). Erledigt in 3b: Zeilenauffüllung bei Sun-Raster-RLE, EOI-Prüfung bei JPEG (F02).
+- Erledigt in 3c: Zeichensatz der Metadaten je Format (RIFF-INFO, AU-Anmerkung, AIFF-Textblöcke, QuickTime-Benutzerdaten in Mac Roman), AIFF-Füllbytes, Datenlänge abgeschnittener WAV (F08) und AVI ohne Index (F10). Erledigt in 3b: Zeilenauffüllung bei Sun-Raster-RLE, EOI-Prüfung bei JPEG (F02).
+- Stufe 7: `sprache` aus dem Text (8 Dokumente ohne Sprachangabe), XML-Schema für comments registrieren (Namensraum `urn:ordx:medium:1`), Abgleich mit den XML-Schemata von ORDSYS.
+- Stufe 4: `import`, `importFrom`, `export` für alle vier Typen; die Dublette F14 erkennen.

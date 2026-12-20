@@ -112,15 +112,15 @@ public final class Erkennung {
             textFormat = Format.TXT;
         } else if (endung.isEmpty()) {
             textFormat = Format.TXT;
-            e.befund(Meldung.ENDUNG_FEHLT, Format.TXT.name());
+            e.befund(Meldung.ENDUNG_FEHLT, Format.TXT.kennung());
         } else if (nachEndung == null) {
             textFormat = Format.TXT;
-            e.befund(Meldung.ENDUNG_UNBEKANNT, endung, Format.TXT.name());
+            e.befund(Meldung.ENDUNG_UNBEKANNT, endung, Format.TXT.kennung());
         } else if (nachEndung.familie() == Format.Familie.TEXT) {
             textFormat = nachEndung;
         } else {
             e.mime(Format.TXT.mime());
-            e.befund(Meldung.ENDUNG_OHNE_SIGNATUR, endung, nachEndung.name(),
+            e.befund(Meldung.ENDUNG_OHNE_SIGNATUR, endung, nachEndung.kennung(),
                     "Inhalt ist reiner Text");
             return;
         }
@@ -135,12 +135,12 @@ public final class Erkennung {
             return;
         }
         if (endung.isEmpty()) {
-            e.befund(Meldung.ENDUNG_FEHLT, f.name());
+            e.befund(Meldung.ENDUNG_FEHLT, f.kennung());
         } else if (!f.passtZuEndung(endung)) {
             if (Format.zurEndung(endung) == null) {
-                e.befund(Meldung.ENDUNG_UNBEKANNT, endung, f.name());
+                e.befund(Meldung.ENDUNG_UNBEKANNT, endung, f.kennung());
             } else {
-                e.befund(Meldung.ENDUNG_FALSCH, endung, f.name());
+                e.befund(Meldung.ENDUNG_FALSCH, endung, f.kennung());
             }
         }
     }
@@ -188,8 +188,18 @@ public final class Erkennung {
         if (beginnt(k, "FORM") && k.length >= 12 && ascii(k, 8, 4).equals("AIFF")) {
             return Format.AIFF;
         }
-        if ("MOOV".equals(quicktime(k, n))) {
+        if (beginnt(k, "FORM") && k.length >= 12 && ascii(k, 8, 4).equals("AIFC")) {
+            return Format.AIFC;
+        }
+        String iso = quicktime(k, n);
+        if ("MOOV".equals(iso)) {
             return Format.MOOV;
+        }
+        if ("MP4".equals(iso)) {
+            return Format.MP4;
+        }
+        if ("M4A".equals(iso)) {
+            return Format.MP4A;
         }
         if (beginnt(k, "%PDF-")) {
             return Format.PDF;
@@ -379,8 +389,9 @@ public final class Erkennung {
     }
 
     /**
-     * QuickTime/ISO-BMFF: "MOOV" fuer QuickTime, sonst Name eines nicht
-     * unterstuetzten Verwandten (MP4, HEIF ...), null wenn kein Atom-Kopf.
+     * QuickTime/ISO-BMFF: "MOOV" fuer QuickTime, "MP4" bzw. "M4A" (Marke M4A,
+     * M4B, M4P) fuer MP4 (ab 3c unterstuetzt), sonst Name eines nicht
+     * unterstuetzten Verwandten (3GP, HEIF ...), null wenn kein Atom-Kopf.
      */
     static String quicktime(byte[] k, long n) {
         if (k.length < 12) {
@@ -406,6 +417,9 @@ public final class Erkennung {
             if (marke.startsWith("3g")) {
                 return "3GP";
             }
+            if (marke.equals("M4A ") || marke.equals("M4B ") || marke.equals("M4P ")) {
+                return "M4A";
+            }
             return "MP4";
         }
         boolean atom = typ.equals("moov") || typ.equals("mdat") || typ.equals("wide")
@@ -419,7 +433,7 @@ public final class Erkennung {
     /** Bekannte Formate, die ORDX nicht unterstuetzt; Name oder null. */
     static String fremdSignatur(byte[] k, long n, String endung) {
         String q = quicktime(k, n);
-        if (q != null && !q.equals("MOOV")) {
+        if (q != null && !q.equals("MOOV") && !q.equals("MP4") && !q.equals("M4A")) {
             return q;
         }
         if (beginnt(k, "ID3")) {
@@ -491,7 +505,7 @@ public final class Erkennung {
         }
         if (beginnt(k, "FORM") && k.length >= 12) {
             String typ = ascii(k, 8, 4);
-            return typ.equals("AIFC") ? "AIFC" : "IFF/" + typ.trim();
+            return "IFF/" + typ.trim();
         }
         if ("pcx".equals(endung) && k.length >= 4 && k[0] == 0x0A && (k[1] & 0xFF) <= 5
                 && (k[2] & 0xFF) <= 1 && (k[3] == 1 || k[3] == 2 || k[3] == 4 || k[3] == 8)) {

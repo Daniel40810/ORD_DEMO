@@ -49,8 +49,18 @@ public final class Fehlerfaelle {
                 return bmpHoehe(q);
             case AIFF_UNGERADE:
                 return aiffUngerade(q);
-            default:
+            case AVI_OHNE_INDEX:
                 return aviOhneIndex(q);
+            case PDF_OHNE_XREF:
+                return pdfOhneXref(q);
+            case MOV_VERWEIS:
+                return movVerweis(q);
+            case AIFF_OHNE_SSND:
+                return aiffOhneSsnd(q);
+            case AU_VERSATZ:
+                return auVersatz(q);
+            default:
+                return xmlKaputt(q);
         }
     }
 
@@ -137,6 +147,89 @@ public final class Fehlerfaelle {
             pos += 8 + laenge + (laenge & 1);
         }
         throw new IOException("Kein idx1 gefunden");
+    }
+
+    /** Schneidet ein PDF direkt vor der Querverweistabelle ab: alle Objekte bleiben, xref/trailer fehlen. */
+    private static byte[] pdfOhneXref(byte[] q) throws IOException {
+        String t = new String(q, Charset.forName("ISO-8859-1"));
+        int pos = t.lastIndexOf("\nxref\n");
+        if (pos < 0) {
+            throw new IOException("Keine Querverweistabelle gefunden");
+        }
+        return Arrays.copyOf(q, pos + 1);
+    }
+
+    /** Setzt den letzten Eintrag in stco hinter das Dateiende (+4096). */
+    private static byte[] movVerweis(byte[] q) throws IOException {
+        byte[] b = q.clone();
+        String t = new String(b, Charset.forName("ISO-8859-1"));
+        int pos = t.indexOf("stco");
+        if (pos < 4) {
+            throw new IOException("Kein stco gefunden");
+        }
+        int anzahl = int32be(b, pos + 8);
+        int letzter = pos + 12 + 4 * (anzahl - 1);
+        schreibe32be(b, letzter, b.length + 4096);
+        return b;
+    }
+
+    /** Laesst den SSND-Block weg; die FORM-Laenge wird angepasst, COMM bleibt. */
+    private static byte[] aiffOhneSsnd(byte[] q) throws IOException {
+        if (!"FORM".equals(new String(q, 0, 4, ASCII)) || !"AIFF".equals(new String(q, 8, 4, ASCII))) {
+            throw new IOException("Kein AIFF");
+        }
+        java.io.ByteArrayOutputStream form = new java.io.ByteArrayOutputStream();
+        form.write(q, 8, 4);
+        int pos = 12;
+        boolean gefunden = false;
+        while (pos + 8 <= q.length) {
+            String typ = new String(q, pos, 4, ASCII);
+            int laenge = int32be(q, pos + 4);
+            int ganz = 8 + laenge + (laenge & 1);
+            if ("SSND".equals(typ)) {
+                gefunden = true;
+            } else {
+                form.write(q, pos, Math.min(ganz, q.length - pos));
+            }
+            pos += ganz;
+        }
+        if (!gefunden) {
+            throw new IOException("Kein SSND gefunden");
+        }
+        byte[] f = form.toByteArray();
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        out.write(q, 0, 4);
+        schreibe32be(out, f.length);
+        out.write(f, 0, f.length);
+        return out.toByteArray();
+    }
+
+    /** AU: Datenversatz (Kopflaenge) = Dateilaenge + 64. */
+    private static byte[] auVersatz(byte[] q) throws IOException {
+        if (!".snd".equals(new String(q, 0, 4, ASCII))) {
+            throw new IOException("Kein AU");
+        }
+        byte[] b = q.clone();
+        schreibe32be(b, 4, b.length + 64);
+        return b;
+    }
+
+    /** XML: entfernt das erste schliessende hinweis-Element - nicht mehr wohlgeformt. */
+    private static byte[] xmlKaputt(byte[] q) throws IOException {
+        String t = new String(q, UTF8);
+        String ende = "</hinweis>";
+        int pos = t.indexOf(ende);
+        if (pos < 0) {
+            throw new IOException("Kein </hinweis> gefunden");
+        }
+        return (t.substring(0, pos) + t.substring(pos + ende.length())).getBytes(UTF8);
+    }
+
+    private static void schreibe32be(byte[] b, int p, int v) {
+        b[p] = (byte) (v >>> 24);
+        b[p + 1] = (byte) (v >>> 16);
+        b[p + 2] = (byte) (v >>> 8);
+        b[p + 3] = (byte) v;
     }
 
     private static int int32be(byte[] b, int p) {

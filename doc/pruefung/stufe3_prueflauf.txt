@@ -1,6 +1,6 @@
-ORDX Prueflauf - Engine 0.3.0-3b, Teilstufe 3b
-Lauf 20.12.2026 06:13:06 - Java 21.0.8
-Manifest 3b - 107 Medien - C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
+ORDX Prueflauf - Engine 0.3.0, Teilstufe 3c
+Lauf 20.12.2026 13:17:55 - Java 21.0.8
+Manifest 3c - 134 Medien - C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
 
 ID   Datei                                        Art   Format   MIME                       Status   Ergebnis
 ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -90,10 +90,13 @@ F05  f05_png_pruefsumme_falsch.png                BILD  PNGF     image/png      
 F06  f06_unbekannt.tif                            -     -        -                          FEHLER   ok
        ORDX-0102 FEHLER: Format nicht erkannt: keine bekannte Signatur und kein Text
 F07  f07_aiff_ungerader_block.aif                 AUDIO AIFF     audio/x-aiff               OK       ok
-F08  f08_wav_abgeschnitten.wav                    AUDIO WAVE     audio/x-wav                OK       ok (Status WARNUNG ab 3c)
+F08  f08_wav_abgeschnitten.wav                    AUDIO WAVE     audio/x-wav                WARNUNG  ok
+       ORDX-0302 WARNUNG: Tondaten kuerzer als angegeben: data nennt 441000 Byte, vorhanden sind 264424
 F09  f09_text_mit_endung_pdf.pdf                  -     -        text/plain                 FEHLER   ok
        ORDX-0112 FEHLER: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
-F10  f10_avi_ohne_index.avi                       VIDEO AVI      video/x-msvideo            OK       ok (Status WARNUNG ab 3c)
+F10  f10_avi_ohne_index.avi                       VIDEO AVI      video/x-msvideo            WARNUNG  ok
+       ORDX-0403 WARNUNG: Containerlaenge zeigt ueber das Dateiende: RIFF-Laenge zeigt 1448 Byte ueber das Dateiende
+       ORDX-0402 WARNUNG: Index fehlt: weder idx1 noch OpenDML-Index; 90 Einzelbilder aus movi gezaehlt
 F11  f11_gif_nur_kopf.gif                         BILD  GIFF     image/gif                  FEHLER   ok
        ORDX-0201 FEHLER: Bildkopf unvollstaendig: Inhalt endet bei Byte 13, gebraucht bis 781
 F12  f12_bmp_falsche_hoehe.bmp                    BILD  BMPF     image/bmp                  FEHLER   ok
@@ -101,6 +104,16 @@ F12  f12_bmp_falsche_hoehe.bmp                    BILD  BMPF     image/bmp      
 F13  f13_jpeg_ohne_endung                         BILD  JFIF     image/jpeg                 WARNUNG  ok
        ORDX-0111 WARNUNG: Datei ohne Endung; Format JFIF am Inhalt erkannt
 F14  f14_dublette_von_b01.jpg                     BILD  JFIF     image/jpeg                 OK       ok (Status WARNUNG ab 4)
+F15  f15_pdf_ohne_querverweise.pdf                DOKUM PDF      application/pdf            WARNUNG  ok
+       ORDX-0506 WARNUNG: Querverweise fehlen oder sind fehlerhaft, Objekte selbst gesucht: startxref fehlt
+F16  f16_mov_verweis_hinter_ende.mov              VIDEO MOOV     video/quicktime            FEHLER   ok
+       ORDX-0404 FEHLER: Verweis hinter das Dateiende: Spur 'vide', Block 72 endet bei Byte 1452901, Datei hat 1429596 Byte
+F17  f17_aiff_ohne_ssnd.aif                       AUDIO AIFF     audio/x-aiff               FEHLER   ok
+       ORDX-0303 FEHLER: Tondaten fehlen: SSND-Block fehlt, COMM nennt 176400 Tonrahmen
+F18  f18_au_versatz_hinter_ende.au                AUDIO AUFF     audio/basic                FEHLER   ok
+       ORDX-0304 FEHLER: Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte)
+F19  f19_xml_nicht_wohlgeformt.xml                DOKUM XML      application/xml            WARNUNG  ok
+       ORDX-0508 WARNUNG: XML nicht wohlgeformt: Zeile 352, Spalte 3: Elementtyp "hinweis" muss mit dem entsprechenden Endtag "</hinweis>" beendet werden.
 P01  p01_jpeg_progressiv.jpg                      BILD  JFIF     image/jpeg                 OK       ok
 P02  p02_jpeg_grau.jpg                            BILD  JFIF     image/jpeg                 OK       ok
 P03  p03_png_zeilensprung.png                     BILD  PNGF     image/png                  OK       ok
@@ -121,8 +134,35 @@ P17  p17_wbmp.wbmp                                BILD  WBMP     image/vnd.wap.w
 P18  p18_tga_grau.tga                             BILD  TGAF     image/x-tga                OK       ok
 P19  p19_tga_palette_rle.tga                      BILD  TGAF     image/x-tga                OK       ok
 P20  p20_ras_palette.ras                          BILD  RASF     image/x-sun-raster         OK       ok
+P21  p21_wav_24bit_extensible.wav                 AUDIO WAVE     audio/x-wav                OK       ok
+P22  p22_wav_float32.wav                          AUDIO WAVE     audio/x-wav                OK       ok
+       ORDX-0307 OK: Kopfangabe weicht ab: fact nennt 44100 Werte, data enthaelt 44100
+P23  p23_wav_mulaw.wav                            AUDIO WAVE     audio/x-wav                OK       ok
+       ORDX-0307 OK: Kopfangabe weicht ab: fact nennt 24000 Werte, data enthaelt 24000
+P24  p24_wav_alaw.wav                             AUDIO WAVE     audio/x-wav                OK       ok
+       ORDX-0307 OK: Kopfangabe weicht ab: fact nennt 24000 Werte, data enthaelt 24000
+P25  p25_wav_ima_adpcm.wav                        AUDIO WAVE     audio/x-wav                WARNUNG  ok
+       ORDX-0305 WARNUNG: Tondaten nicht dekodiert: Kodierung DVI_ADPCM hat keinen Dekoder in ORDX
+P26  p26_wav_ungerader_block.wav                  AUDIO WAVE     audio/x-wav                OK       ok
+P27  p27_au_alaw_laenge_offen.au                  AUDIO AUFF     audio/basic                OK       ok
+P28  p28_au_linear8_stereo.au                     AUDIO AUFF     audio/basic                OK       ok
+P29  p29_aiff_24bit.aif                           AUDIO AIFF     audio/x-aiff               OK       ok
+P30  p30_aifc_sowt.aifc                           AUDIO AIFC     audio/x-aiff               OK       ok
+P31  p31_avi_mjpg_29_97.avi                       VIDEO AVI      video/x-msvideo            OK       ok
+P32  p32_avi_dib8_palette.avi                     VIDEO AVI      video/x-msvideo            OK       ok
+P33  p33_avi_opendml_index.avi                    VIDEO AVI      video/x-msvideo            OK       ok
+P34  p34_mov_mdat_vorn_ton.mov                    VIDEO MOOV     video/quicktime            OK       ok
+P35  p35_mov_raw_co64.mov                         VIDEO MOOV     video/quicktime            OK       ok
+P36  p36_mp4_jpeg_itunes.mp4                      VIDEO MP4      video/mp4                  OK       ok
+P37  p37_pdf15_objektstroeme.pdf                  DOKUM PDF      application/pdf            OK       ok
+P38  p38_pdf_inkrementell.pdf                     DOKUM PDF      application/pdf            OK       ok
+       ORDX-0509 OK: PDF mit 2 Fassungen (inkrementelle Aenderungen)
+P39  p39_txt_utf16le.txt                          DOKUM TXT      text/plain                 OK       ok
+P40  p40_xml_latin1_lang.xml                      DOKUM XML      application/xml            OK       ok
+P41  p41_html_windows1252.html                    DOKUM HTML     text/html                  OK       ok
+P42  p42_rtf_unicode_lang.rtf                     DOKUM RTF      application/rtf            OK       ok
 ------------------------------------------------------------------------------------------------------------------------------------------------------
-Medien 107  bestanden 107  abweichend 0  Vergleiche 1198  Zeit 788 ms
-Status-Erwartung spaeter geprueft: 3 Fehlerfaelle {F10=3c, F14=4, F08=3c}
-Noch nicht geliefert (offen, kommt mit den naechsten Teilstufen): {abtastrate=15, bildrate=6, bits=15, breite=6, dauer_ms=21, dauer_s=21, einzelbilder=6, einzelwerte=15, farbtiefe=6, gps=6, hoehe=6, kanaele=15, kodierung=15, kompression=21, metadaten=21, seiten=10, sprache=10, ton=6, ton_abtastrate=2, ton_bits=2, ton_kanaele=2, ton_kodierung=2, zeichensatz=21}
+Medien 134  bestanden 134  abweichend 0  Vergleiche 1895  Zeit 1851 ms
+Status-Erwartung spaeter geprueft: 1 Fehlerfaelle {F14=4}
+Erst in einer spaeteren Stufe verglichen: {sprache (Stufe 7)=8}
 -> Prueflauf bestanden

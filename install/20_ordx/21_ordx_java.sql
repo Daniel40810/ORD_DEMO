@@ -5,16 +5,16 @@
 -- Build). Nicht von Hand aendern - die Quellen liegen in
 -- java/ORDX_Engine/src/com/dan/ordx.
 --
--- Engine 0.3.0-3b: 42 Quellen, 5666 Zeilen.
+-- Engine 0.3.0: 67 Quellen, 10983 Zeilen.
 -- Jede Quelle wird per EXECUTE IMMEDIATE angelegt und uebersetzt; die
--- Reihenfolge folgt den Abhaengigkeiten. Reine Annotationszeilen (23)
+-- Reihenfolge folgt den Abhaengigkeiten. Reine Annotationszeilen (37)
 -- entfallen, weil SQL*Plus eine Zeile mit @ am Anfang als Skriptaufruf liest.
 -- Am Ende bricht ein Pruefblock ab, wenn eine Java-Klasse in ORDX ungueltig ist.
 -- Aufruf aus install.sql als SYS.
 -- ===========================================================================
 
 PROMPT
-PROMPT === 21 ORDX: Java-Quellen der Engine (42) ===
+PROMPT === 21 ORDX: Java-Quellen der Engine (67) ===
 SET DEFINE OFF
 SET SQLBLANKLINES ON
 ALTER SESSION SET CURRENT_SCHEMA = ORDX;
@@ -101,7 +101,12 @@ import java.util.Locale;
  * ORDVideo.format); die Bildformate stehen so auch im SQL/MM-Katalog
  * ORDSYS.SI_IMAGE_FORMATS. Die Dokumentformate sind ORDX-eigene Kennungen.
  * Die Familie fasst Formate zusammen, deren Endungen sich gegenseitig
- * vertragen (z. B. .pnm fuer jedes Netpbm-Bild, .xml fuer GPX).
+ * vertragen (z. B. .pnm fuer jedes Netpbm-Bild, .xml fuer GPX, .aif fuer
+ * AIFC, .mp4 fuer M4A).
+ *
+ * Die Kennung (kennung()) steht im Ergebnis und in den ORDSYS-Attributen.
+ * Sie ist meist der Name; MP4 gibt es als Film (MP4) und als Ton (MP4A),
+ * beide mit der Oracle-Kennung MP4.
  */
 public enum Format {
 
@@ -122,11 +127,14 @@ public enum Format {
     // ----------------------------------------------------------------- Ton
     WAVE(Art.AUDIO, "audio/x-wav", Familie.EINZELN, false, "wav wave"),
     AUFF(Art.AUDIO, "audio/basic", Familie.EINZELN, false, "au snd"),
-    AIFF(Art.AUDIO, "audio/x-aiff", Familie.EINZELN, false, "aif aiff"),
+    AIFF(Art.AUDIO, "audio/x-aiff", Familie.AIFF, false, "aif aiff"),
+    AIFC(Art.AUDIO, "audio/x-aiff", Familie.AIFF, false, "aifc afc"),
+    MP4A(Art.AUDIO, "audio/mp4", Familie.MP4, false, "m4a m4b", "MP4"),
 
     // ---------------------------------------------------------------- Film
     AVI(Art.VIDEO, "video/x-msvideo", Familie.EINZELN, false, "avi"),
     MOOV(Art.VIDEO, "video/quicktime", Familie.EINZELN, false, "mov qt"),
+    MP4(Art.VIDEO, "video/mp4", Familie.MP4, false, "mp4 m4v"),
 
     // ------------------------------------------------------------ Dokument
     TXT(Art.DOKUMENT, "text/plain", Familie.TEXT, true, "txt text log"),
@@ -139,7 +147,7 @@ public enum Format {
 
     /** Formate, deren Endungen gegenseitig passen. */
     public enum Familie {
-        EINZELN, NETPBM, TEXT, XML
+        EINZELN, NETPBM, TEXT, XML, AIFF, MP4
     }
 
     private final Art art;
@@ -147,13 +155,29 @@ public enum Format {
     private final Familie familie;
     private final boolean text;
     private final List<String> endungen;
+    private final String kennung;
 
     Format(Art art, String mime, Familie familie, boolean text, String endungen) {
+        this(art, mime, familie, text, endungen, null);
+    }
+
+    Format(Art art, String mime, Familie familie, boolean text, String endungen, String kennung) {
         this.art = art;
         this.mime = mime;
         this.familie = familie;
         this.text = text;
         this.endungen = Collections.unmodifiableList(Arrays.asList(endungen.split(" ")));
+        this.kennung = kennung;
+    }
+
+    /** Kennung nach Oracle Multimedia (ORDImage.fileFormat, ORDAudio.format ...), meist der Name. */
+    public String kennung() {
+        return kennung != null ? kennung : name();
+    }
+
+    /** Wie kennung(): so erscheint das Format in Befundtexten. */
+    public String toString() {
+        return kennung();
     }
 
     public Art art() {
@@ -195,8 +219,8 @@ public enum Format {
     /**
      * true, wenn die Endung zu diesem Format passt: die eigene Endung oder die
      * allgemeine Endung der Familie (.pnm fuer jedes Netpbm-Bild, .xml fuer
-     * GPX, .txt fuer CSV). Eine spezielle Endung (.ppm, .gpx) passt nur zum
-     * eigenen Format.
+     * GPX, .txt fuer CSV, .aif fuer AIFC, .mp4 fuer M4A). Eine spezielle
+     * Endung (.ppm, .gpx, .aifc) passt nur zum eigenen Format.
      */
     public boolean passtZuEndung(String endung) {
         Format f = zurEndung(endung);
@@ -209,9 +233,9 @@ public enum Format {
         return familie != Familie.EINZELN && f.familie == familie && f.istAllgemein();
     }
 
-    /** Allgemeines Format seiner Familie (PNMF, XML, TXT). */
+    /** Allgemeines Format seiner Familie (PNMF, XML, TXT, AIFF, MP4). */
     public boolean istAllgemein() {
-        return this == PNMF || this == XML || this == TXT;
+        return this == PNMF || this == XML || this == TXT || this == AIFF || this == MP4;
     }
 }
 ~');
@@ -220,6 +244,69 @@ public enum Format {
 EXCEPTION
   WHEN OTHERS THEN
     DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/Format: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/Metadatum
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/Metadatum" AS
+package com.dan.ordx;
+
+/**
+ * Ein Feld aus den Metadaten einer Datei, z. B. INAM aus RIFF-INFO oder
+ * /Title aus dem PDF-Infoverzeichnis - als Text, im richtigen Zeichensatz
+ * dekodiert. Steht im XML fuer comments (Stufe 3c) und spaeter in
+ * KA_METADATEN (Stufe 7).
+ */
+public final class Metadatum {
+
+    private final String quelle;
+    private final String id;
+    private final String name;
+    private final String text;
+
+    /**
+     * @param quelle Art der Metadaten (RIFF-INFO, AU-ANMERKUNG, AIFF-TEXT, QT-UDTA, MP4-ILST, PDF-INFO, XMP ...)
+     * @param id     Feldkennung in der Datei (INAM, title, NAME, (c)nam, Title ...)
+     * @param name   einheitlicher Name (titel, kuenstler, kommentar ...) oder null
+     * @param text   Inhalt
+     */
+    public Metadatum(String quelle, String id, String name, String text) {
+        this.quelle = quelle;
+        this.id = id;
+        this.name = name;
+        this.text = text;
+    }
+
+    public String quelle() {
+        return quelle;
+    }
+
+    public String id() {
+        return id;
+    }
+
+    public String name() {
+        return name;
+    }
+
+    public String text() {
+        return text;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/Metadatum: ' || SQLERRM);
 END;
 /
 
@@ -353,6 +440,63 @@ EXCEPTION
 END;
 /
 
+PROMPT   com/dan/ordx/Runden
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/Runden" AS
+package com.dan.ordx;
+
+/**
+ * Ganzzahlige Rechenregeln der Engine (Stufe 3c): gerundet wird "halb auf",
+ * Brueche werden gekuerzt. Ganzzahlig, damit Engine, Generator und Selbsttest
+ * auf jedem Rechner dieselben Werte liefern.
+ */
+public final class Runden {
+
+    private Runden() {
+    }
+
+    /** zaehler / nenner, kaufmaennisch gerundet (beide nicht negativ, nenner > 0). */
+    public static long halbAuf(long zaehler, long nenner) {
+        return (2 * zaehler + nenner) / (2 * nenner);
+    }
+
+    /** Groesster gemeinsamer Teiler. */
+    public static long ggt(long a, long b) {
+        while (b != 0) {
+            long t = a % b;
+            a = b;
+            b = t;
+        }
+        return a;
+    }
+
+    /** Bruch gekuerzt als Text: "12" oder "30000/1001". */
+    public static String bruch(long zaehler, long nenner) {
+        long g = ggt(zaehler, nenner);
+        if (g == 0) {
+            return null;
+        }
+        long z = zaehler / g;
+        long n = nenner / g;
+        return n == 1 ? Long.toString(z) : z + "/" + n;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/Runden: ' || SQLERRM);
+END;
+/
+
 PROMPT   com/dan/ordx/Stufe
 DECLARE
   l_ddl CLOB;
@@ -408,6 +552,7 @@ package com.dan.ordx;
  *
  * Nummernkreise: 01xx Erkennung und Endung - 02xx Bild - 03xx Ton -
  * 04xx Film - 05xx Dokument und Text - 09xx Quelle und Engine.
+ * Bedeutung und Pruefaelle: doc/pruefung/stufe3b.md (02xx), stufe3c.md (03xx-05xx).
  * Die Fehlergruppe bestimmt die Oracle-Fehlernummer, mit der PL/SQL bei
  * FEHLER abbricht (ORA-20701 ... ORA-20709, siehe Paket ORDX_FEHLER).
  * Texte bewusst ohne Umlaute (ae/oe/ue): Die Java-Quellen sind reines ASCII.
@@ -460,6 +605,54 @@ public enum Meldung {
     DEKODER_WARNUNG(213, Stufe.WARNUNG, Gruppe.KEINE,
             "Dekoder meldet: %s"),
 
+    // ----------------------------------------------------------------- Ton
+    TON_KOPF(301, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Tonkopf unvollstaendig oder ungueltig: %s"),
+    TON_KUERZER(302, Stufe.WARNUNG, Gruppe.KEINE,
+            "Tondaten kuerzer als angegeben: %s"),
+    TON_FEHLT(303, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Tondaten fehlen: %s"),
+    TON_STRUKTUR(304, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Struktur fehlerhaft: %s"),
+    TON_NICHT_DEKODIERT(305, Stufe.WARNUNG, Gruppe.KEINE,
+            "Tondaten nicht dekodiert: %s"),
+    TON_METADATEN(306, Stufe.WARNUNG, Gruppe.KEINE,
+            "Metadaten fehlerhaft: %s"),
+    TON_KOPF_ABWEICHUNG(307, Stufe.OK, Gruppe.KEINE,
+            "Kopfangabe weicht ab: %s"),
+    TON_NACH_ENDE(308, Stufe.OK, Gruppe.KEINE,
+            "%d Byte nach dem Ende der Tondaten"),
+    TON_VARIANTE(309, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "Variante nicht unterstuetzt: %s"),
+
+    // ---------------------------------------------------------------- Film
+    FILM_KOPF(401, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Filmkopf unvollstaendig oder ungueltig: %s"),
+    INDEX_FEHLT(402, Stufe.WARNUNG, Gruppe.KEINE,
+            "Index fehlt: %s"),
+    CONTAINER_LAENGE(403, Stufe.WARNUNG, Gruppe.KEINE,
+            "Containerlaenge zeigt ueber das Dateiende: %s"),
+    VERWEIS_HINTER_ENDE(404, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Verweis hinter das Dateiende: %s"),
+    FILM_KOPF_ABWEICHUNG(405, Stufe.OK, Gruppe.KEINE,
+            "Kopfangabe weicht ab: %s"),
+    BILDER_NICHT_DEKODIERT(406, Stufe.WARNUNG, Gruppe.KEINE,
+            "Einzelbilder nicht dekodiert: %s"),
+    EINZELBILD_FEHLER(407, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Einzelbild nicht dekodierbar: %s"),
+    FILM_METADATEN(408, Stufe.WARNUNG, Gruppe.KEINE,
+            "Metadaten fehlerhaft: %s"),
+    FILM_NACH_ENDE(409, Stufe.OK, Gruppe.KEINE,
+            "%d Byte nach dem Ende der Filmdaten"),
+    FILM_STRUKTUR(410, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "Struktur fehlerhaft: %s"),
+    TONSPUR_NICHT_DEKODIERT(411, Stufe.WARNUNG, Gruppe.KEINE,
+            "Tonspur nicht dekodiert: %s"),
+    FILM_VARIANTE(412, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "Variante nicht unterstuetzt: %s"),
+    EINZELBILD_NUMMER(413, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Einzelbild %s gibt es nicht (1 bis %d)"),
+
     // ------------------------------------------------------- Dokument/Text
     ZEICHENSATZ_WIDERSPRUCH(501, Stufe.WARNUNG, Gruppe.KEINE,
             "Zeichensatz-Angabe %s passt nicht zum Inhalt (%s)"),
@@ -469,6 +662,20 @@ public enum Meldung {
             "Zeichensatz nach den ersten %d Byte bestimmt"),
     STEUERZEICHEN_C1(504, Stufe.OK, Gruppe.KEINE,
             "Angabe ISO-8859-1, der Inhalt enthaelt aber Zeichen 0x80-0x9F (vermutlich windows-1252)"),
+    PDF_STRUKTUR(505, Stufe.FEHLER, Gruppe.BESCHAEDIGT,
+            "PDF-Struktur unbrauchbar: %s"),
+    PDF_WIEDERHERGESTELLT(506, Stufe.WARNUNG, Gruppe.KEINE,
+            "Querverweise fehlen oder sind fehlerhaft, Objekte selbst gesucht: %s"),
+    PDF_VERSCHLUESSELT(507, Stufe.WARNUNG, Gruppe.KEINE,
+            "PDF verschluesselt (%s): Eigenschaften gelesen, Inhalt nicht"),
+    XML_NICHT_WOHLGEFORMT(508, Stufe.WARNUNG, Gruppe.KEINE,
+            "XML nicht wohlgeformt: %s"),
+    PDF_FASSUNGEN(509, Stufe.OK, Gruppe.KEINE,
+            "PDF mit %d Fassungen (inkrementelle Aenderungen)"),
+    DOKUMENT_KOPF_ABWEICHUNG(510, Stufe.OK, Gruppe.KEINE,
+            "Kopfangabe weicht ab: %s"),
+    DOKUMENT_METADATEN(511, Stufe.WARNUNG, Gruppe.KEINE,
+            "Metadaten fehlerhaft: %s"),
 
     // ------------------------------------------------------ Quelle/Engine
     QUELLE_FEHLT(901, Stufe.FEHLER, Gruppe.QUELLE,
@@ -615,11 +822,11 @@ package com.dan.ordx;
  */
 public final class Version {
 
-    /** Engine-Version; Teilstufe als Zusatz, bis Stufe 3 abgeschlossen ist. */
-    public static final String ENGINE = "0.3.0-3b";
+    /** Engine-Version; mit Stufe 3 (3a, 3b, 3c) abgeschlossen: 0.3.0. */
+    public static final String ENGINE = "0.3.0";
 
     /** Ausbaustufe laut Stufenplan (doc/KONZEPT.md). */
-    public static final String TEILSTUFE = "3b";
+    public static final String TEILSTUFE = "3c";
 
     private Version() {
     }
@@ -804,7 +1011,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/bild/PixelSenke
+PROMPT   com/dan/ordx/dokument/PdfParser
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -813,175 +1020,608 @@ DECLARE
   END teil;
 BEGIN
   DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
-  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bild/PixelSenke" AS
-package com.dan.ordx.bild;
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/dokument/PdfParser" AS
+package com.dan.ordx.dokument;
 
-import java.io.IOException;
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * Nimmt die dekodierten Pixel des ersten Einzelbilds auf: RGBA mit 8 Bit je
- * Kanal, 4 Byte je Pixel, Zeilen von oben nach unten (doc/KONZEPT.md, Stufe 3b).
+ * Liest PDF-Objekte aus einem Byte-Ausschnitt (ISO 32000-1, 7.2/7.3).
  *
- * Ausserhalb der Datenbank rechnet DigestSenke die SHA-256 in Java. In der
- * Datenbank schreibt BlobSenke die Pixel in einen temporaeren BLOB, und
- * DBMS_CRYPTO rechnet die Pruefsumme (SHA-256 in Java ist in der OJVM zu
- * langsam, Rauchtest Stufe 3a). Abstrakte Klasse statt Interface: Regel 3.
+ * Darstellung: Zahlen als Long oder Double, Namen als Name, Zeichenketten als
+ * byte[], Felder als List, Verzeichnisse als Map (Schluessel ohne "/"),
+ * Verweise als Ref, Stroeme als Strom, true/false als Boolean, null als NULL.
+ * Reicht der Ausschnitt nicht, wirft der Parser Ende - der Aufrufer liest
+ * dann einen groesseren Ausschnitt.
  */
-public abstract class PixelSenke {
+final class PdfParser {
 
-    /** Haengt Pixel an (len ist ein Vielfaches von 4). */
-    public abstract void schreiben(byte[] rgba, int off, int len) throws IOException;
+    /** Ein PDF-Name (ohne Schraegstrich). */
+    static final class Name {
+        final String wert;
 
-    /** Verwirft alles Geschriebene, z. B. wenn das Dekodieren abbricht. */
-    public abstract void verwerfen() throws IOException;
+        Name(String wert) {
+            this.wert = wert;
+        }
 
-    /** SHA-256 als 64 Hexziffern; null, wenn sie ausserhalb von Java entsteht (BlobSenke). */
-    public abstract String sha256() throws IOException;
-}
-~');
-  EXECUTE IMMEDIATE l_ddl;
-  DBMS_LOB.FREETEMPORARY(l_ddl);
-EXCEPTION
-  WHEN OTHERS THEN
-    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bild/PixelSenke: ' || SQLERRM);
-END;
-/
+        public boolean equals(Object o) {
+            return o instanceof Name && ((Name) o).wert.equals(wert);
+        }
 
-PROMPT   com/dan/ordx/bild/DigestSenke  (nutzt PixelSenke)
-DECLARE
-  l_ddl CLOB;
-  PROCEDURE teil(p VARCHAR2) IS
-  BEGIN
-    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
-  END teil;
-BEGIN
-  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
-  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bild/DigestSenke" AS
-package com.dan.ordx.bild;
+        public int hashCode() {
+            return wert.hashCode();
+        }
 
-import java.io.IOException;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.Locale;
-
-/** Pixel-Pruefsumme in Java (ausserhalb der Datenbank, z. B. Prueflauf und ORD_Studio). */
-public final class DigestSenke extends PixelSenke {
-
-    private MessageDigest md;
-
-    public DigestSenke() throws IOException {
-        verwerfen();
-    }
-
-    public void schreiben(byte[] rgba, int off, int len) {
-        md.update(rgba, off, len);
-    }
-
-    public void verwerfen() throws IOException {
-        try {
-            md = MessageDigest.getInstance("SHA-256");
-        } catch (NoSuchAlgorithmException e) {
-            throw new IOException("SHA-256 nicht verfuegbar", e);
+        public String toString() {
+            return "/" + wert;
         }
     }
 
-    public String sha256() {
-        StringBuilder sb = new StringBuilder(64);
-        for (byte x : md.digest()) {
-            sb.append(String.format(Locale.ROOT, "%02x", x & 0xFF));
+    /** Verweis auf ein indirektes Objekt. */
+    static final class Ref {
+        final int nr;
+        final int gen;
+
+        Ref(int nr, int gen) {
+            this.nr = nr;
+            this.gen = gen;
         }
-        return sb.toString();
-    }
-}
-~');
-  EXECUTE IMMEDIATE l_ddl;
-  DBMS_LOB.FREETEMPORARY(l_ddl);
-EXCEPTION
-  WHEN OTHERS THEN
-    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bild/DigestSenke: ' || SQLERRM);
-END;
-/
 
-PROMPT   com/dan/ordx/db/BlobSenke  (nutzt PixelSenke)
-DECLARE
-  l_ddl CLOB;
-  PROCEDURE teil(p VARCHAR2) IS
-  BEGIN
-    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
-  END teil;
-BEGIN
-  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
-  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/db/BlobSenke" AS
-package com.dan.ordx.db;
+        public boolean equals(Object o) {
+            return o instanceof Ref && ((Ref) o).nr == nr && ((Ref) o).gen == gen;
+        }
 
-import com.dan.ordx.bild.PixelSenke;
-import java.io.IOException;
-import java.sql.SQLException;
-import oracle.sql.BLOB;
+        public int hashCode() {
+            return nr * 31 + gen;
+        }
 
-/**
- * Schreibt die Pixel in einen temporaeren BLOB, den PL/SQL bereitstellt
- * (ORDX_FORMAT). Die SHA-256 darueber rechnet DBMS_CRYPTO in ORDX_INTERN -
- * in der OJVM ist SHA-256 in Java zu langsam (Rauchtest Stufe 3a: 18 s fuer
- * 3,5 MB); ein Bild mit 1280 x 720 Pixeln hat 3,7 MB RGBA.
- */
-final class BlobSenke extends PixelSenke {
-
-    private static final int BLOCK = 256 * 1024;
-
-    private final BLOB blob;
-    private final byte[] puffer = new byte[BLOCK];
-    private int gefuellt;
-    private long pos = 1;
-
-    BlobSenke(BLOB blob) {
-        this.blob = blob;
+        public String toString() {
+            return nr + " " + gen + " R";
+        }
     }
 
-    public void schreiben(byte[] rgba, int off, int len) throws IOException {
-        while (len > 0) {
-            int n = Math.min(len, BLOCK - gefuellt);
-            System.arraycopy(rgba, off, puffer, gefuellt, n);
-            gefuellt += n;
-            off += n;
-            len -= n;
-            if (gefuellt == BLOCK) {
-                leeren();
+    /** Ein Strom: Verzeichnis und Lage der Daten in der Datei. */
+    static final class Strom {
+        final Map<String, Object> dict;
+        final long start;
+
+        Strom(Map<String, Object> dict, long start) {
+            this.dict = dict;
+            this.start = start;
+        }
+    }
+
+    /** Schluesselwort (obj, endobj, stream, R, xref, trailer ...). */
+    static final class Wort {
+        final String wert;
+
+        Wort(String wert) {
+            this.wert = wert;
+        }
+    }
+
+    /** Ausschnitt zu Ende, bevor das Objekt vollstaendig war. */
+    static final class Ende extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        Ende() {
+            super("Ausschnitt zu kurz");
+        }
+    }
+
+    /** Das PDF-null. */
+    static final Object NULL = new Wort("null");
+
+    private static final Object FELD_ZU = new Wort("]");
+    private static final Object DICT_ZU = new Wort(">>");
+
+    final byte[] b;
+    final long basis;
+    int pos;
+    private final boolean dateiende;
+
+    /**
+     * @param b         Ausschnitt
+     * @param basis     Lage von b[0] in der Datei
+     * @param dateiende true, wenn b bis zum Dateiende reicht (dann ist "zu kurz" endgueltig)
+     */
+    PdfParser(byte[] b, long basis, boolean dateiende) {
+        this.b = b;
+        this.basis = basis;
+        this.dateiende = dateiende;
+    }
+
+    static boolean leer(int c) {
+        return c == 0 || c == 9 || c == 10 || c == 12 || c == 13 || c == 32;
+    }
+
+    static boolean trenner(int c) {
+        return c == '(' || c == ')' || c == '<' || c == '>' || c == '[' || c == ']' || c == '{' || c == '}'
+            || c == '/' || c == '%';
+    }
+
+    private int c(int i) {
+        if (i >= b.length) {
+            throw new Ende();
+        }
+        return b[i] & 0xFF;
+    }
+
+    /** Ueberspringt Leerraum und Kommentare. */
+    void leerraum() {
+        while (pos < b.length) {
+            int c = b[pos] & 0xFF;
+            if (leer(c)) {
+                pos++;
+            } else if (c == '%') {
+                while (pos < b.length && b[pos] != '\n' && b[pos] != '\r') {
+                    pos++;
+                }
+            } else {
+                return;
             }
         }
     }
 
-    private void leeren() throws IOException {
-        if (gefuellt == 0) {
-            return;
+    /** Naechstes Element; Ende, wenn der Ausschnitt nicht reicht. */
+    Object element() {
+        leerraum();
+        if (pos >= b.length) {
+            throw new Ende();
         }
-        byte[] b = puffer;
-        if (gefuellt < BLOCK) {
-            b = new byte[gefuellt];
-            System.arraycopy(puffer, 0, b, 0, gefuellt);
+        int c = c(pos);
+        if (c == '/') {
+            pos++;
+            return new Name(name());
         }
-        try {
-            blob.setBytes(pos, b);
-        } catch (SQLException e) {
-            throw new IOException("Pixel-BLOB schreiben ab Byte " + pos + ": " + e.getMessage(), e);
+        if (c == '(') {
+            pos++;
+            return zeichenkette();
         }
-        pos += gefuellt;
-        gefuellt = 0;
+        if (c == '<') {
+            if (c(pos + 1) == '<') {
+                pos += 2;
+                return verzeichnis();
+            }
+            pos++;
+            return hex();
+        }
+        if (c == '>') {
+            if (c(pos + 1) == '>') {
+                pos += 2;
+                return DICT_ZU;
+            }
+            pos++;
+            throw new IllegalArgumentException("einzelnes '>' an Stelle " + (basis + pos));
+        }
+        if (c == '[') {
+            pos++;
+            return feld();
+        }
+        if (c == ']') {
+            pos++;
+            return FELD_ZU;
+        }
+        if (c == '+' || c == '-' || c == '.' || c >= '0' && c <= '9') {
+            return zahlOderVerweis();
+        }
+        int start = pos;
+        while (pos < b.length && !leer(b[pos] & 0xFF) && !trenner(b[pos] & 0xFF)) {
+            pos++;
+        }
+        if (pos >= b.length && !dateiende) {
+            throw new Ende();
+        }
+        if (pos == start) {
+            pos++;
+            throw new IllegalArgumentException("unerwartetes Zeichen '" + (char) c + "' an Stelle " + (basis + start));
+        }
+        String w = new String(b, start, pos - start, java.nio.charset.StandardCharsets.ISO_8859_1);
+        if (w.equals("true")) {
+            return Boolean.TRUE;
+        }
+        if (w.equals("false")) {
+            return Boolean.FALSE;
+        }
+        if (w.equals("null")) {
+            return NULL;
+        }
+        return new Wort(w);
     }
 
-    public void verwerfen() throws IOException {
-        gefuellt = 0;
-        pos = 1;
-        try {
-            blob.truncate(0);
-        } catch (SQLException e) {
-            throw new IOException("Pixel-BLOB leeren: " + e.getMessage(), e);
+    /** Ein Wert (kein schliessendes Zeichen). */
+    Object wert() {
+        Object o = element();
+        if (o == FELD_ZU || o == DICT_ZU) {
+            throw new IllegalArgumentException("unerwartetes Ende eines Felds oder Verzeichnisses an Stelle "
+                                               + (basis + pos));
+        }
+        return o;
+    }
+
+    private String name() {
+        StringBuilder sb = new StringBuilder();
+        while (true) {
+            if (pos >= b.length) {
+                if (dateiende) {
+                    break;
+                }
+                throw new Ende();
+            }
+            int c = b[pos] & 0xFF;
+            if (leer(c) || trenner(c)) {
+                break;
+            }
+            if (c == '#' && pos + 2 < b.length && hexwert(b[pos + 1]) >= 0 && hexwert(b[pos + 2]) >= 0) {
+                sb.append((char) (hexwert(b[pos + 1]) * 16 + hexwert(b[pos + 2])));
+                pos += 3;
+            } else {
+                sb.append((char) c);
+                pos++;
+            }
+        }
+        return sb.toString();
+    }
+
+    static int hexwert(byte x) {
+        int c = x & 0xFF;
+        if (c >= '0' && c <= '9') {
+            return c - '0';
+        }
+        if (c >= 'a' && c <= 'f') {
+            return c - 'a' + 10;
+        }
+        if (c >= 'A' && c <= 'F') {
+            return c - 'A' + 10;
+        }
+        return -1;
+    }
+
+    private byte[] zeichenkette() {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        int tiefe = 1;
+        while (true) {
+            int c = c(pos++);
+            if (c == '\\') {
+                int d = c(pos++);
+                if (d == 'n') {
+                    o.write('\n');
+                } else if (d == 'r') {
+                    o.write('\r');
+                } else if (d == 't') {
+                    o.write('\t');
+                } else if (d == 'b') {
+                    o.write('\b');
+                } else if (d == 'f') {
+                    o.write('\f');
+                } else if (d >= '0' && d <= '7') {
+                    int v = d - '0';
+                    for (int i = 0; i < 2 && c(pos) >= '0' && c(pos) <= '7'; i++) {
+                        v = v * 8 + c(pos++) - '0';
+                    }
+                    o.write(v & 0xFF);
+                } else if (d == '\r') {
+                    if (c(pos) == '\n') {
+                        pos++;
+                    }
+                } else if (d != '\n') {
+                    o.write(d);
+                }
+            } else if (c == '(') {
+                tiefe++;
+                o.write(c);
+            } else if (c == ')') {
+                if (--tiefe == 0) {
+                    return o.toByteArray();
+                }
+                o.write(c);
+            } else {
+                o.write(c);
+            }
         }
     }
 
-    /** Schreibt den Rest; die Pruefsumme rechnet PL/SQL (null). */
-    public String sha256() throws IOException {
-        leeren();
+    private byte[] hex() {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        int erste = -1;
+        while (true) {
+            int c = c(pos++);
+            if (c == '>') {
+                break;
+            }
+            int v = hexwert((byte) c);
+            if (v < 0) {
+                continue;
+            }
+            if (erste < 0) {
+                erste = v;
+            } else {
+                o.write(erste * 16 + v);
+                erste = -1;
+            }
+        }
+        if (erste >= 0) {
+            o.write(erste * 16);
+        }
+        return o.toByteArray();
+    }
+
+    private Map<String, Object> verzeichnis() {
+        Map<String, Object> m = new LinkedHashMap<String, Object>();
+        while (true) {
+            Object k = element();
+            if (k == DICT_ZU) {
+                return m;
+            }
+            if (!(k instanceof Name)) {
+                throw new IllegalArgumentException("Schluessel im Verzeichnis ist kein Name an Stelle " + (basis + pos));
+            }
+            Object v = element();
+            if (v == DICT_ZU) {
+                m.put(((Name) k).wert, NULL);
+                return m;
+            }
+            m.put(((Name) k).wert, v);
+        }
+    }
+
+    private List<Object> feld() {
+        List<Object> l = new ArrayList<Object>();
+        while (true) {
+            Object o = element();
+            if (o == FELD_ZU) {
+                return l;
+            }
+            if (o == DICT_ZU) {
+                throw new IllegalArgumentException("'>>' in einem Feld an Stelle " + (basis + pos));
+            }
+            l.add(o);
+        }
+    }
+
+    private Object zahl() {
+        int start = pos;
+        boolean punkt = false;
+        if (c(pos) == '+' || c(pos) == '-') {
+            pos++;
+        }
+        while (true) {
+            if (pos >= b.length) {
+                if (!dateiende) {
+                    throw new Ende();
+                }
+                break;
+            }
+            int c = b[pos] & 0xFF;
+            if (c == '.') {
+                punkt = true;
+            } else if (c < '0' || c > '9') {
+                break;
+            }
+            pos++;
+        }
+        String s = new String(b, start, pos - start, java.nio.charset.StandardCharsets.ISO_8859_1);
+        if (s.equals("+") || s.equals("-") || s.equals(".") || s.isEmpty()) {
+            return Long.valueOf(0);
+        }
+        try {
+            if (punkt) {
+                return Double.valueOf(s);
+            }
+            return Long.valueOf(s.length() > 18 ? s.substring(0, 18) : s);
+        } catch (NumberFormatException e) {
+            return Long.valueOf(0);
+        }
+    }
+
+    /** Zahl, oder "n g R" als Verweis. */
+    private Object zahlOderVerweis() {
+        Object z = zahl();
+        if (!(z instanceof Long)) {
+            return z;
+        }
+        int merke = pos;
+        try {
+            leerraum();
+            if (pos < b.length && c(pos) >= '0' && c(pos) <= '9') {
+                Object g = zahl();
+                leerraum();
+                if (g instanceof Long && pos < b.length && c(pos) == 'R'
+                        && (pos + 1 >= b.length || leer(c(pos + 1)) || trenner(c(pos + 1)))) {
+                    pos++;
+                    return new Ref((int) (long) (Long) z, (int) (long) (Long) g);
+                }
+            }
+        } catch (Ende e) {
+            if (!dateiende) {
+                throw e;
+            }
+        }
+        pos = merke;
+        return z;
+    }
+
+    /**
+     * Indirektes Objekt "nr gen obj Wert [stream]" ab pos.
+     *
+     * @return {Ref, Wert}; bei einem Strom ist Wert ein Strom (Daten ab start)
+     */
+    Object[] indirekt() {
+        leerraum();
+        Object nr = element();
+        Object gen = element();
+        Object obj = element();
+        if (!(nr instanceof Long) || !(gen instanceof Long) || !(obj instanceof Wort)
+                || !((Wort) obj).wert.equals("obj")) {
+            throw new IllegalArgumentException("kein 'n g obj' an Stelle " + basis);
+        }
+        Object w = wert();
+        Ref r = new Ref((int) (long) (Long) nr, (int) (long) (Long) gen);
+        int merke = pos;
+        leerraum();
+        if (w instanceof Map && pos + 6 <= b.length && new String(b, pos, 6,
+                java.nio.charset.StandardCharsets.ISO_8859_1).equals("stream")) {
+            pos += 6;
+            if (pos < b.length && b[pos] == '\r') {
+                pos++;
+            }
+            if (pos < b.length && b[pos] == '\n') {
+                pos++;
+            }
+            Map<String, Object> d = (Map<String, Object>) w;
+            return new Object[] {r, new Strom(d, basis + pos)};
+        }
+        if (w instanceof Map && pos + 6 > b.length && !dateiende) {
+            throw new Ende();
+        }
+        pos = merke;
+        return new Object[] {r, w};
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/dokument/PdfParser: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/dokument/Sprache
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/dokument/Sprache" AS
+package com.dan.ordx.dokument;
+
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Sprache eines Dokuments aus Angaben im Dokument (Stufe 3c, Entscheidung 9):
+ * HTML lang/xml:lang am html-Element oder Content-Language im meta-Element,
+ * XML xml:lang (erstes Vorkommen, "x-default" zaehlt nicht), RTF \deflang
+ * oder \lang (Windows-Sprachkennung), PDF /Lang oder dc:language im XMP.
+ * Ergebnis ist die Hauptsprache nach ISO 639 in Kleinbuchstaben ("de").
+ * Ohne Angabe gibt es keine Sprache; die Erkennung am Text kommt mit dem
+ * Volltext in Stufe 7.
+ */
+final class Sprache {
+
+    private static final Pattern HTML_TAG = Pattern.compile("<html\\b([^>]*)>", Pattern.CASE_INSENSITIVE);
+    private static final Pattern LANG_ATTR = Pattern.compile(
+            "(?:^|\\s)(?:xml:)?lang\\s*=\\s*[\"']?([A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern META = Pattern.compile("<meta\\b([^>]*)>", Pattern.CASE_INSENSITIVE);
+    private static final Pattern META_CL = Pattern.compile("http-equiv\\s*=\\s*[\"']?content-language",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern META_INHALT = Pattern.compile(
+            "content\\s*=\\s*[\"']?([A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern XML_LANG = Pattern.compile(
+            "xml:lang\\s*=\\s*[\"']([A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*)[\"']");
+    private static final Pattern RTF_LANG = Pattern.compile("\\\\(deflang|lang)(\\d+)");
+
+    /** Windows-Hauptsprachkennung (LCID & 0x3FF) -> ISO 639-1. */
+    private static final int[] LCID = {0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C,
+        0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x18, 0x19, 0x1A, 0x1B, 0x1D, 0x1F, 0x22,
+        0x24, 0x25, 0x26, 0x27, 0x62};
+    private static final String[] ISO = {"ar", "bg", "ca", "zh", "cs", "da", "de", "el", "en", "es", "fi", "fr",
+        "he", "hu", "is", "it", "ja", "ko", "nl", "no", "pl", "pt", "ro", "ru", "hr", "sk", "sv", "tr", "uk",
+        "sl", "et", "lv", "lt", "fy"};
+
+    private Sprache() {
+    }
+
+    /** Hauptsprache einer Sprachangabe ("de-DE" -> "de"); null fuer "x-default", "und", "i-..." u. a. */
+    static String normieren(String tag) {
+        if (tag == null) {
+            return null;
+        }
+        String t = tag.trim().toLowerCase(Locale.ROOT);
+        int p = t.indexOf('-');
+        if (p < 0) {
+            p = t.indexOf('_');
+        }
+        String haupt = p >= 0 ? t.substring(0, p) : t;
+        if (!haupt.matches("[a-z]{2,3}") || haupt.equals("und") || haupt.equals("mul") || haupt.equals("zxx")) {
+            return null;
+        }
+        return haupt;
+    }
+
+    static String html(String text) {
+        Matcher h = HTML_TAG.matcher(text);
+        if (h.find()) {
+            Matcher a = LANG_ATTR.matcher(h.group(1));
+            while (a.find()) {
+                String s = normieren(a.group(1));
+                if (s != null) {
+                    return s;
+                }
+            }
+        }
+        Matcher m = META.matcher(text);
+        while (m.find()) {
+            String attr = m.group(1);
+            if (META_CL.matcher(attr).find()) {
+                Matcher c = META_INHALT.matcher(attr);
+                if (c.find()) {
+                    return normieren(c.group(1));
+                }
+            }
+        }
+        return null;
+    }
+
+    static String xml(String text) {
+        Matcher m = XML_LANG.matcher(text);
+        while (m.find()) {
+            String s = normieren(m.group(1));
+            if (s != null) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    static String rtf(String text) {
+        Matcher m = RTF_LANG.matcher(text);
+        String lang = null;
+        while (m.find()) {
+            String s = lcid(Integer.parseInt(m.group(2)));
+            if (s == null) {
+                continue;
+            }
+            if (m.group(1).equals("deflang")) {
+                return s;
+            }
+            if (lang == null) {
+                lang = s;
+            }
+        }
+        return lang;
+    }
+
+    /** Windows-Sprachkennung -> ISO 639-1; null fuer 1024 (keine Sprache) und unbekannte. */
+    static String lcid(int id) {
+        if (id == 1024 || id <= 0) {
+            return null;
+        }
+        int haupt = id & 0x3FF;
+        for (int i = 0; i < LCID.length; i++) {
+            if (LCID[i] == haupt) {
+                return ISO[i];
+            }
+        }
         return null;
     }
 }
@@ -990,7 +1630,7 @@ final class BlobSenke extends PixelSenke {
   DBMS_LOB.FREETEMPORARY(l_ddl);
 EXCEPTION
   WHEN OTHERS THEN
-    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/db/BlobSenke: ' || SQLERRM);
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/dokument/Sprache: ' || SQLERRM);
 END;
 /
 
@@ -1273,6 +1913,54 @@ EXCEPTION
 END;
 /
 
+PROMPT   com/dan/ordx/film/Filmfehler  (nutzt Meldung)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/film/Filmfehler" AS
+package com.dan.ordx.film;
+
+import com.dan.ordx.Meldung;
+
+/**
+ * Bricht das Lesen eines Films mit einem Befund ab. Was bis dahin gelesen
+ * ist (Masse, Bildrate, Tonspur ...), bleibt im Ergebnis.
+ */
+final class Filmfehler extends Exception {
+
+    private static final long serialVersionUID = 1L;
+
+    private final Meldung meldung;
+    private final Object[] werte;
+
+    Filmfehler(Meldung meldung, Object... werte) {
+        super(meldung.text(werte));
+        this.meldung = meldung;
+        this.werte = werte;
+    }
+
+    Meldung meldung() {
+        return meldung;
+    }
+
+    Object[] werte() {
+        return werte;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/film/Filmfehler: ' || SQLERRM);
+END;
+/
+
 PROMPT   com/dan/ordx/json/JsonSchreiber
 DECLARE
   l_ddl CLOB;
@@ -1393,7 +2081,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/Ergebnis  (nutzt JsonSchreiber, Art, Format, Befund, Meldung, Stufe, Version)
+PROMPT   com/dan/ordx/Ergebnis  (nutzt JsonSchreiber, Art, Format, Befund, Metadatum, Meldung, Stufe, Version)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -1420,6 +2108,9 @@ import java.util.Map;
  * Manifest des Kuestenarchivs (breite, hoehe, zeichensatz ...). So vergleicht
  * der Selbsttest Soll und Ist ohne Sonderfaelle, und das JSON ist zugleich
  * das Format der Migrationsspur (Stufe 8).
+ *
+ * Ab 3c sammelt das Ergebnis zusaetzlich die Metadatenfelder der Datei; sie
+ * stehen nur im XML (comments), nicht im JSON.
  */
 public final class Ergebnis {
 
@@ -1431,6 +2122,7 @@ public final class Ergebnis {
     private String erkannt;
     private final Map<String, Object> werte = new LinkedHashMap<>();
     private final List<Befund> befunde = new ArrayList<>();
+    private final List<Metadatum> metadaten = new ArrayList<>();
 
     // ------------------------------------------------------------ Kopfdaten
 
@@ -1502,10 +2194,32 @@ public final class Ergebnis {
         return Collections.unmodifiableMap(werte);
     }
 
+    // ------------------------------------------------------------- Metadaten
+
+    /**
+     * Ein Feld aus den Metadaten der Datei (RIFF-INFO, AU-Anmerkung, AIFF-Text,
+     * QuickTime-Benutzerdaten, PDF-Infoverzeichnis ...). Nicht im JSON - zu lang
+     * fuer VARCHAR2 -, sondern im XML fuer comments (com.dan.ordx.xml.MediumXml).
+     */
+    public void metadatum(String quelle, String id, String name, String text) {
+        if (text != null) {
+            metadaten.add(new Metadatum(quelle, id, name, text));
+        }
+    }
+
+    public List<Metadatum> metadaten() {
+        return Collections.unmodifiableList(metadaten);
+    }
+
     // --------------------------------------------------------------- Befunde
 
     public void befund(Meldung m, Object... w) {
         befunde.add(new Befund(m, w));
+    }
+
+    /** Uebernimmt einen fertigen Befund (z. B. aus einer anderen Analyse). */
+    public void befund(Befund b) {
+        befunde.add(b);
     }
 
     public List<Befund> befunde() {
@@ -1539,7 +2253,7 @@ public final class Ergebnis {
         Stufe status = status();
         m.put("status", status.name());
         m.put("art", art == null ? null : art.name());
-        m.put("format", format == null ? null : format.name());
+        m.put("format", format == null ? null : format.kennung());
         m.put("mime", mime);
         m.put("bytes", bytes < 0 ? null : bytes);
         m.put("endung", endung);
@@ -1648,75 +2362,6 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/bild/QuellenStrom  (nutzt Quelle)
-DECLARE
-  l_ddl CLOB;
-  PROCEDURE teil(p VARCHAR2) IS
-  BEGIN
-    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
-  END teil;
-BEGIN
-  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
-  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bild/QuellenStrom" AS
-package com.dan.ordx.bild;
-
-import com.dan.ordx.quelle.Quelle;
-import java.io.IOException;
-import java.io.InputStream;
-
-/** Liest eine Quelle der Reihe nach, fuer ImageIO. */
-final class QuellenStrom extends InputStream {
-
-    private final Quelle quelle;
-    private final long laenge;
-    private long pos;
-    private final byte[] eins = new byte[1];
-
-    QuellenStrom(Quelle quelle, long start) throws IOException {
-        this.quelle = quelle;
-        this.laenge = quelle.laenge();
-        this.pos = start;
-    }
-
-    public int read() throws IOException {
-        int n = read(eins, 0, 1);
-        return n <= 0 ? -1 : eins[0] & 0xFF;
-    }
-
-    public int read(byte[] b, int off, int len) throws IOException {
-        if (len == 0) {
-            return 0;
-        }
-        if (pos >= laenge) {
-            return -1;
-        }
-        int n = quelle.lesen(pos, b, off, (int) Math.min(len, laenge - pos));
-        if (n <= 0) {
-            return -1;
-        }
-        pos += n;
-        return n;
-    }
-
-    public long skip(long n) {
-        long s = Math.max(0, Math.min(n, laenge - pos));
-        pos += s;
-        return s;
-    }
-
-    public int available() {
-        return (int) Math.min(Integer.MAX_VALUE, laenge - pos);
-    }
-}
-~');
-  EXECUTE IMMEDIATE l_ddl;
-  DBMS_LOB.FREETEMPORARY(l_ddl);
-EXCEPTION
-  WHEN OTHERS THEN
-    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bild/QuellenStrom: ' || SQLERRM);
-END;
-/
-
 PROMPT   com/dan/ordx/db/LobQuelle  (nutzt Quelle)
 DECLARE
   l_ddl CLOB;
@@ -1796,6 +2441,1053 @@ final class LobQuelle extends Quelle {
 EXCEPTION
   WHEN OTHERS THEN
     DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/db/LobQuelle: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/dokument/PdfDatei  (nutzt Quelle, PdfParser)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/dokument/PdfDatei" AS
+package com.dan.ordx.dokument;
+
+import com.dan.ordx.quelle.Quelle;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.zip.DataFormatException;
+import java.util.zip.Inflater;
+
+/**
+ * Zugriff auf die Objekte einer PDF-Datei: Querverweise (Tabelle und Strom,
+ * auch hybrid), Kette der Fassungen ueber /Prev, Objektstroeme, Filter
+ * (FlateDecode mit Praediktoren, ASCIIHex, ASCII85, RunLength) und - wenn die
+ * Querverweise fehlen oder nicht stimmen - Wiederherstellung durch Suche nach
+ * "n g obj" in der ganzen Datei.
+ */
+final class PdfDatei {
+
+    /** Hoechstens so viele Byte werden fuer ein Objekt gelesen (ohne Stromdaten). */
+    private static final int MAX_OBJEKT = 4 * 1024 * 1024;
+    /** Hoechstens so viele Byte hat ein dekodierter Strom, den ORDX liest (Querverweise, Objektstroeme, XMP). */
+    private static final int MAX_STROM = 64 * 1024 * 1024;
+    private static final Pattern OBJ = Pattern.compile("(\\d{1,10})\\s+(\\d{1,5})\\s+obj\\b");
+
+    /** Eintrag der Querverweise: Typ 0 frei, 1 an Stelle, 2 im Objektstrom. */
+    static final class Eintrag {
+        final int typ;
+        final long feld2;
+        final long feld3;
+
+        Eintrag(int typ, long feld2, long feld3) {
+            this.typ = typ;
+            this.feld2 = feld2;
+            this.feld3 = feld3;
+        }
+    }
+
+    final Quelle q;
+    final long n;
+    final Map<Integer, Eintrag> eintraege = new HashMap<Integer, Eintrag>();
+    Map<String, Object> trailer;
+    int fassungen;
+    boolean wiederhergestellt;
+    String problem;
+    private final Map<Integer, Object> cache = new HashMap<Integer, Object>();
+    private final Map<Integer, Object[]> objektstroeme = new HashMap<Integer, Object[]>();
+    private final Set<Integer> inArbeit = new HashSet<Integer>();
+
+    PdfDatei(Quelle q) throws IOException {
+        this.q = q;
+        this.n = q.laenge();
+    }
+
+    // ------------------------------------------------------------- Lesen
+
+    /** Parser ueber einen Ausschnitt ab pos; waechst, bis das Objekt hineinpasst. */
+    Object[] indirektAn(long pos) throws IOException {
+        int laenge = 4096;
+        while (true) {
+            int len = (int) Math.min(laenge, n - pos);
+            if (len <= 0) {
+                throw new IllegalArgumentException("Stelle " + pos + " liegt hinter dem Dateiende");
+            }
+            PdfParser p = new PdfParser(q.bytes(pos, len), pos, pos + len >= n);
+            try {
+                return p.indirekt();
+            } catch (PdfParser.Ende e) {
+                if (pos + len >= n || laenge >= MAX_OBJEKT) {
+                    throw new IllegalArgumentException("Objekt an Stelle " + pos + " endet nicht");
+                }
+                laenge *= 4;
+            }
+        }
+    }
+
+    /** Einzelnes Element ab pos (z. B. trailer-Verzeichnis). */
+    Object elementAn(long pos, boolean wert) throws IOException {
+        int laenge = 4096;
+        while (true) {
+            int len = (int) Math.min(laenge, n - pos);
+            if (len <= 0) {
+                throw new IllegalArgumentException("Stelle " + pos + " liegt hinter dem Dateiende");
+            }
+            PdfParser p = new PdfParser(q.bytes(pos, len), pos, pos + len >= n);
+            try {
+                return wert ? p.wert() : p.element();
+            } catch (PdfParser.Ende e) {
+                if (pos + len >= n || laenge >= MAX_OBJEKT) {
+                    throw new IllegalArgumentException("Element an Stelle " + pos + " endet nicht");
+                }
+                laenge *= 4;
+            }
+        }
+    }
+
+    /** Folgt einem Verweis; andere Werte unveraendert. NULL, wenn das Objekt fehlt. */
+    Object aufloesen(Object o) throws IOException {
+        int tiefe = 0;
+        while (o instanceof PdfParser.Ref && tiefe++ < 32) {
+            o = objekt(((PdfParser.Ref) o).nr);
+        }
+        return o;
+    }
+
+    Map<String, Object> verzeichnis(Object o) throws IOException {
+        Object a = aufloesen(o);
+        if (a instanceof PdfParser.Strom) {
+            return ((PdfParser.Strom) a).dict;
+        }
+        return a instanceof Map ? (Map<String, Object>) a : null;
+    }
+
+    static String name(Object o) {
+        return o instanceof PdfParser.Name ? ((PdfParser.Name) o).wert : null;
+    }
+
+    long zahl(Object o, long sonst) throws IOException {
+        Object a = aufloesen(o);
+        return a instanceof Long ? (Long) a : a instanceof Double ? (long) (double) (Double) a : sonst;
+    }
+
+    /** Objekt nr (aus Querverweisen oder Wiederherstellung); NULL, wenn es fehlt. */
+    Object objekt(int nr) throws IOException {
+        if (cache.containsKey(nr)) {
+            return cache.get(nr);
+        }
+        Eintrag e = eintraege.get(nr);
+        Object w = PdfParser.NULL;
+        if (e != null && e.typ != 0 && inArbeit.add(nr)) {
+            try {
+                if (e.typ == 1) {
+                    Object[] io = indirektAn(e.feld2);
+                    if (((PdfParser.Ref) io[0]).nr != nr) {
+                        throw new IllegalArgumentException("Querverweis fuer Objekt " + nr + " zeigt auf Objekt "
+                                                           + ((PdfParser.Ref) io[0]).nr);
+                    }
+                    w = io[1];
+                } else {
+                    w = ausObjektstrom((int) e.feld2, (int) e.feld3, nr);
+                }
+            } finally {
+                inArbeit.remove(nr);
+            }
+        }
+        cache.put(nr, w);
+        return w;
+    }
+
+    private Object ausObjektstrom(int strom, int index, int nr) throws IOException {
+        Object[] s = objektstroeme.get(strom);
+        if (s == null) {
+            Object o = objekt(strom);
+            if (!(o instanceof PdfParser.Strom)) {
+                throw new IllegalArgumentException("Objektstrom " + strom + " fehlt");
+            }
+            PdfParser.Strom st = (PdfParser.Strom) o;
+            byte[] d = daten(st);
+            long anzahl = zahl(st.dict.get("N"), 0);
+            long erstes = zahl(st.dict.get("First"), 0);
+            if (anzahl < 0 || anzahl > d.length / 2 || erstes < 0 || erstes > d.length) {
+                throw new IllegalArgumentException("Objektstrom " + strom + ": /N " + anzahl + " oder /First "
+                    + erstes + " passt nicht zu " + d.length + " Byte");
+            }
+            PdfParser p = new PdfParser(d, 0, true);
+            long[] nummern = new long[(int) anzahl];
+            long[] lagen = new long[(int) anzahl];
+            try {
+                for (int i = 0; i < anzahl; i++) {
+                    nummern[i] = (Long) p.wert();
+                    lagen[i] = (Long) p.wert();
+                }
+            } catch (PdfParser.Ende e) {
+                throw new IllegalArgumentException("Objektstrom " + strom + " endet vor seinem Verzeichnis");
+            }
+            s = new Object[] {d, nummern, lagen, erstes};
+            objektstroeme.put(strom, s);
+        }
+        byte[] d = (byte[]) s[0];
+        long[] nummern = (long[]) s[1];
+        long[] lagen = (long[]) s[2];
+        long erstes = (Long) s[3];
+        int i = index >= 0 && index < nummern.length && nummern[index] == nr ? index : -1;
+        for (int k = 0; i < 0 && k < nummern.length; k++) {
+            if (nummern[k] == nr) {
+                i = k;
+            }
+        }
+        if (i < 0) {
+            throw new IllegalArgumentException("Objekt " + nr + " fehlt im Objektstrom " + strom);
+        }
+        long lage = erstes + lagen[i];
+        if (lagen[i] < 0 || lage >= d.length) {
+            throw new IllegalArgumentException("Objekt " + nr + " liegt hinter dem Ende von Objektstrom " + strom);
+        }
+        PdfParser p = new PdfParser(d, 0, true);
+        p.pos = (int) lage;
+        try {
+            return p.wert();
+        } catch (PdfParser.Ende e) {
+            throw new IllegalArgumentException("Objekt " + nr + " in Objektstrom " + strom + " endet nicht");
+        }
+    }
+
+    // ------------------------------------------------------------ Stroeme
+
+    /** Laenge der Stromdaten: /Length, sonst bis "endstream". */
+    long stromLaenge(PdfParser.Strom s) throws IOException {
+        long len = zahl(s.dict.get("Length"), -1);
+        if (len >= 0 && s.start + len <= n) {
+            byte[] nach = q.bytes(s.start + len, (int) Math.min(20, n - s.start - len));
+            String t = new String(nach, StandardCharsets.ISO_8859_1).trim();
+            if (t.startsWith("endstream")) {
+                return len;
+            }
+        }
+        // /Length fehlt oder stimmt nicht: endstream suchen
+        long pos = s.start;
+        while (pos < n) {
+            int blk = (int) Math.min(1 << 16, n - pos);
+            String t = new String(q.bytes(pos, blk), StandardCharsets.ISO_8859_1);
+            int i = t.indexOf("endstream");
+            if (i >= 0) {
+                long ende = pos + i;
+                byte[] vor = q.bytes(Math.max(s.start, ende - 2), (int) Math.min(2, ende - s.start));
+                int abzug = vor.length == 2 && vor[0] == '\r' && vor[1] == '\n' ? 2
+                    : vor.length >= 1 && (vor[vor.length - 1] == '\n' || vor[vor.length - 1] == '\r') ? 1 : 0;
+                return ende - abzug - s.start;
+            }
+            if (blk < 1 << 16) {
+                break;
+            }
+            pos += blk - 16;
+        }
+        throw new IllegalArgumentException("Strom an Stelle " + s.start + " endet nicht (endstream fehlt)");
+    }
+
+    /** Dekodierte Stromdaten (Filter nacheinander). */
+    byte[] daten(PdfParser.Strom s) throws IOException {
+        long len = stromLaenge(s);
+        if (len > MAX_STROM) {
+            throw new IllegalArgumentException("Strom zu gross (" + len + " Byte)");
+        }
+        byte[] d = q.bytes(s.start, (int) len);
+        Object f = aufloesen(s.dict.get("Filter"));
+        Object p = aufloesen(s.dict.get("DecodeParms"));
+        List<Object> filter = new ArrayList<Object>();
+        List<Object> parms = new ArrayList<Object>();
+        if (f instanceof List) {
+            filter.addAll((List<?>) f);
+            if (p instanceof List) {
+                parms.addAll((List<?>) p);
+            }
+        } else if (f instanceof PdfParser.Name) {
+            filter.add(f);
+            parms.add(p);
+        }
+        for (int i = 0; i < filter.size(); i++) {
+            String name = name(aufloesen(filter.get(i)));
+            Map<String, Object> pm = i < parms.size() ? verzeichnis(parms.get(i)) : null;
+            d = filtern(name, d, pm);
+        }
+        return d;
+    }
+
+    private byte[] filtern(String name, byte[] d, Map<String, Object> pm) throws IOException {
+        if (name == null) {
+            return d;
+        }
+        if (name.equals("FlateDecode") || name.equals("Fl")) {
+            return praediktor(inflate(d), pm);
+        }
+        if (name.equals("ASCIIHexDecode") || name.equals("AHx")) {
+            return asciiHex(d);
+        }
+        if (name.equals("ASCII85Decode") || name.equals("A85")) {
+            return ascii85(d);
+        }
+        if (name.equals("RunLengthDecode") || name.equals("RL")) {
+            return runLength(d);
+        }
+        throw new IllegalArgumentException("Filter " + name + " wird nicht unterstuetzt");
+    }
+
+    private static byte[] inflate(byte[] d) {
+        Inflater inf = new Inflater();
+        inf.setInput(d);
+        ByteArrayOutputStream o = new ByteArrayOutputStream(d.length * 3);
+        byte[] puffer = new byte[64 * 1024];
+        try {
+            while (!inf.finished()) {
+                int k = inf.inflate(puffer);
+                if (k == 0) {
+                    if (inf.needsInput() || inf.needsDictionary()) {
+                        break;
+                    }
+                }
+                o.write(puffer, 0, k);
+                if (o.size() > MAX_STROM) {
+                    throw new IllegalArgumentException("Strom entpackt zu gross");
+                }
+            }
+        } catch (DataFormatException e) {
+            if (o.size() == 0) {
+                throw new IllegalArgumentException("FlateDecode: " + e.getMessage());
+            }
+        } finally {
+            inf.end();
+        }
+        return o.toByteArray();
+    }
+
+    /** PNG-Praediktoren (10-15) und TIFF-Praediktor 2 (8 Bit). */
+    private byte[] praediktor(byte[] d, Map<String, Object> pm) throws IOException {
+        long pr = pm == null ? 1 : zahl(pm.get("Predictor"), 1);
+        if (pr < 2) {
+            return d;
+        }
+        int farben = (int) (pm == null ? 1 : zahl(pm.get("Colors"), 1));
+        int bits = (int) (pm == null ? 8 : zahl(pm.get("BitsPerComponent"), 8));
+        int spalten = (int) (pm == null ? 1 : zahl(pm.get("Columns"), 1));
+        int bpp = Math.max(1, (farben * bits + 7) / 8);
+        int zeile = (spalten * farben * bits + 7) / 8;
+        if (pr == 2) {
+            byte[] o = d.clone();
+            for (int z = 0; z + zeile <= o.length; z += zeile) {
+                for (int i = bpp; i < zeile; i++) {
+                    o[z + i] = (byte) (o[z + i] + o[z + i - bpp]);
+                }
+            }
+            return o;
+        }
+        int zeilen = d.length / (zeile + 1);
+        byte[] o = new byte[zeilen * zeile];
+        byte[] vorige = new byte[zeile];
+        for (int z = 0; z < zeilen; z++) {
+            int typ = d[z * (zeile + 1)] & 0xFF;
+            int q0 = z * (zeile + 1) + 1;
+            int o0 = z * zeile;
+            for (int i = 0; i < zeile; i++) {
+                int x = d[q0 + i] & 0xFF;
+                int a = i >= bpp ? o[o0 + i - bpp] & 0xFF : 0;
+                int bb = vorige[i] & 0xFF;
+                int c = i >= bpp ? vorige[i - bpp] & 0xFF : 0;
+                int v;
+                if (typ == 1) {
+                    v = x + a;
+                } else if (typ == 2) {
+                    v = x + bb;
+                } else if (typ == 3) {
+                    v = x + (a + bb) / 2;
+                } else if (typ == 4) {
+                    int p = a + bb - c;
+                    int pa = Math.abs(p - a);
+                    int pb = Math.abs(p - bb);
+                    int pc = Math.abs(p - c);
+                    v = x + (pa <= pb && pa <= pc ? a : pb <= pc ? bb : c);
+                } else {
+                    v = x;
+                }
+                o[o0 + i] = (byte) v;
+            }
+            System.arraycopy(o, o0, vorige, 0, zeile);
+        }
+        return o;
+    }
+
+    private static byte[] asciiHex(byte[] d) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream(d.length / 2);
+        int erste = -1;
+        for (byte x : d) {
+            if (x == '>') {
+                break;
+            }
+            int v = PdfParser.hexwert(x);
+            if (v < 0) {
+                continue;
+            }
+            if (erste < 0) {
+                erste = v;
+            } else {
+                o.write(erste * 16 + v);
+                erste = -1;
+            }
+        }
+        if (erste >= 0) {
+            o.write(erste * 16);
+        }
+        return o.toByteArray();
+    }
+
+    private static byte[] ascii85(byte[] d) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream(d.length);
+        long wert = 0;
+        int anzahl = 0;
+        for (int i = 0; i < d.length; i++) {
+            int c = d[i] & 0xFF;
+            if (c == 0x7E) {   // Ende-Marke ~> (als Zahl: die Zeichenfolge ist der Trenner im SQL-Skript)
+                break;
+            }
+            if (PdfParser.leer(c)) {
+                continue;
+            }
+            if (c == 'z' && anzahl == 0) {
+                o.write(0);
+                o.write(0);
+                o.write(0);
+                o.write(0);
+                continue;
+            }
+            if (c < '!' || c > 'u') {
+                continue;
+            }
+            wert = wert * 85 + (c - '!');
+            if (++anzahl == 5) {
+                for (int k = 3; k >= 0; k--) {
+                    o.write((int) (wert >> (8 * k)) & 0xFF);
+                }
+                wert = 0;
+                anzahl = 0;
+            }
+        }
+        if (anzahl > 1) {
+            for (int k = anzahl; k < 5; k++) {
+                wert = wert * 85 + 84;
+            }
+            for (int k = 3; k > 4 - anzahl; k--) {
+                o.write((int) (wert >> (8 * k)) & 0xFF);
+            }
+        }
+        return o.toByteArray();
+    }
+
+    private static byte[] runLength(byte[] d) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream(d.length * 2);
+        int i = 0;
+        while (i < d.length) {
+            int len = d[i++] & 0xFF;
+            if (len == 128) {
+                break;
+            }
+            if (len < 128) {
+                for (int k = 0; k <= len && i < d.length; k++) {
+                    o.write(d[i++]);
+                }
+            } else if (i < d.length) {
+                for (int k = 0; k < 257 - len; k++) {
+                    o.write(d[i]);
+                }
+                i++;
+            }
+        }
+        return o.toByteArray();
+    }
+
+    // ------------------------------------------------------- Querverweise
+
+    /**
+     * Liest die Querverweise ab startxref und folgt /Prev. Gelingt das nicht,
+     * bleibt problem gesetzt (der Aufrufer stellt dann wieder her).
+     */
+    void querverweise() throws IOException {
+        long start;
+        try {
+            start = startxref();
+        } catch (IllegalArgumentException e) {
+            problem = e.getMessage();
+            return;
+        }
+        Set<Long> gesehen = new HashSet<Long>();
+        long pos = start;
+        try {
+            while (pos >= 0 && gesehen.add(pos) && gesehen.size() < 1000) {
+                Map<String, Object> t = abschnitt(pos);
+                if (trailer == null) {
+                    trailer = t;
+                }
+                fassungen++;
+                pos = zahl(t.get("Prev"), -1);
+            }
+        } catch (IllegalArgumentException e) {
+            problem = e.getMessage();
+        }
+    }
+
+    private long startxref() throws IOException {
+        int len = (int) Math.min(2048, n);
+        String t = new String(q.bytes(n - len, len), StandardCharsets.ISO_8859_1);
+        int i = t.lastIndexOf("startxref");
+        if (i < 0) {
+            throw new IllegalArgumentException("startxref fehlt");
+        }
+        Matcher m = Pattern.compile("startxref\\s+(\\d+)").matcher(t.substring(i));
+        if (!m.find()) {
+            throw new IllegalArgumentException("startxref ohne Zahl");
+        }
+        long s = Long.parseLong(m.group(1));
+        if (s <= 0 || s >= n) {
+            throw new IllegalArgumentException("startxref " + s + " liegt ausserhalb der Datei");
+        }
+        eofFehlt = t.indexOf("%%EOF", i) < 0;
+        return s;
+    }
+
+    /** Nach startxref fehlt %%EOF (Hinweis). */
+    boolean eofFehlt;
+
+    /** Ein Querverweis-Abschnitt (Tabelle oder Strom) ab pos; liefert sein trailer-Verzeichnis. */
+    private Map<String, Object> abschnitt(long pos) throws IOException {
+        Object erstes = elementAn(pos, false);
+        if (erstes instanceof PdfParser.Wort && ((PdfParser.Wort) erstes).wert.equals("xref")) {
+            return tabelle(pos);
+        }
+        Object[] io = indirektAn(pos);
+        if (!(io[1] instanceof PdfParser.Strom)) {
+            throw new IllegalArgumentException("an startxref/Prev (" + pos + ") steht weder xref noch ein Strom");
+        }
+        PdfParser.Strom s = (PdfParser.Strom) io[1];
+        if (!"XRef".equals(name(s.dict.get("Type")))) {
+~');
+  teil(q'~            throw new IllegalArgumentException("Strom an Stelle " + pos + " ist kein Querverweis-Strom");
+        }
+        strom(s);
+        return s.dict;
+    }
+
+    private Map<String, Object> tabelle(long pos) throws IOException {
+        int laenge = 64 * 1024;
+        while (true) {
+            int len = (int) Math.min(laenge, n - pos);
+            PdfParser p = new PdfParser(q.bytes(pos, len), pos, pos + len >= n);
+            try {
+                p.element();                                    // xref
+                Map<Integer, Eintrag> neu = new LinkedHashMap<Integer, Eintrag>();
+                while (true) {
+                    Object a = p.element();
+                    if (a instanceof PdfParser.Wort && ((PdfParser.Wort) a).wert.equals("trailer")) {
+                        break;
+                    }
+                    Object b = p.element();
+                    if (!(a instanceof Long) || !(b instanceof Long)) {
+                        throw new IllegalArgumentException("Querverweistabelle an Stelle " + pos + " fehlerhaft");
+                    }
+                    long erste = (Long) a;
+                    long anzahl = (Long) b;
+                    for (long i = 0; i < anzahl; i++) {
+                        Object x = p.element();
+                        Object g = p.element();
+                        Object t = p.element();
+                        if (!(x instanceof Long) || !(g instanceof Long) || !(t instanceof PdfParser.Wort)) {
+                            throw new IllegalArgumentException("Eintrag " + (erste + i) + " der Querverweistabelle fehlerhaft");
+                        }
+                        String typ = ((PdfParser.Wort) t).wert;
+                        neu.put((int) (erste + i), new Eintrag(typ.equals("n") ? 1 : 0, (Long) x, (Long) g));
+                    }
+                }
+                Object tr = p.wert();
+                if (!(tr instanceof Map)) {
+                    throw new IllegalArgumentException("trailer an Stelle " + pos + " ist kein Verzeichnis");
+                }
+                Map<String, Object> t = (Map<String, Object>) tr;
+                uebernehmen(neu);
+                long hybrid = zahl(t.get("XRefStm"), -1);
+                if (hybrid > 0 && hybrid < n) {
+                    Object[] io = indirektAn(hybrid);
+                    if (io[1] instanceof PdfParser.Strom) {
+                        strom((PdfParser.Strom) io[1]);
+                    }
+                }
+                return t;
+            } catch (PdfParser.Ende e) {
+                if (pos + len >= n) {
+                    throw new IllegalArgumentException("Querverweistabelle an Stelle " + pos + " endet nicht");
+                }
+                laenge *= 4;
+            }
+        }
+    }
+
+    /** Eintraege eines Querverweis-Stroms (/W, /Index). */
+    private void strom(PdfParser.Strom s) throws IOException {
+        byte[] d = daten(s);
+        Object w = aufloesen(s.dict.get("W"));
+        if (!(w instanceof List) || ((List<?>) w).size() < 3) {
+            throw new IllegalArgumentException("Querverweis-Strom ohne /W");
+        }
+        int[] breite = new int[3];
+        for (int i = 0; i < 3; i++) {
+            breite[i] = (int) zahl(((List<?>) w).get(i), 0);
+        }
+        int zeile = breite[0] + breite[1] + breite[2];
+        List<long[]> index = new ArrayList<long[]>();
+        Object ix = aufloesen(s.dict.get("Index"));
+        if (ix instanceof List) {
+            List<?> l = (List<?>) ix;
+            for (int i = 0; i + 1 < l.size(); i += 2) {
+                index.add(new long[] {zahl(l.get(i), 0), zahl(l.get(i + 1), 0)});
+            }
+        } else {
+            index.add(new long[] {0, zahl(s.dict.get("Size"), 0)});
+        }
+        Map<Integer, Eintrag> neu = new LinkedHashMap<Integer, Eintrag>();
+        int p = 0;
+        for (long[] bereich : index) {
+            for (long i = 0; i < bereich[1] && p + zeile <= d.length; i++) {
+                long[] f = new long[3];
+                for (int k = 0; k < 3; k++) {
+                    long v = 0;
+                    for (int j = 0; j < breite[k]; j++) {
+                        v = (v << 8) | (d[p++] & 0xFF);
+                    }
+                    f[k] = v;
+                }
+                int typ = breite[0] == 0 ? 1 : (int) f[0];
+                neu.put((int) (bereich[0] + i), new Eintrag(typ, f[1], f[2]));
+            }
+        }
+        uebernehmen(neu);
+    }
+
+    /** Neuere Eintraege gewinnen: aeltere Abschnitte ergaenzen nur, was fehlt. */
+    private void uebernehmen(Map<Integer, Eintrag> neu) {
+        for (Map.Entry<Integer, Eintrag> e : neu.entrySet()) {
+            if (!eintraege.containsKey(e.getKey())) {
+                eintraege.put(e.getKey(), e.getValue());
+            }
+        }
+    }
+
+    // ---------------------------------------------------- Wiederherstellung
+
+    /**
+     * Sucht alle "n g obj" in der Datei (das letzte gewinnt) und das letzte
+     * trailer-Verzeichnis. Ohne trailer: Katalog und Infoverzeichnis nach Art.
+     */
+    void wiederherstellen() throws IOException {
+        wiederhergestellt = true;
+        eintraege.clear();
+        cache.clear();
+        objektstroeme.clear();
+        Map<String, Object> letzterTrailer = null;
+        int block = 1 << 20;
+        for (long pos = 0; pos < n; pos += block - 64) {
+            int len = (int) Math.min(block, n - pos);
+            String t = new String(q.bytes(pos, len), StandardCharsets.ISO_8859_1);
+            Matcher m = OBJ.matcher(t);
+            while (m.find()) {
+                if (m.start() > 0 && Character.isDigit(t.charAt(m.start() - 1))) {
+                    continue;
+                }
+                long stelle = pos + m.start();
+                if (pos > 0 && m.end() <= 64) {
+                    continue;            // liegt ganz in der Ueberlappung: schon im vorigen Block gefunden
+                }
+                eintraege.put(Integer.parseInt(m.group(1)), new Eintrag(1, stelle, Long.parseLong(m.group(2))));
+            }
+            int tr = t.lastIndexOf("trailer");
+            if (tr >= 0) {
+                try {
+                    Object o = elementAn(pos + tr + 7, true);
+                    if (o instanceof Map) {
+                        letzterTrailer = (Map<String, Object>) o;
+                    }
+                } catch (IllegalArgumentException e) {
+                    // kaputter trailer: weiter suchen
+                }
+            }
+            if (len < block) {
+                break;
+            }
+        }
+        // Objektstroeme und Querverweis-Stroeme (PDF 1.5) einbeziehen
+        List<Integer> nummern = new ArrayList<Integer>(eintraege.keySet());
+        for (int nr : nummern) {
+            Object o;
+            try {
+                o = objekt(nr);
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
+            if (o instanceof PdfParser.Strom) {
+                Map<String, Object> d = ((PdfParser.Strom) o).dict;
+                String typ = name(d.get("Type"));
+                if ("XRef".equals(typ) && letzterTrailer == null) {
+                    letzterTrailer = d;
+                } else if ("ObjStm".equals(typ)) {
+                    try {
+                        objektstromEintragen(nr, (PdfParser.Strom) o);
+                    } catch (IllegalArgumentException e) {
+                        // unlesbarer Objektstrom: seine Objekte fehlen eben
+                    }
+                }
+            }
+        }
+        cache.clear();
+        trailer = letzterTrailer != null ? letzterTrailer : new LinkedHashMap<String, Object>();
+        if (!trailer.containsKey("Root")) {
+            for (int nr : new ArrayList<Integer>(eintraege.keySet())) {
+                Map<String, Object> d = verzeichnisSicher(nr);
+                if (d != null && "Catalog".equals(name(d.get("Type")))) {
+                    trailer.put("Root", new PdfParser.Ref(nr, 0));
+                }
+            }
+        }
+        if (!trailer.containsKey("Info")) {
+            for (int nr : new ArrayList<Integer>(eintraege.keySet())) {
+                Map<String, Object> d = verzeichnisSicher(nr);
+                if (d != null && !d.containsKey("Type") && (d.containsKey("Producer") || d.containsKey("Creator")
+                        || d.containsKey("Title") && d.containsKey("Author"))) {
+                    trailer.put("Info", new PdfParser.Ref(nr, 0));
+                }
+            }
+        }
+    }
+
+    private Map<String, Object> verzeichnisSicher(int nr) throws IOException {
+        try {
+            Object o = objekt(nr);
+            return o instanceof PdfParser.Strom ? null : verzeichnis(o);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private void objektstromEintragen(int strom, PdfParser.Strom s) throws IOException {
+        byte[] d = daten(s);
+        long anzahl = Math.min(zahl(s.dict.get("N"), 0), d.length / 2);
+        PdfParser p = new PdfParser(d, 0, true);
+        try {
+            for (int i = 0; i < anzahl; i++) {
+                int nr = (int) (long) (Long) p.wert();
+                p.wert();
+                if (!eintraege.containsKey(nr)) {
+                    eintraege.put(nr, new Eintrag(2, strom, i));
+                }
+            }
+        } catch (PdfParser.Ende | ClassCastException e) {
+            // Verzeichnis des Objektstroms beschaedigt: was bis hier stand, bleibt
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/dokument/PdfDatei: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/dokument/PdfLeser  (nutzt Ergebnis, Meldung, Quelle, PdfDatei, PdfParser, Sprache)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/dokument/PdfLeser" AS
+package com.dan.ordx.dokument;
+
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.quelle.Quelle;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * PDF (Stufe 3c): Version, Querverweise und Fassungen, Katalog, Seitenbaum
+ * (gezaehlt, mit /Count verglichen), Infoverzeichnis, XMP, Sprache (/Lang,
+ * sonst dc:language im XMP), Verschluesselung.
+ *
+ * Ergebnis: seiten, pdf_version, fassungen, xmp, verschluesselt, sprache;
+ * die Felder des Infoverzeichnisses und das XMP-Paket als Metadaten (XML).
+ * Fehlen die Querverweise oder stimmen sie nicht, sucht ORDX die Objekte
+ * selbst (WARNUNG ORDX-0506) - poppler und qpdf geben dann auf (F15).
+ */
+final class PdfLeser {
+
+    static final String INFO = "PDF-INFO";
+    static final String XMP = "XMP";
+
+    private static final Pattern VERSION = Pattern.compile("%PDF-(\\d\\.\\d)");
+    private static final Pattern DC_SPRACHE = Pattern.compile(
+            "<dc:language>\\s*<rdf:(?:Bag|Seq|Alt)>\\s*<rdf:li[^>]*>([^<]+)</rdf:li>", Pattern.DOTALL);
+    private static final String[][] INFO_NAMEN = {
+        {"Title", "titel"}, {"Author", "autor"}, {"Subject", "thema"}, {"Keywords", "schlagworte"},
+        {"Creator", "erstellt_mit"}, {"Producer", "software"}, {"CreationDate", "erstellt"},
+        {"ModDate", "geaendert"}, {"Trapped", "ueberfuellung"}
+    };
+
+    /** PDFDocEncoding 0x80-0xA0 (ISO 32000-1, Anhang D); sonst wie ISO-8859-1. */
+    private static final String PDFDOC_80 = "\u2022\u2020\u2021\u2026\u2014\u2013\u0192\u2044\u2039\u203a\u2212"
+        + "\u2030\u201e\u201c\u201d\u2018\u2019\u201a\u2122\ufb01\ufb02\u0141\u0152\u0160\u0178\u017d\u0131"
+        + "\u0142\u0153\u0161\u017e\ufffd\u20ac";
+
+    private PdfLeser() {
+    }
+
+    static void lesen(Quelle q, Ergebnis e) throws IOException {
+        PdfDatei d = new PdfDatei(q);
+        String kopf = new String(q.bytes(0, (int) Math.min(1024, d.n)), StandardCharsets.ISO_8859_1);
+        Matcher mv = VERSION.matcher(kopf);
+        String version = mv.find() ? mv.group(1) : null;
+
+        Integer seiten = null;
+        Integer fassungen = null;
+        boolean xmp = false;
+        boolean verschluesselt = false;
+        String sprache = null;
+        try {
+            d.querverweise();
+            Map<String, Object> katalog = null;
+            if (d.problem == null) {
+                try {
+                    katalog = d.verzeichnis(d.trailer.get("Root"));
+                } catch (IllegalArgumentException x) {
+                    d.problem = x.getMessage();
+                }
+                if (katalog == null && d.problem == null) {
+                    d.problem = "Katalog (/Root) nicht lesbar";
+                }
+            }
+            if (d.problem != null) {
+                String grund = d.problem;
+                d.wiederherstellen();
+                e.befund(Meldung.PDF_WIEDERHERGESTELLT, grund);
+                katalog = d.verzeichnis(d.trailer.get("Root"));
+            } else {
+                fassungen = d.fassungen - (linearisiert(d) ? 1 : 0);
+                if (fassungen > 1) {
+                    e.befund(Meldung.PDF_FASSUNGEN, fassungen);
+                }
+                if (d.eofFehlt) {
+                    e.befund(Meldung.DOKUMENT_KOPF_ABWEICHUNG, "%%EOF fehlt nach startxref");
+                }
+            }
+            Object verschl = d.trailer.get("Encrypt");
+            if (verschl != null && verschl != PdfParser.NULL) {
+                verschluesselt = true;
+                Map<String, Object> v = sicher(d, verschl);
+                e.befund(Meldung.PDF_VERSCHLUESSELT, v == null ? "?" : "Filter " + PdfDatei.name(v.get("Filter"))
+                         + ", V " + d.zahl(v.get("V"), 0) + ", R " + d.zahl(v.get("R"), 0));
+            }
+            if (katalog == null) {
+                if (!verschluesselt) {
+                    e.befund(Meldung.PDF_STRUKTUR, "Katalog (/Root) nicht gefunden");
+                }
+            } else {
+                String kv = PdfDatei.name(d.aufloesen(katalog.get("Version")));
+                if (kv != null && version != null && kv.matches("\\d\\.\\d") && kv.compareTo(version) > 0) {
+                    version = kv;
+                }
+                seiten = seiten(d, e, katalog);
+                if (!verschluesselt) {
+                    info(d, e);
+                    Object lang = d.aufloesen(katalog.get("Lang"));
+                    if (lang instanceof byte[]) {
+                        sprache = Sprache.normieren(text((byte[]) lang));
+                    }
+                }
+                String paket = xmp(d, e, katalog);
+                if (paket != null) {
+                    xmp = true;
+                    if (sprache == null) {
+                        Matcher m = DC_SPRACHE.matcher(paket);
+                        if (m.find()) {
+                            sprache = Sprache.normieren(m.group(1));
+                        }
+                    }
+                }
+            }
+        } catch (IllegalArgumentException | ClassCastException | PdfParser.Ende x) {
+            e.befund(Meldung.PDF_STRUKTUR, x.getMessage());
+        }
+        e.wert("sprache", sprache);
+        e.wert("seiten", seiten);
+        e.wert("pdf_version", version);
+        e.wert("fassungen", fassungen);
+        e.wert("xmp", xmp);
+        e.wert("verschluesselt", verschluesselt);
+    }
+
+    private static Map<String, Object> sicher(PdfDatei d, Object o) {
+        try {
+            return d.verzeichnis(o);
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** Linearisiert: das erste Objekt traegt /Linearized (dann zaehlt der erste Querverweis nicht als Fassung). */
+    private static boolean linearisiert(PdfDatei d) throws IOException {
+        String t = new String(d.q.bytes(0, (int) Math.min(1024, d.n)), StandardCharsets.ISO_8859_1);
+        return t.contains("/Linearized");
+    }
+
+    /** Seiten zaehlen: Blaetter des Seitenbaums (Zyklen und zu tiefe Baeume brechen ab). */
+    private static Integer seiten(PdfDatei d, Ergebnis e, Map<String, Object> katalog) throws IOException {
+        Object wurzel = katalog.get("Pages");
+        Map<String, Object> w = d.verzeichnis(wurzel);
+        if (w == null) {
+            e.befund(Meldung.PDF_STRUKTUR, "Seitenbaum (/Pages) fehlt");
+            return null;
+        }
+        Set<Object> gesehen = new HashSet<Object>();
+        int[] zahl = new int[1];
+        boolean ok = zaehlen(d, wurzel, gesehen, zahl, 0);
+        long count = d.zahl(w.get("Count"), -1);
+        if (!ok) {
+            e.befund(Meldung.PDF_STRUKTUR, "Seitenbaum fehlerhaft (Zyklus, zu tief oder Seite fehlt)");
+            return count >= 0 ? Integer.valueOf((int) count) : null;
+        }
+        if (count >= 0 && count != zahl[0]) {
+            e.befund(Meldung.DOKUMENT_KOPF_ABWEICHUNG, "/Count nennt " + count + " Seiten, der Seitenbaum hat "
+                     + zahl[0]);
+        }
+        return zahl[0];
+    }
+
+    private static boolean zaehlen(PdfDatei d, Object knoten, Set<Object> gesehen, int[] zahl, int tiefe)
+            throws IOException {
+        if (tiefe > 64 || knoten instanceof PdfParser.Ref && !gesehen.add(knoten)) {
+            return false;
+        }
+        Map<String, Object> k = d.verzeichnis(knoten);
+        if (k == null) {
+            return false;
+        }
+        Object kids = d.aufloesen(k.get("Kids"));
+        String typ = PdfDatei.name(k.get("Type"));
+        if ("Page".equals(typ) || kids == null || kids == PdfParser.NULL) {
+            zahl[0]++;
+            return true;
+        }
+        if (!(kids instanceof List)) {
+            return false;
+        }
+        for (Object kind : (List<?>) kids) {
+            if (!zaehlen(d, kind, gesehen, zahl, tiefe + 1)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Text einer PDF-Zeichenkette: UTF-16BE (FE FF), UTF-8 (EF BB BF) oder PDFDocEncoding. */
+    static String text(byte[] b) {
+        if (b.length >= 2 && (b[0] & 0xFF) == 0xFE && (b[1] & 0xFF) == 0xFF) {
+            return new String(b, 2, b.length - 2, StandardCharsets.UTF_16BE);
+        }
+        if (b.length >= 3 && (b[0] & 0xFF) == 0xEF && (b[1] & 0xFF) == 0xBB && (b[2] & 0xFF) == 0xBF) {
+            return new String(b, 3, b.length - 3, StandardCharsets.UTF_8);
+        }
+        StringBuilder sb = new StringBuilder(b.length);
+        for (byte x : b) {
+            int c = x & 0xFF;
+            sb.append(c >= 0x80 && c <= 0xA0 ? PDFDOC_80.charAt(c - 0x80) : (char) c);
+        }
+        return sb.toString();
+    }
+
+    private static void info(PdfDatei d, Ergebnis e) throws IOException {
+        Map<String, Object> info;
+        try {
+            info = d.verzeichnis(d.trailer.get("Info"));
+        } catch (IllegalArgumentException | ClassCastException | PdfParser.Ende x) {
+            e.befund(Meldung.DOKUMENT_METADATEN, "Infoverzeichnis: " + x.getMessage());
+            return;
+        }
+        if (info == null) {
+            return;
+        }
+        for (Map.Entry<String, Object> f : info.entrySet()) {
+            Object v;
+            try {
+                v = d.aufloesen(f.getValue());
+            } catch (IllegalArgumentException | ClassCastException | PdfParser.Ende x) {
+                e.befund(Meldung.DOKUMENT_METADATEN, "Infofeld " + f.getKey() + ": " + x.getMessage());
+                continue;
+            }
+            String t = v instanceof byte[] ? text((byte[]) v) : v instanceof PdfParser.Name
+                ? ((PdfParser.Name) v).wert : null;
+            if (t == null || t.trim().isEmpty()) {
+                continue;
+            }
+            String name = null;
+            for (String[] n : INFO_NAMEN) {
+                if (n[0].equals(f.getKey())) {
+                    name = n[1];
+                }
+            }
+            e.metadatum(INFO, f.getKey(), name, t.trim());
+        }
+    }
+
+    /** XMP-Paket aus /Metadata des Katalogs (UTF-8); null ohne. */
+    private static String xmp(PdfDatei d, Ergebnis e, Map<String, Object> katalog) throws IOException {
+        Object m = d.aufloesen(katalog.get("Metadata"));
+        if (!(m instanceof PdfParser.Strom)) {
+            return null;
+        }
+        try {
+            byte[] b = d.daten((PdfParser.Strom) m);
+            String t = new String(b, StandardCharsets.UTF_8);
+            e.metadatum(XMP, "Metadata", "xmp", t);
+            return t;
+        } catch (IllegalArgumentException | PdfParser.Ende x) {
+            e.befund(Meldung.DOKUMENT_METADATEN, "XMP: " + x.getMessage());
+            return null;
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/dokument/PdfLeser: ' || SQLERRM);
 END;
 /
 
@@ -1923,15 +3615,15 @@ public final class Erkennung {
             textFormat = Format.TXT;
         } else if (endung.isEmpty()) {
             textFormat = Format.TXT;
-            e.befund(Meldung.ENDUNG_FEHLT, Format.TXT.name());
+            e.befund(Meldung.ENDUNG_FEHLT, Format.TXT.kennung());
         } else if (nachEndung == null) {
             textFormat = Format.TXT;
-            e.befund(Meldung.ENDUNG_UNBEKANNT, endung, Format.TXT.name());
+            e.befund(Meldung.ENDUNG_UNBEKANNT, endung, Format.TXT.kennung());
         } else if (nachEndung.familie() == Format.Familie.TEXT) {
             textFormat = nachEndung;
         } else {
             e.mime(Format.TXT.mime());
-            e.befund(Meldung.ENDUNG_OHNE_SIGNATUR, endung, nachEndung.name(),
+            e.befund(Meldung.ENDUNG_OHNE_SIGNATUR, endung, nachEndung.kennung(),
                     "Inhalt ist reiner Text");
             return;
         }
@@ -1946,12 +3638,12 @@ public final class Erkennung {
             return;
         }
         if (endung.isEmpty()) {
-            e.befund(Meldung.ENDUNG_FEHLT, f.name());
+            e.befund(Meldung.ENDUNG_FEHLT, f.kennung());
         } else if (!f.passtZuEndung(endung)) {
             if (Format.zurEndung(endung) == null) {
-                e.befund(Meldung.ENDUNG_UNBEKANNT, endung, f.name());
+                e.befund(Meldung.ENDUNG_UNBEKANNT, endung, f.kennung());
             } else {
-                e.befund(Meldung.ENDUNG_FALSCH, endung, f.name());
+                e.befund(Meldung.ENDUNG_FALSCH, endung, f.kennung());
             }
         }
     }
@@ -1999,8 +3691,18 @@ public final class Erkennung {
         if (beginnt(k, "FORM") && k.length >= 12 && ascii(k, 8, 4).equals("AIFF")) {
             return Format.AIFF;
         }
-        if ("MOOV".equals(quicktime(k, n))) {
+        if (beginnt(k, "FORM") && k.length >= 12 && ascii(k, 8, 4).equals("AIFC")) {
+            return Format.AIFC;
+        }
+        String iso = quicktime(k, n);
+        if ("MOOV".equals(iso)) {
             return Format.MOOV;
+        }
+        if ("MP4".equals(iso)) {
+            return Format.MP4;
+        }
+        if ("M4A".equals(iso)) {
+            return Format.MP4A;
         }
         if (beginnt(k, "%PDF-")) {
             return Format.PDF;
@@ -2190,8 +3892,9 @@ public final class Erkennung {
     }
 
     /**
-     * QuickTime/ISO-BMFF: "MOOV" fuer QuickTime, sonst Name eines nicht
-     * unterstuetzten Verwandten (MP4, HEIF ...), null wenn kein Atom-Kopf.
+     * QuickTime/ISO-BMFF: "MOOV" fuer QuickTime, "MP4" bzw. "M4A" (Marke M4A,
+     * M4B, M4P) fuer MP4 (ab 3c unterstuetzt), sonst Name eines nicht
+     * unterstuetzten Verwandten (3GP, HEIF ...), null wenn kein Atom-Kopf.
      */
     static String quicktime(byte[] k, long n) {
         if (k.length < 12) {
@@ -2217,6 +3920,9 @@ public final class Erkennung {
             if (marke.startsWith("3g")) {
                 return "3GP";
             }
+            if (marke.equals("M4A ") || marke.equals("M4B ") || marke.equals("M4P ")) {
+                return "M4A";
+            }
             return "MP4";
         }
         boolean atom = typ.equals("moov") || typ.equals("mdat") || typ.equals("wide")
@@ -2230,7 +3936,7 @@ public final class Erkennung {
     /** Bekannte Formate, die ORDX nicht unterstuetzt; Name oder null. */
     static String fremdSignatur(byte[] k, long n, String endung) {
         String q = quicktime(k, n);
-        if (q != null && !q.equals("MOOV")) {
+        if (q != null && !q.equals("MOOV") && !q.equals("MP4") && !q.equals("M4A")) {
             return q;
         }
         if (beginnt(k, "ID3")) {
@@ -2302,7 +4008,7 @@ public final class Erkennung {
         }
         if (beginnt(k, "FORM") && k.length >= 12) {
             String typ = ascii(k, 8, 4);
-            return typ.equals("AIFC") ? "AIFC" : "IFF/" + typ.trim();
+            return "IFF/" + typ.trim();
         }
         if ("pcx".equals(endung) && k.length >= 4 && k[0] == 0x0A && (k[1] & 0xFF) <= 5
                 && (k[2] & 0xFF) <= 1 && (k[3] == 1 || k[3] == 2 || k[3] == 4 || k[3] == 8)) {
@@ -2351,7 +4057,8 @@ public final class Erkennung {
 
     /**
      * Zeichensatz laut Dokument: XML-Deklaration, HTML-meta, RTF-Codepage.
-     * Bewusst if statt switch: Ein switch ueber ein Enum erzeugt eine
+~');
+  teil(q'~     * Bewusst if statt switch: Ein switch ueber ein Enum erzeugt eine
      * synthetische Klasse (Erkennung$1), die die OJVM nicht ablegen kann
      * (Installation Stufe 3a); SqlExport prueft das.
      */
@@ -2365,8 +4072,7 @@ public final class Erkennung {
         if (f == Format.HTML) {
             m = XML_ENCODING.matcher(a);
             if (m.find()) {
-~');
-  teil(q'~                return m.group(1);
+                return m.group(1);
             }
             m = HTML_CHARSET.matcher(a);
             return m.find() ? m.group(1) : null;
@@ -2732,7 +4438,816 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/bild/Bildkontext  (nutzt Ergebnis, Format, Meldung, Leser, Quelle, PixelSenke, Bildfehler)
+PROMPT   com/dan/ordx/bild/TiffVerzeichnis  (nutzt Leser)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bild/TiffVerzeichnis" AS
+package com.dan.ordx.bild;
+
+import com.dan.ordx.quelle.Leser;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Datenmodell einer TIFF-Datei, das TiffLeser (Struktur) und TiffDekoder
+ * (Pixel) gemeinsam nutzen: Tag-Nummern, Verzeichnis-Eintraege, Seiten und
+ * das Lesen ihrer Werte. Eigene Klasse, damit zwischen Leser und Dekoder kein
+ * Zyklus entsteht (SqlExport ordnet die Quellen nach Abhaengigkeiten).
+ */
+final class TiffVerzeichnis {
+
+    static final int BREITE = 256;
+    static final int HOEHE = 257;
+    static final int BITS = 258;
+    static final int KOMPRESSION = 259;
+    static final int FARBMODELL = 262;
+    static final int FUELLFOLGE = 266;
+    static final int STREIFEN = 273;
+    static final int KANAELE = 277;
+    static final int ZEILEN = 278;
+    static final int STREIFEN_BYTES = 279;
+    static final int PLANAR = 284;
+    static final int PRAEDIKTOR = 317;
+    static final int FARBTABELLE = 320;
+    static final int KACHEL_BREITE = 322;
+    static final int KACHEL_HOEHE = 323;
+    static final int KACHELN = 324;
+    static final int KACHEL_BYTES = 325;
+    static final int ZUSATZKANAL = 338;
+    static final int ZAHLENFORMAT = 339;
+    static final int XMP = 700;
+    static final int EXIF = 34665;
+    static final int GPS = 34853;
+
+    /** Ein Eintrag eines Verzeichnisses: Typ, Anzahl und Lage der Werte. */
+    static final class Eintrag {
+        final int typ;
+        final long anzahl;
+        final long pos;
+
+        Eintrag(int typ, long anzahl, long pos) {
+            this.typ = typ;
+            this.anzahl = anzahl;
+            this.pos = pos;
+        }
+    }
+
+    /** Eine Seite: die Eintraege ihres Verzeichnisses. */
+    static final class Seite {
+        final int nummer;
+        final Map<Integer, Eintrag> tags = new HashMap<Integer, Eintrag>();
+        long naechste;
+
+        Seite(int nummer) {
+            this.nummer = nummer;
+        }
+    }
+
+    private TiffVerzeichnis() {
+    }
+
+    /** Groesse eines Werts in Byte nach TIFF-Typ; 0 = unbekannt. */
+    static int groesse(int typ) {
+        switch (typ) {
+            case 1: case 2: case 6: case 7:
+                return 1;
+            case 3: case 8:
+                return 2;
+            case 4: case 9: case 11: case 13:
+                return 4;
+            case 5: case 10: case 12:
+                return 8;
+            default:
+                return 0;
+        }
+    }
+
+    /** Ganzzahliger Wert i eines Eintrags (BYTE, SHORT, LONG, IFD). */
+    static long wert(Leser l, Eintrag e, int i) throws IOException {
+        int g = groesse(e.typ);
+        l.setzen(e.pos + (long) i * g);
+        if (g == 1) {
+            return l.u8();
+        }
+        if (g == 2) {
+            return e.typ == 8 ? (short) l.u16() : l.u16();
+        }
+        return l.u32();
+    }
+
+    static long[] werte(Leser l, Eintrag e) throws IOException {
+        long[] w = new long[(int) Math.min(e.anzahl, 1 << 24)];
+        for (int i = 0; i < w.length; i++) {
+            w[i] = wert(l, e, i);
+        }
+        return w;
+    }
+
+    /** Erster Wert eines Tags oder vorgabe. */
+    static long zahl(Leser l, Seite s, int tag, long vorgabe) throws IOException {
+        Eintrag e = s.tags.get(tag);
+        return e == null || e.anzahl < 1 ? vorgabe : wert(l, e, 0);
+    }
+
+    static String kompression(int k, int praediktor) {
+        switch (k) {
+            case 1: return "NONE";
+            case 2: return "HUFFMAN3";
+            case 3: return "FAX3";
+            case 4: return "FAX4";
+            case 5: return praediktor == 2 ? "LZWHDIFF" : "LZW";
+            case 6:
+            case 7: return "JPEG";
+            case 8:
+            case 32946: return "DEFLATE";
+            case 32773: return "PACKBITS";
+            default: return "TIFF-" + k;
+        }
+    }
+
+    /** Ein Zusatzkanal ist Alpha (ExtraSamples 1 = vormultipliziert, 2 = nicht). */
+    static boolean alpha(Leser l, Seite s, int spp, int fm) throws IOException {
+        int farben = fm == 0 || fm == 1 || fm == 3 ? 1 : fm == 5 ? 4 : 3;
+        if (spp <= farben) {
+            return false;
+        }
+        long z = zahl(l, s, ZUSATZKANAL, 0);
+        return z == 1 || z == 2;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bild/TiffVerzeichnis: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/film/Filmkontext  (nutzt Ergebnis, Meldung, Runden, Leser, Quelle)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/film/Filmkontext" AS
+package com.dan.ordx.film;
+
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.Runden;
+import com.dan.ordx.quelle.Leser;
+import com.dan.ordx.quelle.Quelle;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Gemeinsamer Zustand beim Lesen eines Films: Quelle, Ergebnis und das, was
+ * die Leser (AviLeser, AtomLeser) finden - Masse, Bildrate, Lage jedes
+ * Einzelbilds, Tonspur, Metadaten. FilmLeser macht daraus die Eigenschaften,
+ * dekodiert in VOLL und entnimmt Einzelbilder.
+ *
+ * Rechenregeln (Stufe 3c, ganzzahlig, "halb auf" gerundet):
+ * dauer_ms = Dauer (Bruch) auf ms; dauer_s = ORDVideo.videoDuration;
+ * bildrate = rate/scale gerundet (ORDVideo.frameRate), genau als Bruch;
+ * bitrate = Byte aller Bild- und Tonbloecke * 8 / Dauer;
+ * farben = Palettengroesse oder 2^Farbtiefe (hoechstens 2^24);
+ * aufloesung = dpi aus der Bildbeschreibung, sonst keine Angabe.
+ */
+final class Filmkontext {
+
+    /** Bildkodierungen, die ORDX dekodiert. */
+    static final int KEIN_DEKODER = 0;
+    static final int JPEG = 1;
+    static final int DIB = 2;
+    static final int RAW = 3;
+
+    final Quelle q;
+    final long n;
+    final Ergebnis e;
+
+    boolean kopfGelesen;
+
+    // Bild
+    boolean bildspur;
+    String kompression;
+    Integer breite;
+    Integer hoehe;
+    Integer farbtiefe;
+    Long farben;
+    Integer aufloesung;
+    long rate;
+    long scale;
+    /** Dauer als Bruch dauerZaehler/dauerNenner Sekunden. */
+    long dauerZaehler;
+    long dauerNenner;
+    /** Lage der Einzelbilder: {Position, Laenge}. */
+    final List<long[]> bilder = new ArrayList<long[]>();
+    long nutzBytes;
+    int bildDekoder;
+    String ohneBildDekoder;
+    /** DIB: Bit je Pixel, Zeilen von unten, Palette (BGRA je Eintrag) und Zeilenlaenge. */
+    int dibBits;
+    boolean dibVonUnten = true;
+    byte[] palette;
+    int zeile;
+
+    // Ton
+    boolean ton;
+    String tonKodierung;
+    String tonKompression;
+    Long tonRate;
+    Integer tonKanaele;
+    Integer tonBits;
+    Long tonWerte;
+    int tonDarstellung;
+    String ohneTonDekoder;
+    /** Lage der Tondaten: {Position, Laenge} je Block. */
+    final List<long[]> tonBloecke = new ArrayList<long[]>();
+
+    // Metadaten
+    String metadaten;
+    String zeichensatz;
+    boolean gps;
+
+    Filmkontext(Quelle q, Ergebnis e) throws IOException {
+        this.q = q;
+        this.n = q.laenge();
+        this.e = e;
+    }
+
+    Leser leser() throws IOException {
+        return new Leser(q);
+    }
+
+    void befund(Meldung m, Object... werte) {
+        e.befund(m, werte);
+    }
+
+    /** Vier Byte an Stelle p sind eine lesbare Kennung (FourCC)? */
+    boolean kennung(long p) throws IOException {
+        if (p < 0 || p + 4 > n) {
+            return false;
+        }
+        byte[] b = q.bytes(p, 4);
+        for (byte x : b) {
+            int c = x & 0xFF;
+            if (c < 0x20 || c > 0x7E) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 2^Bit, hoechstens 2^24. */
+    static long farbenAus(int bits) {
+        return 1L << Math.max(0, Math.min(bits, 24));
+    }
+
+    /** Eigenschaften als Film (Schluessel wie im Manifest). */
+    void alsFilm() {
+        e.wert("kompression", kompression);
+        e.wert("breite", breite);
+        e.wert("hoehe", hoehe);
+        e.wert("farbtiefe", farbtiefe);
+        e.wert("farben", farben);
+        e.wert("aufloesung", aufloesung);
+        if (rate > 0 && scale > 0) {
+            e.wert("bildrate", Runden.halbAuf(rate, scale));
+            e.wert("bildrate_genau", Runden.bruch(rate, scale));
+        }
+        if (kopfGelesen) {
+            e.wert("einzelbilder", bilder.size());
+        }
+        dauer();
+        if (dauerZaehler > 0 && dauerNenner > 0) {
+            e.wert("bitrate", Runden.halbAuf(nutzBytes * 8 * dauerNenner, dauerZaehler));
+        }
+        if (kopfGelesen) {
+            e.wert("ton", ton);
+        }
+        if (ton) {
+            e.wert("ton_kodierung", tonKodierung);
+            e.wert("ton_kompression", tonKompression);
+            e.wert("ton_abtastrate", tonRate);
+            e.wert("ton_kanaele", tonKanaele);
+            e.wert("ton_bits", tonBits);
+        }
+        e.wert("metadaten", metadaten);
+        e.wert("zeichensatz", zeichensatz);
+        if (kopfGelesen) {
+            e.wert("gps", gps);
+        }
+    }
+
+    /** Eigenschaften als Klang (MP4 ohne Bildspur, Format MP4A). */
+    void alsTon() {
+        e.wert("kodierung", tonKodierung);
+        e.wert("kompression", tonKompression);
+        e.wert("kanaele", tonKanaele);
+        e.wert("abtastrate", tonRate);
+        e.wert("bits", tonBits);
+        e.wert("einzelwerte", tonWerte);
+        dauer();
+        e.wert("metadaten", metadaten);
+        e.wert("zeichensatz", zeichensatz);
+    }
+
+    private void dauer() {
+        if (dauerZaehler >= 0 && dauerNenner > 0 && kopfGelesen) {
+            long ms = Runden.halbAuf(dauerZaehler * 1000, dauerNenner);
+            e.wert("dauer_ms", ms);
+            e.wert("dauer_s", Runden.halbAuf(ms, 1000));
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/film/Filmkontext: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/quelle/Pruefsumme  (nutzt Quelle)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/quelle/Pruefsumme" AS
+package com.dan.ordx.quelle;
+
+import java.io.IOException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Locale;
+
+/** SHA-256 ueber den ganzen Inhalt einer Quelle, in 64-KB-Schritten. */
+public final class Pruefsumme {
+
+    private Pruefsumme() {
+    }
+
+    /** SHA-256 als 64 Hexziffern in Kleinschrift. */
+    public static String sha256(Quelle q) throws IOException {
+        MessageDigest md;
+        try {
+            md = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new IOException("SHA-256 nicht verfuegbar", e);
+        }
+        long n = q.laenge();
+        byte[] b = new byte[65536];
+        long pos = 0;
+        while (pos < n) {
+            int r = q.lesen(pos, b, 0, (int) Math.min(b.length, n - pos));
+            if (r <= 0) {
+                throw new IOException("Quelle endet vorzeitig bei Byte " + pos);
+            }
+            md.update(b, 0, r);
+            pos += r;
+        }
+        StringBuilder sb = new StringBuilder(64);
+        for (byte x : md.digest()) {
+            sb.append(String.format(Locale.ROOT, "%02x", x & 0xFF));
+        }
+        return sb.toString();
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/quelle/Pruefsumme: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/quelle/PufferQuelle  (nutzt Quelle)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/quelle/PufferQuelle" AS
+package com.dan.ordx.quelle;
+
+import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Blockpuffer vor einer langsamen Quelle (LOB in der Datenbank).
+ *
+ * Liest in festen Bloecken (Standard 64 KB) und haelt die zuletzt benutzten
+ * Bloecke vor (Standard 16, also 1 MB). Leser springen so beliebig im Inhalt,
+ * ohne dass ein grosses Medium ganz in den Speicher muss.
+ */
+public final class PufferQuelle extends Quelle {
+
+    public static final int BLOCK = 64 * 1024;
+    public static final int BLOECKE = 16;
+
+    private final Quelle innen;
+    private final int block;
+    private final long laenge;
+    private final Map<Long, byte[]> puffer;
+    private long zugriffe;
+    private long nachgeladen;
+
+    public PufferQuelle(Quelle innen) throws IOException {
+        this(innen, BLOCK, BLOECKE);
+    }
+
+    public PufferQuelle(Quelle innen, int block, final int bloecke) throws IOException {
+        this.innen = innen;
+        this.block = block;
+        this.laenge = innen.laenge();
+        this.puffer = new LinkedHashMap<Long, byte[]>(bloecke * 2, 0.75f, true) {
+            private static final long serialVersionUID = 1L;
+
+            protected boolean removeEldestEntry(Map.Entry<Long, byte[]> eldest) {
+                return size() > bloecke;
+            }
+        };
+    }
+
+    public long laenge() {
+        return laenge;
+    }
+
+    public int lesen(long pos, byte[] ziel, int off, int len) throws IOException {
+        if (pos >= laenge || len <= 0) {
+            return 0;
+        }
+        int gesamt = 0;
+        while (len > 0 && pos < laenge) {
+            long nr = pos / block;
+            byte[] b = block(nr);
+            int inBlock = (int) (pos - nr * block);
+            int n = Math.min(len, b.length - inBlock);
+            if (n <= 0) {
+                break;
+            }
+            System.arraycopy(b, inBlock, ziel, off, n);
+            pos += n;
+            off += n;
+            len -= n;
+            gesamt += n;
+        }
+        return gesamt;
+    }
+
+    private byte[] block(long nr) throws IOException {
+        zugriffe++;
+        byte[] b = puffer.get(nr);
+        if (b == null) {
+            nachgeladen++;
+            long start = nr * block;
+            int n = (int) Math.min(block, laenge - start);
+            b = new byte[n];
+            int gelesen = 0;
+            while (gelesen < n) {
+                int r = innen.lesen(start + gelesen, b, gelesen, n - gelesen);
+                if (r <= 0) {
+                    throw new IOException("Quelle endet vorzeitig bei Byte " + (start + gelesen));
+                }
+                gelesen += r;
+            }
+            puffer.put(nr, b);
+        }
+        return b;
+    }
+
+    /** Statistik fuer Pruefungen: Blockzugriffe und davon nachgeladen. */
+    public String statistik() {
+        return zugriffe + " Zugriffe, " + nachgeladen + " Bloecke geladen";
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/quelle/PufferQuelle: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/quelle/QuellenStrom  (nutzt Quelle)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/quelle/QuellenStrom" AS
+package com.dan.ordx.quelle;
+
+import java.io.IOException;
+import java.io.InputStream;
+
+/**
+ * Liest eine Quelle der Reihe nach, fuer ImageIO und den XML-Parser; optional
+ * nur einen Ausschnitt (Einzelbild im Film, Strom im PDF).
+ */
+public final class QuellenStrom extends InputStream {
+
+    private final Quelle quelle;
+    private final long ende;
+    private long pos;
+    private final byte[] eins = new byte[1];
+
+    /** Ab start bis zum Ende der Quelle. */
+    public QuellenStrom(Quelle quelle, long start) throws IOException {
+        this(quelle, start, quelle.laenge() - start);
+    }
+
+    /** Nur laenge Byte ab start (begrenzt auf das Ende der Quelle). */
+    public QuellenStrom(Quelle quelle, long start, long laenge) throws IOException {
+        this.quelle = quelle;
+        this.ende = Math.min(quelle.laenge(), start + Math.max(0, laenge));
+        this.pos = start;
+    }
+
+    public int read() throws IOException {
+        int n = read(eins, 0, 1);
+        return n <= 0 ? -1 : eins[0] & 0xFF;
+    }
+
+    public int read(byte[] b, int off, int len) throws IOException {
+        if (len == 0) {
+            return 0;
+        }
+        if (pos >= ende) {
+            return -1;
+        }
+        int n = quelle.lesen(pos, b, off, (int) Math.min(len, ende - pos));
+        if (n <= 0) {
+            return -1;
+        }
+        pos += n;
+        return n;
+    }
+
+    public long skip(long n) {
+        long s = Math.max(0, Math.min(n, ende - pos));
+        pos += s;
+        return s;
+    }
+
+    public int available() {
+        return (int) Math.min(Integer.MAX_VALUE, ende - pos);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/quelle/QuellenStrom: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/dokument/XmlPruefung  (nutzt Ergebnis, Meldung, Quelle, QuellenStrom)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/dokument/XmlPruefung" AS
+package com.dan.ordx.dokument;
+
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.quelle.QuellenStrom;
+import java.io.IOException;
+import java.io.StringReader;
+import javax.xml.parsers.SAXParser;
+import javax.xml.parsers.SAXParserFactory;
+import org.xml.sax.EntityResolver;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
+import org.xml.sax.SAXParseException;
+import org.xml.sax.helpers.DefaultHandler;
+
+/**
+ * Prueft XML und GPX auf Wohlgeformtheit (SAX, mit Namensraeumen). Externe
+ * Entitaeten und DTDs werden nicht geladen. Nicht wohlgeformt ist eine
+ * WARNUNG (ORDX-0508): Der Inhalt ist als Text lesbar. Einen Zeichensatz, den
+ * der Parser nicht kennt, hat die Erkennung schon gemeldet (ORDX-0502); dann
+ * bleibt es bei einem Hinweis.
+ */
+final class XmlPruefung {
+
+    /** Laedt nichts von aussen (benannte Klasse, README Regel 4). */
+    static final class KeinLaden extends DefaultHandler implements EntityResolver {
+        public InputSource resolveEntity(String publicId, String systemId) {
+            return new InputSource(new StringReader(""));
+        }
+    }
+
+    private XmlPruefung() {
+    }
+
+    private static void merkmal(SAXParserFactory f, String name, boolean wert) {
+        try {
+            f.setFeature(name, wert);
+        } catch (Exception e) {
+            // Parser kennt das Merkmal nicht (z. B. in der OJVM) - der EntityResolver sichert trotzdem ab
+        }
+    }
+
+    static void pruefen(Quelle q, Ergebnis e) throws IOException {
+        SAXParserFactory f = SAXParserFactory.newInstance();
+        f.setNamespaceAware(true);
+        f.setValidating(false);
+        merkmal(f, "http://xml.org/sax/features/external-general-entities", false);
+        merkmal(f, "http://xml.org/sax/features/external-parameter-entities", false);
+        merkmal(f, "http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        KeinLaden h = new KeinLaden();
+        try {
+            SAXParser p = f.newSAXParser();
+            org.xml.sax.XMLReader r = p.getXMLReader();
+            r.setEntityResolver(h);
+            r.setContentHandler(h);
+            r.setErrorHandler(h);
+            r.parse(new InputSource(new QuellenStrom(q, 0)));
+        } catch (SAXParseException x) {
+            e.befund(Meldung.XML_NICHT_WOHLGEFORMT, "Zeile " + x.getLineNumber() + ", Spalte " + x.getColumnNumber()
+                     + ": " + x.getMessage());
+        } catch (SAXException x) {
+            e.befund(Meldung.XML_NICHT_WOHLGEFORMT, String.valueOf(x.getMessage()));
+        } catch (java.io.UnsupportedEncodingException x) {
+            // die Erkennung meldet den unbekannten Zeichensatz schon (ORDX-0502)
+            e.befund(Meldung.DOKUMENT_KOPF_ABWEICHUNG, "XML nicht geprueft: Zeichensatz " + x.getMessage()
+                     + " kennt der Parser nicht");
+        } catch (java.io.CharConversionException x) {
+            // Bytes passen nicht zum erklaerten Zeichensatz: nach XML 1.0 ein schwerer Fehler
+            e.befund(Meldung.XML_NICHT_WOHLGEFORMT, "Zeichen passen nicht zum Zeichensatz: " + x.getMessage());
+        } catch (javax.xml.parsers.ParserConfigurationException x) {
+            e.befund(Meldung.DOKUMENT_KOPF_ABWEICHUNG, "XML-Parser nicht verfuegbar: " + x.getMessage());
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/dokument/XmlPruefung: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/dokument/DokumentLeser  (nutzt Ergebnis, Format, Optionen, Quelle, PdfLeser, Sprache, XmlPruefung)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/dokument/DokumentLeser" AS
+package com.dan.ordx.dokument;
+
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Format;
+import com.dan.ordx.Optionen;
+import com.dan.ordx.quelle.Quelle;
+import java.io.IOException;
+import java.nio.charset.Charset;
+
+/**
+ * Einstieg des Dokumentlesers (Stufe 3c). Zeichensatz, BOM und Zeilenende
+ * bestimmt schon die Erkennung (Stufe 3a). Hier: PDF (Seiten, Version,
+ * Fassungen, Infoverzeichnis, XMP, Verschluesselung), XML/GPX
+ * (Wohlgeformtheit), und fuer alle die Sprache aus Angaben im Dokument.
+ *
+ * Ergebnis: sprache (nur mit Angabe), seiten (PDF: gezaehlt, sonst 0).
+ */
+public final class DokumentLeser {
+
+    /** So viel Text am Anfang wird nach Sprachangaben durchsucht. */
+    private static final int FENSTER = 256 * 1024;
+
+    private DokumentLeser() {
+    }
+
+    public static void lesen(Quelle q, Ergebnis e, Optionen o) throws IOException {
+        Format f = e.format();
+        if (f == Format.PDF) {
+            PdfLeser.lesen(q, e);
+            return;
+        }
+        String text = anfang(q, e);
+        String sprache = null;
+        if (f == Format.HTML) {
+            sprache = Sprache.html(text);
+        } else if (f == Format.XML || f == Format.GPX) {
+            sprache = Sprache.xml(text);
+        } else if (f == Format.RTF) {
+            sprache = Sprache.rtf(text);
+        }
+        e.wert("sprache", sprache);
+        e.wert("seiten", 0);
+        if (f == Format.XML || f == Format.GPX) {
+            XmlPruefung.pruefen(q, e);
+        }
+    }
+
+    /** Der Anfang als Text im erkannten Zeichensatz (ohne BOM). */
+    private static String anfang(Quelle q, Ergebnis e) throws IOException {
+        byte[] b = q.bytes(0, (int) Math.min(FENSTER, q.laenge()));
+        Object zs = e.wert("zeichensatz");
+        Charset cs;
+        try {
+            cs = Charset.forName(zs == null ? "ISO-8859-1" : zs.toString());
+        } catch (RuntimeException x) {
+            cs = Charset.forName("ISO-8859-1");
+        }
+        String t = new String(b, cs);
+        return t.length() > 0 && t.charAt(0) == '\ufeff' ? t.substring(1) : t;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/dokument/DokumentLeser: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/quelle/Senke
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/quelle/Senke" AS
+package com.dan.ordx.quelle;
+
+import java.io.IOException;
+
+/**
+ * Nimmt Bytes fuer eine Pruefsumme auf: die dekodierten Pixel des ersten
+ * Einzelbilds (RGBA, Stufe 3b) oder die Abtastwerte eines Klangs (16 Bit,
+ * Little-Endian, Kanaele verschraenkt, Stufe 3c).
+ *
+ * Ausserhalb der Datenbank rechnet DigestSenke die SHA-256 in Java. In der
+ * Datenbank schreibt BlobSenke in einen temporaeren BLOB, und DBMS_CRYPTO
+ * rechnet die Pruefsumme (SHA-256 in Java ist in der OJVM zu langsam,
+ * Rauchtest Stufe 3a). Abstrakte Klasse statt Interface: README Regel 3.
+ */
+public abstract class Senke {
+
+    /** Haengt Bytes an. */
+    public abstract void schreiben(byte[] b, int off, int len) throws IOException;
+
+    /** Verwirft alles Geschriebene, z. B. wenn das Dekodieren abbricht. */
+    public abstract void verwerfen() throws IOException;
+
+    /** SHA-256 als 64 Hexziffern; null, wenn sie ausserhalb von Java entsteht (BlobSenke). */
+    public abstract String sha256() throws IOException;
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/quelle/Senke: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bild/Bildkontext  (nutzt Ergebnis, Format, Meldung, Leser, Quelle, Senke, Bildfehler)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -2749,6 +5264,7 @@ import com.dan.ordx.Format;
 import com.dan.ordx.Meldung;
 import com.dan.ordx.quelle.Leser;
 import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.quelle.Senke;
 import java.io.EOFException;
 import java.io.IOException;
 
@@ -2768,7 +5284,7 @@ final class Bildkontext {
     final Ergebnis e;
     final Format format;
     final boolean voll;
-    private final PixelSenke senke;
+    private final Senke senke;
 
     /** true, sobald Kopf und Masse gelesen sind (fuer die Art des Befunds bei Dateiende). */
     boolean kopfGelesen;
@@ -2787,7 +5303,7 @@ final class Bildkontext {
     private boolean pixelLaeuft;
     private long pixelBytes;
 
-    Bildkontext(Quelle q, Ergebnis e, boolean voll, PixelSenke senke) throws IOException {
+    Bildkontext(Quelle q, Ergebnis e, boolean voll, Senke senke) throws IOException {
         this.q = q;
         this.n = q.laenge();
         this.e = e;
@@ -2949,7 +5465,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/bild/ImageIoDekoder  (nutzt Meldung, Bildkontext, Bildfehler, QuellenStrom)
+PROMPT   com/dan/ordx/bild/ImageIoDekoder  (nutzt Meldung, QuellenStrom, Bildkontext, Bildfehler)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -2962,6 +5478,7 @@ BEGIN
 package com.dan.ordx.bild;
 
 import com.dan.ordx.Meldung;
+import com.dan.ordx.quelle.QuellenStrom;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -5035,159 +7552,6 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/bild/TiffVerzeichnis  (nutzt Leser)
-DECLARE
-  l_ddl CLOB;
-  PROCEDURE teil(p VARCHAR2) IS
-  BEGIN
-    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
-  END teil;
-BEGIN
-  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
-  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bild/TiffVerzeichnis" AS
-package com.dan.ordx.bild;
-
-import com.dan.ordx.quelle.Leser;
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
-
-/**
- * Datenmodell einer TIFF-Datei, das TiffLeser (Struktur) und TiffDekoder
- * (Pixel) gemeinsam nutzen: Tag-Nummern, Verzeichnis-Eintraege, Seiten und
- * das Lesen ihrer Werte. Eigene Klasse, damit zwischen Leser und Dekoder kein
- * Zyklus entsteht (SqlExport ordnet die Quellen nach Abhaengigkeiten).
- */
-final class TiffVerzeichnis {
-
-    static final int BREITE = 256;
-    static final int HOEHE = 257;
-    static final int BITS = 258;
-    static final int KOMPRESSION = 259;
-    static final int FARBMODELL = 262;
-    static final int FUELLFOLGE = 266;
-    static final int STREIFEN = 273;
-    static final int KANAELE = 277;
-    static final int ZEILEN = 278;
-    static final int STREIFEN_BYTES = 279;
-    static final int PLANAR = 284;
-    static final int PRAEDIKTOR = 317;
-    static final int FARBTABELLE = 320;
-    static final int KACHEL_BREITE = 322;
-    static final int KACHEL_HOEHE = 323;
-    static final int KACHELN = 324;
-    static final int KACHEL_BYTES = 325;
-    static final int ZUSATZKANAL = 338;
-    static final int ZAHLENFORMAT = 339;
-    static final int XMP = 700;
-    static final int EXIF = 34665;
-    static final int GPS = 34853;
-
-    /** Ein Eintrag eines Verzeichnisses: Typ, Anzahl und Lage der Werte. */
-    static final class Eintrag {
-        final int typ;
-        final long anzahl;
-        final long pos;
-
-        Eintrag(int typ, long anzahl, long pos) {
-            this.typ = typ;
-            this.anzahl = anzahl;
-            this.pos = pos;
-        }
-    }
-
-    /** Eine Seite: die Eintraege ihres Verzeichnisses. */
-    static final class Seite {
-        final int nummer;
-        final Map<Integer, Eintrag> tags = new HashMap<Integer, Eintrag>();
-        long naechste;
-
-        Seite(int nummer) {
-            this.nummer = nummer;
-        }
-    }
-
-    private TiffVerzeichnis() {
-    }
-
-    /** Groesse eines Werts in Byte nach TIFF-Typ; 0 = unbekannt. */
-    static int groesse(int typ) {
-        switch (typ) {
-            case 1: case 2: case 6: case 7:
-                return 1;
-            case 3: case 8:
-                return 2;
-            case 4: case 9: case 11: case 13:
-                return 4;
-            case 5: case 10: case 12:
-                return 8;
-            default:
-                return 0;
-        }
-    }
-
-    /** Ganzzahliger Wert i eines Eintrags (BYTE, SHORT, LONG, IFD). */
-    static long wert(Leser l, Eintrag e, int i) throws IOException {
-        int g = groesse(e.typ);
-        l.setzen(e.pos + (long) i * g);
-        if (g == 1) {
-            return l.u8();
-        }
-        if (g == 2) {
-            return e.typ == 8 ? (short) l.u16() : l.u16();
-        }
-        return l.u32();
-    }
-
-    static long[] werte(Leser l, Eintrag e) throws IOException {
-        long[] w = new long[(int) Math.min(e.anzahl, 1 << 24)];
-        for (int i = 0; i < w.length; i++) {
-            w[i] = wert(l, e, i);
-        }
-        return w;
-    }
-
-    /** Erster Wert eines Tags oder vorgabe. */
-    static long zahl(Leser l, Seite s, int tag, long vorgabe) throws IOException {
-        Eintrag e = s.tags.get(tag);
-        return e == null || e.anzahl < 1 ? vorgabe : wert(l, e, 0);
-    }
-
-    static String kompression(int k, int praediktor) {
-        switch (k) {
-            case 1: return "NONE";
-            case 2: return "HUFFMAN3";
-            case 3: return "FAX3";
-            case 4: return "FAX4";
-            case 5: return praediktor == 2 ? "LZWHDIFF" : "LZW";
-            case 6:
-            case 7: return "JPEG";
-            case 8:
-            case 32946: return "DEFLATE";
-            case 32773: return "PACKBITS";
-            default: return "TIFF-" + k;
-        }
-    }
-
-    /** Ein Zusatzkanal ist Alpha (ExtraSamples 1 = vormultipliziert, 2 = nicht). */
-    static boolean alpha(Leser l, Seite s, int spp, int fm) throws IOException {
-        int farben = fm == 0 || fm == 1 || fm == 3 ? 1 : fm == 5 ? 4 : 3;
-        if (spp <= farben) {
-            return false;
-        }
-        long z = zahl(l, s, ZUSATZKANAL, 0);
-        return z == 1 || z == 2;
-    }
-}
-~');
-  EXECUTE IMMEDIATE l_ddl;
-  DBMS_LOB.FREETEMPORARY(l_ddl);
-EXCEPTION
-  WHEN OTHERS THEN
-    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bild/TiffVerzeichnis: ' || SQLERRM);
-END;
-/
-
 PROMPT   com/dan/ordx/bild/TiffDekoder  (nutzt Meldung, Leser, Bildkontext, TiffVerzeichnis, Bildfehler, Inhalt)
 DECLARE
   l_ddl CLOB;
@@ -5891,7 +8255,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/bild/BildLeser  (nutzt Ergebnis, Format, Meldung, Optionen, Quelle, PixelSenke, Bildkontext, JpegLeser, PngLeser, GifLeser, BmpLeser, WbmpLeser, TiffLeser, NetpbmLeser, TgaLeser, SunLeser, Bildfehler)
+PROMPT   com/dan/ordx/bild/BildLeser  (nutzt Ergebnis, Format, Meldung, Optionen, Quelle, Senke, Bildkontext, JpegLeser, PngLeser, GifLeser, BmpLeser, WbmpLeser, TiffLeser, NetpbmLeser, TgaLeser, SunLeser, Bildfehler)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -5908,6 +8272,7 @@ import com.dan.ordx.Format;
 import com.dan.ordx.Meldung;
 import com.dan.ordx.Optionen;
 import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.quelle.Senke;
 import java.io.EOFException;
 import java.io.IOException;
 
@@ -5932,7 +8297,7 @@ public final class BildLeser {
      *
      * @param senke nimmt in VOLL die Pixel auf; null = keine Pixel-Pruefsumme
      */
-    public static void lesen(Quelle q, Ergebnis e, Optionen o, PixelSenke senke) throws IOException {
+    public static void lesen(Quelle q, Ergebnis e, Optionen o, Senke senke) throws IOException {
         Format f = e.format();
         Bildkontext k = new Bildkontext(q, e, o.tiefe() == Optionen.Tiefe.VOLL, senke);
         try {
@@ -5982,7 +8347,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/quelle/Pruefsumme  (nutzt Quelle)
+PROMPT   com/dan/ordx/db/BlobSenke  (nutzt Senke)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -5991,7 +8356,292 @@ DECLARE
   END teil;
 BEGIN
   DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
-  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/quelle/Pruefsumme" AS
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/db/BlobSenke" AS
+package com.dan.ordx.db;
+
+import com.dan.ordx.quelle.Senke;
+import java.io.IOException;
+import java.sql.SQLException;
+import oracle.sql.BLOB;
+
+/**
+ * Schreibt die Pixel (Stufe 3b) oder Abtastwerte (Stufe 3c) in einen
+ * temporaeren BLOB, den PL/SQL bereitstellt (ORDX_FORMAT). Die SHA-256
+ * darueber rechnet DBMS_CRYPTO in ORDX_INTERN - in der OJVM ist SHA-256 in
+ * Java zu langsam (Rauchtest Stufe 3a: 18 s fuer 3,5 MB); ein Bild mit
+ * 1280 x 720 Pixeln hat 3,7 MB RGBA, ein Klang mit 20 s Stereo 3,5 MB.
+ */
+final class BlobSenke extends Senke {
+
+    private static final int BLOCK = 256 * 1024;
+
+    private final BLOB blob;
+    private final byte[] puffer = new byte[BLOCK];
+    private int gefuellt;
+    private long pos = 1;
+
+    BlobSenke(BLOB blob) {
+        this.blob = blob;
+    }
+
+    public void schreiben(byte[] rgba, int off, int len) throws IOException {
+        while (len > 0) {
+            int n = Math.min(len, BLOCK - gefuellt);
+            System.arraycopy(rgba, off, puffer, gefuellt, n);
+            gefuellt += n;
+            off += n;
+            len -= n;
+            if (gefuellt == BLOCK) {
+                leeren();
+            }
+        }
+    }
+
+    private void leeren() throws IOException {
+        if (gefuellt == 0) {
+            return;
+        }
+        byte[] b = puffer;
+        if (gefuellt < BLOCK) {
+            b = new byte[gefuellt];
+            System.arraycopy(puffer, 0, b, 0, gefuellt);
+        }
+        try {
+            blob.setBytes(pos, b);
+        } catch (SQLException e) {
+            throw new IOException("BLOB schreiben ab Byte " + pos + ": " + e.getMessage(), e);
+        }
+        pos += gefuellt;
+        gefuellt = 0;
+    }
+
+    public void verwerfen() throws IOException {
+        gefuellt = 0;
+        pos = 1;
+        try {
+            blob.truncate(0);
+        } catch (SQLException e) {
+            throw new IOException("BLOB leeren: " + e.getMessage(), e);
+        }
+    }
+
+    /** Schreibt den Rest; die Pruefsumme rechnet PL/SQL (null). */
+    public String sha256() throws IOException {
+        leeren();
+        return null;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/db/BlobSenke: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/film/Filmbild  (nutzt QuellenStrom, Senke, Filmkontext)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/film/Filmbild" AS
+package com.dan.ordx.film;
+
+import com.dan.ordx.quelle.QuellenStrom;
+import com.dan.ordx.quelle.Senke;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.event.IIOReadWarningListener;
+import javax.imageio.stream.ImageInputStream;
+import javax.imageio.stream.MemoryCacheImageInputStream;
+
+/**
+ * Einzelbilder eines Films: JPEG ueber ImageIO dekodieren, unkomprimierte
+ * Bilder (DIB aus AVI, raw aus QuickTime) als RGBA-Zeilen von oben in eine
+ * Senke schreiben (Pixel-Pruefsumme wie bei Bildern, Stufe 3b) und als
+ * BMP-Datei ausgeben (Einzelbild-Entnahme).
+ */
+final class Filmbild {
+
+    /** Sammelt Warnungen von ImageIO (benannte Klasse statt anonymer, README Regel 4). */
+    static final class Warnungen implements IIOReadWarningListener {
+        final List<String> texte = new ArrayList<String>();
+
+        public void warningOccurred(ImageReader quelle, String warnung) {
+            if (texte.size() < 3) {
+                texte.add(warnung);
+            }
+        }
+    }
+
+    private Filmbild() {
+    }
+
+    /** JPEG-Leser von ImageIO; null, wenn es keinen gibt. */
+    static ImageReader jpegLeser() {
+        ImageIO.setUseCache(false);
+        Iterator<ImageReader> it = ImageIO.getImageReadersByFormatName("jpeg");
+        return it.hasNext() ? it.next() : null;
+    }
+
+    /** Dekodiert ein JPEG-Einzelbild aus dem Ausschnitt [pos, pos + len) der Quelle. */
+    static BufferedImage jpeg(ImageReader r, Filmkontext k, long pos, long len, Warnungen w) throws IOException {
+        ImageInputStream in = new MemoryCacheImageInputStream(new QuellenStrom(k.q, pos, len));
+        try {
+            r.setInput(in, true, true);
+            r.removeAllIIOReadWarningListeners();
+            r.addIIOReadWarningListener(w);
+            return r.read(0);
+        } finally {
+            in.close();
+        }
+    }
+
+    /** Byte, die ein unkomprimiertes Einzelbild mindestens hat. */
+    static long erwartet(Filmkontext k) {
+        return (long) k.zeile * k.hoehe;
+    }
+
+    /** Farbe aus der DIB-Palette (BGRA je Eintrag) als 0xRRGGBB. */
+    private static int palette(Filmkontext k, int i) {
+        int p = 4 * i;
+        if (k.palette == null || p + 3 > k.palette.length) {
+            return 0;
+        }
+        return (k.palette[p + 2] & 0xFF) << 16 | (k.palette[p + 1] & 0xFF) << 8 | (k.palette[p] & 0xFF);
+    }
+
+    /** Zeile y (von oben) eines unkomprimierten Bilds als RGBA. */
+    private static void zeile(Filmkontext k, byte[] d, int y, byte[] rgba) {
+        int w = k.breite;
+        if (k.bildDekoder == Filmkontext.RAW) {
+            int o = y * k.zeile;
+            for (int x = 0; x < w; x++) {
+                rgba[4 * x] = d[o + 3 * x];
+                rgba[4 * x + 1] = d[o + 3 * x + 1];
+                rgba[4 * x + 2] = d[o + 3 * x + 2];
+                rgba[4 * x + 3] = (byte) 255;
+            }
+            return;
+        }
+        int zeileImSpeicher = k.dibVonUnten ? k.hoehe - 1 - y : y;
+        int o = zeileImSpeicher * k.zeile;
+        for (int x = 0; x < w; x++) {
+            int rgb;
+            if (k.dibBits == 8) {
+                rgb = palette(k, d[o + x] & 0xFF);
+            } else {
+                int bpp = k.dibBits / 8;
+                int p = o + bpp * x;
+                rgb = (d[p + 2] & 0xFF) << 16 | (d[p + 1] & 0xFF) << 8 | (d[p] & 0xFF);
+            }
+            rgba[4 * x] = (byte) (rgb >> 16);
+            rgba[4 * x + 1] = (byte) (rgb >> 8);
+            rgba[4 * x + 2] = (byte) rgb;
+            rgba[4 * x + 3] = (byte) 255;
+        }
+    }
+
+    /** Schreibt ein unkomprimiertes Bild als RGBA (Zeilen von oben) in die Senke; liefert die Byte. */
+    static long rgba(Filmkontext k, byte[] d, Senke s) throws IOException {
+        byte[] z = new byte[4 * k.breite];
+        long summe = 0;
+        for (int y = 0; y < k.hoehe; y++) {
+            zeile(k, d, y, z);
+            s.schreiben(z, 0, z.length);
+            summe += z.length;
+        }
+        return summe;
+    }
+
+    /** Ein unkomprimiertes Einzelbild als BMP-Datei (24 Bit oder 8 Bit mit Palette, von unten). */
+    static byte[] bmp(Filmkontext k, byte[] d) {
+        boolean palette = k.bildDekoder == Filmkontext.DIB && k.dibBits == 8;
+        int w = k.breite;
+        int h = k.hoehe;
+        int zeile = palette ? (w + 3) / 4 * 4 : (w * 3 + 3) / 4 * 4;
+        int farben = palette ? k.palette.length / 4 : 0;
+        int kopf = 14 + 40 + 4 * farben;
+        ByteArrayOutputStream o = new ByteArrayOutputStream(kopf + zeile * h);
+        o.write('B');
+        o.write('M');
+        le32(o, kopf + zeile * h);
+        le32(o, 0);
+        le32(o, kopf);
+        le32(o, 40);
+        le32(o, w);
+        le32(o, h);
+        le16(o, 1);
+        le16(o, palette ? 8 : 24);
+        le32(o, 0);
+        le32(o, zeile * h);
+        le32(o, k.aufloesung == null ? 0 : (int) Math.round(k.aufloesung / 0.0254));
+        le32(o, k.aufloesung == null ? 0 : (int) Math.round(k.aufloesung / 0.0254));
+        le32(o, farben);
+        le32(o, 0);
+        if (palette) {
+            o.write(k.palette, 0, 4 * farben);
+        }
+        byte[] rgba = new byte[4 * w];
+        byte[] aus = new byte[zeile];
+        for (int yUnten = 0; yUnten < h; yUnten++) {
+            int y = h - 1 - yUnten;
+            if (palette) {
+                int z = k.dibVonUnten ? yUnten : y;
+                System.arraycopy(d, z * k.zeile, aus, 0, w);
+            } else {
+                zeile(k, d, y, rgba);
+                for (int x = 0; x < w; x++) {
+                    aus[3 * x] = rgba[4 * x + 2];
+                    aus[3 * x + 1] = rgba[4 * x + 1];
+                    aus[3 * x + 2] = rgba[4 * x];
+                }
+            }
+            o.write(aus, 0, zeile);
+        }
+        return o.toByteArray();
+    }
+
+    private static void le16(ByteArrayOutputStream o, int v) {
+        o.write(v & 0xFF);
+        o.write((v >> 8) & 0xFF);
+    }
+
+    private static void le32(ByteArrayOutputStream o, int v) {
+        le16(o, v);
+        le16(o, v >>> 16);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/film/Filmbild: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/quelle/DigestSenke  (nutzt Senke)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/quelle/DigestSenke" AS
 package com.dan.ordx.quelle;
 
 import java.io.IOException;
@@ -5999,31 +8649,28 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 
-/** SHA-256 ueber den ganzen Inhalt einer Quelle, in 64-KB-Schritten. */
-public final class Pruefsumme {
+/** Pruefsumme in Java (ausserhalb der Datenbank, z. B. Prueflauf und ORD_Studio). */
+public final class DigestSenke extends Senke {
 
-    private Pruefsumme() {
+    private MessageDigest md;
+
+    public DigestSenke() throws IOException {
+        verwerfen();
     }
 
-    /** SHA-256 als 64 Hexziffern in Kleinschrift. */
-    public static String sha256(Quelle q) throws IOException {
-        MessageDigest md;
+    public void schreiben(byte[] b, int off, int len) {
+        md.update(b, off, len);
+    }
+
+    public void verwerfen() throws IOException {
         try {
             md = MessageDigest.getInstance("SHA-256");
         } catch (NoSuchAlgorithmException e) {
             throw new IOException("SHA-256 nicht verfuegbar", e);
         }
-        long n = q.laenge();
-        byte[] b = new byte[65536];
-        long pos = 0;
-        while (pos < n) {
-            int r = q.lesen(pos, b, 0, (int) Math.min(b.length, n - pos));
-            if (r <= 0) {
-                throw new IOException("Quelle endet vorzeitig bei Byte " + pos);
-            }
-            md.update(b, 0, r);
-            pos += r;
-        }
+    }
+
+    public String sha256() {
         StringBuilder sb = new StringBuilder(64);
         for (byte x : md.digest()) {
             sb.append(String.format(Locale.ROOT, "%02x", x & 0xFF));
@@ -6036,11 +8683,2982 @@ public final class Pruefsumme {
   DBMS_LOB.FREETEMPORARY(l_ddl);
 EXCEPTION
   WHEN OTHERS THEN
-    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/quelle/Pruefsumme: ' || SQLERRM);
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/quelle/DigestSenke: ' || SQLERRM);
 END;
 /
 
-PROMPT   com/dan/ordx/Ordx  (nutzt BildLeser, DigestSenke, PixelSenke, Erkennung, Pruefsumme, Quelle, Ergebnis, Optionen, Art, Meldung)
+PROMPT   com/dan/ordx/ton/Abtastwerte  (nutzt Quelle, Senke)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/ton/Abtastwerte" AS
+package com.dan.ordx.ton;
+
+import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.quelle.Senke;
+import java.io.IOException;
+
+/**
+ * Dekodiert Abtastwerte in die Form der Ton-Pruefsumme (Stufe 3c): 16 Bit mit
+ * Vorzeichen, Little-Endian, Kanaele verschraenkt - so, wie sie in der Datei
+ * aufeinander folgen.
+ *
+ * Regeln: 16 Bit unveraendert; 8 Bit ohne Vorzeichen (v - 128) * 256; 8 Bit
+ * mit Vorzeichen v * 256; mehr als 16 Bit die oberen 16 Bit (arithmetisch
+ * geschoben); mu-law und A-law nach G.711 (g711.c, wie FFmpeg); Gleitkomma
+ * x * 32768, zur naechsten ganzen Zahl (bei .5 zur geraden), begrenzt auf
+ * -32768 ... 32767.
+ *
+ * Darstellungen als int (README Regel 4: kein switch ueber Enums).
+ */
+public final class Abtastwerte {
+
+    public static final int KEINE = 0;
+    public static final int U8 = 1;
+    public static final int S8 = 2;
+    public static final int S16LE = 3;
+    public static final int S16BE = 4;
+    public static final int S24LE = 5;
+    public static final int S24BE = 6;
+    public static final int S32LE = 7;
+    public static final int S32BE = 8;
+    public static final int F32LE = 9;
+    public static final int F32BE = 10;
+    public static final int F64LE = 11;
+    public static final int F64BE = 12;
+    public static final int ULAW = 13;
+    public static final int ALAW = 14;
+
+    private static final int BLOCK = 64 * 1024;
+    private static final short[] ULAW_TABELLE = new short[256];
+    private static final short[] ALAW_TABELLE = new short[256];
+
+    static {
+        for (int i = 0; i < 256; i++) {
+            ULAW_TABELLE[i] = (short) ulaw(i);
+            ALAW_TABELLE[i] = (short) alaw(i);
+        }
+    }
+
+    private Abtastwerte() {
+    }
+
+    /** Byte je Abtastwert (ein Kanal); 0 fuer KEINE. */
+    public static int bytes(int d) {
+        if (d == U8 || d == S8 || d == ULAW || d == ALAW) {
+            return 1;
+        }
+        if (d == S16LE || d == S16BE) {
+            return 2;
+        }
+        if (d == S24LE || d == S24BE) {
+            return 3;
+        }
+        if (d == S32LE || d == S32BE || d == F32LE || d == F32BE) {
+            return 4;
+        }
+        if (d == F64LE || d == F64BE) {
+            return 8;
+        }
+        return 0;
+    }
+
+    /** G.711 mu-law -> linear (ulaw2linear in g711.c). */
+    static int ulaw(int u) {
+        u = ~u & 0xFF;
+        int t = ((u & 0x0F) << 3) + 0x84;
+        t <<= (u & 0x70) >> 4;
+        return (u & 0x80) != 0 ? 0x84 - t : t - 0x84;
+    }
+
+    /** G.711 A-law -> linear (alaw2linear in g711.c). */
+    static int alaw(int a) {
+        a = (a ^ 0x55) & 0xFF;
+        int t = (a & 0x0F) << 4;
+        int seg = (a & 0x70) >> 4;
+        if (seg == 0) {
+            t += 8;
+        } else if (seg == 1) {
+            t += 0x108;
+        } else {
+            t += 0x108;
+            t <<= seg - 1;
+        }
+        return (a & 0x80) != 0 ? t : -t;
+    }
+
+    private static int gleit(double x) {
+        if (x != x) {
+            return 0;
+        }
+        double v = Math.rint(x * 32768.0);
+        if (v > 32767) {
+            return 32767;
+        }
+        if (v < -32768) {
+            return -32768;
+        }
+        return (int) v;
+    }
+
+    /**
+     * Dekodiert laenge Byte ab start und schreibt die 16-Bit-Werte in die Senke.
+     * Ein unvollstaendiger letzter Wert zaehlt nicht.
+     *
+     * @return geschriebene Byte (2 je Wert)
+     */
+    public static long dekodieren(Quelle q, long start, long laenge, int d, Senke s) throws IOException {
+        int bps = bytes(d);
+        if (bps == 0) {
+            throw new IllegalArgumentException("Darstellung " + d + " ist nicht dekodierbar");
+        }
+        long werte = laenge / bps;
+        long rest = werte * bps;
+        int block = BLOCK / bps * bps;
+        byte[] aus = new byte[block / bps * 2];
+        long pos = start;
+        long ende = start + rest;
+        long geschrieben = 0;
+        while (pos < ende) {
+            int len = (int) Math.min(block, ende - pos);
+            byte[] b = q.bytes(pos, len);
+            int n = b.length / bps;
+            if (n == 0) {
+                break;
+            }
+            umrechnen(b, n, d, aus);
+            s.schreiben(aus, 0, 2 * n);
+            geschrieben += 2L * n;
+            pos += (long) n * bps;
+            if (b.length < len) {
+                break;
+            }
+        }
+        return geschrieben;
+    }
+
+    private static void umrechnen(byte[] b, int n, int d, byte[] aus) {
+        if (d == S16LE) {
+            System.arraycopy(b, 0, aus, 0, 2 * n);
+            return;
+        }
+        for (int i = 0; i < n; i++) {
+            int v;
+            if (d == S16BE) {
+                v = (b[2 * i] << 8) | (b[2 * i + 1] & 0xFF);
+            } else if (d == U8) {
+                v = ((b[i] & 0xFF) - 128) << 8;
+            } else if (d == S8) {
+                v = b[i] << 8;
+            } else if (d == ULAW) {
+                v = ULAW_TABELLE[b[i] & 0xFF];
+            } else if (d == ALAW) {
+                v = ALAW_TABELLE[b[i] & 0xFF];
+            } else if (d == S24LE) {
+                v = (b[3 * i + 2] << 8) | (b[3 * i + 1] & 0xFF);
+            } else if (d == S24BE) {
+                v = (b[3 * i] << 8) | (b[3 * i + 1] & 0xFF);
+            } else if (d == S32LE) {
+                v = (b[4 * i + 3] << 8) | (b[4 * i + 2] & 0xFF);
+            } else if (d == S32BE) {
+                v = (b[4 * i] << 8) | (b[4 * i + 1] & 0xFF);
+            } else if (d == F32LE || d == F32BE) {
+                int o = 4 * i;
+                int bits = d == F32LE
+                    ? (b[o] & 0xFF) | (b[o + 1] & 0xFF) << 8 | (b[o + 2] & 0xFF) << 16 | (b[o + 3] & 0xFF) << 24
+                    : (b[o + 3] & 0xFF) | (b[o + 2] & 0xFF) << 8 | (b[o + 1] & 0xFF) << 16 | (b[o] & 0xFF) << 24;
+                v = gleit(Float.intBitsToFloat(bits));
+            } else {
+                int o = 8 * i;
+                long bits = 0;
+                for (int k = 0; k < 8; k++) {
+                    int idx = d == F64LE ? o + 7 - k : o + k;
+                    bits = (bits << 8) | (b[idx] & 0xFF);
+                }
+                v = gleit(Double.longBitsToDouble(bits));
+            }
+            aus[2 * i] = (byte) v;
+            aus[2 * i + 1] = (byte) (v >> 8);
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/ton/Abtastwerte: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/film/AtomLeser  (nutzt Meldung, Leser, Abtastwerte, Filmkontext, Filmfehler)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/film/AtomLeser" AS
+package com.dan.ordx.film;
+
+import com.dan.ordx.Meldung;
+import com.dan.ordx.quelle.Leser;
+import com.dan.ordx.ton.Abtastwerte;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * QuickTime und MP4 (ISO-Basisformat, Big-Endian): Atome mit 32- oder
+ * 64-Bit-Laenge; moov mit mvhd, je Spur trak (tkhd, edts, mdia mit mdhd,
+ * hdlr und der Beispieltabelle stsd, stts, stsc, stsz, stco/co64), udta mit
+ * QuickTime-Texten (\u00a9nam ...) oder iTunes-Metadaten (meta/ilst). mdat darf vor
+ * oder hinter moov stehen.
+ *
+ * Aus stsc, stco/co64 und stsz entsteht die Lage jedes Einzelbilds und jedes
+ * Tonblocks; jeder muss in der Datei liegen (sonst FEHLER, F16).
+ *
+ * Kompression: FourCC aus stsd unveraendert ("jpeg", "raw ", "mp4v" ...), wie
+ * bei Oracle. Bildrate aus stts (Zeitbasis/Dauer je Bild), Dauer aus mvhd.
+ */
+final class AtomLeser {
+
+    private static final int MAX_TIEFE = 12;
+
+    private AtomLeser() {
+    }
+
+    /** Eine Spur (trak). */
+    static final class Spur {
+        String handler;
+        long zeitbasis;
+        long dauer;
+        String format;
+        int breite;
+        int hoehe;
+        int tiefe;
+        long hres;
+        int esdsObjekttyp = -1;
+        int tonVersion;
+        int kanaele;
+        int bits;
+        long rate;
+        long bytesJeRahmen;
+        long lpcmFlags = -1;
+        List<long[]> stts = new ArrayList<long[]>();
+        List<long[]> stsc = new ArrayList<long[]>();
+        long[] chunks = new long[0];
+        long stszGroesse;
+        long[] groessen;
+        long anzahl;
+        int edits;
+    }
+
+    /** Zustand des Lesens. */
+    static final class Lauf {
+        long filmZeitbasis;
+        long filmDauer = -1;
+        boolean moov;
+        final List<Spur> spuren = new ArrayList<Spur>();
+        boolean udtaText;
+        boolean ilst;
+        boolean macRoman;
+    }
+
+    static void lesen(Filmkontext k) throws IOException, Filmfehler {
+        Leser l = k.leser().bigEndian();
+        Lauf lauf = new Lauf();
+        long pos = 0;
+        long letztesEnde = 0;
+        while (pos + 8 <= k.n) {
+            l.setzen(pos);
+            long groesse = l.u32();
+            String typ = l.kennung();
+            long kopf = 8;
+            if (groesse == 1) {
+                groesse = u64(l);
+                kopf = 16;
+            } else if (groesse == 0) {
+                groesse = k.n - pos;
+            }
+            if (groesse < kopf || !k.kennung(pos + 4)) {
+                if (lauf.moov) {
+                    k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "unlesbare Daten ab Stelle " + pos + " (uebergangen)");
+                    break;
+                }
+                throw new Filmfehler(Meldung.FILM_STRUKTUR, "Atom an Stelle " + pos + " ungueltig");
+            }
+            long ende = pos + groesse;
+            if (ende > k.n) {
+                if (typ.equals("moov")) {
+                    throw new Filmfehler(Meldung.FILM_KOPF, "moov reicht ueber das Dateiende");
+                }
+                k.befund(Meldung.CONTAINER_LAENGE, "Atom '" + typ + "' reicht " + (ende - k.n)
+                         + " Byte ueber das Dateiende");
+            }
+            if (typ.equals("moov")) {
+                lauf.moov = true;
+                moov(k, l, lauf, pos + kopf, Math.min(ende, k.n));
+            }
+            letztesEnde = Math.min(ende, k.n);
+            pos = ende;
+        }
+        if (!lauf.moov) {
+            throw new Filmfehler(Meldung.FILM_KOPF, "moov fehlt");
+        }
+        k.kopfGelesen = true;
+        auswerten(k, lauf);
+    }
+
+    private static long u64(Leser l) throws IOException {
+        long hi = l.u32();
+        long lo = l.u32();
+        return hi << 32 | lo;
+    }
+
+    /** Kinder eines Containers: {Position Inhalt, Ende, Kennung als long} je Atom. */
+    private static List<Object[]> kinder(Filmkontext k, Leser l, long start, long ende) throws IOException {
+        List<Object[]> liste = new ArrayList<Object[]>();
+        long pos = start;
+        while (pos + 8 <= ende) {
+            l.setzen(pos);
+            long groesse = l.u32();
+            String typ = l.kennung();
+            long kopf = 8;
+            if (groesse == 1) {
+                groesse = u64(l);
+                kopf = 16;
+            } else if (groesse == 0) {
+                groesse = ende - pos;
+            }
+            if (groesse < kopf || pos + groesse > ende) {
+                k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "Atom '" + typ + "' an Stelle " + pos
+                         + " passt nicht in den umgebenden Block (uebergangen)");
+                break;
+            }
+            liste.add(new Object[] {typ, pos + kopf, pos + groesse});
+            pos += groesse;
+        }
+        return liste;
+    }
+
+    private static void moov(Filmkontext k, Leser l, Lauf lauf, long start, long ende) throws IOException {
+        for (Object[] a : kinder(k, l, start, ende)) {
+            String typ = (String) a[0];
+            long s = (Long) a[1];
+            long e = (Long) a[2];
+            if (typ.equals("mvhd")) {
+                l.setzen(s);
+                int version = l.u8();
+                l.ueberspringen(3);
+                if (version == 1) {
+                    l.ueberspringen(16);
+                    lauf.filmZeitbasis = l.u32();
+                    lauf.filmDauer = u64(l);
+                } else {
+                    l.ueberspringen(8);
+                    lauf.filmZeitbasis = l.u32();
+                    lauf.filmDauer = l.u32();
+                }
+            } else if (typ.equals("trak")) {
+                Spur sp = new Spur();
+                trak(k, l, lauf, sp, s, e, 0);
+                lauf.spuren.add(sp);
+            } else if (typ.equals("udta")) {
+                udta(k, l, lauf, s, e);
+            } else if (typ.equals("meta")) {
+                meta(k, l, lauf, s, e);
+            }
+        }
+    }
+
+    /** trak und seine Unterbloecke (mdia, minf, stbl) rekursiv. */
+    private static void trak(Filmkontext k, Leser l, Lauf lauf, Spur sp, long start, long ende, int tiefe)
+            throws IOException {
+        if (tiefe > MAX_TIEFE) {
+            return;
+        }
+        for (Object[] a : kinder(k, l, start, ende)) {
+            String typ = (String) a[0];
+            long s = (Long) a[1];
+            long e = (Long) a[2];
+            if (typ.equals("mdia") || typ.equals("minf") || typ.equals("stbl") || typ.equals("edts")) {
+                trak(k, l, lauf, sp, s, e, tiefe + 1);
+            } else if (typ.equals("tkhd")) {
+                l.setzen(s);
+                int version = l.u8();
+                l.ueberspringen(3 + (version == 1 ? 32 : 20) + 8 + 8 + 36);
+                if (l.pos() + 8 <= e) {
+                    if (sp.breite == 0) {
+                        sp.breite = (int) (l.u32() >> 16);
+                        sp.hoehe = (int) (l.u32() >> 16);
+                    }
+                }
+            } else if (typ.equals("elst")) {
+                l.setzen(s + 4);
+                sp.edits = (int) l.u32();
+            } else if (typ.equals("mdhd")) {
+                l.setzen(s);
+                int version = l.u8();
+                l.ueberspringen(3);
+                if (version == 1) {
+                    l.ueberspringen(16);
+                    sp.zeitbasis = l.u32();
+                    sp.dauer = u64(l);
+                } else {
+                    l.ueberspringen(8);
+                    sp.zeitbasis = l.u32();
+                    sp.dauer = l.u32();
+                }
+            } else if (typ.equals("hdlr")) {
+                l.setzen(s + 8);
+                String h = l.kennung();
+                if (sp.handler == null || !sp.handler.equals("vide") && !sp.handler.equals("soun")) {
+                    sp.handler = h;
+                }
+            } else if (typ.equals("stsd")) {
+                stsd(k, l, sp, s, e);
+            } else if (typ.equals("stts")) {
+                l.setzen(s + 4);
+                long m = l.u32();
+                for (long i = 0; i < m && l.pos() + 8 <= e; i++) {
+                    sp.stts.add(new long[] {l.u32(), l.u32()});
+                }
+            } else if (typ.equals("stsc")) {
+                l.setzen(s + 4);
+                long m = l.u32();
+                for (long i = 0; i < m && l.pos() + 12 <= e; i++) {
+                    sp.stsc.add(new long[] {l.u32(), l.u32(), l.u32()});
+                }
+            } else if (typ.equals("stsz")) {
+                l.setzen(s + 4);
+                sp.stszGroesse = l.u32();
+                sp.anzahl = l.u32();
+                if (sp.stszGroesse == 0) {
+                    int m = (int) Math.min(sp.anzahl, (e - l.pos()) / 4);
+                    sp.groessen = new long[m];
+                    for (int i = 0; i < m; i++) {
+                        sp.groessen[i] = l.u32();
+                    }
+                }
+            } else if (typ.equals("stco") || typ.equals("co64")) {
+                l.setzen(s + 4);
+                int breite = typ.equals("co64") ? 8 : 4;
+                int m = (int) Math.min(l.u32(), (e - l.pos()) / breite);
+                sp.chunks = new long[m];
+                for (int i = 0; i < m; i++) {
+                    sp.chunks[i] = breite == 8 ? u64(l) : l.u32();
+                }
+            } else if (typ.equals("udta")) {
+                udta(k, l, lauf, s, e);
+            }
+        }
+    }
+
+    /** Erste Beschreibung in stsd (Bild oder Ton). */
+    private static void stsd(Filmkontext k, Leser l, Spur sp, long start, long ende) throws IOException {
+        l.setzen(start + 4);
+        long m = l.u32();
+        if (m < 1 || l.pos() + 16 > ende) {
+            return;
+        }
+        long epos = l.pos();
+        long egroesse = l.u32();
+        sp.format = l.kennung();
+        long eEnde = Math.min(epos + egroesse, ende);
+        l.setzen(epos + 16);
+        if ("vide".equals(sp.handler)) {
+            if (epos + 86 > eEnde) {
+                return;
+            }
+            l.ueberspringen(16);
+            sp.breite = l.u16();
+            sp.hoehe = l.u16();
+            sp.hres = l.u32();
+            l.u32();
+            l.u32();
+            l.u16();
+            l.ueberspringen(32);
+            sp.tiefe = l.u16();
+            l.u16();
+            // Unteratome der Bildbeschreibung (esds fuer mp4v)
+            for (Object[] a : kinder(k, l, epos + 86, eEnde)) {
+                if ("esds".equals(a[0])) {
+                    sp.esdsObjekttyp = objekttyp(k.q.bytes((Long) a[1], (int) Math.min((Long) a[2] - (Long) a[1], 256)));
+                }
+            }
+        } else if ("soun".equals(sp.handler)) {
+            if (epos + 36 > eEnde) {
+                return;
+            }
+            sp.tonVersion = l.u16();
+            l.u16();
+            l.u32();
+            sp.kanaele = l.u16();
+            sp.bits = l.u16();
+            l.u16();
+            l.u16();
+            sp.rate = l.u32() >> 16;
+            if (sp.tonVersion == 1 && l.pos() + 16 <= eEnde) {
+                l.u32();
+                l.u32();
+                sp.bytesJeRahmen = l.u32();
+            } else if (sp.tonVersion == 2 && l.pos() + 36 <= eEnde) {
+                l.u32();
+                sp.rate = Math.round(Double.longBitsToDouble(u64(l)));
+                sp.kanaele = (int) l.u32();
+                l.u32();
+                sp.bits = (int) l.u32();
+                sp.lpcmFlags = l.u32();
+                sp.bytesJeRahmen = l.u32();
+            }
+        }
+    }
+
+    /** objectTypeIndication aus einem esds-Atom (ES_Descriptor -> DecoderConfigDescriptor). */
+    private static int objekttyp(byte[] b) {
+        int p = 4;
+        while (p < b.length) {
+            int tag = b[p++] & 0xFF;
+            int len = 0;
+            for (int i = 0; i < 4 && p < b.length; i++) {
+                int c = b[p++] & 0xFF;
+                len = (len << 7) | (c & 0x7F);
+                if ((c & 0x80) == 0) {
+                    break;
+                }
+            }
+            if (tag == 0x03) {
+                if (p + 3 > b.length) {
+                    return -1;
+                }
+                int flags = b[p + 2] & 0xFF;
+                p += 3;
+                if ((flags & 0x80) != 0) {
+                    p += 2;
+                }
+                if ((flags & 0x40) != 0 && p < b.length) {
+                    p += 1 + (b[p] & 0xFF);
+                }
+                if ((flags & 0x20) != 0) {
+                    p += 2;
+                }
+            } else if (tag == 0x04) {
+                return p < b.length ? b[p] & 0xFF : -1;
+            } else {
+                p += len;
+            }
+        }
+        return -1;
+    }
+
+    /** udta: QuickTime-Texte (\u00a9xxx) und meta/ilst. */
+    private static void udta(Filmkontext k, Leser l, Lauf lauf, long start, long ende) throws IOException {
+        for (Object[] a : kinder(k, l, start, ende)) {
+            String typ = (String) a[0];
+            long s = (Long) a[1];
+            long e = (Long) a[2];
+            if (typ.equals("meta")) {
+                meta(k, l, lauf, s, e);
+            } else if (typ.charAt(0) == '\u00a9' && e - s >= 4) {
+                byte[] b = k.q.bytes(s, (int) Math.min(e - s, 1 << 16));
+                int p = 0;
+                while (p + 4 <= b.length) {
+                    int len = ((b[p] & 0xFF) << 8) | (b[p + 1] & 0xFF);
+                    int sprache = ((b[p + 2] & 0xFF) << 8) | (b[p + 3] & 0xFF);
+                    if (p + 4 + len > b.length) {
+                        k.befund(Meldung.FILM_METADATEN, "Text in '" + typ + "' reicht ueber das Atomende");
+                        break;
+                    }
+                    byte[] t = java.util.Arrays.copyOfRange(b, p + 4, p + 4 + len);
+                    boolean mac = sprache < 0x400 && sprache != 0;
+                    lauf.macRoman |= mac;
+                    String text = mac ? macRoman(t) : new String(t, StandardCharsets.UTF_8);
+                    feld(k, lauf, "QT-UDTA", typ, text.trim());
+                    lauf.udtaText = true;
+                    p += 4 + len;
+                }
+            }
+        }
+    }
+
+    /** meta (mit oder ohne Versionsfeld) mit hdlr und ilst. */
+    private static void meta(Filmkontext k, Leser l, Lauf lauf, long start, long ende) throws IOException {
+        long s = start;
+        l.setzen(start + 4);
+        if (start + 8 <= ende && !l.kennung().equals("hdlr")) {
+            s = start + 4;               // Full-Box (ISO): Version und Flags
+        }
+        for (Object[] a : kinder(k, l, s, ende)) {
+            if (!"ilst".equals(a[0])) {
+                continue;
+            }
+            for (Object[] item : kinder(k, l, (Long) a[1], (Long) a[2])) {
+                for (Object[] d : kinder(k, l, (Long) item[1], (Long) item[2])) {
+                    if (!"data".equals(d[0]) || (Long) d[2] - (Long) d[1] < 8) {
+                        continue;
+                    }
+                    long ds = (Long) d[1];
+                    l.setzen(ds);
+                    long typNr = l.u32() & 0xFFFFFF;
+                    byte[] t = k.q.bytes(ds + 8, (int) Math.min((Long) d[2] - ds - 8, 1 << 16));
+                    if (typNr == 1) {
+                        feld(k, lauf, "MP4-ILST", (String) item[0], new String(t, StandardCharsets.UTF_8).trim());
+                        lauf.ilst = true;
+                    }
+                }
+            }
+        }
+    }
+
+    private static String name(String typ) {
+        String[][] n = {{"nam", "titel"}, {"ART", "kuenstler"}, {"alb", "album"}, {"cmt", "kommentar"},
+            {"day", "datum"}, {"xyz", "ort"}, {"key", "schlagworte"}, {"cpy", "rechte"}, {"swr", "software"},
+            {"too", "software"}, {"des", "beschreibung"}, {"gen", "genre"}, {"wrt", "autor"}};
+        String kurz = typ.length() == 4 ? typ.substring(1) : typ;
+        for (String[] e : n) {
+            if (e[0].equals(kurz)) {
+                return e[1];
+            }
+        }
+        return null;
+    }
+
+    private static void feld(Filmkontext k, Lauf lauf, String quelle, String typ, String text) {
+        String id = typ.charAt(0) == '\u00a9' ? "(c)" + typ.substring(1) : typ;
+        k.e.metadatum(quelle, id, name(typ), text);
+        if (typ.endsWith("xyz")) {
+            k.gps = true;
+            String[] g = iso6709(text);
+            if (g != null) {
+                k.e.metadatum(quelle, id, "breite", g[0]);
+                k.e.metadatum(quelle, id, "laenge", g[1]);
+            }
+        }
+    }
+
+    /** Ort nach ISO 6709 (+54.1270+008.8590/): Breite und Laenge als Text, null wenn nicht lesbar. */
+    static String[] iso6709(String s) {
+        java.util.regex.Matcher m = java.util.regex.Pattern
+            .compile("^([+-]\\d+(?:\\.\\d+)?)([+-]\\d+(?:\\.\\d+)?)").matcher(s.trim());
+        if (!m.find()) {
+            return null;
+        }
+        return new String[] {m.group(1), m.group(2)};
+    }
+
+    /** Mac Roman (QuickTime-Texte mit Mac-Sprachcode): Bereich 0x80-0xFF ueber eine Tabelle. */
+    private static String macRoman(byte[] b) {
+        String hoch = "\u00c4\u00c5\u00c7\u00c9\u00d1\u00d6\u00dc\u00e1\u00e0\u00e2\u00e4\u00e3\u00e5\u00e7\u00e9"
+            + "\u00e8\u00ea\u00eb\u00ed\u00ec\u00ee\u00ef\u00f1\u00f3\u00f2\u00f4\u00f6\u00f5\u00fa\u00f9\u00fb"
+            + "\u00fc\u2020\u00b0\u00a2\u00a3\u00a7\u2022\u00b6\u00df\u00ae\u00a9\u2122\u00b4\u00a8\u2260\u00c6"
+            + "\u00d8\u221e\u00b1\u2264\u2265\u00a5\u00b5\u2202\u2211\u220f\u03c0\u222b\u00aa\u00ba\u03a9\u00e6"
+            + "\u00f8\u00bf\u00a1\u00ac\u221a\u0192\u2248\u2206\u00ab\u00bb\u2026\u00a0\u00c0\u00c3\u00d5\u0152"
+            + "\u0153\u2013\u2014\u201c\u201d\u2018\u2019\u00f7\u25ca\u00ff\u0178\u2044\u20ac\u2039\u203a\ufb01"
+            + "\ufb02\u2021\u00b7\u201a\u201e\u2030\u00c2\u00ca\u00c1\u00cb\u00c8\u00cd\u00ce\u00cf\u00cc\u00d3"
+            + "\u00d4\uf8ff\u00d2\u00da\u00db\u00d9\u0131\u02c6\u02dc\u00af\u02d8\u02d9\u02da\u00b8\u02dd\u02db"
+            + "\u02c7";
+        StringBuilder sb = new StringBuilder(b.length);
+        for (byte x : b) {
+            int c = x & 0xFF;
+            sb.append(c < 0x80 ? (char) c : hoch.charAt(c - 0x80));
+        }
+        return sb.toString();
+    }
+
+    // ------------------------------------------------------------ Auswerten
+
+    /** Werte je Block (chunk) aus stsc. */
+    private static long werteJeBlock(Spur sp, int block) {
+        long w = 0;
+        for (long[] e : sp.stsc) {
+            if (e[0] <= block) {
+                w = e[1];
+            } else {
+                break;
+            }
+        }
+        return w;
+    }
+
+    /**
+     * Lage aller Samples einer Spur: bei Bildspuren je Sample, bei Tonspuren
+     * je Block (zusammenhaengend). Wirft, wenn ein Block hinter dem Dateiende endet.
+     */
+    private static List<long[]> lage(Filmkontext k, Spur sp, boolean jeSample, long rahmenBytes)
+            throws Filmfehler {
+        List<long[]> l = new ArrayList<long[]>();
+        long sample = 0;
+        for (int c = 0; c < sp.chunks.length && sample < sp.anzahl; c++) {
+            long w = werteJeBlock(sp, c + 1);
+            long pos = sp.chunks[c];
+            long blockStart = pos;
+            for (long i = 0; i < w && sample < sp.anzahl; i++) {
+                long g = sp.stszGroesse != 0 ? sp.stszGroesse : sample < sp.groessen.length
+                         ? sp.groessen[(int) sample] : 0;
+                if (rahmenBytes > 0 && sp.stszGroesse == 1) {
+                    g = rahmenBytes;
+                }
+                if (jeSample) {
+                    l.add(new long[] {pos, g});
+                }
+                pos += g;
+                sample++;
+            }
+            if (!jeSample) {
+                l.add(new long[] {blockStart, pos - blockStart});
+            }
+            if (pos > k.n) {
+~');
+  teil(q'~                throw new Filmfehler(Meldung.VERWEIS_HINTER_ENDE, "Spur '" + sp.handler + "', Block " + (c + 1)
+                                     + " endet bei Byte " + pos + ", Datei hat " + k.n + " Byte");
+            }
+        }
+        if (sample < sp.anzahl) {
+            k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "Spur '" + sp.handler + "': stsz nennt " + sp.anzahl
+                     + " Samples, die Bloecke fassen " + sample);
+        }
+        return l;
+    }
+
+    private static void auswerten(Filmkontext k, Lauf lauf) throws Filmfehler {
+        Spur bild = null;
+        Spur ton = null;
+        for (Spur s : lauf.spuren) {
+            if ("vide".equals(s.handler) && bild == null) {
+                bild = s;
+            } else if ("soun".equals(s.handler) && ton == null) {
+                ton = s;
+            }
+        }
+        // Metadaten
+        if (lauf.ilst) {
+            k.metadaten = "MP4-ILST";
+        } else if (lauf.udtaText) {
+            k.metadaten = "QT-UDTA";
+        }
+        if (k.metadaten != null) {
+            // QuickTime-Texte mit ISO-Sprachcode und iTunes-Daten vom Typ 1 sind UTF-8
+            k.zeichensatz = lauf.macRoman ? "x-MacRoman" : "UTF-8";
+        }
+
+        // Dauer: mvhd, sonst die erste Spur
+        if (lauf.filmDauer >= 0 && lauf.filmZeitbasis > 0) {
+            k.dauerZaehler = lauf.filmDauer;
+            k.dauerNenner = lauf.filmZeitbasis;
+        } else if (bild != null && bild.zeitbasis > 0) {
+            k.dauerZaehler = bild.dauer;
+            k.dauerNenner = bild.zeitbasis;
+        }
+
+        if (bild != null) {
+            k.bildspur = true;
+            k.kompression = bild.format;
+            k.breite = bild.breite;
+            k.hoehe = bild.hoehe;
+            int tiefe = bild.tiefe > 32 ? bild.tiefe - 32 : bild.tiefe;
+            k.farbtiefe = bild.tiefe;
+            k.farben = Filmkontext.farbenAus(tiefe);
+            k.aufloesung = bild.hres > 0 ? Integer.valueOf((int) (bild.hres >> 16)) : null;
+            List<long[]> b = lage(k, bild, true, 0);
+            k.bilder.addAll(b);
+            for (long[] x : b) {
+                k.nutzBytes += x[1];
+            }
+            if (bild.stts.size() == 1 && bild.stts.get(0)[1] > 0) {
+                k.rate = bild.zeitbasis;
+                k.scale = bild.stts.get(0)[1];
+            } else if (bild.dauer > 0) {
+                k.rate = (long) k.bilder.size() * bild.zeitbasis;
+                k.scale = bild.dauer;
+            }
+            String f = bild.format == null ? "" : bild.format;
+            if (f.equals("jpeg") || f.equals("mjpa") || f.equals("mp4v") && bild.esdsObjekttyp == 0x6C) {
+                k.bildDekoder = Filmkontext.JPEG;
+            } else if (f.equals("raw ") && bild.tiefe == 24) {
+                k.bildDekoder = Filmkontext.RAW;
+            } else {
+                k.ohneBildDekoder = "Kompression '" + f + "'"
+                    + (bild.esdsObjekttyp >= 0 ? " (Objekttyp 0x" + Integer.toHexString(bild.esdsObjekttyp) + ")" : "")
+                    + " hat keinen Dekoder in ORDX";
+            }
+        }
+        if (ton != null) {
+            k.ton = true;
+            String f = ton.format == null ? "    " : ton.format;
+            String fl = f.toLowerCase(Locale.ROOT);
+            k.tonKanaele = ton.kanaele;
+            k.tonRate = ton.rate;
+            k.tonBits = ton.bits > 0 ? Integer.valueOf(ton.bits) : null;
+            k.tonKompression = f.trim().toUpperCase(Locale.ROOT);
+            int bytes = (ton.bits + 7) / 8;
+            int d = Abtastwerte.KEINE;
+            if (fl.equals("twos") || fl.equals("none")) {
+                k.tonKodierung = "PCM_SIGNED";
+                d = bytes == 1 ? Abtastwerte.S8 : bytes == 2 ? Abtastwerte.S16BE : bytes == 3 ? Abtastwerte.S24BE
+                    : bytes == 4 ? Abtastwerte.S32BE : Abtastwerte.KEINE;
+            } else if (fl.equals("sowt")) {
+                k.tonKodierung = "PCM_SIGNED";
+                d = bytes == 2 ? Abtastwerte.S16LE : bytes == 3 ? Abtastwerte.S24LE : bytes == 4 ? Abtastwerte.S32LE
+                    : Abtastwerte.KEINE;
+            } else if (fl.equals("raw ")) {
+                k.tonKodierung = "PCM_UNSIGNED";
+                d = Abtastwerte.U8;
+                bytes = 1;
+            } else if (fl.equals("in24")) {
+                k.tonKodierung = "PCM_SIGNED";
+                d = Abtastwerte.S24BE;
+                bytes = 3;
+            } else if (fl.equals("in32")) {
+                k.tonKodierung = "PCM_SIGNED";
+                d = Abtastwerte.S32BE;
+                bytes = 4;
+            } else if (fl.equals("fl32")) {
+                k.tonKodierung = "PCM_FLOAT";
+                d = Abtastwerte.F32BE;
+                bytes = 4;
+            } else if (fl.equals("fl64")) {
+                k.tonKodierung = "PCM_FLOAT";
+                d = Abtastwerte.F64BE;
+                bytes = 8;
+            } else if (fl.equals("ulaw")) {
+                k.tonKodierung = "ULAW";
+                d = Abtastwerte.ULAW;
+                bytes = 1;
+                k.tonBits = 8;
+            } else if (fl.equals("alaw")) {
+                k.tonKodierung = "ALAW";
+                d = Abtastwerte.ALAW;
+                bytes = 1;
+                k.tonBits = 8;
+            } else if (fl.equals("lpcm") && ton.lpcmFlags >= 0) {
+                boolean gleit = (ton.lpcmFlags & 1) != 0;
+                boolean gross = (ton.lpcmFlags & 2) != 0;
+                k.tonKodierung = gleit ? "PCM_FLOAT" : "PCM_SIGNED";
+                if (gleit) {
+                    d = bytes == 4 ? (gross ? Abtastwerte.F32BE : Abtastwerte.F32LE)
+                        : bytes == 8 ? (gross ? Abtastwerte.F64BE : Abtastwerte.F64LE) : Abtastwerte.KEINE;
+                } else {
+                    d = bytes == 2 ? (gross ? Abtastwerte.S16BE : Abtastwerte.S16LE)
+                        : bytes == 3 ? (gross ? Abtastwerte.S24BE : Abtastwerte.S24LE)
+                        : bytes == 4 ? (gross ? Abtastwerte.S32BE : Abtastwerte.S32LE) : Abtastwerte.KEINE;
+                }
+            }
+            k.tonDarstellung = d;
+            if (d == Abtastwerte.KEINE) {
+                k.ohneTonDekoder = "Tonformat '" + f + "' hat keinen Dekoder in ORDX";
+            }
+            long rahmen = d != Abtastwerte.KEINE ? (long) bytes * Math.max(1, ton.kanaele) : 0;
+            if (ton.bytesJeRahmen > 0 && d != Abtastwerte.KEINE) {
+                rahmen = ton.bytesJeRahmen;
+            }
+            List<long[]> bloecke = lage(k, ton, false, rahmen);
+            k.tonBloecke.addAll(bloecke);
+            for (long[] x : bloecke) {
+                k.nutzBytes += x[1];
+            }
+            if (ton.zeitbasis > 0 && ton.rate > 0) {
+                k.tonWerte = ton.dauer * ton.rate / ton.zeitbasis;
+            }
+        }
+        if (bild == null && ton == null) {
+            throw new Filmfehler(Meldung.FILM_KOPF, "weder Bild- noch Tonspur");
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/film/AtomLeser: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/ton/Feldtext
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/ton/Feldtext" AS
+package com.dan.ordx.ton;
+
+import java.nio.charset.Charset;
+import java.util.List;
+
+/**
+ * Text in Metadatenfeldern (RIFF-INFO, AU-Anmerkung, AIFF-Textbloecke,
+ * QuickTime-Benutzerdaten): Zeichensatz bestimmen und dekodieren.
+ *
+ * Regel: gueltiges UTF-8 mit Mehrbytezeichen ist UTF-8; Byte 0x80-0x9F spricht
+ * fuer windows-1252; andere Byte ueber 0x7F fuer ISO-8859-1; reines ASCII
+ * ergibt die Vorgabe des Formats (RIFF-INFO: ISO-8859-1 laut Spezifikation,
+ * AIFF: US-ASCII, AU: US-ASCII).
+ */
+public final class Feldtext {
+
+    private Feldtext() {
+    }
+
+    /** Zeichensatz aller Felder zusammen; null ohne Felder. */
+    public static String erkennen(List<byte[]> texte, String beiAscii) {
+        if (texte.isEmpty()) {
+            return null;
+        }
+        boolean hoch = false;
+        boolean c1 = false;
+        boolean utf8 = true;
+        boolean mehrbyte = false;
+        for (byte[] t : texte) {
+            int i = 0;
+            while (i < t.length) {
+                int c = t[i] & 0xFF;
+                if (c < 0x80) {
+                    i++;
+                    continue;
+                }
+                hoch = true;
+                if (c >= 0x80 && c <= 0x9F) {
+                    c1 = true;
+                }
+                int folge = c >= 0xF0 && c <= 0xF4 ? 3 : c >= 0xE0 ? 2 : c >= 0xC2 && c <= 0xDF ? 1 : -1;
+                if (folge < 0 || i + folge >= t.length) {
+                    utf8 = false;
+                    i++;
+                    continue;
+                }
+                boolean ok = true;
+                for (int k = 1; k <= folge; k++) {
+                    if ((t[i + k] & 0xC0) != 0x80) {
+                        ok = false;
+                    }
+                }
+                if (ok) {
+                    mehrbyte = true;
+                    i += folge + 1;
+                } else {
+                    utf8 = false;
+                    i++;
+                }
+            }
+        }
+        if (!hoch) {
+            return beiAscii;
+        }
+        if (utf8 && mehrbyte) {
+            return "UTF-8";
+        }
+        return c1 ? "windows-1252" : "ISO-8859-1";
+    }
+
+    /** Dekodiert und schneidet abschliessende Nullbyte und Leerraum ab. */
+    public static String dekodieren(byte[] b, int off, int len, String zeichensatz) {
+        int ende = off + len;
+        while (ende > off && (b[ende - 1] == 0 || b[ende - 1] == ' ' || b[ende - 1] == '\n'
+                || b[ende - 1] == '\r')) {
+            ende--;
+        }
+        Charset cs;
+        try {
+            cs = Charset.forName(zeichensatz == null ? "ISO-8859-1" : zeichensatz);
+        } catch (RuntimeException e) {
+            cs = Charset.forName("ISO-8859-1");
+        }
+        return new String(b, off, ende - off, cs);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/ton/Feldtext: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/ton/RiffInfo  (nutzt Ergebnis, Feldtext)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/ton/RiffInfo" AS
+package com.dan.ordx.ton;
+
+import com.dan.ordx.Ergebnis;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Liest einen LIST/INFO-Block (WAV und AVI): Unterbloecke mit Kennung,
+ * Laenge und nullterminiertem Text. Der Zeichensatz gilt fuer alle Felder
+ * (Feldtext; ohne Byte ueber 0x7F: ISO-8859-1 laut RIFF-Spezifikation).
+ */
+public final class RiffInfo {
+
+    public static final String QUELLE = "RIFF-INFO";
+
+    private static final String[][] NAMEN = {
+        {"INAM", "titel"}, {"IART", "kuenstler"}, {"IPRD", "album"}, {"ICMT", "kommentar"},
+        {"ICRD", "datum"}, {"IKEY", "schlagworte"}, {"ICOP", "rechte"}, {"ISFT", "software"},
+        {"IGNR", "genre"}, {"ISBJ", "thema"}, {"ISRC", "quelle"}, {"IENG", "ingenieur"},
+        {"ITCH", "techniker"}, {"ILNG", "sprache"}, {"IMED", "medium"}, {"ICMS", "auftraggeber"},
+        {"ISRF", "quellform"}, {"IDIT", "digitalisiert"}, {"ITRK", "titelnummer"}, {"IPRT", "teil"}
+    };
+
+    /** Ergebnis des Lesens: Zeichensatz der Felder, Anzahl, Problem (oder null). */
+    public static final class Info {
+        public final String zeichensatz;
+        public final int felder;
+        public final String problem;
+
+        Info(String zeichensatz, int felder, String problem) {
+            this.zeichensatz = zeichensatz;
+            this.felder = felder;
+            this.problem = problem;
+        }
+    }
+
+    private RiffInfo() {
+    }
+
+    static String name(String id) {
+        for (String[] n : NAMEN) {
+            if (n[0].equals(id)) {
+                return n[1];
+            }
+        }
+        return null;
+    }
+
+    private static boolean kennung(byte[] b, int p) {
+        if (p + 4 > b.length) {
+            return false;
+        }
+        for (int i = 0; i < 4; i++) {
+            int c = b[p + i] & 0xFF;
+            if (c < 0x20 || c > 0x7E) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Liest die Felder ab off (erstes Byte nach "INFO") bis zum Ende von b und
+     * traegt sie ins Ergebnis ein.
+     *
+     * Reicht ein Feld ueber das Blockende, zaehlen die Felder davor; das
+     * Problem steht in Info.problem (fuer einen Befund des Aufrufers).
+     */
+    public static Info lesen(byte[] b, int off, Ergebnis e) {
+        List<int[]> felder = new ArrayList<int[]>();
+        List<byte[]> texte = new ArrayList<byte[]>();
+        String problem = null;
+        int p = off;
+        while (p + 8 <= b.length) {
+            if (!kennung(b, p)) {
+                problem = "unlesbare Kennung an Stelle " + p;
+                break;
+            }
+            long len = (b[p + 4] & 0xFFL) | (b[p + 5] & 0xFFL) << 8 | (b[p + 6] & 0xFFL) << 16
+                       | (b[p + 7] & 0xFFL) << 24;
+            if (p + 8 + len > b.length) {
+                problem = "Feld " + new String(b, p, 4, java.nio.charset.StandardCharsets.ISO_8859_1)
+                          + " reicht ueber das Ende von INFO";
+                break;
+            }
+            felder.add(new int[] {p, (int) len});
+            byte[] t = new byte[(int) len];
+            System.arraycopy(b, p + 8, t, 0, (int) len);
+            texte.add(t);
+            p += 8 + (int) len + (int) (len & 1);
+        }
+        String zs = Feldtext.erkennen(texte, "ISO-8859-1");
+        for (int i = 0; i < felder.size(); i++) {
+            int[] f = felder.get(i);
+            String id = new String(b, f[0], 4, java.nio.charset.StandardCharsets.ISO_8859_1);
+            String text = Feldtext.dekodieren(b, f[0] + 8, f[1], zs);
+            if (!text.isEmpty()) {
+                e.metadatum(QUELLE, id, name(id), text);
+            }
+        }
+        return new Info(zs, felder.size(), problem);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/ton/RiffInfo: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/ton/Tonfehler  (nutzt Meldung)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/ton/Tonfehler" AS
+package com.dan.ordx.ton;
+
+import com.dan.ordx.Meldung;
+
+/**
+ * Bricht das Lesen eines Klangs mit einem Befund ab. Was bis dahin gelesen
+ * ist (Kanaele, Abtastrate ...), bleibt im Ergebnis.
+ */
+final class Tonfehler extends Exception {
+
+    private static final long serialVersionUID = 1L;
+
+    private final Meldung meldung;
+    private final Object[] werte;
+
+    Tonfehler(Meldung meldung, Object... werte) {
+        super(meldung.text(werte));
+        this.meldung = meldung;
+        this.werte = werte;
+    }
+
+    Meldung meldung() {
+        return meldung;
+    }
+
+    Object[] werte() {
+        return werte;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/ton/Tonfehler: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/ton/Tonkontext  (nutzt Ergebnis, Meldung, Runden, Leser, Quelle, Senke, Abtastwerte)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/ton/Tonkontext" AS
+package com.dan.ordx.ton;
+
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.Runden;
+import com.dan.ordx.quelle.Leser;
+import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.quelle.Senke;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Gemeinsamer Zustand beim Lesen eines Klangs: Quelle, Ergebnis, Pruefumfang
+ * und die gefundenen Eigenschaften. abschliessen() schreibt sie in fester
+ * Reihenfolge ins Ergebnis (Schluessel wie im Manifest) - auch nach einem
+ * Abbruch, damit ORD_Studio zeigen kann, wie weit das Lesen kam.
+ *
+ * Dauer: einzelwerte * 1000 / abtastrate, auf ms gerundet (dauer_ms); daraus
+ * dauer_s fuer ORDAudio.audioDuration (ganze Sekunden, kaufmaennisch gerundet).
+ */
+final class Tonkontext {
+
+    final Quelle q;
+    final long n;
+    final Ergebnis e;
+    final boolean voll;
+    private final Senke senke;
+
+    boolean kopfGelesen;
+
+    String kodierung;
+    String kompression;
+    Integer kanaele;
+    Long abtastrate;
+    Integer bits;
+    Long einzelwerte;
+    String metadaten;
+    String zeichensatz;
+
+    /** Lage der Tondaten (vorhandene Byte) und ihre Darstellung; KEINE = nicht dekodierbar. */
+    long datenStart = -1;
+    long datenLaenge;
+    int darstellung;
+    String ohneDekoder;
+
+    /** Texte fuer die Zeichensatzbestimmung (AU, AIFF). */
+    final List<byte[]> texte = new ArrayList<byte[]>();
+    /** Textfelder (Kennung, Name, Byte), eingetragen, sobald der Zeichensatz feststeht (AIFF). */
+    final List<Object[]> textfelder = new ArrayList<Object[]>();
+
+    Tonkontext(Quelle q, Ergebnis e, boolean voll, Senke senke) throws IOException {
+        this.q = q;
+        this.n = q.laenge();
+        this.e = e;
+        this.voll = voll;
+        this.senke = senke;
+    }
+
+    Leser leser() throws IOException {
+        return new Leser(q);
+    }
+
+    void befund(Meldung m, Object... werte) {
+        e.befund(m, werte);
+    }
+
+    /** Vier Byte an Stelle p sind eine lesbare Kennung (FourCC)? */
+    boolean kennung(long p) throws IOException {
+        if (p < 0 || p + 4 > n) {
+            return false;
+        }
+        byte[] b = q.bytes(p, 4);
+        for (byte x : b) {
+            int c = x & 0xFF;
+            if (c < 0x20 || c > 0x7E) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Naechster Block nach einem Block ungerader Laenge: normalerweise mit
+     * Fuellbyte. Fehlt das Fuellbyte (die Kennung steht ein Byte frueher),
+     * wird das toleriert und als Hinweis vermerkt.
+     */
+    long naechster(long daten, long len, long ende, String id) throws IOException {
+        long mit = daten + len + (len & 1);
+        if ((len & 1) == 1 && mit + 8 <= ende && !kennung(mit) && kennung(daten + len)) {
+            befund(Meldung.TON_KOPF_ABWEICHUNG, "Fuellbyte nach Block '" + id.trim() + "' fehlt (toleriert)");
+            return daten + len;
+        }
+        return mit;
+    }
+
+    /** VOLL: Tondaten dekodieren und die Ton-Pruefsumme bilden. */
+    void dekodieren() throws IOException {
+        if (!voll || datenStart < 0) {
+            return;
+        }
+        if (darstellung == Abtastwerte.KEINE) {
+            befund(Meldung.TON_NICHT_DEKODIERT, ohneDekoder != null ? ohneDekoder
+                   : "Kodierung " + kompression + " hat keinen Dekoder in ORDX");
+            return;
+        }
+        if (senke == null) {
+            return;
+        }
+        senke.verwerfen();
+        long b = Abtastwerte.dekodieren(q, datenStart, datenLaenge, darstellung, senke);
+        e.wert("ton_sha256", senke.sha256());
+        e.wert("ton_bytes", b);
+    }
+
+    /** Schreibt die Eigenschaften in fester Reihenfolge. */
+    void abschliessen() {
+        Object ts = e.wert("ton_sha256");
+        Object tb = e.wert("ton_bytes");
+        e.wert("ton_sha256", null);
+        e.wert("ton_bytes", null);
+        e.wert("kodierung", kodierung);
+        e.wert("kompression", kompression);
+        e.wert("kanaele", kanaele);
+        e.wert("abtastrate", abtastrate);
+        e.wert("bits", bits);
+        e.wert("einzelwerte", einzelwerte);
+        if (einzelwerte != null && abtastrate != null && abtastrate > 0) {
+            long ms = Runden.halbAuf(einzelwerte * 1000, abtastrate);
+            e.wert("dauer_ms", ms);
+            e.wert("dauer_s", Runden.halbAuf(ms, 1000));
+        }
+        e.wert("metadaten", metadaten);
+        e.wert("zeichensatz", zeichensatz);
+        e.wert("ton_sha256", ts);
+        e.wert("ton_bytes", tb);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/ton/Tonkontext: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/ton/AiffLeser  (nutzt Meldung, Leser, Tonkontext, Tonfehler, Abtastwerte, Feldtext)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/ton/AiffLeser" AS
+package com.dan.ordx.ton;
+
+import com.dan.ordx.Meldung;
+import com.dan.ordx.quelle.Leser;
+import java.io.IOException;
+import java.util.Locale;
+
+/**
+ * AIFF und AIFF-C (IFF, Big-Endian): COMM (Kanaele, Tonrahmen, Bit,
+ * Abtastrate als 80-Bit-Gleitkommazahl; bei AIFC zusaetzlich die
+ * Kompression), SSND (Versatz, Blockgroesse, Daten), Textbloecke NAME, AUTH,
+ * "(c) ", ANNO und COMT.
+ *
+ * Bloecke ungerader Laenge haben ein Fuellbyte, das nicht zur Laenge zaehlt
+ * (Spezifikation). Java Sound ueberspringt es nicht (Stufe 2b, F07) - ORDX
+ * schon; ein fehlendes Fuellbyte wird toleriert (Hinweis).
+ *
+ * Kennungen (Oracles Tabelle der AIFF/AIFC-Kompressionen): unkomprimiert TWOS,
+ * sonst der FourCC aus COMM grossgeschrieben (SOWT, FL32, ULAW, ACE2, MAC3 ...).
+ */
+final class AiffLeser {
+
+    static final String QUELLE = "AIFF-TEXT";
+
+    private AiffLeser() {
+    }
+
+    /** 80-Bit-Gleitkommazahl (IEEE 754 extended, Big-Endian). */
+    static double extended(byte[] b) {
+        int exp = ((b[0] & 0x7F) << 8) | (b[1] & 0xFF);
+        long mant = 0;
+        for (int i = 2; i < 10; i++) {
+            mant = (mant << 8) | (b[i] & 0xFF);
+        }
+        if (exp == 0 && mant == 0) {
+            return 0;
+        }
+        double m = (double) (mant >>> 1) * 2.0 + (mant & 1);
+        double v = Math.scalb(m, exp - 16383 - 63);
+        return (b[0] & 0x80) != 0 ? -v : v;
+    }
+
+    static void lesen(Tonkontext k) throws IOException, Tonfehler {
+        Leser l = k.leser().bigEndian();
+        if (k.n < 12) {
+            throw new Tonfehler(Meldung.TON_KOPF, "FORM-Kopf unvollstaendig (" + k.n + " Byte)");
+        }
+        l.setzen(4);
+        long formEnde = 8 + l.u32();
+        boolean aifc = l.kennung().equals("AIFC");
+        long ende = Math.min(formEnde, k.n);
+
+        boolean comm = false;
+        long rahmen = 0;
+        int bits = 0;
+        String fourcc = "NONE";
+        long ssndStart = -1;
+        long ssndLaenge = 0;
+        long ssndKopf = 0;
+        long pos = 12;
+        while (pos + 8 <= ende) {
+            l.setzen(pos);
+            String id = l.kennung();
+            long len = l.u32();
+            long daten = pos + 8;
+            if (!k.kennung(pos)) {
+                if (comm && ssndStart >= 0) {
+                    k.befund(Meldung.TON_KOPF_ABWEICHUNG, "unlesbare Daten ab Stelle " + pos + " (uebergangen)");
+                    break;
+                }
+                throw new Tonfehler(Meldung.TON_STRUKTUR, "keine Blockkennung an Stelle " + pos);
+            }
+            if (id.equals("SSND")) {
+                if (len < 8 || daten + 8 > k.n) {
+                    throw new Tonfehler(Meldung.TON_STRUKTUR, "SSND-Kopf unvollstaendig");
+                }
+                l.setzen(daten);
+                long versatz = l.u32();
+                l.u32();
+                ssndStart = daten + 8 + versatz;
+                ssndKopf = len - 8 - versatz;
+                ssndLaenge = Math.max(0, Math.min(ssndKopf, k.n - ssndStart));
+                if (daten + len >= ende) {
+                    break;
+                }
+            } else if (daten + len > k.n) {
+                if (id.equals("COMM")) {
+                    throw new Tonfehler(Meldung.TON_KOPF, "COMM-Block reicht ueber das Dateiende");
+                }
+                k.befund(Meldung.TON_METADATEN, "Block '" + id.trim() + "' reicht ueber das Dateiende");
+                break;
+            } else if (id.equals("COMM")) {
+                if (len < 18) {
+                    throw new Tonfehler(Meldung.TON_KOPF, "COMM-Block hat nur " + len + " Byte");
+                }
+                l.setzen(daten);
+                k.kanaele = l.u16();
+                rahmen = l.u32();
+                bits = l.u16();
+                double rate = extended(l.bytes(10));
+                k.abtastrate = Math.round(rate);
+                if (aifc && len >= 22) {
+                    fourcc = l.kennung();
+                }
+                comm = true;
+                k.kopfGelesen = true;
+                if (Math.abs(rate - Math.rint(rate)) > 1e-9) {
+                    k.befund(Meldung.TON_KOPF_ABWEICHUNG, String.format(Locale.ROOT,
+                             "Abtastrate %.4f Hz, als %d Hz gefuehrt", rate, k.abtastrate));
+                }
+            } else if (id.equals("NAME") || id.equals("AUTH") || id.equals("(c) ") || id.equals("ANNO")) {
+                text(k, id, k.q.bytes(daten, (int) Math.min(len, 1 << 16)));
+            } else if (id.equals("COMT")) {
+                kommentare(k, k.q.bytes(daten, (int) Math.min(len, 1 << 16)));
+            }
+            pos = k.naechster(daten, len, ende, id);
+        }
+
+        if (!comm) {
+            throw new Tonfehler(Meldung.TON_KOPF, "COMM-Block fehlt");
+        }
+        metadatenAbschliessen(k);
+        int kanaele = k.kanaele;
+        if (kanaele <= 0 || k.abtastrate <= 0) {
+            throw new Tonfehler(Meldung.TON_KOPF, "Kanaele " + kanaele + ", Abtastrate " + k.abtastrate);
+        }
+
+        // Kompression und Darstellung
+        String f = fourcc.toLowerCase(Locale.ROOT);
+        int bytesJeWert = (bits + 7) / 8;
+        int darstellung = Abtastwerte.KEINE;
+        if (!aifc || f.equals("none") || f.equals("twos")) {
+            k.kompression = "TWOS";
+            k.kodierung = "PCM_SIGNED";
+            darstellung = bytesJeWert == 1 ? Abtastwerte.S8 : bytesJeWert == 2 ? Abtastwerte.S16BE
+                : bytesJeWert == 3 ? Abtastwerte.S24BE : bytesJeWert == 4 ? Abtastwerte.S32BE : Abtastwerte.KEINE;
+        } else {
+            k.kompression = fourcc.toUpperCase(Locale.ROOT);
+            if (f.equals("sowt")) {
+                k.kodierung = "PCM_SIGNED";
+                darstellung = bytesJeWert == 2 ? Abtastwerte.S16LE : bytesJeWert == 3 ? Abtastwerte.S24LE
+                    : bytesJeWert == 4 ? Abtastwerte.S32LE : bytesJeWert == 1 ? Abtastwerte.S8 : Abtastwerte.KEINE;
+            } else if (f.equals("raw ")) {
+                k.kodierung = "PCM_UNSIGNED";
+                darstellung = Abtastwerte.U8;
+                bytesJeWert = 1;
+            } else if (f.equals("fl32")) {
+                k.kodierung = "PCM_FLOAT";
+                darstellung = Abtastwerte.F32BE;
+                bytesJeWert = 4;
+            } else if (f.equals("fl64")) {
+                k.kodierung = "PCM_FLOAT";
+                darstellung = Abtastwerte.F64BE;
+                bytesJeWert = 8;
+            } else if (f.equals("in24")) {
+                k.kodierung = "PCM_SIGNED";
+                darstellung = Abtastwerte.S24BE;
+                bytesJeWert = 3;
+            } else if (f.equals("in32")) {
+                k.kodierung = "PCM_SIGNED";
+                darstellung = Abtastwerte.S32BE;
+                bytesJeWert = 4;
+            } else if (f.equals("ulaw")) {
+                k.kodierung = "ULAW";
+                darstellung = Abtastwerte.ULAW;
+                bytesJeWert = 1;
+                bits = 8;
+            } else if (f.equals("alaw")) {
+                k.kodierung = "ALAW";
+                darstellung = Abtastwerte.ALAW;
+                bytesJeWert = 1;
+                bits = 8;
+            } else {
+                bytesJeWert = 0;
+            }
+        }
+        k.bits = bits;
+
+        if (ssndStart < 0) {
+            if (rahmen > 0) {
+                throw new Tonfehler(Meldung.TON_FEHLT, "SSND-Block fehlt, COMM nennt " + rahmen + " Tonrahmen");
+            }
+            k.einzelwerte = 0L;
+            return;
+        }
+        if (formEnde < k.n) {
+            k.befund(Meldung.TON_NACH_ENDE, k.n - formEnde);
+        }
+        if (bytesJeWert > 0) {
+            long rahmenBytes = (long) bytesJeWert * kanaele;
+            long erwartet = rahmen * rahmenBytes;
+            if (ssndLaenge < erwartet) {
+                k.befund(Meldung.TON_KUERZER, "COMM nennt " + rahmen + " Tonrahmen (" + erwartet
+                         + " Byte), vorhanden sind " + ssndLaenge + " Byte");
+                k.einzelwerte = ssndLaenge / rahmenBytes;
+            } else {
+                k.einzelwerte = rahmen;
+                if (ssndKopf > erwartet + 3) {
+                    k.befund(Meldung.TON_KOPF_ABWEICHUNG, "SSND enthaelt " + (ssndKopf - erwartet)
+                             + " Byte mehr als die Tonrahmen");
+                }
+            }
+            k.datenLaenge = Math.min(ssndLaenge, erwartet);
+        } else {
+            k.einzelwerte = rahmen;
+            k.datenLaenge = ssndLaenge;
+            k.ohneDekoder = "Kompression " + k.kompression + " hat keinen Dekoder in ORDX";
+        }
+        if (formEnde > k.n && ssndLaenge >= ssndKopf) {
+            k.befund(Meldung.TON_KOPF_ABWEICHUNG, "FORM-Laenge zeigt " + (formEnde - k.n)
+                     + " Byte ueber das Dateiende");
+        }
+        k.datenStart = ssndStart;
+        k.darstellung = darstellung;
+        k.dekodieren();
+    }
+
+    private static String name(String id) {
+        if (id.equals("NAME")) {
+            return "titel";
+        }
+        if (id.equals("AUTH")) {
+            return "kuenstler";
+        }
+        if (id.equals("(c) ")) {
+            return "rechte";
+        }
+        return "kommentar";
+    }
+
+    private static void text(Tonkontext k, String id, byte[] b) {
+        k.texte.add(b);
+        k.textfelder.add(new Object[] {id.trim(), name(id), b});
+    }
+
+    /** COMT: Anzahl, dann je Kommentar Zeitstempel, Marke, Laenge, Text (auf gerade Laenge aufgefuellt). */
+    private static void kommentare(Tonkontext k, byte[] b) {
+        if (b.length < 2) {
+            return;
+        }
+        int anzahl = ((b[0] & 0xFF) << 8) | (b[1] & 0xFF);
+        int p = 2;
+        for (int i = 0; i < anzahl && p + 8 <= b.length; i++) {
+            int len = ((b[p + 6] & 0xFF) << 8) | (b[p + 7] & 0xFF);
+            p += 8;
+            if (p + len > b.length) {
+                k.befund(Meldung.TON_METADATEN, "COMT-Eintrag reicht ueber das Blockende");
+                return;
+            }
+            text(k, "COMT", java.util.Arrays.copyOfRange(b, p, p + len));
+            p += len + (len & 1);
+        }
+    }
+
+    /** Textbloecke eintragen, sobald der Zeichensatz aller Texte feststeht. */
+    private static void metadatenAbschliessen(Tonkontext k) {
+        if (k.texte.isEmpty()) {
+            return;
+        }
+        String zs = Feldtext.erkennen(k.texte, "US-ASCII");
+        k.metadaten = QUELLE;
+        k.zeichensatz = zs;
+        for (Object[] f : k.textfelder) {
+            byte[] b = (byte[]) f[2];
+            String t = Feldtext.dekodieren(b, 0, b.length, zs);
+            if (!t.isEmpty()) {
+                k.e.metadatum(QUELLE, (String) f[0], (String) f[1], t);
+            }
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/ton/AiffLeser: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/ton/AuLeser  (nutzt Meldung, Leser, Tonkontext, Tonfehler, Abtastwerte, Feldtext)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/ton/AuLeser" AS
+package com.dan.ordx.ton;
+
+import com.dan.ordx.Meldung;
+import com.dan.ordx.quelle.Leser;
+import java.io.IOException;
+
+/**
+ * AU (Sun/NeXT, Big-Endian): 24-Byte-Kopf (Datenversatz, Datenlaenge,
+ * Kodierung, Abtastrate, Kanaele), dahinter die Anmerkung bis zum
+ * Datenversatz. Eine Datenlaenge 0xFFFFFFFF heisst "bis zum Dateiende".
+ *
+ * Kennungen (Oracles Tabelle der AU-Kodierungen, encoding = compressionType):
+ * UNSPECIFIED, MULAW, LINEAR (8/16/24/32 Bit), FLOAT, DOUBLE, FRAGMENTED,
+ * NESTED, DSP_CORE, DSP_DATA, UNKNOWN, DISPLAY, MULAW_SQUELCH, EMPHASIZED,
+ * COMPRESSED, COMPRESSED_EMPHASIZED, DSP_COMMANDS, DSP_COMMANDS_SAMPLES,
+ * ADPCM_G721, ADPCM_G722, ADPCM_G723_3, ADPCM_G723_5, ALAW.
+ *
+ * Die Anmerkung: Zeilen schluessel=wert (wie FFmpeg sie schreibt) oder freier
+ * Text; Zeichensatz nach Feldtext (Vorgabe US-ASCII).
+ */
+final class AuLeser {
+
+    static final String QUELLE = "AU-ANMERKUNG";
+
+    /** Index = Kodierungsnummer 0 ... 27. */
+    private static final String[] KENNUNG = {"UNSPECIFIED", "MULAW", "LINEAR", "LINEAR", "LINEAR", "LINEAR",
+        "FLOAT", "DOUBLE", "FRAGMENTED", "NESTED", "DSP_CORE", "DSP_DATA", "DSP_DATA", "DSP_DATA", "DSP_DATA",
+        "UNKNOWN", "DISPLAY", "MULAW_SQUELCH", "EMPHASIZED", "COMPRESSED", "COMPRESSED_EMPHASIZED",
+        "DSP_COMMANDS", "DSP_COMMANDS_SAMPLES", "ADPCM_G721", "ADPCM_G722", "ADPCM_G723_3", "ADPCM_G723_5",
+        "ALAW"};
+    /** Bit je Wert, 0 = veraenderlich oder unbekannt. */
+    private static final int[] BITS = {0, 8, 8, 16, 24, 32, 32, 64, 0, 0, 0, 8, 16, 24, 32, 0, 0, 8, 16, 16, 16,
+        0, 0, 4, 8, 3, 5, 8};
+    private static final String[][] NAMEN = {
+        {"title", "titel"}, {"artist", "kuenstler"}, {"album", "album"}, {"comment", "kommentar"},
+        {"date", "datum"}, {"location", "ort"}, {"latitude", "breite"}, {"longitude", "laenge"},
+        {"keywords", "schlagworte"}, {"copyright", "rechte"}, {"encoder", "software"}, {"genre", "genre"}
+    };
+
+    private AuLeser() {
+    }
+
+    static void lesen(Tonkontext k) throws IOException, Tonfehler {
+        Leser l = k.leser().bigEndian();
+        if (k.n < 24) {
+            throw new Tonfehler(Meldung.TON_KOPF, "AU-Kopf unvollstaendig (" + k.n + " von 24 Byte)");
+        }
+        l.setzen(4);
+        long versatz = l.u32();
+        long groesse = l.u32();
+        long kodierung = l.u32();
+        long rate = l.u32();
+        long kanaele = l.u32();
+        if (versatz < 24) {
+            throw new Tonfehler(Meldung.TON_KOPF, "Datenversatz " + versatz + " kleiner als der Kopf (24 Byte)");
+        }
+        if (versatz > k.n) {
+            throw new Tonfehler(Meldung.TON_STRUKTUR, "Datenversatz " + versatz + " liegt hinter dem Dateiende ("
+                                + k.n + " Byte)");
+        }
+        int nr = kodierung <= 27 ? (int) kodierung : -1;
+        k.kompression = nr >= 0 ? KENNUNG[nr] : "UNKNOWN";
+        k.kodierung = nr == 1 ? "ULAW" : nr == 27 ? "ALAW" : nr >= 2 && nr <= 5 ? "PCM_SIGNED"
+            : nr == 6 || nr == 7 ? "PCM_FLOAT" : null;
+        int bits = nr >= 0 ? BITS[nr] : 0;
+        k.bits = bits > 0 ? Integer.valueOf(bits) : null;
+        k.abtastrate = rate;
+        k.kanaele = (int) kanaele;
+        k.kopfGelesen = true;
+
+        anmerkung(k, (int) (versatz - 24));
+
+        if (rate == 0 || kanaele == 0 || kanaele > 65535) {
+            throw new Tonfehler(Meldung.TON_KOPF, "Abtastrate " + rate + ", Kanaele " + kanaele);
+        }
+        long vorhanden = k.n - versatz;
+        if (groesse != 0xFFFFFFFFL) {
+            if (groesse > vorhanden) {
+                k.befund(Meldung.TON_KUERZER, "Kopf nennt " + groesse + " Byte Tondaten, vorhanden sind " + vorhanden);
+            } else {
+                if (groesse < vorhanden) {
+                    k.befund(Meldung.TON_NACH_ENDE, vorhanden - groesse);
+                }
+                vorhanden = groesse;
+            }
+        }
+        int darstellung = nr == 1 ? Abtastwerte.ULAW : nr == 27 ? Abtastwerte.ALAW : nr == 2 ? Abtastwerte.S8
+            : nr == 3 ? Abtastwerte.S16BE : nr == 4 ? Abtastwerte.S24BE : nr == 5 ? Abtastwerte.S32BE
+            : nr == 6 ? Abtastwerte.F32BE : nr == 7 ? Abtastwerte.F64BE : Abtastwerte.KEINE;
+        int bytesJeWert = darstellung != Abtastwerte.KEINE ? Abtastwerte.bytes(darstellung)
+            : nr >= 11 && nr <= 14 ? nr - 10 : 0;
+        if (bytesJeWert > 0) {
+            k.einzelwerte = vorhanden / (bytesJeWert * kanaele);
+        }
+        if (nr < 0) {
+            throw new Tonfehler(Meldung.TON_VARIANTE, "Kodierung " + kodierung);
+        }
+        k.datenStart = versatz;
+        k.datenLaenge = vorhanden;
+        k.darstellung = darstellung;
+        k.dekodieren();
+    }
+
+    private static String name(String schluessel) {
+        for (String[] n : NAMEN) {
+            if (n[0].equalsIgnoreCase(schluessel)) {
+                return n[1];
+            }
+        }
+        return null;
+    }
+
+    /** Anmerkung zwischen Kopf und Daten: schluessel=wert je Zeile oder freier Text. */
+    private static void anmerkung(Tonkontext k, int laenge) throws IOException {
+        if (laenge <= 0) {
+            return;
+        }
+        byte[] b = k.q.bytes(24, Math.min(laenge, 1 << 20));
+        int ende = b.length;
+        while (ende > 0 && b[ende - 1] == 0) {
+            ende--;
+        }
+        if (ende == 0) {
+            return;
+        }
+        byte[] t = java.util.Arrays.copyOf(b, ende);
+        k.texte.add(t);
+        String zs = Feldtext.erkennen(k.texte, "US-ASCII");
+        String text = Feldtext.dekodieren(t, 0, t.length, zs);
+        k.metadaten = QUELLE;
+        k.zeichensatz = zs;
+        boolean paare = false;
+        for (String zeile : text.split("\n")) {
+            int p = zeile.indexOf('=');
+            if (p > 0) {
+                paare = true;
+                String s = zeile.substring(0, p).trim();
+                k.e.metadatum(QUELLE, s, name(s), zeile.substring(p + 1).trim());
+            }
+        }
+        if (!paare) {
+            k.e.metadatum(QUELLE, "info", "kommentar", text.trim());
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/ton/AuLeser: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/ton/WaveFormat  (nutzt Abtastwerte)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/ton/WaveFormat" AS
+package com.dan.ordx.ton;
+
+/**
+ * Der Inhalt eines fmt-Blocks (WAVEFORMATEX, auch WAVE_FORMAT_EXTENSIBLE) -
+ * in WAV und als Tonformat im AVI (strf eines auds-Stroms).
+ *
+ * Kennungen: kompression() nach Oracles Tabelle der WAV-Kompressionen (MS_PCM,
+ * MULAW, ALAW, DVI_ADPCM ...); IEEE_FLOAT und MPEGLAYER3 nennt ORDX selbst,
+ * sie fehlen in Oracles Tabelle. kodierung() nach Java Sound.
+ */
+public final class WaveFormat {
+
+    /** Oracles Tabelle (ORDAudio, WAV) in der Reihenfolge der Formatnummern aus mmreg.h. */
+    private static final int[] NUMMER = {0x0000, 0x0001, 0x0002, 0x0003, 0x0005, 0x0006, 0x0007, 0x0010,
+        0x0011, 0x0012, 0x0013, 0x0014, 0x0015, 0x0016, 0x0017, 0x0020, 0x0021, 0x0022, 0x0023, 0x0024,
+        0x0025, 0x0026, 0x0030, 0x0031, 0x0033, 0x0034, 0x0035, 0x0036, 0x0037, 0x0038, 0x0039, 0x0040,
+        0x0050, 0x0055, 0x0200, 0x0202, 0x0203, 0x0300, 0x1000, 0x1001, 0x1002, 0x1003, 0x1004};
+    private static final String[] KENNUNG = {"UNKNOWN", "MS_PCM", "MS_ADPCM", "IEEE_FLOAT", "IBM_CVSD", "ALAW",
+        "MULAW", "OKI_ADPCM", "DVI_ADPCM", "MEDIASPACE_ADPCM", "SIERRA_ADPCM", "ANTEX_G723_ADPCM", "DIGISTD",
+        "DIGIFIX", "DIALOGIC_OKI_ADPCM", "YAMAHA_ADPCM", "SONARC", "DSPGROUP_TRUESPEECH", "ECHOSC1",
+        "AUDIOFILE_AF36", "APTX", "AUDIOFILE_AF10", "DOLBY_AC2", "MS_GSM610", "ANTEX_ADPCME",
+        "CONTROL_RES_VQLPC", "DIGIREAL", "DIGIADPCM", "CONTROL_RES_CR10", "NMS_VBXADPCM", "CS_IMAADPCM",
+        "ANTEX_G721_ADPCM", "MPEG", "MPEGLAYER3", "CREATIVE_ADPCM", "CREATIVE_FASTSPEECH8",
+        "CREATIVE_FASTSPEECH10", "FM_TOWNS_SND", "OLIGSM", "OLIADPCM", "OLICELP", "OLISBC", "OLIOPR"};
+
+    /** Formatnummer; bei WAVE_FORMAT_EXTENSIBLE die aus dem SubFormat. */
+    public final int nummer;
+    public final boolean extensible;
+    public final int kanaele;
+    public final long abtastrate;
+    public final long bytesJeSekunde;
+    public final int blockAlign;
+    /** Bit je Abtastwert im Container (wBitsPerSample). */
+    public final int bits;
+    /** Gueltige Bit (Extensible), sonst wie bits. */
+    public final int gueltigeBits;
+    /** Werte je Block bei ADPCM (cbSize >= 2), sonst 0. */
+    public final int werteJeBlock;
+
+    private WaveFormat(int nummer, boolean extensible, int kanaele, long abtastrate, long bytesJeSekunde,
+                       int blockAlign, int bits, int gueltigeBits, int werteJeBlock) {
+        this.nummer = nummer;
+        this.extensible = extensible;
+        this.kanaele = kanaele;
+        this.abtastrate = abtastrate;
+        this.bytesJeSekunde = bytesJeSekunde;
+        this.blockAlign = blockAlign;
+        this.bits = bits;
+        this.gueltigeBits = gueltigeBits;
+        this.werteJeBlock = werteJeBlock;
+    }
+
+    private static int u16(byte[] b, int p) {
+        return (b[p] & 0xFF) | (b[p + 1] & 0xFF) << 8;
+    }
+
+    private static long u32(byte[] b, int p) {
+        return ((long) u16(b, p + 2) << 16) | u16(b, p);
+    }
+
+    /** Liest den Inhalt eines fmt-Blocks; IllegalArgumentException, wenn er zu kurz ist. */
+    public static WaveFormat lesen(byte[] b) {
+        if (b.length < 14) {
+            throw new IllegalArgumentException("fmt-Block hat nur " + b.length + " Byte");
+        }
+        int tag = u16(b, 0);
+        int kanaele = u16(b, 2);
+        long rate = u32(b, 4);
+        long bps = u32(b, 8);
+        int align = u16(b, 12);
+        int bits = b.length >= 16 ? u16(b, 14) : 8;
+        int cb = b.length >= 18 ? u16(b, 16) : 0;
+        int gueltig = bits;
+        int werteJeBlock = 0;
+        boolean ext = false;
+        if (tag == 0xFFFE && b.length >= 40 && cb >= 22) {
+            ext = true;
+            int vb = u16(b, 18);
+            if (vb > 0) {
+                gueltig = vb;
+            }
+            // SubFormat-GUID xxxxxxxx-0000-0010-8000-00AA00389B71: die ersten zwei Byte sind die Formatnummer
+            tag = u16(b, 24);
+        } else if (cb >= 2 && b.length >= 20) {
+            werteJeBlock = u16(b, 18);
+        }
+        return new WaveFormat(tag, ext, kanaele, rate, bps, align, bits, gueltig, werteJeBlock);
+    }
+
+    /** Oracle-Kennung (compressionType = encoding). */
+    public String kompression() {
+        for (int i = 0; i < NUMMER.length; i++) {
+            if (NUMMER[i] == nummer) {
+                return KENNUNG[i];
+            }
+        }
+        return "UNKNOWN";
+    }
+
+    /** Kodierung der Abtastwerte nach Java Sound; null, wenn es dafuer keinen Namen gibt. */
+    public String kodierung() {
+        if (nummer == 1) {
+            return bits == 8 ? "PCM_UNSIGNED" : "PCM_SIGNED";
+        }
+        if (nummer == 3) {
+            return "PCM_FLOAT";
+        }
+        if (nummer == 6) {
+            return "ALAW";
+        }
+        if (nummer == 7) {
+            return "ULAW";
+        }
+        if (nummer == 2) {
+            return "MS_ADPCM";
+        }
+        if (nummer == 0x11) {
+            return "IMA_ADPCM";
+        }
+        return null;
+    }
+
+    /** Bit je Abtastwert fuer ORDAudio.sampleSize (gueltige Bit). */
+    public int bitsAngabe() {
+        return gueltigeBits;
+    }
+
+    /** Darstellung fuer Abtastwerte; KEINE, wenn ORDX das Format nicht dekodiert. */
+    public int darstellung() {
+        int bpw = kanaele > 0 ? blockAlign / kanaele : 0;
+        if (nummer == 1) {
+            if (bpw == 1) {
+                return Abtastwerte.U8;
+            }
+            if (bpw == 2) {
+                return Abtastwerte.S16LE;
+            }
+            if (bpw == 3) {
+                return Abtastwerte.S24LE;
+            }
+            if (bpw == 4) {
+                return Abtastwerte.S32LE;
+            }
+        } else if (nummer == 3) {
+            if (bpw == 4) {
+                return Abtastwerte.F32LE;
+            }
+            if (bpw == 8) {
+                return Abtastwerte.F64LE;
+            }
+        } else if (nummer == 6 && bpw == 1) {
+            return Abtastwerte.ALAW;
+        } else if (nummer == 7 && bpw == 1) {
+            return Abtastwerte.ULAW;
+        }
+        return Abtastwerte.KEINE;
+    }
+
+    /** Jeder Block enthaelt genau einen Wert je Kanal (PCM, Gleitkomma, A-law, mu-law)? */
+    public boolean festeGroesse() {
+        return darstellung() != Abtastwerte.KEINE && blockAlign == kanaele * Abtastwerte.bytes(darstellung());
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/ton/WaveFormat: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/film/AviLeser  (nutzt Meldung, Leser, RiffInfo, WaveFormat, Filmkontext, Filmfehler)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/film/AviLeser" AS
+package com.dan.ordx.film;
+
+import com.dan.ordx.Meldung;
+import com.dan.ordx.quelle.Leser;
+import com.dan.ordx.ton.RiffInfo;
+import com.dan.ordx.ton.WaveFormat;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+
+/**
+ * AVI (RIFF, Little-Endian): hdrl mit avih, je Strom strl (strh, strf, strn,
+ * indx), odml/dmlh; LIST INFO; movi mit den Bild- und Tonbloecken (auch in
+ * "rec "-Listen); Index idx1 oder OpenDML (indx, ix##); weitere RIFF-AVIX-
+ * Abschnitte (OpenDML ueber 1 GB).
+ *
+ * Gezaehlt wird, was in movi steht (Entscheidung 3c-7); Kopfangaben (avih,
+ * dmlh, idx1) werden damit verglichen. Kompression: FourCC aus strf
+ * (biCompression) grossgeschrieben wie bei Oracle; unkomprimiert (BI_RGB,
+ * BI_BITFIELDS) heisst "DIB ", RLE "RLE8"/"RLE4".
+ */
+final class AviLeser {
+
+    private AviLeser() {
+    }
+
+    /** Zustand des Lesens (Stroeme, Kopfangaben, Index). */
+    static final class Lauf {
+        int strom = -1;
+        int bildStrom = -1;
+        int tonStrom = -1;
+        long avihBilder = -1;
+        long avihMikro;
+        long dmlhBilder = -1;
+        String handler;
+        boolean index;
+        long idx1Bilder = -1;
+        long moviBasis = -1;
+        boolean movi;
+        int unvollstaendig;
+    }
+
+    static void lesen(Filmkontext k) throws IOException, Filmfehler {
+        Leser l = k.leser().littleEndian();
+        if (k.n < 12) {
+            throw new Filmfehler(Meldung.FILM_KOPF, "RIFF-Kopf unvollstaendig (" + k.n + " Byte)");
+        }
+        Lauf lauf = new Lauf();
+        long riffStart = 0;
+        boolean erster = true;
+        while (riffStart + 12 <= k.n) {
+            l.setzen(riffStart);
+            if (!l.kennung().equals("RIFF")) {
+                break;
+            }
+            long riffEnde = riffStart + 8 + l.u32();
+            String typ = l.kennung();
+            if (!erster && !typ.equals("AVIX")) {
+                break;
+            }
+            if (riffEnde > k.n) {
+                k.befund(Meldung.CONTAINER_LAENGE, "RIFF-Laenge zeigt " + (riffEnde - k.n)
+                         + " Byte ueber das Dateiende");
+            }
+            abschnitt(k, l, lauf, riffStart + 12, Math.min(riffEnde, k.n));
+            erster = false;
+            riffStart = riffEnde + (riffEnde & 1);
+        }
+        if (riffStart < k.n && !erster && riffStart > 12) {
+            k.befund(Meldung.FILM_NACH_ENDE, k.n - riffStart);
+        }
+        if (!k.kopfGelesen) {
+            throw new Filmfehler(Meldung.FILM_KOPF, "hdrl/avih fehlt");
+        }
+        if (lauf.bildStrom < 0) {
+            throw new Filmfehler(Meldung.FILM_KOPF, "kein Bildstrom (strh vids)");
+        }
+        if (!lauf.movi) {
+            throw new Filmfehler(Meldung.FILM_STRUKTUR, "movi fehlt");
+        }
+        if (lauf.unvollstaendig > 0) {
+            k.befund(Meldung.CONTAINER_LAENGE, lauf.unvollstaendig
+                     + " Block/Bloecke in movi reichen ueber das Dateiende (verworfen)");
+        }
+        if (!lauf.index) {
+            k.befund(Meldung.INDEX_FEHLT, "weder idx1 noch OpenDML-Index; "
+                     + k.bilder.size() + " Einzelbilder aus movi gezaehlt");
+        }
+        long kopf = lauf.dmlhBilder >= 0 ? lauf.dmlhBilder : lauf.avihBilder;
+        if (kopf >= 0 && kopf != k.bilder.size()) {
+            k.befund(Meldung.FILM_KOPF_ABWEICHUNG, (lauf.dmlhBilder >= 0 ? "dmlh" : "avih") + " nennt " + kopf
+                     + " Einzelbilder, movi enthaelt " + k.bilder.size());
+        }
+        if (lauf.idx1Bilder >= 0 && lauf.idx1Bilder != k.bilder.size()) {
+            k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "idx1 nennt " + lauf.idx1Bilder + " Einzelbilder, movi enthaelt "
+                     + k.bilder.size());
+        }
+        if (k.rate <= 0 || k.scale <= 0) {
+            if (lauf.avihMikro > 0) {
+                k.rate = 1000000;
+                k.scale = lauf.avihMikro;
+            } else {
+                throw new Filmfehler(Meldung.FILM_KOPF, "keine Bildrate (strh und avih)");
+            }
+        }
+        k.dauerZaehler = (long) k.bilder.size() * k.scale;
+        k.dauerNenner = k.rate;
+        if (k.kompression == null && lauf.handler != null) {
+            k.kompression = lauf.handler.toUpperCase(Locale.ROOT);
+        }
+    }
+
+    /** Ein RIFF-Abschnitt (AVI oder AVIX) von start bis ende. */
+    private static void abschnitt(Filmkontext k, Leser l, Lauf lauf, long start, long ende)
+            throws IOException, Filmfehler {
+        long pos = start;
+        while (pos + 8 <= ende) {
+            l.setzen(pos);
+            String id = l.kennung();
+            long len = l.u32();
+            long daten = pos + 8;
+            if (!k.kennung(pos)) {
+                if (lauf.movi) {
+                    k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "unlesbare Daten ab Stelle " + pos + " (uebergangen)");
+                    return;
+                }
+                throw new Filmfehler(Meldung.FILM_STRUKTUR, "keine Blockkennung an Stelle " + pos);
+            }
+            long blockEnde = Math.min(daten + len, k.n);
+            if (id.equals("LIST") && len >= 4) {
+                l.setzen(daten);
+                String typ = l.kennung();
+                if (typ.equals("hdrl")) {
+                    hdrl(k, l, lauf, daten + 4, blockEnde);
+                } else if (typ.equals("INFO")) {
+                    byte[] b = k.q.bytes(daten, (int) Math.min(blockEnde - daten, 1 << 20));
+                    RiffInfo.Info info = RiffInfo.lesen(b, 4, k.e);
+                    if (info.felder > 0) {
+                        k.metadaten = RiffInfo.QUELLE;
+                        k.zeichensatz = info.zeichensatz;
+                    }
+                    if (info.problem != null) {
+                        k.befund(Meldung.FILM_METADATEN, info.problem);
+                    }
+                } else if (typ.equals("movi")) {
+                    lauf.movi = true;
+                    if (lauf.moviBasis < 0) {
+                        lauf.moviBasis = daten;
+                    }
+                    movi(k, l, lauf, daten + 4, blockEnde);
+                }
+            } else if (id.equals("idx1")) {
+                idx1(k, l, lauf, daten, blockEnde);
+            }
+            if (daten + len > k.n) {
+                return;
+            }
+            pos = daten + len + (len & 1);
+        }
+    }
+
+    private static void hdrl(Filmkontext k, Leser l, Lauf lauf, long start, long ende)
+            throws IOException, Filmfehler {
+        long pos = start;
+        while (pos + 8 <= ende) {
+            l.setzen(pos);
+            String id = l.kennung();
+            long len = l.u32();
+            long daten = pos + 8;
+            if (daten + len > ende) {
+                throw new Filmfehler(Meldung.FILM_KOPF, "Block '" + id.trim() + "' in hdrl reicht ueber das Ende");
+            }
+            if (id.equals("avih")) {
+                if (len < 40) {
+                    throw new Filmfehler(Meldung.FILM_KOPF, "avih hat nur " + len + " Byte");
+                }
+                l.setzen(daten);
+                lauf.avihMikro = l.u32();
+                l.u32();
+                l.u32();
+                l.u32();
+                lauf.avihBilder = l.u32();
+                l.u32();
+                l.u32();
+                l.u32();
+                long w = l.u32();
+                long h = l.u32();
+                if (k.breite == null && w > 0) {
+                    k.breite = (int) w;
+                    k.hoehe = (int) h;
+                }
+                k.kopfGelesen = true;
+            } else if (id.equals("LIST") && len >= 4) {
+                l.setzen(daten);
+                String typ = l.kennung();
+                if (typ.equals("strl")) {
+                    lauf.strom++;
+                    strl(k, l, lauf, daten + 4, daten + len);
+                } else if (typ.equals("odml")) {
+                    odml(l, lauf, daten + 4, daten + len);
+                }
+            }
+            pos = daten + len + (len & 1);
+        }
+    }
+
+    private static void odml(Leser l, Lauf lauf, long start, long ende) throws IOException {
+        long pos = start;
+        while (pos + 8 <= ende) {
+            l.setzen(pos);
+            String id = l.kennung();
+            long len = l.u32();
+            if (id.equals("dmlh") && len >= 4) {
+                lauf.dmlhBilder = l.u32();
+            }
+            pos += 8 + len + (len & 1);
+        }
+    }
+
+    private static void strl(Filmkontext k, Leser l, Lauf lauf, long start, long ende)
+            throws IOException, Filmfehler {
+        String art = null;
+        long scale = 0;
+        long rate = 0;
+        long pos = start;
+        while (pos + 8 <= ende) {
+            l.setzen(pos);
+            String id = l.kennung();
+            long len = l.u32();
+            long daten = pos + 8;
+            if (id.equals("strh") && len >= 48) {
+                l.setzen(daten);
+                art = l.kennung();
+                String handler = l.kennung();
+                l.setzen(daten + 20);
+                scale = l.u32();
+                rate = l.u32();
+                if (art.equals("vids") && lauf.bildStrom < 0) {
+                    lauf.bildStrom = lauf.strom;
+                    lauf.handler = handler;
+                    k.bildspur = true;
+                    k.rate = rate;
+                    k.scale = scale;
+                } else if (art.equals("auds") && lauf.tonStrom < 0) {
+                    lauf.tonStrom = lauf.strom;
+                }
+            } else if (id.equals("strf") && art != null) {
+                byte[] b = k.q.bytes(daten, (int) Math.min(len, 1 << 16));
+                if (art.equals("vids") && lauf.bildStrom == lauf.strom) {
+                    bildformat(k, b);
+                } else if (art.equals("auds") && lauf.tonStrom == lauf.strom) {
+                    tonformat(k, b);
+                }
+            } else if (id.equals("indx")) {
+                lauf.index = true;
+                superindex(k, l, daten, len);
+            } else if (id.equals("strn") && art != null) {
+                byte[] b = k.q.bytes(daten, (int) Math.min(len, 1 << 12));
+                String t = new String(b, StandardCharsets.ISO_8859_1).trim();
+                int nul = t.indexOf('\u0000');
+                k.e.metadatum("AVI-STRN", "strn" + lauf.strom, "strom", nul >= 0 ? t.substring(0, nul) : t);
+            }
+            pos = daten + len + (len & 1);
+        }
+    }
+
+    private static int le16(byte[] b, int p) {
+        return (b[p] & 0xFF) | (b[p + 1] & 0xFF) << 8;
+    }
+
+    private static long le32(byte[] b, int p) {
+        return (b[p] & 0xFFL) | (b[p + 1] & 0xFFL) << 8 | (b[p + 2] & 0xFFL) << 16 | (b[p + 3] & 0xFFL) << 24;
+    }
+
+    /** BITMAPINFOHEADER (strf des Bildstroms) mit Palette. */
+    private static void bildformat(Filmkontext k, byte[] b) throws Filmfehler {
+        if (b.length < 40) {
+            throw new Filmfehler(Meldung.FILM_KOPF, "strf (BITMAPINFOHEADER) hat nur " + b.length + " Byte");
+        }
+        long groesse = le32(b, 0);
+        int w = (int) le32(b, 4);
+        int h = (int) le32(b, 8);
+        int bits = le16(b, 14);
+        long komp = le32(b, 16);
+        long ppm = le32(b, 24);
+        long clrUsed = le32(b, 32);
+        k.breite = Math.abs(w);
+        k.hoehe = Math.abs(h);
+        k.dibVonUnten = h > 0;
+        k.farbtiefe = bits;
+        if (komp == 0 || komp == 3) {
+            k.kompression = "DIB ";
+            k.bildDekoder = Filmkontext.DIB;
+        } else if (komp == 1) {
+            k.kompression = "RLE8";
+        } else if (komp == 2) {
+            k.kompression = "RLE4";
+        } else {
+            k.kompression = new String(b, 16, 4, StandardCharsets.ISO_8859_1).toUpperCase(Locale.ROOT);
+            if (k.kompression.equals("MJPG") || k.kompression.equals("JPEG") || k.kompression.equals("AVRN")) {
+                k.bildDekoder = Filmkontext.JPEG;
+            }
+        }
+        if (k.bildDekoder == Filmkontext.KEIN_DEKODER) {
+            k.ohneBildDekoder = "Kompression " + k.kompression.trim() + " hat keinen Dekoder in ORDX";
+        }
+        if (bits <= 8 && bits > 0) {
+            long eintraege = clrUsed > 0 ? clrUsed : 1L << bits;
+            k.farben = eintraege;
+            int start = (int) Math.min(groesse, b.length);
+            int len = (int) Math.min(eintraege * 4, Math.max(0, b.length - start));
+            k.palette = java.util.Arrays.copyOfRange(b, start, start + len);
+        } else {
+            k.farben = Filmkontext.farbenAus(bits);
+        }
+        if (k.bildDekoder == Filmkontext.DIB) {
+            k.dibBits = bits;
+            k.zeile = (int) (((long) k.breite * bits + 31) / 32 * 4);
+            if (bits != 8 && bits != 24 && bits != 32 || komp == 3) {
+                k.bildDekoder = Filmkontext.KEIN_DEKODER;
+                k.ohneBildDekoder = "DIB mit " + bits + " Bit" + (komp == 3 ? " (BI_BITFIELDS)" : "")
+                                    + " hat keinen Dekoder in ORDX";
+            }
+        }
+        k.aufloesung = ppm > 0 ? Integer.valueOf((int) ((ppm * 254 + 5000) / 10000)) : null;
+    }
+
+    /** WAVEFORMATEX (strf des Tonstroms). */
+    private static void tonformat(Filmkontext k, byte[] b) {
+        WaveFormat wf;
+        try {
+            wf = WaveFormat.lesen(b);
+        } catch (IllegalArgumentException x) {
+            k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "Tonformat: " + x.getMessage());
+            return;
+        }
+        k.ton = true;
+        k.tonKodierung = wf.kodierung();
+        k.tonKompression = wf.kompression();
+        k.tonRate = wf.abtastrate;
+        k.tonKanaele = wf.kanaele;
+        k.tonBits = wf.bitsAngabe();
+        k.tonDarstellung = wf.darstellung();
+        if (k.tonDarstellung == 0) {
+            k.ohneTonDekoder = "Tonformat " + wf.kompression() + " hat keinen Dekoder in ORDX";
+        }
+    }
+
+    /** OpenDML-Superindex: Eintraege muessen in der Datei liegen. */
+    private static void superindex(Filmkontext k, Leser l, long daten, long len) throws IOException, Filmfehler {
+        if (len < 24) {
+            return;
+        }
+        l.setzen(daten);
+        int langWorte = l.u16();
+        l.u8();
+        int typ = l.u8();
+        long anzahl = l.u32();
+        if (typ != 0 || langWorte != 4) {
+            return;
+        }
+        for (long i = 0; i < anzahl && 24 + (i + 1) * 16 <= len; i++) {
+            l.setzen(daten + 24 + i * 16);
+            long lo = l.u32();
+            long hi = l.u32();
+            long versatz = hi << 32 | lo;
+            long groesse = l.u32();
+            if (versatz + groesse > k.n) {
+                throw new Filmfehler(Meldung.VERWEIS_HINTER_ENDE, "indx-Eintrag " + (i + 1) + " zeigt auf Byte "
+                                     + versatz + " bis " + (versatz + groesse) + ", Datei hat " + k.n + " Byte");
+            }
+        }
+    }
+
+    /** Bild- und Tonbloecke in movi (auch in "rec "-Listen). */
+    private static void movi(Filmkontext k, Leser l, Lauf lauf, long start, long ende) throws IOException {
+        long pos = start;
+        String bildNr = lauf.bildStrom >= 0 ? String.format(Locale.ROOT, "%02d", lauf.bildStrom) : "--";
+        String tonNr = lauf.tonStrom >= 0 ? String.format(Locale.ROOT, "%02d", lauf.tonStrom) : "--";
+        while (pos + 8 <= ende) {
+            l.setzen(pos);
+            String id = l.kennung();
+            long len = l.u32();
+            long daten = pos + 8;
+            if (!k.kennung(pos)) {
+                k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "unlesbare Daten in movi ab Stelle " + pos + " (uebergangen)");
+                return;
+            }
+            if (daten + len > k.n) {
+                lauf.unvollstaendig++;
+                return;
+            }
+            if (id.equals("LIST") && len >= 4) {
+                movi(k, l, lauf, daten + 4, daten + len);
+            } else if (id.startsWith("ix")) {
+                lauf.index = true;
+            } else if (id.startsWith(bildNr) && (id.endsWith("dc") || id.endsWith("db"))) {
+                k.bilder.add(new long[] {daten, len});
+                k.nutzBytes += len;
+            } else if (id.startsWith(tonNr) && id.endsWith("wb")) {
+                k.tonBloecke.add(new long[] {daten, len});
+                k.nutzBytes += len;
+            }
+            pos = daten + len + (len & 1);
+        }
+    }
+
+    /**
+     * idx1: Eintraege (Kennung, Flags, Versatz, Laenge); Versatz relativ zu
+     * "movi" oder - bei manchen Schreibern - zum Dateianfang.
+     */
+    private static void idx1(Filmkontext k, Leser l, Lauf lauf, long start, long ende)
+            throws IOException, Filmfehler {
+        lauf.index = true;
+        long anzahl = (ende - start) / 16;
+        if (anzahl == 0 || lauf.moviBasis < 0) {
+            return;
+        }
+        l.setzen(start + 8);
+        long erster = l.u32();
+        long basis = erster >= lauf.moviBasis ? 0 : lauf.moviBasis;
+        String bildNr = String.format(Locale.ROOT, "%02d", Math.max(0, lauf.bildStrom));
+        long bilder = 0;
+        for (long i = 0; i < anzahl; i++) {
+            l.setzen(start + i * 16);
+            String id = l.kennung();
+            l.u32();
+            long versatz = l.u32();
+            long len = l.u32();
+            long datenEnde = basis + versatz + 8 + len;
+            if (datenEnde > k.n) {
+                throw new Filmfehler(Meldung.VERWEIS_HINTER_ENDE, "idx1-Eintrag " + (i + 1) + " (" + id
+                                     + ") endet bei Byte " + datenEnde + ", Datei hat " + k.n + " Byte");
+            }
+            if (id.startsWith(bildNr) && (id.endsWith("dc") || id.endsWith("db"))) {
+                bilder++;
+            }
+        }
+        lauf.idx1Bilder = bilder;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/film/AviLeser: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/film/FilmLeser  (nutzt Art, Ergebnis, Format, Meldung, Optionen, Erkennung, Quelle, Senke, Abtastwerte, Filmkontext, Filmfehler, AviLeser, AtomLeser, Filmbild, Befund)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/film/FilmLeser" AS
+package com.dan.ordx.film;
+
+import com.dan.ordx.Art;
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Format;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.Optionen;
+import com.dan.ordx.erkennung.Erkennung;
+import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.quelle.Senke;
+import com.dan.ordx.ton.Abtastwerte;
+import java.awt.image.BufferedImage;
+import java.io.EOFException;
+import java.io.IOException;
+import javax.imageio.ImageReader;
+
+/**
+ * Einstieg der Filmleser (Stufe 3c): AVI (AviLeser), QuickTime und MP4
+ * (AtomLeser). Ein MP4 ohne Bildspur ist ein Klang (Format MP4A, wie
+ * ORDAudio.format MP4).
+ *
+ * STRUKTUR (Standard): Kopf, Stroeme/Spuren, Lage aller Einzelbilder und
+ * Tonbloecke (jeder muss in der Datei liegen), Bildrate, Dauer, Bitrate,
+ * Tonspur, Metadaten, Index. VOLL: zusaetzlich alle Einzelbilder dekodieren
+ * (JPEG ueber ImageIO, DIB und raw selbst), Pixel-Pruefsumme des ersten
+ * Einzelbilds bei verlustfreien Filmen (DIB, raw), Ton-Pruefsumme der Tonspur.
+ */
+public final class FilmLeser {
+
+    /** Ein entnommenes Einzelbild (ordx_video.einzelbild). */
+    public static final class Einzelbild {
+        /** Bilddatei (JPEG unveraendert, DIB/raw als BMP) oder null bei FEHLER. */
+        public final byte[] daten;
+        /** Analyse des Films mit Befunden; dazu format, mime, bytes, breite, hoehe des Einzelbilds. */
+        public final Ergebnis ergebnis;
+
+        Einzelbild(byte[] daten, Ergebnis ergebnis) {
+            this.daten = daten;
+            this.ergebnis = ergebnis;
+        }
+    }
+
+    private FilmLeser() {
+    }
+
+    /**
+     * Liest den Film und traegt Eigenschaften und Befunde ins Ergebnis ein.
+     *
+     * @param pixel Senke fuer das erste Einzelbild (VOLL, verlustfrei) oder null
+     * @param ton   Senke fuer die Abtastwerte der Tonspur (VOLL) oder null
+     */
+    public static void lesen(Quelle q, Ergebnis e, Optionen o, Senke pixel, Senke ton) throws IOException {
+        Filmkontext k = new Filmkontext(q, e);
+        try {
+            einlesen(k);
+            if (o.tiefe() == Optionen.Tiefe.VOLL) {
+                dekodieren(k, pixel, ton);
+            }
+        } catch (Filmfehler f) {
+            verwerfen(e);
+            e.befund(f.meldung(), f.werte());
+        } catch (EOFException x) {
+            verwerfen(e);
+            e.befund(k.kopfGelesen ? Meldung.FILM_STRUKTUR : Meldung.FILM_KOPF, x.getMessage());
+        } finally {
+            abschliessen(k);
+        }
+    }
+
+    private static void einlesen(Filmkontext k) throws IOException, Filmfehler {
+        Format f = k.e.format();
+        if (f == Format.AVI) {
+            AviLeser.lesen(k);
+        } else {
+            AtomLeser.lesen(k);
+            if (!k.bildspur && k.ton && (f == Format.MP4 || f == Format.MP4A)) {
+                k.e.format(Format.MP4A);
+            } else if (k.bildspur && f == Format.MP4A) {
+                k.e.format(Format.MP4);
+            }
+        }
+    }
+
+    private static void verwerfen(Ergebnis e) {
+        e.wert("pixel_sha256", null);
+        e.wert("pixel_bytes", null);
+        e.wert("ton_sha256", null);
+        e.wert("ton_bytes", null);
+    }
+
+    /** Eigenschaften in fester Reihenfolge, die Pruefsummen zuletzt. */
+    private static void abschliessen(Filmkontext k) {
+        Ergebnis e = k.e;
+        Object ps = e.wert("pixel_sha256");
+        Object pb = e.wert("pixel_bytes");
+        Object ts = e.wert("ton_sha256");
+        Object tb = e.wert("ton_bytes");
+        verwerfen(e);
+        if (e.format() == Format.MP4A) {
+            k.alsTon();
+        } else {
+            k.alsFilm();
+        }
+        e.wert("pixel_sha256", ps);
+        e.wert("pixel_bytes", pb);
+        e.wert("ton_sha256", ts);
+        e.wert("ton_bytes", tb);
+    }
+
+    // ----------------------------------------------------------- Dekodieren
+
+    private static void dekodieren(Filmkontext k, Senke pixel, Senke ton) throws IOException, Filmfehler {
+        if (k.bildspur) {
+            bilderDekodieren(k, pixel);
+        }
+        if (k.ton) {
+            if (k.tonDarstellung == Abtastwerte.KEINE) {
+                k.befund(k.bildspur ? Meldung.TONSPUR_NICHT_DEKODIERT : Meldung.TON_NICHT_DEKODIERT,
+                         k.ohneTonDekoder);
+            } else if (ton != null) {
+                ton.verwerfen();
+                long summe = 0;
+                for (long[] b : k.tonBloecke) {
+                    summe += Abtastwerte.dekodieren(k.q, b[0], b[1], k.tonDarstellung, ton);
+                }
+                k.e.wert("ton_sha256", ton.sha256());
+                k.e.wert("ton_bytes", summe);
+            }
+        }
+    }
+
+    private static void bilderDekodieren(Filmkontext k, Senke pixel) throws IOException, Filmfehler {
+        if (k.bildDekoder == Filmkontext.KEIN_DEKODER) {
+            k.befund(Meldung.BILDER_NICHT_DEKODIERT, k.ohneBildDekoder);
+            return;
+        }
+        if (k.breite == null || k.hoehe == null || k.breite <= 0 || k.hoehe <= 0) {
+            throw new Filmfehler(Meldung.FILM_KOPF, "Bildmasse fehlen");
+        }
+        if (k.bildDekoder == Filmkontext.JPEG) {
+            ImageReader r = Filmbild.jpegLeser();
+            if (r == null) {
+                k.befund(Meldung.BILDER_NICHT_DEKODIERT, "kein ImageIO-Leser fuer JPEG");
+                return;
+            }
+            Filmbild.Warnungen w = new Filmbild.Warnungen();
+            try {
+                for (int i = 0; i < k.bilder.size(); i++) {
+                    long[] b = k.bilder.get(i);
+                    if (b[1] == 0) {
+                        continue;
+                    }
+                    BufferedImage bild;
+                    try {
+                        bild = Filmbild.jpeg(r, k, b[0], b[1], w);
+                    } catch (IOException | RuntimeException x) {
+                        String m = x.getMessage();
+                        throw new Filmfehler(Meldung.EINZELBILD_FEHLER, "Einzelbild " + (i + 1) + ": "
+                                             + x.getClass().getSimpleName() + (m == null ? "" : ": " + m));
+                    }
+                    if (bild.getWidth() != k.breite || bild.getHeight() != k.hoehe) {
+                        throw new Filmfehler(Meldung.EINZELBILD_FEHLER, "Einzelbild " + (i + 1) + " hat "
+                                             + bild.getWidth() + " x " + bild.getHeight() + " Pixel, der Kopf nennt "
+                                             + k.breite + " x " + k.hoehe);
+                    }
+                }
+            } finally {
+                r.dispose();
+            }
+            for (String t : w.texte) {
+                k.befund(Meldung.DEKODER_WARNUNG, t);
+            }
+            return;
+        }
+        // DIB und raw: Laenge pruefen, erstes Bild in die Pixel-Senke
+        if (k.zeile <= 0 && k.bildDekoder == Filmkontext.RAW) {
+            k.zeile = k.breite * 3;
+        }
+        long soll = Filmbild.erwartet(k);
+        boolean erstes = true;
+        for (int i = 0; i < k.bilder.size(); i++) {
+            long[] b = k.bilder.get(i);
+            if (b[1] == 0) {
+                continue;
+            }
+            if (b[1] < soll) {
+                throw new Filmfehler(Meldung.EINZELBILD_FEHLER, "Einzelbild " + (i + 1) + " hat " + b[1]
+                                     + " Byte, erwartet " + soll);
+            }
+            if (erstes && pixel != null) {
+                byte[] d = k.q.bytes(b[0], (int) soll);
+                pixel.verwerfen();
+                long n = Filmbild.rgba(k, d, pixel);
+                k.e.wert("pixel_sha256", pixel.sha256());
+                k.e.wert("pixel_bytes", n);
+            }
+            erstes = false;
+        }
+    }
+
+    // ------------------------------------------------------------ Einzelbild
+
+    /**
+     * Entnimmt Einzelbild nr (ab 1): JPEG unveraendert (JFIF), DIB und raw als
+     * BMP (BMPF). Ohne Ausnahme: Probleme stehen als Befund im Ergebnis.
+     */
+    public static Einzelbild einzelbild(Quelle q, String name, int nr) {
+        return einzelbild(q, name, Integer.toString(nr));
+    }
+
+    /**
+     * Wie oben; die Nummer als Text (aus PL/SQL: auch 1.5 oder leer, dann
+     * ORDX-0413 mit dem Text, wie er kam).
+     */
+    public static Einzelbild einzelbild(Quelle q, String name, String nummer) {
+        String text = nummer == null ? "NULL" : nummer.trim();
+        int nr;
+        try {
+            nr = Integer.parseInt(text);
+        } catch (NumberFormatException x) {
+            nr = 0;
+        }
+        Ergebnis e = new Ergebnis();
+        try {
+            Erkennung.erkennen(q, name, e);
+            Format f = e.format();
+            if (f == null) {
+                return new Einzelbild(null, e);
+            }
+            if (f != Format.AVI && f != Format.MOOV && f != Format.MP4 && f != Format.MP4A) {
+                e.befund(Meldung.ART_FALSCH, e.art(), f, Art.VIDEO);
+                return new Einzelbild(null, e);
+            }
+            Filmkontext k = new Filmkontext(q, e);
+            try {
+                einlesen(k);
+            } catch (Filmfehler x) {
+                e.befund(x.meldung(), x.werte());
+                return new Einzelbild(null, e);
+            }
+            if (!k.bildspur || k.bilder.isEmpty()) {
+                e.befund(Meldung.EINZELBILD_NUMMER, text, 0);
+                return new Einzelbild(null, e);
+            }
+            if (nr < 1 || nr > k.bilder.size()) {
+                e.befund(Meldung.EINZELBILD_NUMMER, text, k.bilder.size());
+                return new Einzelbild(null, e);
+            }
+            long[] b = k.bilder.get(nr - 1);
+            byte[] daten;
+            Format bildformat;
+            if (k.bildDekoder == Filmkontext.JPEG) {
+                daten = k.q.bytes(b[0], (int) b[1]);
+                bildformat = Format.JFIF;
+            } else if (k.bildDekoder == Filmkontext.DIB || k.bildDekoder == Filmkontext.RAW) {
+                if (k.zeile <= 0) {
+                    k.zeile = k.breite * 3;
+                }
+                long soll = Filmbild.erwartet(k);
+                if (b[1] < soll) {
+                    e.befund(Meldung.EINZELBILD_FEHLER, "Einzelbild " + nr + " hat " + b[1] + " Byte, erwartet " + soll);
+                    return new Einzelbild(null, e);
+                }
+                daten = Filmbild.bmp(k, k.q.bytes(b[0], (int) soll));
+                bildformat = Format.BMPF;
+            } else {
+                e.befund(Meldung.BILDER_NICHT_DEKODIERT, k.ohneBildDekoder);
+                return new Einzelbild(null, e);
+            }
+            Ergebnis bild = new Ergebnis();
+            bild.format(bildformat);
+            bild.bytes(daten.length);
+            bild.wert("film", f.kennung());
+            bild.wert("einzelbild", nr);
+            bild.wert("einzelbilder", k.bilder.size());
+            bild.wert("breite", k.breite);
+            bild.wert("hoehe", k.hoehe);
+            for (com.dan.ordx.Befund x : e.befunde()) {
+                bild.befund(x);
+            }
+            return new Einzelbild(daten, bild);
+        } catch (IOException x) {
+            e.befund(Meldung.LESEFEHLER, x.getClass().getSimpleName() + ": " + x.getMessage());
+        } catch (RuntimeException x) {
+            e.befund(Meldung.INTERN, x.getClass().getSimpleName() + ": " + x.getMessage());
+        }
+        return new Einzelbild(null, e);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/film/FilmLeser: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/ton/WavLeser  (nutzt Meldung, Leser, Tonkontext, Tonfehler, WaveFormat, RiffInfo)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/ton/WavLeser" AS
+package com.dan.ordx.ton;
+
+import com.dan.ordx.Meldung;
+import com.dan.ordx.quelle.Leser;
+import java.io.IOException;
+
+/**
+ * WAV (RIFF/WAVE, Little-Endian): fmt (auch WAVE_FORMAT_EXTENSIBLE), fact,
+ * LIST/INFO, data. Bloecke ungerader Laenge mit Fuellbyte; ein fehlendes
+ * Fuellbyte wird toleriert (Hinweis).
+ *
+ * Java Sound meldet ein abgeschnittenes WAV nicht (Stufe 2c, F08) - ORDX
+ * vergleicht die Laenge im data-Kopf mit den vorhandenen Byte.
+ */
+final class WavLeser {
+
+    private static final long OFFEN = 0xFFFFFFFFL;
+
+    private WavLeser() {
+    }
+
+    static void lesen(Tonkontext k) throws IOException, Tonfehler {
+        Leser l = k.leser().littleEndian();
+        if (k.n < 12) {
+            throw new Tonfehler(Meldung.TON_KOPF, "RIFF-Kopf unvollstaendig (" + k.n + " Byte)");
+        }
+        l.setzen(4);
+        long riffEnde = 8 + l.u32();
+        long ende = Math.min(riffEnde, k.n);
+
+        WaveFormat wf = null;
+        Long fact = null;
+        long datenStart = -1;
+        long datenKopf = 0;
+        boolean datenOffen = false;
+        long pos = 12;
+        while (pos + 8 <= ende) {
+            l.setzen(pos);
+            String id = l.kennung();
+            long len = l.u32();
+            long daten = pos + 8;
+            if (!k.kennung(pos)) {
+                if (wf != null && datenStart >= 0) {
+                    k.befund(Meldung.TON_KOPF_ABWEICHUNG, "unlesbare Daten ab Stelle " + pos + " (uebergangen)");
+                    break;
+                }
+                throw new Tonfehler(Meldung.TON_STRUKTUR, "keine Blockkennung an Stelle " + pos);
+            }
+            if (id.equals("data")) {
+                datenStart = daten;
+                datenKopf = len;
+                if (len == OFFEN || len == 0 && k.n > daten) {
+                    datenOffen = true;
+                    datenKopf = k.n - daten;
+                    k.befund(Meldung.TON_KOPF_ABWEICHUNG, "data-Laenge " + len + " (offen), Daten bis zum Dateiende");
+                }
+                if (daten + datenKopf >= ende) {
+                    break;
+                }
+            } else if (daten + len > k.n) {
+                if (id.equals("fmt ")) {
+                    throw new Tonfehler(Meldung.TON_KOPF, "fmt-Block reicht ueber das Dateiende");
+                }
+                k.befund(Meldung.TON_METADATEN, "Block '" + id.trim() + "' reicht ueber das Dateiende");
+                break;
+            } else if (id.equals("fmt ")) {
+                try {
+                    wf = WaveFormat.lesen(k.q.bytes(daten, (int) len));
+                } catch (IllegalArgumentException x) {
+                    throw new Tonfehler(Meldung.TON_KOPF, x.getMessage());
+                }
+            } else if (id.equals("fact") && len >= 4) {
+                l.setzen(daten);
+                fact = l.u32();
+            } else if (id.equals("LIST") && len >= 4) {
+                byte[] b = k.q.bytes(daten, (int) Math.min(len, 1 << 20));
+                String typ = new String(b, 0, 4, java.nio.charset.StandardCharsets.ISO_8859_1);
+                if (typ.equals("INFO")) {
+                    RiffInfo.Info info = RiffInfo.lesen(b, 4, k.e);
+                    if (info.felder > 0) {
+                        k.metadaten = RiffInfo.QUELLE;
+                        k.zeichensatz = info.zeichensatz;
+                    }
+                    if (info.problem != null) {
+                        k.befund(Meldung.TON_METADATEN, info.problem);
+                    }
+                }
+            } else if ((id.equals("id3 ") || id.equals("ID3 ")) && k.metadaten == null) {
+                k.metadaten = "ID3";
+            }
+            pos = k.naechster(daten, len, ende, id);
+        }
+
+        if (wf == null) {
+            throw new Tonfehler(Meldung.TON_KOPF, "fmt-Block fehlt");
+        }
+        k.kopfGelesen = true;
+        k.kanaele = wf.kanaele;
+        k.abtastrate = wf.abtastrate;
+        k.bits = wf.bitsAngabe();
+        k.kodierung = wf.kodierung();
+        k.kompression = wf.kompression();
+        if (wf.kanaele <= 0 || wf.abtastrate <= 0 || wf.blockAlign <= 0) {
+            throw new Tonfehler(Meldung.TON_KOPF, "Kanaele " + wf.kanaele + ", Abtastrate " + wf.abtastrate
+                                + ", Blockgroesse " + wf.blockAlign);
+        }
+        if (datenStart < 0) {
+            throw new Tonfehler(Meldung.TON_FEHLT, "data-Block fehlt");
+        }
+
+        long vorhanden = Math.min(datenKopf, k.n - datenStart);
+        if (vorhanden < datenKopf) {
+            k.befund(Meldung.TON_KUERZER, "data nennt " + datenKopf + " Byte, vorhanden sind " + vorhanden);
+        } else if (!datenOffen && riffEnde > k.n) {
+            k.befund(Meldung.TON_KOPF_ABWEICHUNG, "RIFF-Laenge zeigt " + (riffEnde - k.n)
+                     + " Byte ueber das Dateiende");
+        }
+        if (riffEnde < k.n && !datenOffen) {
+            k.befund(Meldung.TON_NACH_ENDE, k.n - riffEnde);
+        }
+
+        if (wf.festeGroesse()) {
+            k.einzelwerte = vorhanden / wf.blockAlign;
+            if (vorhanden % wf.blockAlign != 0) {
+                k.befund(Meldung.TON_KOPF_ABWEICHUNG, "letzter Block unvollstaendig ("
+                         + vorhanden % wf.blockAlign + " von " + wf.blockAlign + " Byte)");
+            }
+            if (fact != null && fact != k.einzelwerte && vorhanden == datenKopf) {
+                k.befund(Meldung.TON_KOPF_ABWEICHUNG, "fact nennt " + fact + " Werte, data enthaelt "
+                         + k.einzelwerte);
+            }
+        } else if (fact != null && vorhanden == datenKopf) {
+            k.einzelwerte = fact;
+        } else if (wf.werteJeBlock > 0) {
+            k.einzelwerte = vorhanden / wf.blockAlign * wf.werteJeBlock;
+        }
+
+        k.datenStart = datenStart;
+        k.datenLaenge = vorhanden;
+        k.darstellung = wf.darstellung();
+        k.dekodieren();
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/ton/WavLeser: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/ton/TonLeser  (nutzt Ergebnis, Format, Meldung, Optionen, Quelle, Senke, Tonkontext, WavLeser, AuLeser, AiffLeser, Tonfehler)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/ton/TonLeser" AS
+package com.dan.ordx.ton;
+
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Format;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.Optionen;
+import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.quelle.Senke;
+import java.io.EOFException;
+import java.io.IOException;
+
+/**
+ * Einstieg der Tonleser (Stufe 3c): liest einen erkannten Klang je nach Format.
+ *
+ * STRUKTUR (Standard): Kopf, Blockfolge, Kanaele, Abtastrate, Bit, Zahl der
+ * Werte, Dauer, Kennungen nach Oracle, Metadaten im richtigen Zeichensatz,
+ * angegebene gegen vorhandene Datenlaenge. VOLL: zusaetzlich alle Werte
+ * dekodieren und die Ton-Pruefsumme bilden (ton_sha256, Regeln in Abtastwerte).
+ *
+ * Bei abgeschnittenen Daten gelten die vorhandenen Werte (Entscheidung 3c-7);
+ * die Kopfangabe steht im Befund.
+ */
+public final class TonLeser {
+
+    private TonLeser() {
+    }
+
+    /**
+     * @param senke nimmt in VOLL die 16-Bit-Werte auf; null = keine Ton-Pruefsumme
+     */
+    public static void lesen(Quelle q, Ergebnis e, Optionen o, Senke senke) throws IOException {
+        Format f = e.format();
+        Tonkontext k = new Tonkontext(q, e, o.tiefe() == Optionen.Tiefe.VOLL, senke);
+        try {
+            if (f == Format.WAVE) {
+                WavLeser.lesen(k);
+            } else if (f == Format.AUFF) {
+                AuLeser.lesen(k);
+            } else if (f == Format.AIFF || f == Format.AIFC) {
+                AiffLeser.lesen(k);
+            }
+        } catch (Tonfehler t) {
+            verwerfen(k);
+            e.befund(t.meldung(), t.werte());
+        } catch (EOFException x) {
+            verwerfen(k);
+            e.befund(k.kopfGelesen ? Meldung.TON_STRUKTUR : Meldung.TON_KOPF, x.getMessage());
+        } finally {
+            k.abschliessen();
+        }
+    }
+
+    private static void verwerfen(Tonkontext k) {
+        k.e.wert("ton_sha256", null);
+        k.e.wert("ton_bytes", null);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/ton/TonLeser: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/Ordx  (nutzt BildLeser, DokumentLeser, Erkennung, FilmLeser, DigestSenke, Pruefsumme, Quelle, Senke, TonLeser, Ergebnis, Optionen, Art, Format, Meldung)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -6053,11 +11671,14 @@ BEGIN
 package com.dan.ordx;
 
 import com.dan.ordx.bild.BildLeser;
-import com.dan.ordx.bild.DigestSenke;
-import com.dan.ordx.bild.PixelSenke;
+import com.dan.ordx.dokument.DokumentLeser;
 import com.dan.ordx.erkennung.Erkennung;
+import com.dan.ordx.film.FilmLeser;
+import com.dan.ordx.quelle.DigestSenke;
 import com.dan.ordx.quelle.Pruefsumme;
 import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.quelle.Senke;
+import com.dan.ordx.ton.TonLeser;
 import java.io.IOException;
 
 /**
@@ -6068,7 +11689,8 @@ import java.io.IOException;
  * nur diese Klasse auf.
  *
  * Ausbau: 3a Erkennung und Textangaben - 3b Bildleser (Struktur, Dekoder,
- * Pixel-Pruefsumme) - 3c Ton, Film, Dokument.
+ * Pixel-Pruefsumme) - 3c Ton (WAV, AU, AIFF/AIFC), Film (AVI, QuickTime,
+ * MP4), Dokument (PDF, Sprache, XML), Ton-Pruefsumme.
  */
 public final class Ordx {
 
@@ -6086,23 +11708,33 @@ public final class Ordx {
      * @param o    Optionen
      */
     public static Ergebnis analysieren(Quelle q, String name, Optionen o) {
-        return analysieren(q, name, o, null);
+        return analysieren(q, name, o, null, null);
     }
 
     /**
-     * Wie oben, mit eigener Senke fuer die Pixel (in der Datenbank ein BLOB,
-     * siehe com.dan.ordx.db). Ohne Senke rechnet Java die Pixel-Pruefsumme.
+     * Wie oben, mit eigenen Senken fuer die Pruefsummen in VOLL (in der
+     * Datenbank je ein BLOB, siehe com.dan.ordx.db): pixel nimmt das erste
+     * Einzelbild als RGBA auf (Bilder, verlustfreie Filme), ton die Abtastwerte
+     * (Klaenge, Tonspuren). Ohne Senke rechnet Java die Pruefsumme selbst.
      */
-    public static Ergebnis analysieren(Quelle q, String name, Optionen o, PixelSenke senke) {
+    public static Ergebnis analysieren(Quelle q, String name, Optionen o, Senke pixel, Senke ton) {
         Ergebnis e = new Ergebnis();
         try {
             Erkennung.erkennen(q, name, e);
-            if (e.format() != null && e.art() == Art.BILD) {
-                PixelSenke s = senke;
-                if (s == null && o.tiefe() == Optionen.Tiefe.VOLL) {
-                    s = new DigestSenke();
+            boolean voll = o.tiefe() == Optionen.Tiefe.VOLL;
+            Senke p = pixel == null && voll ? new DigestSenke() : pixel;
+            Senke t = ton == null && voll ? new DigestSenke() : ton;
+            if (e.format() != null) {
+                if (e.art() == Art.BILD) {
+                    BildLeser.lesen(q, e, o, p);
+                } else if (e.format() == Format.MOOV || e.format() == Format.MP4 || e.format() == Format.MP4A
+                           || e.format() == Format.AVI) {
+                    FilmLeser.lesen(q, e, o, p, t);
+                } else if (e.art() == Art.AUDIO) {
+                    TonLeser.lesen(q, e, o, t);
+                } else if (e.art() == Art.DOKUMENT) {
+                    DokumentLeser.lesen(q, e, o);
                 }
-                BildLeser.lesen(q, e, o, s);
             }
             artPruefen(e, o);
             if (o.pruefsumme()) {
@@ -6141,7 +11773,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/quelle/PufferQuelle  (nutzt Quelle)
+PROMPT   com/dan/ordx/xml/MediumXml  (nutzt Befund, Ergebnis, Metadatum, Version)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -6150,99 +11782,154 @@ DECLARE
   END teil;
 BEGIN
   DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
-  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/quelle/PufferQuelle" AS
-package com.dan.ordx.quelle;
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/xml/MediumXml" AS
+package com.dan.ordx.xml;
 
-import java.io.IOException;
+import com.dan.ordx.Befund;
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Metadatum;
+import com.dan.ordx.Version;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
- * Blockpuffer vor einer langsamen Quelle (LOB in der Datenbank).
+ * Das Ergebnis einer Analyse als XML - der Inhalt von comments (ORDAudio,
+ * ORDVideo, ORDDoc) bei set_properties mit p_set_comments = TRUE (Stufe 3c,
+ * Entscheidung 5). Oracle schrieb dort "format and application properties in
+ * XML form" ohne festes Schema; ORDX hat einen eigenen Namensraum:
  *
- * Liest in festen Bloecken (Standard 64 KB) und haelt die zuletzt benutzten
- * Bloecke vor (Standard 16, also 1 MB). Leser springen so beliebig im Inhalt,
- * ohne dass ein grosses Medium ganz in den Speicher muss.
+ * <pre>
+ * &lt;medium xmlns="urn:ordx:medium:1" ordx="0.3.0" status="OK"&gt;
+ *   &lt;art&gt;AUDIO&lt;/art&gt; &lt;format&gt;WAVE&lt;/format&gt; &lt;mime&gt;...&lt;/mime&gt; &lt;bytes&gt;...&lt;/bytes&gt;
+ *   &lt;eigenschaften&gt;&lt;eigenschaft name="kanaele"&gt;2&lt;/eigenschaft&gt; ...&lt;/eigenschaften&gt;
+ *   &lt;metadaten quelle="RIFF-INFO"&gt;&lt;feld id="INAM" name="titel"&gt;...&lt;/feld&gt; ...&lt;/metadaten&gt;
+ *   &lt;befunde&gt;&lt;befund code="ORDX-0302" stufe="WARNUNG"&gt;...&lt;/befund&gt;&lt;/befunde&gt;
+ * &lt;/medium&gt;
+ * </pre>
+ *
+ * Die Metadaten stehen so, wie sie in der Datei stehen (im richtigen
+ * Zeichensatz dekodiert) - Grundlage fuer KA_METADATEN und den CTX-Index
+ * (Stufe 7). Das XML ist ein Java-String; Zeichen, die XML 1.0 nicht erlaubt,
+ * werden ausgelassen.
  */
-public final class PufferQuelle extends Quelle {
+public final class MediumXml {
 
-    public static final int BLOCK = 64 * 1024;
-    public static final int BLOECKE = 16;
+    public static final String NAMENSRAUM = "urn:ordx:medium:1";
 
-    private final Quelle innen;
-    private final int block;
-    private final long laenge;
-    private final Map<Long, byte[]> puffer;
-    private long zugriffe;
-    private long nachgeladen;
-
-    public PufferQuelle(Quelle innen) throws IOException {
-        this(innen, BLOCK, BLOECKE);
+    private MediumXml() {
     }
 
-    public PufferQuelle(Quelle innen, int block, final int bloecke) throws IOException {
-        this.innen = innen;
-        this.block = block;
-        this.laenge = innen.laenge();
-        this.puffer = new LinkedHashMap<Long, byte[]>(bloecke * 2, 0.75f, true) {
-            private static final long serialVersionUID = 1L;
-
-            protected boolean removeEldestEntry(Map.Entry<Long, byte[]> eldest) {
-                return size() > bloecke;
-            }
-        };
-    }
-
-    public long laenge() {
-        return laenge;
-    }
-
-    public int lesen(long pos, byte[] ziel, int off, int len) throws IOException {
-        if (pos >= laenge || len <= 0) {
-            return 0;
-        }
-        int gesamt = 0;
-        while (len > 0 && pos < laenge) {
-            long nr = pos / block;
-            byte[] b = block(nr);
-            int inBlock = (int) (pos - nr * block);
-            int n = Math.min(len, b.length - inBlock);
-            if (n <= 0) {
-                break;
-            }
-            System.arraycopy(b, inBlock, ziel, off, n);
-            pos += n;
-            off += n;
-            len -= n;
-            gesamt += n;
-        }
-        return gesamt;
-    }
-
-    private byte[] block(long nr) throws IOException {
-        zugriffe++;
-        byte[] b = puffer.get(nr);
-        if (b == null) {
-            nachgeladen++;
-            long start = nr * block;
-            int n = (int) Math.min(block, laenge - start);
-            b = new byte[n];
-            int gelesen = 0;
-            while (gelesen < n) {
-                int r = innen.lesen(start + gelesen, b, gelesen, n - gelesen);
-                if (r <= 0) {
-                    throw new IOException("Quelle endet vorzeitig bei Byte " + (start + gelesen));
+    public static String schreiben(Ergebnis e) {
+        StringBuilder sb = new StringBuilder(4096);
+        sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+        sb.append("<medium xmlns=\"").append(NAMENSRAUM).append("\" ordx=\"").append(Version.ENGINE)
+          .append("\" status=\"").append(e.status().name()).append("\">\n");
+        element(sb, "  ", "art", e.art() == null ? null : e.art().name());
+        element(sb, "  ", "format", e.format() == null ? null : e.format().kennung());
+        element(sb, "  ", "mime", e.mime());
+        element(sb, "  ", "bytes", e.bytes() < 0 ? null : Long.toString(e.bytes()));
+        element(sb, "  ", "endung", e.endung());
+        element(sb, "  ", "erkannt", e.erkannt());
+        if (!e.werte().isEmpty()) {
+            sb.append("  <eigenschaften>\n");
+            for (Map.Entry<String, Object> w : e.werte().entrySet()) {
+                if (w.getValue() == null) {
+                    continue;
                 }
-                gelesen += r;
+                sb.append("    <eigenschaft name=\"");
+                text(sb, w.getKey(), true);
+                sb.append("\">");
+                text(sb, String.valueOf(w.getValue()), false);
+                sb.append("</eigenschaft>\n");
             }
-            puffer.put(nr, b);
+            sb.append("  </eigenschaften>\n");
         }
-        return b;
+        Map<String, List<Metadatum>> gruppen = new LinkedHashMap<String, List<Metadatum>>();
+        for (Metadatum m : e.metadaten()) {
+            List<Metadatum> l = gruppen.get(m.quelle());
+            if (l == null) {
+                l = new ArrayList<Metadatum>();
+                gruppen.put(m.quelle(), l);
+            }
+            l.add(m);
+        }
+        for (Map.Entry<String, List<Metadatum>> g : gruppen.entrySet()) {
+            sb.append("  <metadaten quelle=\"");
+            text(sb, g.getKey(), true);
+            sb.append('"');
+            Object zs = e.wert("zeichensatz");
+            if (zs != null && g.getKey().equals(e.wert("metadaten"))) {
+                sb.append(" zeichensatz=\"");
+                text(sb, zs.toString(), true);
+                sb.append('"');
+            }
+            sb.append(">\n");
+            for (Metadatum m : g.getValue()) {
+                sb.append("    <feld id=\"");
+                text(sb, m.id(), true);
+                sb.append('"');
+                if (m.name() != null) {
+                    sb.append(" name=\"");
+                    text(sb, m.name(), true);
+                    sb.append('"');
+                }
+                sb.append('>');
+                text(sb, m.text(), false);
+                sb.append("</feld>\n");
+            }
+            sb.append("  </metadaten>\n");
+        }
+        if (!e.befunde().isEmpty()) {
+            sb.append("  <befunde>\n");
+            for (Befund b : e.befunde()) {
+                sb.append("    <befund code=\"").append(b.code()).append("\" stufe=\"").append(b.stufe().name())
+                  .append("\">");
+                text(sb, b.text(), false);
+                sb.append("</befund>\n");
+            }
+            sb.append("  </befunde>\n");
+        }
+        sb.append("</medium>\n");
+        return sb.toString();
     }
 
-    /** Statistik fuer Pruefungen: Blockzugriffe und davon nachgeladen. */
-    public String statistik() {
-        return zugriffe + " Zugriffe, " + nachgeladen + " Bloecke geladen";
+    private static void element(StringBuilder sb, String einzug, String name, String wert) {
+        if (wert == null) {
+            return;
+        }
+        sb.append(einzug).append('<').append(name).append('>');
+        text(sb, wert, false);
+        sb.append("</").append(name).append(">\n");
+    }
+
+    /** Maskiert &amp; &lt; &gt; (und in Attributen &quot;); laesst in XML 1.0 verbotene Zeichen aus. */
+    static void text(StringBuilder sb, String s, boolean attribut) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '&') {
+                sb.append("&amp;");
+            } else if (c == '<') {
+                sb.append("&lt;");
+            } else if (c == '>') {
+                sb.append("&gt;");
+            } else if (c == '"' && attribut) {
+                sb.append("&quot;");
+            } else if (c == '\n' || c == '\r' || c == '\t') {
+                sb.append(attribut ? "&#" + (int) c + ";" : String.valueOf(c));
+            } else if (c < 0x20 || c == 0xFFFE || c == 0xFFFF) {
+                continue;
+            } else if (Character.isHighSurrogate(c)) {
+                if (i + 1 < s.length() && Character.isLowSurrogate(s.charAt(i + 1))) {
+                    sb.append(c).append(s.charAt(++i));
+                }
+            } else if (Character.isLowSurrogate(c)) {
+                continue;
+            } else {
+                sb.append(c);
+            }
+        }
     }
 }
 ~');
@@ -6250,11 +11937,11 @@ public final class PufferQuelle extends Quelle {
   DBMS_LOB.FREETEMPORARY(l_ddl);
 EXCEPTION
   WHEN OTHERS THEN
-    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/quelle/PufferQuelle: ' || SQLERRM);
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/xml/MediumXml: ' || SQLERRM);
 END;
 /
 
-PROMPT   com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, JsonSchreiber, PufferQuelle, Pruefsumme, Quelle, LobQuelle, BlobSenke)
+PROMPT   com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, FilmLeser, JsonSchreiber, PufferQuelle, Pruefsumme, Quelle, MediumXml, BlobSenke, LobQuelle)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -6272,14 +11959,17 @@ import com.dan.ordx.Meldung;
 import com.dan.ordx.Optionen;
 import com.dan.ordx.Ordx;
 import com.dan.ordx.Version;
+import com.dan.ordx.film.FilmLeser;
 import com.dan.ordx.json.JsonSchreiber;
 import com.dan.ordx.quelle.PufferQuelle;
 import com.dan.ordx.quelle.Pruefsumme;
 import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.xml.MediumXml;
 import java.io.IOException;
 import java.sql.SQLException;
 import oracle.sql.BFILE;
 import oracle.sql.BLOB;
+import oracle.sql.CLOB;
 
 /**
  * Einstieg aus PL/SQL (Aufrufspezifikationen im Paket ORDX_ENGINE).
@@ -6290,72 +11980,81 @@ import oracle.sql.BLOB;
  * Status FEHLER. PL/SQL entscheidet, ob daraus eine Ausnahme wird.
  * Ein BFILE wird hier geoeffnet und wieder geschlossen, falls der Aufrufer
  * es nicht schon geoeffnet hat.
+ *
+ * Pruefsummen ueber Pixel und Abtastwerte (tiefe=voll) schreibt Java in
+ * temporaere BLOBs von ORDX_FORMAT; DBMS_CRYPTO rechnet. Das XML fuer comments
+ * (Stufe 3c) schreibt Java in einen temporaeren CLOB, ein entnommenes
+ * Einzelbild in einen temporaeren BLOB.
  */
 public final class OrdxDb {
 
     /** Obergrenze fuer die Rueckgabe als VARCHAR2 (32767 Byte, JSON ist ASCII). */
     static final int MAX_JSON = 32000;
+    /** Schreibbloecke fuer CLOB (Zeichen) und BLOB (Byte). */
+    private static final int BLOCK = 32000;
 
     private OrdxDb() {
     }
 
-    /** Engine-Version, z. B. 0.3.0-3b. */
+    /** Engine-Version, z. B. 0.3.0. */
     public static String version() {
         return Version.ENGINE;
     }
 
+    // ------------------------------------------------------------- Analyse
+
     /** Analyse eines BLOB; name = Dateiname fuer die Endungspruefung (darf NULL sein). */
     public static String analysierenBlob(BLOB inhalt, String name, String optionen) {
-        if (inhalt == null) {
-            return fehlt("BLOB ist NULL");
-        }
-        Optionen o = optionen(optionen);
-        if (o == null) {
-            return option(optionen);
-        }
-        try {
-            return json(Ordx.analysieren(new PufferQuelle(new LobQuelle(inhalt)), name, o));
-        } catch (IOException | RuntimeException e) {
-            return intern(e);
-        }
-    }
-
-    /**
-     * Analyse mit tiefe=voll: die Pixel des ersten Einzelbilds (RGBA) gehen in
-     * pixel[0], einen temporaeren BLOB von ORDX_FORMAT; das JSON nennt dann
-     * pixel_bytes, und PL/SQL traegt pixel_sha256 nach (DBMS_CRYPTO).
-     * Ist pixel[0] NULL, rechnet Java die Pruefsumme selbst.
-     */
-    public static String analysierenBlobVoll(BLOB inhalt, String name, String optionen, BLOB[] pixel) {
-        if (inhalt == null) {
-            return fehlt("BLOB ist NULL");
-        }
-        Optionen o = optionen(optionen);
-        if (o == null) {
-            return option(optionen);
-        }
-        try {
-            return json(Ordx.analysieren(new PufferQuelle(new LobQuelle(inhalt)), name, o, senke(pixel)));
-        } catch (IOException | RuntimeException e) {
-            return intern(e);
-        }
-    }
-
-    /** Wie analysierenBlobVoll fuer ein BFILE (siehe analysierenBfile). */
-    public static String analysierenBfileVoll(BFILE datei, String name, String optionen, BLOB[] pixel) {
-        return bfile(datei, name, optionen, senke(pixel));
-    }
-
-    private static BlobSenke senke(BLOB[] pixel) {
-        return pixel == null || pixel.length == 0 || pixel[0] == null ? null : new BlobSenke(pixel[0]);
+        return blob(inhalt, name, optionen, null, null, null);
     }
 
     /** Analyse eines BFILE (Quellart FILE); name wie oben, sonst der Dateiname des BFILE. */
     public static String analysierenBfile(BFILE datei, String name, String optionen) {
-        return bfile(datei, name, optionen, null);
+        return bfile(datei, name, optionen, null, null, null);
     }
 
-    private static String bfile(BFILE datei, String name, String optionen, BlobSenke senke) {
+    /**
+     * Analyse mit Ablagen fuer PL/SQL: mit tiefe=voll gehen die Pixel des
+     * ersten Einzelbilds (RGBA) in pixel[0] und die Abtastwerte (16 Bit) in
+     * ton[0] - temporaere BLOBs von ORDX_FORMAT; das JSON nennt dann
+     * pixel_bytes bzw. ton_bytes, und PL/SQL traegt die Pruefsummen nach
+     * (DBMS_CRYPTO). Das XML fuer comments (Stufe 3c) geht in xml[0], einen
+     * temporaeren CLOB. Jede Ablage darf NULL sein: ohne Pixel- oder Ton-BLOB
+     * rechnet Java diese Pruefsumme selbst (langsam), ohne CLOB gibt es kein XML.
+     */
+    public static String analysierenBlobVoll(BLOB inhalt, String name, String optionen, BLOB[] pixel, BLOB[] ton,
+                                             CLOB[] xml) {
+        return blob(inhalt, name, optionen, senke(pixel), senke(ton), xml);
+    }
+
+    /** Wie analysierenBlobVoll fuer ein BFILE. */
+    public static String analysierenBfileVoll(BFILE datei, String name, String optionen, BLOB[] pixel, BLOB[] ton,
+                                              CLOB[] xml) {
+        return bfile(datei, name, optionen, senke(pixel), senke(ton), xml);
+    }
+
+    private static BlobSenke senke(BLOB[] b) {
+        return b == null || b.length == 0 || b[0] == null ? null : new BlobSenke(b[0]);
+    }
+
+    private static String blob(BLOB inhalt, String name, String optionen, BlobSenke pixel, BlobSenke ton,
+                               CLOB[] xml) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        Optionen o = optionen(optionen);
+        if (o == null) {
+            return option(optionen);
+        }
+        try {
+            return ausgeben(Ordx.analysieren(new PufferQuelle(new LobQuelle(inhalt)), name, o, pixel, ton), xml);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    private static String bfile(BFILE datei, String name, String optionen, BlobSenke pixel, BlobSenke ton,
+                                CLOB[] xml) {
         if (datei == null) {
             return fehlt("BFILE ist NULL");
         }
@@ -6375,7 +12074,7 @@ public final class OrdxDb {
                 selbstGeoeffnet = true;
             }
             String n = name != null ? name : datei.getName();
-            return json(Ordx.analysieren(new PufferQuelle(new LobQuelle(datei)), n, o, senke));
+            return ausgeben(Ordx.analysieren(new PufferQuelle(new LobQuelle(datei)), n, o, pixel, ton), xml);
         } catch (SQLException | IOException | RuntimeException e) {
             return intern(e);
         } finally {
@@ -6388,6 +12087,94 @@ public final class OrdxDb {
             }
         }
     }
+
+    /** JSON zurueck, XML (falls gewuenscht) in den CLOB. */
+    private static String ausgeben(Ergebnis e, CLOB[] xml) throws SQLException {
+        if (xml != null && xml.length > 0 && xml[0] != null) {
+            schreiben(xml[0], MediumXml.schreiben(e));
+        }
+        return json(e);
+    }
+
+    /** Schreibt Text blockweise in einen CLOB (vorher geleert). */
+    static void schreiben(CLOB ziel, String text) throws SQLException {
+        ziel.truncate(0);
+        long pos = 1;
+        for (int i = 0; i < text.length(); i += BLOCK) {
+            String stueck = text.substring(i, Math.min(text.length(), i + BLOCK));
+            ziel.setString(pos, stueck);
+            pos += stueck.length();
+        }
+    }
+
+    /** Schreibt Byte blockweise in einen BLOB (vorher geleert). */
+    static void schreiben(BLOB ziel, byte[] daten) throws SQLException {
+        ziel.truncate(0);
+        for (int i = 0; i < daten.length; i += BLOCK) {
+            int len = Math.min(BLOCK, daten.length - i);
+            byte[] stueck = new byte[len];
+            System.arraycopy(daten, i, stueck, 0, len);
+            ziel.setBytes(i + 1, stueck);
+        }
+    }
+
+    // ---------------------------------------------------------- Einzelbild
+
+    /**
+     * Entnimmt Einzelbild nr (ab 1) eines Films nach ziel[0] (temporaerer BLOB):
+     * JPEG unveraendert, DIB/raw als BMP. Das JSON nennt format, mime, bytes,
+     * breite, hoehe, einzelbild und einzelbilder (oder Befunde, Status FEHLER).
+     * Die Nummer kommt als Text, damit auch 1.5 oder NULL eine klare Meldung
+     * ergeben (ORDX-0413, ORA-20707).
+     */
+    public static String einzelbildBlob(BLOB inhalt, String name, String nr, BLOB[] ziel) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return einzelbild(new PufferQuelle(new LobQuelle(inhalt)), name, nr, ziel);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie einzelbildBlob fuer ein BFILE. */
+    public static String einzelbildBfile(BFILE datei, String name, String nr, BLOB[] ziel) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            return einzelbild(new PufferQuelle(new LobQuelle(datei)), name != null ? name : datei.getName(), nr, ziel);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            if (selbstGeoeffnet) {
+                try {
+                    datei.closeFile();
+                } catch (SQLException e) {
+                    // best effort
+                }
+            }
+        }
+    }
+
+    private static String einzelbild(Quelle q, String name, String nr, BLOB[] ziel) throws SQLException {
+        FilmLeser.Einzelbild b = FilmLeser.einzelbild(q, name, nr);
+        if (b.daten != null && ziel != null && ziel.length > 0 && ziel[0] != null) {
+            schreiben(ziel[0], b.daten);
+        }
+        return json(b.ergebnis);
+    }
+
+    // --------------------------------------------------------- Pruefsummen
 
     /** SHA-256 eines BLOB als 64 Hexziffern. */
     public static String pruefsummeBlob(BLOB inhalt) throws IOException {
@@ -6409,17 +12196,24 @@ public final class OrdxDb {
         }
     }
 
+    // --------------------------------------------------------------- Hilfen
+
     /** Ergebnis mit Status FEHLER fuer eine fehlende oder unlesbare Quelle (fuer PL/SQL). */
     public static String fehlerJson(String text) {
         return fehlt(text);
     }
 
-    /** Formatkatalog als JSON-Liste: format, art, mime, endungen, text. */
+    /**
+     * Formatkatalog als JSON-Liste: name (Eintrag), format (Kennung wie in
+     * fileFormat/format), art, mime, endungen, text. Die Kennung ist nicht
+     * eindeutig: MP4 gibt es als Ton (Eintrag MP4A) und als Film (MP4).
+     */
     public static String katalog() {
         java.util.List<java.util.Map<String, Object>> l = new java.util.ArrayList<>();
         for (Format f : Format.values()) {
             java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
-            m.put("format", f.name());
+            m.put("name", f.name());
+            m.put("format", f.kennung());
             m.put("art", f.art().name());
             m.put("mime", f.mime());
             m.put("endungen", String.join(",", f.endungen()));
@@ -6504,7 +12298,7 @@ BEGIN
     END LOOP;
     RAISE_APPLICATION_ERROR(-20193, l_ungueltig || ' ungueltige Java-Objekte in ORDX.');
   END IF;
-  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (erwartet 42).');
+  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (erwartet 67).');
 END;
 /
 

@@ -1,17 +1,19 @@
 package com.dan.orddemo.generator;
 
 /**
- * Audioformate, die der Generator schreibt. Format- und Kodierungskennungen
- * orientieren sich an Oracle Multimedia (ORDAudio.format: WAVE, AUFF, AIFF)
- * bzw. Java Sound (PCM_SIGNED, PCM_UNSIGNED, ULAW).
+ * Audioformate, die der Generator schreibt. Format und Kompression nach
+ * Oracle Multimedia (ORDAudio.format: WAVE, AUFF, AIFF; compressionType und
+ * encoding: MS_PCM, LINEAR, MULAW, TWOS - Oracles Tabellen der Audioformate,
+ * Nachtrag 3c), die Kodierung der Abtastwerte nach Java Sound (PCM_SIGNED,
+ * PCM_UNSIGNED, ULAW) fuer die Wiedergabe in ORD_Studio.
  */
 public enum Audioformat {
 
-    WAV_PCM16("wav", "audio/x-wav", "WAVE", "PCM_SIGNED", 16, "NONE", "RIFF-INFO", "ISO-8859-1"),
-    WAV_PCM8("wav", "audio/x-wav", "WAVE", "PCM_UNSIGNED", 8, "NONE", "RIFF-INFO", "ISO-8859-1"),
-    AU_PCM16("au", "audio/basic", "AUFF", "PCM_SIGNED", 16, "NONE", "AU-ANMERKUNG", "UTF-8"),
-    AU_ULAW("au", "audio/basic", "AUFF", "ULAW", 8, "ULAW", "AU-ANMERKUNG", "UTF-8"),
-    AIFF_PCM16("aif", "audio/x-aiff", "AIFF", "PCM_SIGNED", 16, "NONE", "AIFF-TEXT", "US-ASCII");
+    WAV_PCM16("wav", "audio/x-wav", "WAVE", "PCM_SIGNED", 16, "MS_PCM", "RIFF-INFO", "ISO-8859-1"),
+    WAV_PCM8("wav", "audio/x-wav", "WAVE", "PCM_UNSIGNED", 8, "MS_PCM", "RIFF-INFO", "ISO-8859-1"),
+    AU_PCM16("au", "audio/basic", "AUFF", "PCM_SIGNED", 16, "LINEAR", "AU-ANMERKUNG", "UTF-8"),
+    AU_ULAW("au", "audio/basic", "AUFF", "ULAW", 8, "MULAW", "AU-ANMERKUNG", "UTF-8"),
+    AIFF_PCM16("aif", "audio/x-aiff", "AIFF", "PCM_SIGNED", 16, "TWOS", "AIFF-TEXT", "US-ASCII");
 
     private final String endung;
     private final String mime;
@@ -57,7 +59,7 @@ public enum Audioformat {
         return bits;
     }
 
-    /** NONE oder ULAW. */
+    /** Oracle-Kennung: MS_PCM (WAV), LINEAR oder MULAW (AU), TWOS (AIFF). */
     public String getKompression() {
         return kompression;
     }

@@ -12,7 +12,12 @@ import java.util.Locale;
  * ORDVideo.format); die Bildformate stehen so auch im SQL/MM-Katalog
  * ORDSYS.SI_IMAGE_FORMATS. Die Dokumentformate sind ORDX-eigene Kennungen.
  * Die Familie fasst Formate zusammen, deren Endungen sich gegenseitig
- * vertragen (z. B. .pnm fuer jedes Netpbm-Bild, .xml fuer GPX).
+ * vertragen (z. B. .pnm fuer jedes Netpbm-Bild, .xml fuer GPX, .aif fuer
+ * AIFC, .mp4 fuer M4A).
+ *
+ * Die Kennung (kennung()) steht im Ergebnis und in den ORDSYS-Attributen.
+ * Sie ist meist der Name; MP4 gibt es als Film (MP4) und als Ton (MP4A),
+ * beide mit der Oracle-Kennung MP4.
  */
 public enum Format {
 
@@ -33,11 +38,14 @@ public enum Format {
     // ----------------------------------------------------------------- Ton
     WAVE(Art.AUDIO, "audio/x-wav", Familie.EINZELN, false, "wav wave"),
     AUFF(Art.AUDIO, "audio/basic", Familie.EINZELN, false, "au snd"),
-    AIFF(Art.AUDIO, "audio/x-aiff", Familie.EINZELN, false, "aif aiff"),
+    AIFF(Art.AUDIO, "audio/x-aiff", Familie.AIFF, false, "aif aiff"),
+    AIFC(Art.AUDIO, "audio/x-aiff", Familie.AIFF, false, "aifc afc"),
+    MP4A(Art.AUDIO, "audio/mp4", Familie.MP4, false, "m4a m4b", "MP4"),
 
     // ---------------------------------------------------------------- Film
     AVI(Art.VIDEO, "video/x-msvideo", Familie.EINZELN, false, "avi"),
     MOOV(Art.VIDEO, "video/quicktime", Familie.EINZELN, false, "mov qt"),
+    MP4(Art.VIDEO, "video/mp4", Familie.MP4, false, "mp4 m4v"),
 
     // ------------------------------------------------------------ Dokument
     TXT(Art.DOKUMENT, "text/plain", Familie.TEXT, true, "txt text log"),
@@ -50,7 +58,7 @@ public enum Format {
 
     /** Formate, deren Endungen gegenseitig passen. */
     public enum Familie {
-        EINZELN, NETPBM, TEXT, XML
+        EINZELN, NETPBM, TEXT, XML, AIFF, MP4
     }
 
     private final Art art;
@@ -58,13 +66,30 @@ public enum Format {
     private final Familie familie;
     private final boolean text;
     private final List<String> endungen;
+    private final String kennung;
 
     Format(Art art, String mime, Familie familie, boolean text, String endungen) {
+        this(art, mime, familie, text, endungen, null);
+    }
+
+    Format(Art art, String mime, Familie familie, boolean text, String endungen, String kennung) {
         this.art = art;
         this.mime = mime;
         this.familie = familie;
         this.text = text;
         this.endungen = Collections.unmodifiableList(Arrays.asList(endungen.split(" ")));
+        this.kennung = kennung;
+    }
+
+    /** Kennung nach Oracle Multimedia (ORDImage.fileFormat, ORDAudio.format ...), meist der Name. */
+    public String kennung() {
+        return kennung != null ? kennung : name();
+    }
+
+    /** Wie kennung(): so erscheint das Format in Befundtexten. */
+    @Override
+    public String toString() {
+        return kennung();
     }
 
     public Art art() {
@@ -106,8 +131,8 @@ public enum Format {
     /**
      * true, wenn die Endung zu diesem Format passt: die eigene Endung oder die
      * allgemeine Endung der Familie (.pnm fuer jedes Netpbm-Bild, .xml fuer
-     * GPX, .txt fuer CSV). Eine spezielle Endung (.ppm, .gpx) passt nur zum
-     * eigenen Format.
+     * GPX, .txt fuer CSV, .aif fuer AIFC, .mp4 fuer M4A). Eine spezielle
+     * Endung (.ppm, .gpx, .aifc) passt nur zum eigenen Format.
      */
     public boolean passtZuEndung(String endung) {
         Format f = zurEndung(endung);
@@ -120,8 +145,8 @@ public enum Format {
         return familie != Familie.EINZELN && f.familie == familie && f.istAllgemein();
     }
 
-    /** Allgemeines Format seiner Familie (PNMF, XML, TXT). */
+    /** Allgemeines Format seiner Familie (PNMF, XML, TXT, AIFF, MP4). */
     public boolean istAllgemein() {
-        return this == PNMF || this == XML || this == TXT;
+        return this == PNMF || this == XML || this == TXT || this == AIFF || this == MP4;
     }
 }
