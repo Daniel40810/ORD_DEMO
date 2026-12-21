@@ -1,6 +1,6 @@
 # ORD_DEMO – Konzept
 
-Stand: 21.12.2026 (Stufe 5b abgeschlossen; 5c Ableitungsbaum gebaut, noch nicht eingespielt)
+Stand: 21.12.2026 (Stufe 5 abgeschlossen: 5a Bildwerkstatt, 5b Wasserzeichen und Thumbnails, 5c Ableitungsbaum)
 
 ## Ziel
 
@@ -499,5 +499,5 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Nachtrag 4d (KA_LADEN für den Lade-Leitstand, [stufe4d.md](pruefung/stufe4d.md)): am 21.12.2026 mit `@install/stufe4d_aktualisieren.sql` eingespielt (zweiter Lauf; der erste scheiterte an ORA-00937 in der Zählung, ohne etwas zu ändern); Selbsttest 0 Fehler, Teil 96 29/29, Teil 97 22/22. ORD_Studio `DCheck` 34/0 (Läufe aus dem Studio, Abbruchwunsch, ein Lauf zur Zeit mit ORA-20805). Schönheitsfehler für den nächsten Nachtrag: die Kennungsspalte der DBMS_OUTPUT-Zeilen von `KA_LADEN` ist für `M<id>` zu schmal.
 - Stufe 5a (ORDX 0.5.0, Bildwerkstatt, [stufe5a.md](pruefung/stufe5a.md)): außerhalb der Datenbank fertig geprüft; am 21.12.2026 eingespielt, Teil 98 im ersten Lauf 115 OK, 1 Fehler (W11: BMP mit RLE, das der BMP-Leser von Java 8 in der OJVM anders liest – der Schreiber ist angepasst, `WerkstattFaelle` liest jedes BMP mit RLE zusätzlich wie JDK 8). Im zweiten Lauf Selbsttest 0 Fehler, Teil 98 116 OK.
 - Stufe 5b (ORDX 0.5.1, Wasserzeichen und Thumbnails, Paket `ORDX_SI`, [stufe5b.md](pruefung/stufe5b.md)): abgeschlossen – außerhalb der Datenbank `WerkstattFaelle` 230/230 und Probenlauf 60/60, am 21.12.2026 eingespielt, Selbsttest im ersten Lauf 777 Tests, 0 Fehler (Teil 98 155 OK, 1 INFO). Danach 5c.
-- Stufe 5c (Ableitungsbaum, ORDX 0.5.2, `KA_ABLEITEN`, `KA_LADEN` 5c, [stufe5c.md](pruefung/stufe5c.md)): gebaut; Engine und Rezeptlauf außerhalb der Datenbank geprüft, PL/SQL nur gegengelesen. Einspielen mit `@install/stufe5_aktualisieren.sql`, dann `@install/ableiten.sql` und der Selbsttest (Teil 99). Danach ist Stufe 5 fertig und ORD_Studio Stufe F (Werkstatt) an der Reihe.
+- Stufe 5c (Ableitungsbaum, ORDX 0.5.2, `KA_ABLEITEN`, `KA_LADEN` 5c, [stufe5c.md](pruefung/stufe5c.md)): abgeschlossen – am 21.12.2026 im ersten Lauf eingespielt, 52 Vorschaubilder und 12 Demo-Ableitungen ohne Fehler, Selbsttest 823 Tests, 0 Fehler (Teil 99 45/45). Damit ist Stufe 5 fertig; als Nächstes ORD_Studio Stufe F (Werkstatt), danach Stufe 6 (Still Image).
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).

@@ -3,8 +3,8 @@
 Stand 21.12.2026. Plan: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 5“ (Entscheidungen 12 und 13) und „Stufe 5c“ (Entscheidungen 1–12, alle Variante A, mit den Festlegungen beim Bau).
 
 > **Gebaut, außerhalb der Datenbank geprüft:** ORDX 0.5.2 mit dem Rezeptlauf – 12 Rezepte und 52 Vorschaubilder ohne Fehler; Prüflauf 134/134, Probenlauf 60/60 (Sollwerte unverändert), `WerkstattFaelle` 230/230, `BildFaelle` 36/36, `ErkennungsFaelle` 43/43, `MedienFaelle` 33/33, `StrukturFaelle` 14/14. `21_ordx_java.sql` neu erzeugt: 93 Quellen wie bisher, geändert ist nur `Version`.
-> **PL/SQL noch nicht übersetzt:** Tabelle, Sicht, Pakete und Teil 99 sind gegengelesen und mit einer eigenen Konsistenzprüfung kontrolliert (Klammern, Blockstruktur, Signaturen, Spaltennamen). Eine Datenbank stand beim Bau nicht zur Verfügung; ob alles übersetzt, zeigt erst das Einspielen. Meldet es ungültige Objekte, stehen die Übersetzungsfehler mit Zeile im Protokoll.
-> **In der Datenbank:** noch nicht eingespielt.
+> **In der Datenbank (21.12.2026, PDBORCL):** im ersten Lauf ohne Übersetzungsfehler eingespielt – 93 Java-Quellen und alle Objekte gültig, ORDX 0.5.2 (Java 0.5.2), `KA_LADEN` und `KA_ABLEITEN` 5c, 92 Medien unverändert. `ableiten.sql`: 52 Vorschaubilder und 12 Demo-Ableitungen, 0 Fehler, 31,7 s (erster Lauf, die OJVM übersetzt dabei); ohne Vorschau nur die sieben Fehlerfälle. Selbsttest 91–99: 823 Tests, 816 OK, 0 FEHLER, 7 INFO; **Teil 99 45/45** in 1,0 s, Teil 98 155 OK und 1 INFO in 17,3 s (vorher 76,4 s).
+> **Damit ist Stufe 5 abgeschlossen.** Alle 52 Vorschaubilder und die JPEG-Ergebnisse der Rezepte sind Byte für Byte gleich mit Java 21 außerhalb der Datenbank; GIF, PNG und TIFF gleichen sich in den Pixeln.
 
 ## Was 5c liefert
 
