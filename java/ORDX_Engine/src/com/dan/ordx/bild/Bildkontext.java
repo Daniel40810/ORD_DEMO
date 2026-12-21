@@ -117,11 +117,31 @@ final class Bildkontext {
         e.befund(m, werte);
     }
 
-    /** Daten hinter dem Ende: Hinweis, wenn es welche gibt. */
+    /** Befund an einer Stelle (ab 0.4.1; die Stelle sieht nur der Beobachter). */
+    void befundBei(long stelle, Meldung m, Object... werte) {
+        e.befundBei(stelle, m, werte);
+    }
+
+    /** Daten hinter dem Ende: Hinweis, wenn es welche gibt; mit Block fuer den Beobachter. */
     void restPruefen(long ende) {
         if (ende < n) {
-            e.befund(Meldung.DATEN_NACH_ENDE, n - ende);
+            if (e.beobachtet()) {
+                e.block(0, "Rest", ende, n - ende, 0, "Daten nach dem Ende des Bildes");
+            }
+            e.befundBei(ende, Meldung.DATEN_NACH_ENDE, n - ende);
         }
+    }
+
+    // ----------------------------------------------------------- Beobachter
+
+    /** Wird der Aufbau beobachtet (ab 0.4.1)? Nur dann lohnen Blocktexte. */
+    boolean beobachtet() {
+        return e.beobachtet();
+    }
+
+    /** Ein Block fuer den Beobachter (siehe com.dan.ordx.Beobachter). */
+    void block(int ebene, String kennung, long versatz, long laenge, int kopf, String text) {
+        e.block(ebene, kennung, versatz, laenge, kopf, text);
     }
 
     /** Darf dekodiert werden? Sonst Warnung (zu gross). */

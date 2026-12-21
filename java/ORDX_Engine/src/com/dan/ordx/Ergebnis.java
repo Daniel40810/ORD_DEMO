@@ -18,6 +18,9 @@ import java.util.Map;
  *
  * Ab 3c sammelt das Ergebnis zusaetzlich die Metadatenfelder der Datei; sie
  * stehen nur im XML (comments), nicht im JSON.
+ *
+ * Ab 0.4.1 reicht es Bloecke und Befunde mit Stelle an einen Beobachter weiter
+ * (Struktur-Inspektor von ORD_Studio); auf JSON und XML hat das keine Wirkung.
  */
 public final class Ergebnis {
 
@@ -30,6 +33,7 @@ public final class Ergebnis {
     private final Map<String, Object> werte = new LinkedHashMap<>();
     private final List<Befund> befunde = new ArrayList<>();
     private final List<Metadatum> metadaten = new ArrayList<>();
+    private Beobachter beobachter;
 
     // ------------------------------------------------------------ Kopfdaten
 
@@ -118,10 +122,43 @@ public final class Ergebnis {
         return Collections.unmodifiableList(metadaten);
     }
 
+    // ------------------------------------------------------------ Beobachter
+
+    /** Setzt den Beobachter des Aufbaus (ab 0.4.1); null = keiner (in der Datenbank immer). */
+    public void beobachter(Beobachter b) {
+        this.beobachter = b;
+    }
+
+    /** Wird der Aufbau beobachtet? Die Leser bauen Blocktexte nur dann. */
+    public boolean beobachtet() {
+        return beobachter != null;
+    }
+
+    /** Meldet einen Block an den Beobachter (siehe Beobachter.block); ohne Beobachter nichts. */
+    public void block(int ebene, String kennung, long versatz, long laenge, int kopf, String text) {
+        if (beobachter != null) {
+            beobachter.block(ebene, kennung, versatz, laenge, kopf, text);
+        }
+    }
+
     // --------------------------------------------------------------- Befunde
 
     public void befund(Meldung m, Object... w) {
-        befunde.add(new Befund(m, w));
+        befundBei(-1, m, w);
+    }
+
+    /**
+     * Ein Befund an einer Stelle des Inhalts (ab 0.4.1). Die Stelle geht nur an
+     * den Beobachter; JSON und XML bleiben wie ohne Stelle.
+     *
+     * @param versatz Stelle im Inhalt, -1 = ohne
+     */
+    public void befundBei(long versatz, Meldung m, Object... w) {
+        Befund b = new Befund(m, w);
+        befunde.add(b);
+        if (beobachter != null) {
+            beobachter.befund(b, versatz);
+        }
     }
 
     /** Uebernimmt einen fertigen Befund (z. B. aus einer anderen Analyse). */

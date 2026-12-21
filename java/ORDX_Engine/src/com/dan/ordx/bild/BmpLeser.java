@@ -68,23 +68,34 @@ final class BmpLeser {
                 alphaMaske = l.u32();
             }
         } else {
-            throw new Bildfehler(Meldung.VARIANTE_UNBEKANNT, "BMP-Infokopf mit " + kopf + " Byte");
+            throw new Bildfehler(Meldung.VARIANTE_UNBEKANNT, "BMP-Infokopf mit " + kopf + " Byte").bei(14);
         }
         boolean obenNachUnten = h < 0;
         long hoehe = Math.abs(h);
+        if (k.beobachtet()) {
+            k.block(0, "Dateikopf", 0, 14, 2, "BITMAPFILEHEADER: Gr\u00f6\u00dfe " + dateiGroesse + ", Bilddaten ab "
+                    + datenStart);
+            k.block(0, "Infokopf", 14, kopf, 0, kopfName(kopf) + ": " + w + " \u00d7 " + h + ", " + bpp
+                    + " Bit, Kompression " + kompr);
+        }
         k.masse(w, hoehe);
         if (ebenen != 1) {
-            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, ebenen + " Ebenen (erlaubt ist 1)");
+            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, ebenen + " Ebenen (erlaubt ist 1)").bei(14);
         }
         if (bpp != 1 && bpp != 2 && bpp != 4 && bpp != 8 && bpp != 16 && bpp != 24 && bpp != 32) {
-            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, bpp + " Bit je Pixel");
+            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, bpp + " Bit je Pixel").bei(14);
         }
         boolean kompOk = kompr == BI_RGB
                 || kompr == BI_RLE8 && bpp == 8 || kompr == BI_RLE4 && bpp == 4
                 || (kompr == BI_BITFIELDS || kompr == BI_ALPHABITFIELDS) && (bpp == 16 || bpp == 32)
                 || kompr == BI_JPEG || kompr == BI_PNG;
         if (!kompOk) {
-            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Kompression " + kompr + " bei " + bpp + " Bit je Pixel");
+            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Kompression " + kompr + " bei " + bpp + " Bit je Pixel")
+                .bei(14);
+        }
+        if (k.beobachtet() && kopf == 40 && (kompr == BI_BITFIELDS || kompr == BI_ALPHABITFIELDS)) {
+            k.block(0, "Bitmasken", 14 + 40, kompr == BI_BITFIELDS ? 12 : 16, 0, "Farbmasken R, G, B"
+                    + (kompr == BI_ALPHABITFIELDS ? ", A" : ""));
         }
 
         int[] palette = null;
@@ -96,10 +107,14 @@ final class BmpLeser {
             long verfuegbar = (datenStart - pal) / eintrag;
             if (verfuegbar < anzahl) {
                 if (verfuegbar < 1) {
-                    throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "keine Palette vor den Bilddaten");
+                    throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "keine Palette vor den Bilddaten").bei(pal);
                 }
-                k.befund(Meldung.KOPF_ABWEICHUNG, "Palette mit " + verfuegbar + " statt " + anzahl + " Eintraegen");
+                k.befundBei(pal, Meldung.KOPF_ABWEICHUNG, "Palette mit " + verfuegbar + " statt " + anzahl
+                            + " Eintraegen");
                 anzahl = (int) verfuegbar;
+            }
+            if (k.beobachtet()) {
+                k.block(0, "Palette", pal, (long) anzahl * eintrag, 0, anzahl + " Farben zu je " + eintrag + " Byte");
             }
             byte[] p = k.bytes(pal, anzahl * eintrag);
             palette = new int[anzahl];
@@ -131,26 +146,45 @@ final class BmpLeser {
 
         if (datenStart > k.n) {
             throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, "Bilddaten beginnen hinter dem Dateiende (Byte "
-                    + datenStart + ")");
+                    + datenStart + ")").bei(10);
         }
         long vorhanden = k.n - datenStart;
         if (kompr == BI_RGB || kompr == BI_BITFIELDS || kompr == BI_ALPHABITFIELDS) {
             long zeile = ((w * bpp + 31) / 32) * 4;
             long noetig = zeile * hoehe;
+            if (k.beobachtet()) {
+                k.block(0, "Bilddaten", datenStart, noetig, 0, hoehe + " Zeilen zu " + zeile + " Byte, "
+                        + (obenNachUnten ? "von oben" : "von unten"));
+            }
             if (vorhanden < noetig) {
                 throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, String.format(
-                        "Kopf nennt %d x %d Pixel (%d Byte), vorhanden sind %d Byte", w, hoehe, noetig, vorhanden));
+                        "Kopf nennt %d x %d Pixel (%d Byte), vorhanden sind %d Byte", w, hoehe, noetig, vorhanden))
+                    .bei(k.n);
             }
             k.restPruefen(datenStart + noetig);
         } else if (kompr == BI_RLE8 || kompr == BI_RLE4) {
             if (obenNachUnten) {
-                throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "RLE mit Zeilen von oben (negative Hoehe)");
+                throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "RLE mit Zeilen von oben (negative Hoehe)").bei(14);
             }
-            long ende = rle(k, datenStart, kompr == BI_RLE4);
+            long ende;
+            try {
+                ende = rle(k, datenStart, kompr == BI_RLE4);
+            } catch (Bildfehler x) {
+                if (k.beobachtet()) {
+                    k.block(0, "Bilddaten", datenStart, k.n - datenStart, 0, "RLE ohne Bildende");
+                }
+                throw x;
+            }
+            if (k.beobachtet()) {
+                k.block(0, "Bilddaten", datenStart, ende - datenStart, 0, "RLE bis zum Bildende (00 01)");
+            }
             k.restPruefen(ende);
+        } else if (k.beobachtet()) {
+            k.block(0, "Bilddaten", datenStart, k.n - datenStart, 0, kompr == BI_JPEG ? "eingebettetes JPEG"
+                    : "eingebettetes PNG");
         }
         if (dateiGroesse != k.n) {
-            k.befund(Meldung.KOPF_ABWEICHUNG, "Dateigroesse im Kopf " + dateiGroesse + ", tatsaechlich " + k.n);
+            k.befundBei(2, Meldung.KOPF_ABWEICHUNG, "Dateigroesse im Kopf " + dateiGroesse + ", tatsaechlich " + k.n);
         }
 
         if (k.voll && k.dekodierbar()) {
@@ -195,6 +229,11 @@ final class BmpLeser {
             int bytes = vier ? (c + 1) / 2 : c;   // absolute Pixel, auf 16 Bit aufgefuellt
             p += bytes + (bytes & 1);
         }
-        throw new Bildfehler(Meldung.ENDMARKE_FEHLT, "RLE-Bildende (00 01)");
+        throw new Bildfehler(Meldung.ENDMARKE_FEHLT, "RLE-Bildende (00 01)").bei(k.n);
+    }
+
+    private static String kopfName(long kopf) {
+        return kopf == 12 ? "BITMAPCOREHEADER" : kopf == 40 ? "BITMAPINFOHEADER" : kopf == 108 ? "BITMAPV4HEADER"
+            : kopf == 124 ? "BITMAPV5HEADER" : kopf == 16 || kopf == 64 ? "OS/2-Kopf" : "Infokopf " + kopf + " Byte";
     }
 }

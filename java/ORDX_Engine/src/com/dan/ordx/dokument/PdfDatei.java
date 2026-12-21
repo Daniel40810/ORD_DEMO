@@ -22,13 +22,19 @@ import java.util.zip.Inflater;
  * (FlateDecode mit Praediktoren, ASCIIHex, ASCII85, RunLength) und - wenn die
  * Querverweise fehlen oder nicht stimmen - Wiederherstellung durch Suche nach
  * "n g obj" in der ganzen Datei.
+ *
+ * Ab 0.4.1 oeffentlich und um das ergaenzt, was ORD_Studio fuer seinen PDF-
+ * Renderer braucht (Stufe C3; bis C2 eine Kopie im Studio): Art der
+ * Querverweise, Stromdaten bis zu einem Bildfilter, Objektnummern und Lage.
+ * Dazu merkt sie sich die Lage der Querverweis-Abschnitte fuer den Beobachter
+ * (PdfStruktur).
  */
-final class PdfDatei {
+public final class PdfDatei {
 
     /** Hoechstens so viele Byte werden fuer ein Objekt gelesen (ohne Stromdaten). */
     private static final int MAX_OBJEKT = 4 * 1024 * 1024;
     /** Hoechstens so viele Byte hat ein dekodierter Strom, den ORDX liest (Querverweise, Objektstroeme, XMP). */
-    private static final int MAX_STROM = 64 * 1024 * 1024;
+    static final int MAX_STROM = 64 * 1024 * 1024;
     private static final Pattern OBJ = Pattern.compile("(\\d{1,10})\\s+(\\d{1,5})\\s+obj\\b");
 
     /** Eintrag der Querverweise: Typ 0 frei, 1 an Stelle, 2 im Objektstrom. */
@@ -47,15 +53,27 @@ final class PdfDatei {
     final Quelle q;
     final long n;
     final Map<Integer, Eintrag> eintraege = new HashMap<Integer, Eintrag>();
-    Map<String, Object> trailer;
-    int fassungen;
-    boolean wiederhergestellt;
-    String problem;
+    /** Trailer-Verzeichnis der neuesten Fassung (oder aus der Wiederherstellung). */
+    public Map<String, Object> trailer;
+    /** Zahl der Querverweis-Abschnitte ueber /Prev. */
+    public int fassungen;
+    /** Objekte selbst gesucht, weil die Querverweise fehlen oder nicht stimmen. */
+    public boolean wiederhergestellt;
+    /** Warum die Querverweise nicht taugen; null = sie taugen. */
+    public String problem;
+    /** Querverweise als Tabelle gelesen (fuer ORD_Studio). */
+    public boolean mitTabelle;
+    /** Querverweise als Strom gelesen, auch hybrid (fuer ORD_Studio). */
+    public boolean mitStrom;
+    /** Querverweis-Abschnitte fuer den Beobachter: {Anfang, Ende oder -1, Art 0 Tabelle / 1 Strom, Fassung}. */
+    final List<long[]> abschnitte = new ArrayList<long[]>();
+    /** Aeltere Fassungen von Objekten (ersetzt durch eine neuere): {Nummer, Stelle}, fuer den Beobachter. */
+    final List<long[]> ersetzt = new ArrayList<long[]>();
     private final Map<Integer, Object> cache = new HashMap<Integer, Object>();
     private final Map<Integer, Object[]> objektstroeme = new HashMap<Integer, Object[]>();
     private final Set<Integer> inArbeit = new HashSet<Integer>();
 
-    PdfDatei(Quelle q) throws IOException {
+    public PdfDatei(Quelle q) throws IOException {
         this.q = q;
         this.n = q.laenge();
     }
@@ -103,7 +121,7 @@ final class PdfDatei {
     }
 
     /** Folgt einem Verweis; andere Werte unveraendert. NULL, wenn das Objekt fehlt. */
-    Object aufloesen(Object o) throws IOException {
+    public Object aufloesen(Object o) throws IOException {
         int tiefe = 0;
         while (o instanceof PdfParser.Ref && tiefe++ < 32) {
             o = objekt(((PdfParser.Ref) o).nr);
@@ -112,7 +130,7 @@ final class PdfDatei {
     }
 
     @SuppressWarnings("unchecked")
-    Map<String, Object> verzeichnis(Object o) throws IOException {
+    public Map<String, Object> verzeichnis(Object o) throws IOException {
         Object a = aufloesen(o);
         if (a instanceof PdfParser.Strom) {
             return ((PdfParser.Strom) a).dict;
@@ -120,17 +138,17 @@ final class PdfDatei {
         return a instanceof Map ? (Map<String, Object>) a : null;
     }
 
-    static String name(Object o) {
+    public static String name(Object o) {
         return o instanceof PdfParser.Name ? ((PdfParser.Name) o).wert : null;
     }
 
-    long zahl(Object o, long sonst) throws IOException {
+    public long zahl(Object o, long sonst) throws IOException {
         Object a = aufloesen(o);
         return a instanceof Long ? (Long) a : a instanceof Double ? (long) (double) (Double) a : sonst;
     }
 
     /** Objekt nr (aus Querverweisen oder Wiederherstellung); NULL, wenn es fehlt. */
-    Object objekt(int nr) throws IOException {
+    public Object objekt(int nr) throws IOException {
         if (cache.containsKey(nr)) {
             return cache.get(nr);
         }
@@ -214,7 +232,7 @@ final class PdfDatei {
     // ------------------------------------------------------------ Stroeme
 
     /** Laenge der Stromdaten: /Length, sonst bis "endstream". */
-    long stromLaenge(PdfParser.Strom s) throws IOException {
+    public long stromLaenge(PdfParser.Strom s) throws IOException {
         long len = zahl(s.dict.get("Length"), -1);
         if (len >= 0 && s.start + len <= n) {
             byte[] nach = q.bytes(s.start + len, (int) Math.min(20, n - s.start - len));
@@ -245,7 +263,7 @@ final class PdfDatei {
     }
 
     /** Dekodierte Stromdaten (Filter nacheinander). */
-    byte[] daten(PdfParser.Strom s) throws IOException {
+    public byte[] daten(PdfParser.Strom s) throws IOException {
         long len = stromLaenge(s);
         if (len > MAX_STROM) {
             throw new IllegalArgumentException("Strom zu gross (" + len + " Byte)");
@@ -272,7 +290,7 @@ final class PdfDatei {
         return d;
     }
 
-    private byte[] filtern(String name, byte[] d, Map<String, Object> pm) throws IOException {
+    byte[] filtern(String name, byte[] d, Map<String, Object> pm) throws IOException {
         if (name == null) {
             return d;
         }
@@ -468,7 +486,7 @@ final class PdfDatei {
      * Liest die Querverweise ab startxref und folgt /Prev. Gelingt das nicht,
      * bleibt problem gesetzt (der Aufrufer stellt dann wieder her).
      */
-    void querverweise() throws IOException {
+    public void querverweise() throws IOException {
         long start;
         try {
             start = startxref();
@@ -512,15 +530,18 @@ final class PdfDatei {
     }
 
     /** Nach startxref fehlt %%EOF (Hinweis). */
-    boolean eofFehlt;
+    public boolean eofFehlt;
 
     /** Ein Querverweis-Abschnitt (Tabelle oder Strom) ab pos; liefert sein trailer-Verzeichnis. */
     @SuppressWarnings("unchecked")
     private Map<String, Object> abschnitt(long pos) throws IOException {
         Object erstes = elementAn(pos, false);
         if (erstes instanceof PdfParser.Wort && ((PdfParser.Wort) erstes).wert.equals("xref")) {
+            mitTabelle = true;
             return tabelle(pos);
         }
+        mitStrom = true;
+        abschnitte.add(new long[] {pos, -1, 1, fassungen + 1});
         Object[] io = indirektAn(pos);
         if (!(io[1] instanceof PdfParser.Strom)) {
             throw new IllegalArgumentException("an startxref/Prev (" + pos + ") steht weder xref noch ein Strom");
@@ -569,9 +590,12 @@ final class PdfDatei {
                 }
                 @SuppressWarnings("unchecked")
                 Map<String, Object> t = (Map<String, Object>) tr;
+                abschnitte.add(new long[] {pos, pos + p.pos, 0, fassungen + 1});
                 uebernehmen(neu);
                 long hybrid = zahl(t.get("XRefStm"), -1);
                 if (hybrid > 0 && hybrid < n) {
+                    mitStrom = true;
+                    abschnitte.add(new long[] {hybrid, -1, 1, fassungen + 1});
                     Object[] io = indirektAn(hybrid);
                     if (io[1] instanceof PdfParser.Strom) {
                         strom((PdfParser.Strom) io[1]);
@@ -633,6 +657,8 @@ final class PdfDatei {
         for (Map.Entry<Integer, Eintrag> e : neu.entrySet()) {
             if (!eintraege.containsKey(e.getKey())) {
                 eintraege.put(e.getKey(), e.getValue());
+            } else if (e.getValue().typ == 1 && eintraege.get(e.getKey()).feld2 != e.getValue().feld2) {
+                ersetzt.add(new long[] {e.getKey(), e.getValue().feld2});
             }
         }
     }
@@ -644,7 +670,7 @@ final class PdfDatei {
      * trailer-Verzeichnis. Ohne trailer: Katalog und Infoverzeichnis nach Art.
      */
     @SuppressWarnings("unchecked")
-    void wiederherstellen() throws IOException {
+    public void wiederherstellen() throws IOException {
         wiederhergestellt = true;
         eintraege.clear();
         cache.clear();
@@ -748,5 +774,91 @@ final class PdfDatei {
         } catch (PdfParser.Ende | ClassCastException e) {
             // Verzeichnis des Objektstroms beschaedigt: was bis hier stand, bleibt
         }
+    }
+
+    // --------------------------------------------- fuer ORD_Studio (ab 0.4.1)
+
+    /** Laenge des Inhalts in Byte. */
+    public long laenge() {
+        return n;
+    }
+
+    /** Bildfilter, die ORD_Studio nicht selbst entpackt: die Daten davor gehen an den Bild-Dekoder. */
+    public static boolean bildfilter(String name) {
+        return "DCTDecode".equals(name) || "DCT".equals(name) || "JPXDecode".equals(name)
+            || "CCITTFaxDecode".equals(name) || "CCF".equals(name) || "JBIG2Decode".equals(name);
+    }
+
+    /**
+     * Stromdaten bis zum ersten Bildfilter: {Daten, Name des Bildfilters oder null}.
+     * So bekommt ImageIO ein JPEG unveraendert.
+     */
+    public Object[] datenBisBild(PdfParser.Strom s) throws IOException {
+        long len = stromLaenge(s);
+        if (len > MAX_STROM) {
+            throw new IllegalArgumentException("Strom zu gross (" + len + " Byte)");
+        }
+        return entpacken(q.bytes(s.start, (int) len), s.dict);
+    }
+
+    /**
+     * Wendet die Filter eines Verzeichnisses an, bis zum ersten Bildfilter (auch fuer
+     * Inline-Bilder mit den Kurzformen /F und /DP).
+     *
+     * @return {Daten, Name des Bildfilters oder null}
+     */
+    public Object[] entpacken(byte[] d, Map<String, Object> dict) throws IOException {
+        Object f = aufloesen(dict.containsKey("Filter") ? dict.get("Filter") : dict.get("F"));
+        Object p = aufloesen(dict.containsKey("DecodeParms") ? dict.get("DecodeParms") : dict.get("DP"));
+        List<Object> filter = new ArrayList<Object>();
+        List<Object> parms = new ArrayList<Object>();
+        if (f instanceof List) {
+            filter.addAll((List<?>) f);
+            if (p instanceof List) {
+                parms.addAll((List<?>) p);
+            }
+        } else if (f instanceof PdfParser.Name) {
+            filter.add(f);
+            parms.add(p);
+        }
+        for (int i = 0; i < filter.size(); i++) {
+            String name = name(aufloesen(filter.get(i)));
+            if (bildfilter(name)) {
+                return new Object[] {d, name};
+            }
+            Map<String, Object> pm = i < parms.size() ? verzeichnis(parms.get(i)) : null;
+            d = filtern(name, d, pm);
+        }
+        return new Object[] {d, null};
+    }
+
+    /** Laenge der Rohdaten eines Stroms oder -1, wenn er nicht endet. */
+    public long rohlaenge(PdfParser.Strom s) {
+        try {
+            return stromLaenge(s);
+        } catch (IOException | RuntimeException e) {
+            return -1;
+        }
+    }
+
+    /** Die Nummern aller Objekte aus Querverweisen oder Wiederherstellung, aufsteigend. */
+    public List<Integer> objektnummern() {
+        List<Integer> l = new ArrayList<Integer>();
+        for (Map.Entry<Integer, Eintrag> e : eintraege.entrySet()) {
+            if (e.getValue().typ != 0) {
+                l.add(e.getKey());
+            }
+        }
+        java.util.Collections.sort(l);
+        return l;
+    }
+
+    /** Lage eines Objekts: "an Stelle n", "in Objektstrom n (Index i)" oder null. */
+    public String lage(int nr) {
+        Eintrag e = eintraege.get(nr);
+        if (e == null || e.typ == 0) {
+            return null;
+        }
+        return e.typ == 1 ? "an Stelle " + e.feld2 : "in Objektstrom " + e.feld2 + " (Index " + e.feld3 + ")";
     }
 }

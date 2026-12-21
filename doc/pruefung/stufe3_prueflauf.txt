@@ -1,6 +1,6 @@
-ORDX Prueflauf - Engine 0.3.0, Teilstufe 3c
-Lauf 20.12.2026 13:17:55 - Java 21.0.8
-Manifest 3c - 134 Medien - C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
+ORDX Prueflauf - Engine 0.4.1, Teilstufe 4c
+Lauf 21.12.2026 00:05:38 - Java 21.0.13.1
+Manifest 3c - 134 Medien - /home/claude/w/ORD_DEMO/media
 
 ID   Datei                                        Art   Format   MIME                       Status   Ergebnis
 ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -113,7 +113,7 @@ F17  f17_aiff_ohne_ssnd.aif                       AUDIO AIFF     audio/x-aiff   
 F18  f18_au_versatz_hinter_ende.au                AUDIO AUFF     audio/basic                FEHLER   ok
        ORDX-0304 FEHLER: Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte)
 F19  f19_xml_nicht_wohlgeformt.xml                DOKUM XML      application/xml            WARNUNG  ok
-       ORDX-0508 WARNUNG: XML nicht wohlgeformt: Zeile 352, Spalte 3: Elementtyp "hinweis" muss mit dem entsprechenden Endtag "</hinweis>" beendet werden.
+       ORDX-0508 WARNUNG: XML nicht wohlgeformt: Zeile 352, Spalte 3: The element type "hinweis" must be terminated by the matching end-tag "</hinweis>".
 P01  p01_jpeg_progressiv.jpg                      BILD  JFIF     image/jpeg                 OK       ok
 P02  p02_jpeg_grau.jpg                            BILD  JFIF     image/jpeg                 OK       ok
 P03  p03_png_zeilensprung.png                     BILD  PNGF     image/png                  OK       ok
@@ -162,7 +162,7 @@ P40  p40_xml_latin1_lang.xml                      DOKUM XML      application/xml
 P41  p41_html_windows1252.html                    DOKUM HTML     text/html                  OK       ok
 P42  p42_rtf_unicode_lang.rtf                     DOKUM RTF      application/rtf            OK       ok
 ------------------------------------------------------------------------------------------------------------------------------------------------------
-Medien 134  bestanden 134  abweichend 0  Vergleiche 1895  Zeit 1851 ms
+Medien 134  bestanden 134  abweichend 0  Vergleiche 1895  Zeit 1803 ms
 Status-Erwartung spaeter geprueft: 1 Fehlerfaelle {F14=4}
 Erst in einer spaeteren Stufe verglichen: {sprache (Stufe 7)=8}
 -> Prueflauf bestanden

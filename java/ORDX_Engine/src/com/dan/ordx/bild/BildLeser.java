@@ -55,10 +55,11 @@ public final class BildLeser {
             }
         } catch (Bildfehler b) {
             k.pixelVerwerfen();
-            e.befund(b.meldung(), b.werte());
+            e.befundBei(b.versatz(), b.meldung(), b.werte());
         } catch (EOFException x) {
             k.pixelVerwerfen();
-            e.befund(k.kopfGelesen ? Meldung.DATEN_UNVOLLSTAENDIG : Meldung.KOPF_UNVOLLSTAENDIG, x.getMessage());
+            e.befundBei(k.n, k.kopfGelesen ? Meldung.DATEN_UNVOLLSTAENDIG : Meldung.KOPF_UNVOLLSTAENDIG,
+                        x.getMessage());
         } catch (RuntimeException x) {
             k.pixelVerwerfen();
             if (!k.imDekoder) {

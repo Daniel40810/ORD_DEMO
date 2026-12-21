@@ -28,6 +28,10 @@ final class NetpbmLeser {
     static void lesen(Bildkontext k) throws IOException, Bildfehler {
         Text t = new Text(k, 0);
         Kopf kopf = kopf(t, k);
+        if (k.beobachtet()) {
+            k.block(0, "Kopf", 0, kopf.datenStart, 2, "P" + kopf.typ + ", " + kopf.breite + " \u00d7 " + kopf.hoehe
+                    + (kopf.typ == 1 || kopf.typ == 4 ? "" : ", H\u00f6chstwert " + kopf.max));
+        }
         k.masse(kopf.breite, kopf.hoehe);
         int typ = kopf.typ;
         if (typ == 1 || typ == 4) {
@@ -41,10 +45,13 @@ final class NetpbmLeser {
 
         if (typ >= 4) {
             long ende = kopf.datenStart + datenLaenge(kopf);
+            if (k.beobachtet()) {
+                k.block(0, "Bilddaten", kopf.datenStart, datenLaenge(kopf), 0, "bin\u00e4r, " + kopf.hoehe + " Zeilen");
+            }
             if (ende > k.n) {
                 throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, String.format(
                         "Kopf nennt %d x %d Pixel (%d Byte), vorhanden sind %d Byte",
-                        kopf.breite, kopf.hoehe, datenLaenge(kopf), k.n - kopf.datenStart));
+                        kopf.breite, kopf.hoehe, datenLaenge(kopf), k.n - kopf.datenStart)).bei(k.n);
             }
             int bilder = 1;
             while (ende + 3 <= k.n) {
@@ -54,8 +61,15 @@ final class NetpbmLeser {
                 }
                 Kopf weiterer = kopf(new Text(k, ende), k);
                 long e2 = weiterer.datenStart + datenLaenge(weiterer);
+                if (k.beobachtet()) {
+                    k.block(0, "Bild " + (bilder + 1), ende, e2 - ende, 0, "weiteres Einzelbild, " + weiterer.breite
+                            + " \u00d7 " + weiterer.hoehe);
+                    k.block(1, "Kopf", ende, weiterer.datenStart - ende, 2, "P" + weiterer.typ);
+                    k.block(1, "Bilddaten", weiterer.datenStart, datenLaenge(weiterer), 0, "bin\u00e4r");
+                }
                 if (e2 > k.n) {
-                    throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, "Einzelbild " + (bilder + 1) + " abgeschnitten");
+                    throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, "Einzelbild " + (bilder + 1) + " abgeschnitten")
+                        .bei(k.n);
                 }
                 bilder++;
                 ende = e2;
@@ -66,10 +80,25 @@ final class NetpbmLeser {
             k.einzelbilder(1);
             Text daten = new Text(k, kopf.datenStart);
             long werte = kopf.breite * kopf.hoehe * (typ == 3 ? 3 : 1);
-            textDurchlaufen(k, daten, kopf, werte, null);
+            long bis;
+            try {
+                bis = textDurchlaufen(k, daten, kopf, werte, null);
+            } catch (Bildfehler x) {
+                if (k.beobachtet()) {
+                    k.block(0, "Bilddaten", kopf.datenStart, k.n - kopf.datenStart, 0, "Text, unvollst\u00e4ndig");
+                }
+                throw x;
+            }
             daten.leerraum();
+            if (k.beobachtet()) {
+                long bild = daten.amEnde() ? k.n : Math.max(bis, daten.pos());
+                k.block(0, "Bilddaten", kopf.datenStart, bild - kopf.datenStart, 0, "Text, " + werte + " Werte");
+            }
             if (!daten.amEnde()) {
-                k.befund(Meldung.DATEN_NACH_ENDE, k.n - daten.pos());
+                if (k.beobachtet()) {
+                    k.block(0, "Rest", daten.pos(), k.n - daten.pos(), 0, "Daten nach dem Ende des Bildes");
+                }
+                k.befundBei(daten.pos(), Meldung.DATEN_NACH_ENDE, k.n - daten.pos());
             }
         }
 
@@ -158,7 +187,8 @@ final class NetpbmLeser {
                     throw fehlt(k, t, i, anzahl, -1);
                 }
                 if (v > kopf.max) {
-                    throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Wert " + v + " ueber dem Hoechstwert " + kopf.max);
+                    throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Wert " + v + " ueber dem Hoechstwert " + kopf.max)
+                        .bei(t.pos());
                 }
             }
             if (zeile != null) {
@@ -195,9 +225,10 @@ final class NetpbmLeser {
 
     private static Bildfehler fehlt(Bildkontext k, Text t, long i, long anzahl, int c) {
         if (t.amEnde()) {
-            return new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, i + " von " + anzahl + " Werten vorhanden");
+            return new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, i + " von " + anzahl + " Werten vorhanden").bei(k.n);
         }
-        return new Bildfehler(Meldung.STRUKTUR_FEHLER, "unerwartetes Zeichen bei Byte " + (t.pos() - 1));
+        return new Bildfehler(Meldung.STRUKTUR_FEHLER, "unerwartetes Zeichen bei Byte " + (t.pos() - 1))
+            .bei(t.pos() - 1);
     }
 
     private static void binaer(Bildkontext k, Kopf kopf) throws IOException {
@@ -298,7 +329,7 @@ final class NetpbmLeser {
             long v = zahlOderMinus();
             if (v < 0) {
                 throw new Bildfehler(amEnde() ? Meldung.KOPF_UNVOLLSTAENDIG : Meldung.STRUKTUR_FEHLER,
-                        "Zahl erwartet bei Byte " + pos);
+                        "Zahl erwartet bei Byte " + pos).bei(pos);
             }
             return v;
         }

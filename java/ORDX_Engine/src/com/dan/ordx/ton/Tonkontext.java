@@ -65,6 +65,29 @@ final class Tonkontext {
         e.befund(m, werte);
     }
 
+    /** Befund an einer Stelle (ab 0.4.1; die Stelle sieht nur der Beobachter). */
+    void befundBei(long stelle, Meldung m, Object... werte) {
+        e.befundBei(stelle, m, werte);
+    }
+
+    /** Wird der Aufbau beobachtet (ab 0.4.1)? */
+    boolean beobachtet() {
+        return e.beobachtet();
+    }
+
+    /** Ein Block fuer den Beobachter (siehe com.dan.ordx.Beobachter). */
+    void block(int ebene, String kennung, long versatz, long laenge, int kopf, String text) {
+        e.block(ebene, kennung, versatz, laenge, kopf, text);
+    }
+
+    /** Daten hinter dem Ende des Containers: Block und Hinweis an ihrer Stelle. */
+    void rest(long ende) {
+        if (e.beobachtet()) {
+            e.block(0, "Rest", ende, n - ende, 0, "Daten nach dem Ende des Containers");
+        }
+        e.befundBei(ende, Meldung.TON_NACH_ENDE, n - ende);
+    }
+
     /** Vier Byte an Stelle p sind eine lesbare Kennung (FourCC)? */
     boolean kennung(long p) throws IOException {
         if (p < 0 || p + 4 > n) {
@@ -88,7 +111,8 @@ final class Tonkontext {
     long naechster(long daten, long len, long ende, String id) throws IOException {
         long mit = daten + len + (len & 1);
         if ((len & 1) == 1 && mit + 8 <= ende && !kennung(mit) && kennung(daten + len)) {
-            befund(Meldung.TON_KOPF_ABWEICHUNG, "Fuellbyte nach Block '" + id.trim() + "' fehlt (toleriert)");
+            befundBei(daten + len, Meldung.TON_KOPF_ABWEICHUNG, "Fuellbyte nach Block '" + id.trim()
+                      + "' fehlt (toleriert)");
             return daten + len;
         }
         return mit;

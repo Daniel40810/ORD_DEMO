@@ -14,14 +14,17 @@ import java.util.Map;
  * Verweise als Ref, Stroeme als Strom, true/false als Boolean, null als NULL.
  * Reicht der Ausschnitt nicht, wirft der Parser Ende - der Aufrufer liest
  * dann einen groesseren Ausschnitt.
+ *
+ * Ab 0.4.1 oeffentlich: ORD_Studio liest Seiten, Schriften und Bilder mit
+ * demselben Parser (Stufe C3, vorher eine Kopie im Studio).
  */
-final class PdfParser {
+public final class PdfParser {
 
     /** Ein PDF-Name (ohne Schraegstrich). */
-    static final class Name {
-        final String wert;
+    public static final class Name {
+        public final String wert;
 
-        Name(String wert) {
+        public Name(String wert) {
             this.wert = wert;
         }
 
@@ -42,11 +45,11 @@ final class PdfParser {
     }
 
     /** Verweis auf ein indirektes Objekt. */
-    static final class Ref {
-        final int nr;
-        final int gen;
+    public static final class Ref {
+        public final int nr;
+        public final int gen;
 
-        Ref(int nr, int gen) {
+        public Ref(int nr, int gen) {
             this.nr = nr;
             this.gen = gen;
         }
@@ -68,43 +71,43 @@ final class PdfParser {
     }
 
     /** Ein Strom: Verzeichnis und Lage der Daten in der Datei. */
-    static final class Strom {
-        final Map<String, Object> dict;
-        final long start;
+    public static final class Strom {
+        public final Map<String, Object> dict;
+        public final long start;
 
-        Strom(Map<String, Object> dict, long start) {
+        public Strom(Map<String, Object> dict, long start) {
             this.dict = dict;
             this.start = start;
         }
     }
 
     /** Schluesselwort (obj, endobj, stream, R, xref, trailer ...). */
-    static final class Wort {
-        final String wert;
+    public static final class Wort {
+        public final String wert;
 
-        Wort(String wert) {
+        public Wort(String wert) {
             this.wert = wert;
         }
     }
 
     /** Ausschnitt zu Ende, bevor das Objekt vollstaendig war. */
-    static final class Ende extends RuntimeException {
+    public static final class Ende extends RuntimeException {
         private static final long serialVersionUID = 1L;
 
-        Ende() {
+        public Ende() {
             super("Ausschnitt zu kurz");
         }
     }
 
     /** Das PDF-null. */
-    static final Object NULL = new Wort("null");
+    public static final Object NULL = new Wort("null");
 
     private static final Object FELD_ZU = new Wort("]");
     private static final Object DICT_ZU = new Wort(">>");
 
-    final byte[] b;
-    final long basis;
-    int pos;
+    public final byte[] b;
+    public final long basis;
+    public int pos;
     private final boolean dateiende;
 
     /**
@@ -112,17 +115,17 @@ final class PdfParser {
      * @param basis     Lage von b[0] in der Datei
      * @param dateiende true, wenn b bis zum Dateiende reicht (dann ist "zu kurz" endgueltig)
      */
-    PdfParser(byte[] b, long basis, boolean dateiende) {
+    public PdfParser(byte[] b, long basis, boolean dateiende) {
         this.b = b;
         this.basis = basis;
         this.dateiende = dateiende;
     }
 
-    static boolean leer(int c) {
+    public static boolean leer(int c) {
         return c == 0 || c == 9 || c == 10 || c == 12 || c == 13 || c == 32;
     }
 
-    static boolean trenner(int c) {
+    public static boolean trenner(int c) {
         return c == '(' || c == ')' || c == '<' || c == '>' || c == '[' || c == ']' || c == '{' || c == '}'
             || c == '/' || c == '%';
     }
@@ -135,7 +138,7 @@ final class PdfParser {
     }
 
     /** Ueberspringt Leerraum und Kommentare. */
-    void leerraum() {
+    public void leerraum() {
         while (pos < b.length) {
             int c = b[pos] & 0xFF;
             if (leer(c)) {
@@ -151,7 +154,7 @@ final class PdfParser {
     }
 
     /** Naechstes Element; Ende, wenn der Ausschnitt nicht reicht. */
-    Object element() {
+    public Object element() {
         leerraum();
         if (pos >= b.length) {
             throw new Ende();
@@ -217,7 +220,7 @@ final class PdfParser {
     }
 
     /** Ein Wert (kein schliessendes Zeichen). */
-    Object wert() {
+    public Object wert() {
         Object o = element();
         if (o == FELD_ZU || o == DICT_ZU) {
             throw new IllegalArgumentException("unerwartetes Ende eines Felds oder Verzeichnisses an Stelle "
@@ -250,7 +253,7 @@ final class PdfParser {
         return sb.toString();
     }
 
-    static int hexwert(byte x) {
+    public static int hexwert(byte x) {
         int c = x & 0xFF;
         if (c >= '0' && c <= '9') {
             return c - '0';
@@ -433,7 +436,7 @@ final class PdfParser {
      *
      * @return {Ref, Wert}; bei einem Strom ist Wert ein Strom (Daten ab start)
      */
-    Object[] indirekt() {
+    public Object[] indirekt() {
         leerraum();
         Object nr = element();
         Object gen = element();

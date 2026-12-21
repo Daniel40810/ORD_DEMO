@@ -37,6 +37,42 @@ public final class RiffInfo {
     private RiffInfo() {
     }
 
+    /**
+     * Meldet die Felder eines LIST/INFO-Blocks an den Beobachter (ab 0.4.1):
+     * b wie bei lesen (ab off das erste Feld), basis = Lage von b[0] in der Datei.
+     */
+    public static void bloecke(Ergebnis e, byte[] b, int off, long basis, int ebene) {
+        if (!e.beobachtet()) {
+            return;
+        }
+        List<byte[]> texte = new ArrayList<byte[]>();
+        List<int[]> felder = new ArrayList<int[]>();
+        int p = off;
+        while (p + 8 <= b.length && kennung(b, p)) {
+            long len = (b[p + 4] & 0xFFL) | (b[p + 5] & 0xFFL) << 8 | (b[p + 6] & 0xFFL) << 16
+                       | (b[p + 7] & 0xFFL) << 24;
+            int vorhanden = (int) Math.min(len, b.length - p - 8);
+            felder.add(new int[] {p, (int) Math.min(len, Integer.MAX_VALUE), vorhanden});
+            byte[] t = new byte[vorhanden];
+            System.arraycopy(b, p + 8, t, 0, vorhanden);
+            texte.add(t);
+            if (p + 8 + len > b.length) {
+                break;
+            }
+            p += 8 + (int) len + (int) (len & 1);
+        }
+        String zs = Feldtext.erkennen(texte, "ISO-8859-1");
+        for (int[] f : felder) {
+            String id = new String(b, f[0], 4, java.nio.charset.StandardCharsets.ISO_8859_1);
+            String text = Feldtext.dekodieren(b, f[0] + 8, f[2], zs);
+            String n = name(id);
+            if (text.length() > 60) {
+                text = text.substring(0, 60) + "\u2026";
+            }
+            e.block(ebene, id, basis + f[0], 8L + f[1], 8, (n == null ? "" : n + ": ") + text);
+        }
+    }
+
     static String name(String id) {
         for (String[] n : NAMEN) {
             if (n[0].equals(id)) {

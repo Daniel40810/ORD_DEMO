@@ -99,7 +99,7 @@ final class TiffDekoder {
             byte[] daten = entpacken(kompr, roh, soll);
             if (daten.length < soll) {
                 throw new Bildfehler(Meldung.DEKODIERFEHLER, "Seite " + s.nummer + ", Streifen " + (i + 1) + ": "
-                        + daten.length + " statt " + soll + " Byte");
+                        + daten.length + " statt " + soll + " Byte").bei(off[i]);
             }
             if (praediktor == 2) {
                 praediktor(daten, zeilen, zeile, w, spp, bits, bigEndian);

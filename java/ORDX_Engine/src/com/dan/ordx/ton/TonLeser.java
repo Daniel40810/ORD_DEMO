@@ -41,10 +41,10 @@ public final class TonLeser {
             }
         } catch (Tonfehler t) {
             verwerfen(k);
-            e.befund(t.meldung(), t.werte());
+            e.befundBei(t.versatz(), t.meldung(), t.werte());
         } catch (EOFException x) {
             verwerfen(k);
-            e.befund(k.kopfGelesen ? Meldung.TON_STRUKTUR : Meldung.TON_KOPF, x.getMessage());
+            e.befundBei(k.n, k.kopfGelesen ? Meldung.TON_STRUKTUR : Meldung.TON_KOPF, x.getMessage());
         } finally {
             k.abschliessen();
         }

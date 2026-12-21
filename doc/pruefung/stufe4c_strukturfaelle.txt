@@ -1,0 +1,270 @@
+ORDX StrukturFaelle - Engine 0.4.1, Teilstufe 4c
+Lauf 21.12.2026 00:28:10 - Java 21.0.13.1 - 134 Medien
+
+ID   Format Status   Bloecke Ebenen  Befunde  Abdeckung Ebene 0
+B01  JFIF   OK            61      4        0  lueckenlos
+B02  JFIF   OK            61      4        0  lueckenlos
+B03  JFIF   OK            61      4        0  lueckenlos
+B04  PNGF   OK            19      2        0  lueckenlos
+B05  JFIF   OK            61      4        0  lueckenlos
+B06  TIFF   OK            26      3        0  100.0 % alle Ebenen (Luecken 2, doppelt 0 Byte)
+B07  PGMF   OK             2      1        0  lueckenlos
+B08  GIFF   OK            64      2        0  lueckenlos
+B09  JFIF   OK            61      4        0  lueckenlos
+B10  JFIF   OK            61      4        0  lueckenlos
+B11  PNGF   OK            25      2        0  lueckenlos
+B12  JFIF   OK            61      4        0  lueckenlos
+B13  TGAF   OK             4      1        0  lueckenlos
+B14  PPMF   OK             2      1        0  lueckenlos
+B15  JFIF   OK            61      4        0  lueckenlos
+B16  JFIF   OK            61      4        0  lueckenlos
+B17  JFIF   OK            61      4        0  lueckenlos
+B18  PNGF   OK            27      2        0  lueckenlos
+B19  JFIF   OK            61      4        0  lueckenlos
+B20  BMPF   OK             3      1        0  lueckenlos
+B21  RASF   OK             2      1        0  lueckenlos
+B22  TIFF   OK            26      3        0  100.0 % alle Ebenen (Luecken 1, doppelt 0 Byte)
+B23  JFIF   OK            61      4        0  lueckenlos
+B24  PNGF   OK            23      2        0  lueckenlos
+B25  JFIF   OK            61      4        0  lueckenlos
+B26  JFIF   OK            61      4        0  lueckenlos
+B27  GIFF   OK             7      2        0  lueckenlos
+B28  TGAF   OK             4      1        0  lueckenlos
+B29  PBMF   OK             2      1        0  lueckenlos
+B30  JFIF   OK            61      4        0  lueckenlos
+B31  JFIF   OK            61      4        0  lueckenlos
+B32  PNGF   OK            21      2        0  lueckenlos
+B33  JFIF   OK            61      4        0  lueckenlos
+B34  TIFF   OK            25      3        0  100.0 % alle Ebenen (Luecken 2, doppelt 0 Byte)
+B35  PNMF   OK             2      1        0  lueckenlos
+B36  RASF   OK             2      1        0  lueckenlos
+B37  JFIF   OK            61      4        0  lueckenlos
+B38  JFIF   OK            61      4        0  lueckenlos
+B39  PNGF   OK            23      2        0  lueckenlos
+B40  GIFF   OK             7      2        0  lueckenlos
+B41  JFIF   OK            61      4        0  lueckenlos
+B42  BMPF   OK             3      1        0  lueckenlos
+A01  WAVE   OK            12      3        0  lueckenlos
+A02  AIFF   OK             8      2        0  lueckenlos
+A03  WAVE   OK            12      3        0  lueckenlos
+A04  AUFF   OK             3      1        0  lueckenlos
+A05  AIFF   OK             8      2        0  lueckenlos
+A06  WAVE   OK            12      3        0  lueckenlos
+A07  AUFF   OK             3      1        0  lueckenlos
+A08  WAVE   OK            12      3        0  lueckenlos
+A09  WAVE   OK            12      3        0  lueckenlos
+A10  AIFF   OK             8      2        0  lueckenlos
+A11  WAVE   OK            12      3        0  lueckenlos
+A12  AUFF   OK             3      1        0  lueckenlos
+A13  WAVE   OK            12      3        0  lueckenlos
+A14  AIFF   OK             8      2        0  lueckenlos
+A15  AUFF   OK             3      1        0  lueckenlos
+V01  AVI    OK           214      4        0  lueckenlos
+V02  AVI    OK           108      4        0  lueckenlos
+V03  MOOV   OK           102      7        0  lueckenlos
+V04  MOOV   OK           110      7        0  lueckenlos
+V05  AVI    OK           182      4        0  lueckenlos
+V06  AVI    OK            48      4        0  lueckenlos
+D01  TXT    OK             1      1        0  lueckenlos
+D02  TXT    OK             1      1        0  lueckenlos
+D03  CSV    OK             2      1        0  lueckenlos
+D04  HTML   OK             1      1        0  lueckenlos
+D05  HTML   OK             1      1        0  lueckenlos
+D06  RTF    OK             1      1        0  lueckenlos
+D07  XML    OK             1      1        0  lueckenlos
+D08  GPX    OK             1      1        0  lueckenlos
+D09  PDF    OK            13      2        0  99.8 % alle Ebenen (Luecken 9, doppelt 0 Byte)
+D10  PDF    OK            19      2        0  100.0 % alle Ebenen (Luecken 12, doppelt 0 Byte)
+F01  -      FEHLER         0      0        1  leer
+F02  JFIF   FEHLER        60      4        1  lueckenlos
+F03  PNGF   WARNUNG       19      2        1  lueckenlos
+F04  WAVE   WARNUNG       12      3        1  lueckenlos
+F05  PNGF   FEHLER         7      2        1  12.4 % Kette (Luecken 244009, doppelt 0 Byte)
+F06  -      FEHLER         0      0        1  keine Bloecke
+F07  AIFF   OK             8      2        0  lueckenlos
+F08  WAVE   WARNUNG       12      3        1  lueckenlos
+F09  -      FEHLER         0      0        1  keine Bloecke
+F10  AVI    WARNUNG      107      4        2  lueckenlos
+F11  GIFF   FEHLER         3      1        1  lueckenlos
+F12  BMPF   FEHLER         3      1        1  lueckenlos
+F13  JFIF   WARNUNG       61      4        1  lueckenlos
+F14  JFIF   OK            61      4        0  lueckenlos
+F15  PDF    WARNUNG       10      2        1  99.8 % alle Ebenen (Luecken 8, doppelt 0 Byte)
+F16  MOOV   FEHLER        30      7        1  lueckenlos
+F17  AIFF   FEHLER         7      2        1  lueckenlos
+F18  AUFF   FEHLER         2      1        1  lueckenlos
+F19  XML    WARNUNG        1      1        1  lueckenlos
+P01  JFIF   OK            36      1        0  lueckenlos
+P02  JFIF   OK             9      1        0  lueckenlos
+P03  PNGF   OK             7      2        0  lueckenlos
+P04  PNGF   OK            15      2        0  lueckenlos
+P05  PNGF   OK            11      2        0  lueckenlos
+P06  PNGF   OK             9      2        0  lueckenlos
+P07  GIFF   OK             8      2        0  lueckenlos
+P08  BMPF   OK             4      1        0  lueckenlos
+P09  BMPF   OK             4      1        0  lueckenlos
+P10  BMPF   OK             3      1        0  lueckenlos
+P11  TIFF   OK            28      3        0  99.9 % alle Ebenen (Luecken 7, doppelt 0 Byte)
+P12  TIFF   OK            61      3        0  99.9 % alle Ebenen (Luecken 7, doppelt 0 Byte)
+P13  TIFF   OK            18      3        0  100.0 % alle Ebenen (Luecken 2, doppelt 0 Byte)
+P14  PBMF   OK             2      1        0  lueckenlos
+P15  PGMF   OK             2      1        0  lueckenlos
+P16  PPMF   OK             2      1        0  lueckenlos
+P17  WBMP   OK             2      1        0  lueckenlos
+P18  TGAF   OK             2      1        0  lueckenlos
+P19  TGAF   OK             5      1        0  lueckenlos
+P20  RASF   OK             3      1        0  lueckenlos
+P21  WAVE   OK            12      3        0  lueckenlos
+P22  WAVE   OK            13      3        1  lueckenlos
+P23  WAVE   OK            13      3        1  lueckenlos
+P24  WAVE   OK            13      3        1  lueckenlos
+P25  WAVE   WARNUNG       13      3        1  lueckenlos
+P26  WAVE   OK            12      3        0  lueckenlos
+P27  AUFF   OK             3      1        0  lueckenlos
+P28  AUFF   OK             3      1        0  lueckenlos
+P29  AIFF   OK             7      2        0  lueckenlos
+P30  AIFC   OK             8      2        0  lueckenlos
+P31  AVI    OK           200      4        0  lueckenlos
+P32  AVI    OK            26      4        0  lueckenlos
+P33  AVI    OK            41      4        0  lueckenlos
+P34  MOOV   OK            93      7        0  lueckenlos
+P35  MOOV   OK            38      7        0  lueckenlos
+P36  MP4    OK            61      8        0  lueckenlos
+P37  PDF    OK            20      3        0  99.7 % alle Ebenen (Luecken 5, doppelt 0 Byte)
+P38  PDF    OK            18      2        1  99.4 % alle Ebenen (Luecken 12, doppelt 0 Byte)
+P39  TXT    OK             2      1        0  lueckenlos
+P40  XML    OK             1      1        0  lueckenlos
+P41  HTML   OK             1      1        0  lueckenlos
+P42  RTF    OK             1      1        0  lueckenlos
+
+OK      1 Mit und ohne Beobachter dasselbe JSON und XML (STRUKTUR und VOLL) - 134 von 134
+OK      2/3 Befunde vollstaendig, Stellen und Bloecke im Inhalt, Eltern nach der Regel - 3705 Bloecke, 23 Befunde, davon 13 mit Stelle
+OK      4 Lueckenlose Abdeckung bei Blockketten-Formaten - 110 Medien lueckenlos
+OK        Beobachter kostet hoechstens das Doppelte - ohne 1668 ms, mit 1268 ms
+
+5 Befunde der Fehlerfaelle an ihrer Stelle
+OK      F02 ORDX-0202: SOI/Scan bis zum Ende - Stelle 29982 von 29982
+OK      F05 ORDX-0203: CRC-Feld des Blocks - Stelle 34432 in CRC (CRC gespeichert 97975acc, berechnet 1884aa01)
+OK      F08 ORDX-0302: Ende der abgeschnittenen Tondaten - Stelle 264864 von 264864
+OK      F10 ORDX-0402: Index fehlt: ohne Stelle - Stelle -1
+OK      F11 ORDX-0201: GIF nur Kopf: Farbtabelle fehlt am Ende - Stelle 13 von 13
+OK      F12 ORDX-0204: BMP: Bilddaten enden zu frueh - Stelle 921654 von 921654
+OK      F15 ORDX-0506: PDF: startxref fehlt am Ende - Stelle 4597 von 4597
+OK      F16 ORDX-0404: Verweis im stco-Eintrag - Stelle 1204 in stco (Lage der Blöcke (32 Bit))
+OK      F18 ORDX-0304: AU: Datenversatz im Kopf - Stelle 4 in Kopf (.snd: Daten ab 265144, 264600 Byte, Kodierung 3, 22050 Hz, 1 Kanal/Kanäle)
+OK      F19 ORDX-0508: XML: Stelle des Fehlers im Text - Stelle 14911 in Text (UTF-8, 353 Zeilen, Zeilenende LF)
+
+Aufbau einiger Medien (gekuerzt)
+  B01:
+    SOI                   0        2  Bildanfang (Start of Image)
+    APP0                  2       18  JFIF 1.02
+    APP1                 20      628  EXIF
+      Exif                 24        6  Kennung Exif\0\0
+      TIFF-Kopf            30        8  MM, Big-Endian, erstes Verzeichnis bei 8
+      IFD0                 38      162  13 Einträge
+        Tag 270              40       12  ImageDescription = "Leuchtturm Westerheversand im Morgenlicht"
+          Werte               200       42  42 × ASCII
+        Tag 271              52       12  Make = "Kuestenarchiv"
+          Werte               242       14  14 × ASCII
+        Tag 272              64       12  Model = "ORD_DEMO MedienGenerator"
+          Werte               256       25  25 × ASCII
+        Tag 274              76       12  Orientation = 1
+        Tag 282              88       12  XResolution = 72
+          Werte               282        8  1 × RATIONAL
+        Tag 283             100       12  YResolution = 72
+    ...
+  B04:
+    Signatur              0        8  PNG-Signatur 89 50 4E 47 0D 0A 1A 0A
+    IHDR                  8       25  Bildkopf: 1024 × 768 Pixel, 8 Bit, RGB
+      CRC                  29        4  CRC 35d8825a stimmt
+    iTXt                 33     1622  Text (UTF-8): XML:com.adobe.xmp
+      CRC                1651        4  CRC 5cfc8aaf stimmt
+    IDAT               1655    32780  Bilddaten (zlib), 32768 Byte
+      CRC               34431        4  CRC ed839b0d stimmt
+    IDAT              34435    32780  Bilddaten (zlib), 32768 Byte
+      CRC               67211        4  CRC 745e64c9 stimmt
+    IDAT              67215    32780  Bilddaten (zlib), 32768 Byte
+      CRC               99991        4  CRC 2f333927 stimmt
+    IDAT              99995    32780  Bilddaten (zlib), 32768 Byte
+      CRC              132771        4  CRC 99b8e382 stimmt
+    IDAT             132775    32780  Bilddaten (zlib), 32768 Byte
+      CRC              165551        4  CRC afc0c938 stimmt
+    IDAT             165555    14765  Bilddaten (zlib), 14753 Byte
+    ...
+  A01:
+    RIFF WAVE             0  3528456  RIFF-Container, 3528448 Byte
+      fmt                  12       24  Format MS_PCM, 2 Kanal/Kanäle, 44100 Hz, 16 Bit, Blockgröße 4
+      LIST INFO            36      412  Metadaten (RIFF-INFO)
+        INAM                 48       36  titel: Brandung am Westerheversand
+        IART                 84       30  kuenstler: Küstenarchiv ORD_DEMO
+        IPRD                114       25  album: Strand und Dünen
+        ICMT                140      138  kommentar: Brechende Wellen mit Rauschen und Gischt, Leuchtturm Westerh…
+        ICRD                278       19  datum: 2026-04-03
+        IKEY                298       70  schlagworte: Strand und Dünen; Westerhever; Nordsee; Mittag; Brandung; To…
+        ICOP                368       45  rechte: Synthetisch erzeugt, frei verwendbar
+        ISFT                414       33  software: ORD_DEMO MedienGenerator
+      data                448  3528008  Tondaten, 3528000 Byte
+  V01:
+    RIFF AVI              0  1514074  RIFF-Container AVI
+      LIST hdrl            12      354  Kopfliste
+        avih                 24       64  Hauptkopf: 96 Einzelbilder, 640 × 360, 83333 µs je Bild, 2 Ströme
+        LIST strl            88      150  Stromliste
+          strh                100       64  Stromkopf: vids MJPG, Rate 12/1, Länge 96
+          strf                164       48  Stromformat (BITMAPINFOHEADER oder WAVEFORMATEX)
+          strn                212       26  Stromname
+        LIST strl           238      128  Stromliste
+          strh                250       64  Stromkopf: auds , Rate 44100/2, Länge 176400
+          strf                314       26  Stromformat (BITMAPINFOHEADER oder WAVEFORMATEX)
+          strn                340       25  Stromname
+      LIST INFO           366      400  Metadaten (RIFF-INFO)
+        INAM                378       46  titel: Leuchtfeuer Westerheversand bei Nacht
+        IART                424       30  kuenstler: Küstenarchiv ORD_DEMO
+        IPRD                454       20  album: Leuchttürme
+        ICMT                474      127  kommentar: Drehendes Leuchtfeuer, Leuchtturm Westerheversand (Nordsee),…
+    ...
+  V03:
+    ftyp                  0       20  Dateityp 'qt  '
+    moov                 20     1632  Filmkopf (alle Spuren)
+      mvhd                 28      108  Filmkopf: Zeitbasis und Dauer
+      trak                136     1072  Spur
+        tkhd                144       92  Spurkopf
+        mdia                236      972  Medium der Spur
+          mdhd                244       32  Medienkopf: Zeitbasis und Dauer
+          hdlr                276       47  Art 'vide' (Bild)
+          minf                323      885  Medieninformation
+            vmhd                331       20  Medienkopf der Art
+            hdlr                351       47  Art 'alis'
+            dinf                398       36  Datenverweis
+            stbl                434      774  Beispieltabelle
+              stsd                442      102  Beschreibungen
+                'jpeg'              458       86  Beschreibung: Bildformat 'jpeg'
+              stts                544       24  Dauer je Sample
+    ...
+  F05:
+    Signatur              0        8  PNG-Signatur 89 50 4E 47 0D 0A 1A 0A
+    IHDR                  8       25  Bildkopf: 1024 × 768 Pixel, 8 Bit, RGB
+      CRC                  29        4  CRC 35d8825a stimmt
+    iTXt                 33     1623  Text (UTF-8): XML:com.adobe.xmp
+      CRC                1652        4  CRC 7dbe4008 stimmt
+    IDAT               1656    32780  Bilddaten (zlib), 32768 Byte
+      CRC               34432        4  CRC gespeichert 97975acc, berechnet 1884aa01
+  F16:
+    ftyp                  0       20  Dateityp 'qt  '
+    moov                 20     1632  Filmkopf (alle Spuren)
+      mvhd                 28      108  Filmkopf: Zeitbasis und Dauer
+      trak                136     1072  Spur
+        tkhd                144       92  Spurkopf
+        mdia                236      972  Medium der Spur
+          mdhd                244       32  Medienkopf: Zeitbasis und Dauer
+          hdlr                276       47  Art 'vide' (Bild)
+          minf                323      885  Medieninformation
+            vmhd                331       20  Medienkopf der Art
+            hdlr                351       47  Art 'alis'
+            dinf                398       36  Datenverweis
+            stbl                434      774  Beispieltabelle
+              stsd                442      102  Beschreibungen
+                'jpeg'              458       86  Beschreibung: Bildformat 'jpeg'
+              stts                544       24  Dauer je Sample
+    ...
+
+14 bestanden, 0 fehlgeschlagen

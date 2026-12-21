@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 20: ORDX-Grundgeruest, Paket ORDX_INFO (Stand 4a)
+-- ORD_DEMO - Stufe 1 / 20: ORDX-Grundgeruest, Paket ORDX_INFO (Stand 4c)
 --
 -- ORDX ist eine Bibliothek wie ORDSYS: Sie arbeitet auf uebergebenen
 -- Objekten (ORDImage, ORDAudio ...) und kennt die Tabellen von ORD_DEMO
@@ -14,11 +14,12 @@ ALTER SESSION SET CURRENT_SCHEMA = ORDX;
 CREATE OR REPLACE PACKAGE ordx_info AUTHID DEFINER AS
   -- Selbstauskunft der ORDX-Engine
 
-  c_version   CONSTANT VARCHAR2(20) := '0.4.0';
+  c_version   CONSTANT VARCHAR2(20) := '0.4.1';
   c_stufe     CONSTANT PLS_INTEGER  := 4;
-  c_teilstufe CONSTANT VARCHAR2(5)  := '4a';
+  c_teilstufe CONSTANT VARCHAR2(5)  := '4c';
 
-  -- Versionsnummer der PL/SQL-Seite, z. B. 0.3.0
+  -- Versionsnummer der PL/SQL-Seite, z. B. 0.3.0. Die dritte Stelle aendert
+  -- keine Ergebnisse (0.4.1 liefert dieselben JSON und comments wie 0.4.0).
   FUNCTION version RETURN VARCHAR2;
 
   -- Ausbaustufe laut Stufenplan (doc/KONZEPT.md); 3 = Stufe 3 in Arbeit oder fertig

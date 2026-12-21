@@ -43,7 +43,7 @@ final class AuLeser {
     static void lesen(Tonkontext k) throws IOException, Tonfehler {
         Leser l = k.leser().bigEndian();
         if (k.n < 24) {
-            throw new Tonfehler(Meldung.TON_KOPF, "AU-Kopf unvollstaendig (" + k.n + " von 24 Byte)");
+            throw new Tonfehler(Meldung.TON_KOPF, "AU-Kopf unvollstaendig (" + k.n + " von 24 Byte)").bei(0);
         }
         l.setzen(4);
         long versatz = l.u32();
@@ -51,12 +51,19 @@ final class AuLeser {
         long kodierung = l.u32();
         long rate = l.u32();
         long kanaele = l.u32();
+        if (k.beobachtet()) {
+            k.block(0, "Kopf", 0, 24, 4, ".snd: Daten ab " + versatz + ", " + (groesse == 0xFFFFFFFFL ? "L\u00e4nge offen"
+                    : groesse + " Byte") + ", Kodierung " + kodierung + ", " + rate + " Hz, " + kanaele + " Kanal/Kan\u00e4le");
+            if (versatz > 24) {
+                k.block(0, "Anmerkung", 24, Math.min(versatz, k.n) - 24, 0, "Text zwischen Kopf und Daten");
+            }
+        }
         if (versatz < 24) {
-            throw new Tonfehler(Meldung.TON_KOPF, "Datenversatz " + versatz + " kleiner als der Kopf (24 Byte)");
+            throw new Tonfehler(Meldung.TON_KOPF, "Datenversatz " + versatz + " kleiner als der Kopf (24 Byte)").bei(4);
         }
         if (versatz > k.n) {
             throw new Tonfehler(Meldung.TON_STRUKTUR, "Datenversatz " + versatz + " liegt hinter dem Dateiende ("
-                                + k.n + " Byte)");
+                                + k.n + " Byte)").bei(4);
         }
         int nr = kodierung <= 27 ? (int) kodierung : -1;
         k.kompression = nr >= 0 ? KENNUNG[nr] : "UNKNOWN";
@@ -71,15 +78,20 @@ final class AuLeser {
         anmerkung(k, (int) (versatz - 24));
 
         if (rate == 0 || kanaele == 0 || kanaele > 65535) {
-            throw new Tonfehler(Meldung.TON_KOPF, "Abtastrate " + rate + ", Kanaele " + kanaele);
+            throw new Tonfehler(Meldung.TON_KOPF, "Abtastrate " + rate + ", Kanaele " + kanaele).bei(16);
         }
         long vorhanden = k.n - versatz;
+        if (k.beobachtet()) {
+            k.block(0, "Tondaten", versatz, groesse == 0xFFFFFFFFL ? vorhanden : groesse, 0,
+                    (groesse == 0xFFFFFFFFL ? vorhanden : groesse) + " Byte");
+        }
         if (groesse != 0xFFFFFFFFL) {
             if (groesse > vorhanden) {
-                k.befund(Meldung.TON_KUERZER, "Kopf nennt " + groesse + " Byte Tondaten, vorhanden sind " + vorhanden);
+                k.befundBei(k.n, Meldung.TON_KUERZER, "Kopf nennt " + groesse + " Byte Tondaten, vorhanden sind "
+                            + vorhanden);
             } else {
                 if (groesse < vorhanden) {
-                    k.befund(Meldung.TON_NACH_ENDE, vorhanden - groesse);
+                    k.rest(versatz + groesse);
                 }
                 vorhanden = groesse;
             }
@@ -93,7 +105,7 @@ final class AuLeser {
             k.einzelwerte = vorhanden / (bytesJeWert * kanaele);
         }
         if (nr < 0) {
-            throw new Tonfehler(Meldung.TON_VARIANTE, "Kodierung " + kodierung);
+            throw new Tonfehler(Meldung.TON_VARIANTE, "Kodierung " + kodierung).bei(12);
         }
         k.datenStart = versatz;
         k.datenLaenge = vorhanden;

@@ -42,6 +42,47 @@ final class XmlPruefung {
         }
     }
 
+    /**
+     * Byte-Stelle zu Zeile und Spalte des Parsers (fuer den Beobachter, ab 0.4.1):
+     * Zeilen enden mit LF, CR oder CRLF; Spalten zaehlen Zeichen. Bei UTF-8 gelten
+     * Folgebytes nicht als Zeichen; UTF-16 und UTF-32 bleiben ohne Stelle (-1).
+     */
+    static long stelle(Quelle q, Ergebnis e, int zeile, int spalte) {
+        try {
+            Object zs = e.wert("zeichensatz");
+            String z = zs == null ? "UTF-8" : zs.toString().toUpperCase(java.util.Locale.ROOT);
+            if (zeile < 1 || z.startsWith("UTF-16") || z.startsWith("UTF-32")) {
+                return -1;
+            }
+            boolean utf8 = z.equals("UTF-8");
+            long n = q.laenge();
+            byte[] b = q.bytes(0, (int) Math.min(n, 64L * 1024 * 1024));
+            int p = b.length >= 3 && (b[0] & 0xFF) == 0xEF && (b[1] & 0xFF) == 0xBB && (b[2] & 0xFF) == 0xBF ? 3 : 0;
+            int nr = 1;
+            while (nr < zeile && p < b.length) {
+                if (b[p] == '\n') {
+                    nr++;
+                } else if (b[p] == '\r') {
+                    if (p + 1 >= b.length || b[p + 1] != '\n') {
+                        nr++;
+                    }
+                }
+                p++;
+            }
+            int zeichen = 1;
+            while (zeichen < spalte && p < b.length && b[p] != '\n' && b[p] != '\r') {
+                p++;
+                while (utf8 && p < b.length && (b[p] & 0xC0) == 0x80) {
+                    p++;
+                }
+                zeichen++;
+            }
+            return Math.min(p, Math.max(0, n - 1));
+        } catch (IOException | RuntimeException x) {
+            return -1;
+        }
+    }
+
     static void pruefen(Quelle q, Ergebnis e) throws IOException {
         SAXParserFactory f = SAXParserFactory.newInstance();
         f.setNamespaceAware(true);
@@ -58,8 +99,9 @@ final class XmlPruefung {
             r.setErrorHandler(h);
             r.parse(new InputSource(new QuellenStrom(q, 0)));
         } catch (SAXParseException x) {
-            e.befund(Meldung.XML_NICHT_WOHLGEFORMT, "Zeile " + x.getLineNumber() + ", Spalte " + x.getColumnNumber()
-                     + ": " + x.getMessage());
+            long stelle = e.beobachtet() ? stelle(q, e, x.getLineNumber(), x.getColumnNumber()) : -1;
+            e.befundBei(stelle, Meldung.XML_NICHT_WOHLGEFORMT, "Zeile " + x.getLineNumber() + ", Spalte "
+                        + x.getColumnNumber() + ": " + x.getMessage());
         } catch (SAXException x) {
             e.befund(Meldung.XML_NICHT_WOHLGEFORMT, String.valueOf(x.getMessage()));
         } catch (java.io.UnsupportedEncodingException x) {

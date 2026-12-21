@@ -25,17 +25,25 @@ final class SunLeser {
         int typ = (int) l.u32();
         int tabTyp = (int) l.u32();
         long tabLaenge = l.u32();
+        if (k.beobachtet()) {
+            k.block(0, "Kopf", 0, 32, 4, w + " \u00d7 " + h + ", " + tiefe + " Bit, Typ " + typ + ", Farbtabelle "
+                    + tabTyp + " (" + tabLaenge + " Byte)");
+            if (tabLaenge > 0) {
+                k.block(0, "Farbtabelle", 32, tabLaenge, 0, tabLaenge / 3 + " Farben (erst alle Rot, dann Gr\u00fcn, Blau)");
+            }
+        }
         if (typ == 4 || typ == 5 || typ == 0xFFFF) {
-            throw new Bildfehler(Meldung.VARIANTE_UNBEKANNT, "Sun-Raster-Typ " + typ);
+            throw new Bildfehler(Meldung.VARIANTE_UNBEKANNT, "Sun-Raster-Typ " + typ).bei(20);
         }
         if (typ > 5 || tiefe != 1 && tiefe != 8 && tiefe != 24 && tiefe != 32 || tabTyp > 2) {
-            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Typ " + typ + ", " + tiefe + " Bit, Farbtabelle " + tabTyp);
+            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Typ " + typ + ", " + tiefe + " Bit, Farbtabelle " + tabTyp)
+                .bei(12);
         }
         k.masse(w, h);
         int[] palette = null;
         if (tabTyp == 1 && tabLaenge > 0) {
             if (tabLaenge % 3 != 0 || tabLaenge > 3 * 256) {
-                throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Farbtabelle mit " + tabLaenge + " Byte");
+                throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Farbtabelle mit " + tabLaenge + " Byte").bei(28);
             }
             int n = (int) (tabLaenge / 3);
             byte[] t = k.bytes(32, (int) tabLaenge);
@@ -57,21 +65,29 @@ final class SunLeser {
         long noetig = zeile * h;
         long start = 32 + tabLaenge;
         if (noetig > Integer.MAX_VALUE - 8) {
-            throw new Bildfehler(Meldung.MASSE_UNPLAUSIBEL, w + " x " + h + " Pixel");
+            throw new Bildfehler(Meldung.MASSE_UNPLAUSIBEL, w + " x " + h + " Pixel").bei(4);
         }
         byte[] roh = null;
         if (typ == 2) {
             long[] ende = new long[1];
             roh = rle(k, start, (int) noetig, k.pixelGewuenscht() && k.voll, ende);
+            if (k.beobachtet()) {
+                k.block(0, "Bilddaten", start, ende[0] - start, 0, "RLE (Fluchtzeichen 80), " + noetig
+                        + " Byte entpackt");
+            }
             if (laenge != 0 && laenge != ende[0] - start) {
-                k.befund(Meldung.KOPF_ABWEICHUNG, "Datenlaenge im Kopf " + laenge + ", RLE-Daten " + (ende[0] - start));
+                k.befundBei(16, Meldung.KOPF_ABWEICHUNG, "Datenlaenge im Kopf " + laenge + ", RLE-Daten "
+                            + (ende[0] - start));
             }
             k.restPruefen(ende[0]);
         } else {
+            if (k.beobachtet()) {
+                k.block(0, "Bilddaten", start, noetig, 0, h + " Zeilen zu " + zeile + " Byte");
+            }
             if (start + noetig > k.n) {
                 throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, String.format(
                         "Kopf nennt %d x %d Pixel (%d Byte), vorhanden sind %d Byte", w, h, noetig,
-                        Math.max(0, k.n - start)));
+                        Math.max(0, k.n - start))).bei(k.n);
             }
             k.restPruefen(start + noetig);
         }
@@ -136,7 +152,7 @@ final class SunLeser {
         int o = 0;
         while (o < noetig) {
             if (p >= d.length) {
-                throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, o + " von " + noetig + " Byte vorhanden");
+                throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, o + " von " + noetig + " Byte vorhanden").bei(k.n);
             }
             int c = d[p++] & 0xFF;
             if (c != 0x80) {
@@ -147,7 +163,7 @@ final class SunLeser {
                 continue;
             }
             if (p >= d.length) {
-                throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, o + " von " + noetig + " Byte vorhanden");
+                throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, o + " von " + noetig + " Byte vorhanden").bei(k.n);
             }
             int n = d[p++] & 0xFF;
             if (n == 0) {
@@ -158,7 +174,7 @@ final class SunLeser {
                 continue;
             }
             if (p >= d.length) {
-                throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, o + " von " + noetig + " Byte vorhanden");
+                throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, o + " von " + noetig + " Byte vorhanden").bei(k.n);
             }
             byte v = d[p++];
             int anzahl = Math.min(n + 1, noetig - o);

@@ -31,19 +31,28 @@ final class TgaLeser {
         int h = l.u16();
         int tiefe = l.u8();
         int beschreibung = l.u8();
+        if (k.beobachtet()) {
+            k.block(0, "Kopf", 0, 18, 0, "Typ " + typ + ", " + w + " \u00d7 " + h + ", " + tiefe + " Bit"
+                    + (tabelleTyp == 1 ? ", Farbtabelle " + tabLaenge + " \u00d7 " + tabTiefe + " Bit" : ""));
+            if (idLaenge > 0) {
+                byte[] id = k.q.bytes(18, Math.min(idLaenge, 60));
+                k.block(0, "Bildkennung", 18, idLaenge, 0, JpegLeser.lesbar(id, 0, id.length));
+            }
+        }
         if (typ == 32 || typ == 33) {
-            throw new Bildfehler(Meldung.VARIANTE_UNBEKANNT, "TGA-Typ " + typ + " (Huffman/Delta)");
+            throw new Bildfehler(Meldung.VARIANTE_UNBEKANNT, "TGA-Typ " + typ + " (Huffman/Delta)").bei(2);
         }
         boolean farbtabelle = typ == 1 || typ == 9;
         boolean grau = typ == 3 || typ == 11;
         boolean rle = typ >= 9;
         if (!(farbtabelle || grau || typ == 2 || typ == 10) || tabelleTyp > 1) {
-            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "TGA-Typ " + typ + " mit Farbtabellentyp " + tabelleTyp);
+            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "TGA-Typ " + typ + " mit Farbtabellentyp " + tabelleTyp)
+                .bei(1);
         }
         boolean tiefeOk = farbtabelle ? tiefe == 8 || tiefe == 16
                 : grau ? tiefe == 8 || tiefe == 16 : tiefe == 15 || tiefe == 16 || tiefe == 24 || tiefe == 32;
         if (!tiefeOk || farbtabelle && (tabelleTyp != 1 || tabLaenge == 0)) {
-            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "TGA-Typ " + typ + " mit " + tiefe + " Bit je Pixel");
+            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "TGA-Typ " + typ + " mit " + tiefe + " Bit je Pixel").bei(16);
         }
         k.masse(w, h);
         int alphaBits = beschreibung & 0x0F;
@@ -71,7 +80,11 @@ final class TgaLeser {
         int[] palette = null;
         if (tabelleTyp == 1) {
             if (tabTiefe != 15 && tabTiefe != 16 && tabTiefe != 24 && tabTiefe != 32) {
-                throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Farbtabelle mit " + tabTiefe + " Bit");
+                throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Farbtabelle mit " + tabTiefe + " Bit").bei(7);
+            }
+            if (k.beobachtet()) {
+                k.block(0, "Farbtabelle", tabPos, (long) tabLaenge * eintrag, 0, tabLaenge + " Farben zu " + tabTiefe
+                        + " Bit");
             }
             byte[] t = k.bytes(tabPos, tabLaenge * eintrag);
             palette = new int[tabLaenge];
@@ -100,15 +113,43 @@ final class TgaLeser {
 
         long pixel = (long) w * h;
         long datenEnde;
+        if (k.beobachtet() && fuss) {
+            byte[] f = k.bytes(k.n - FUSS, FUSS);
+            long erw = Metadaten.u32(f, 0, false);
+            long ent = Metadaten.u32(f, 4, false);
+            k.block(0, "Fu\u00df", k.n - FUSS, FUSS, 0, "TRUEVISION-XFILE, Erweiterung bei " + erw
+                    + ", Entwicklerverzeichnis bei " + ent);
+            if (erw > 0 && erw + 2 <= k.n - FUSS) {
+                int el = Metadaten.u16(k.bytes(erw, 2), 0, false);
+                k.block(0, "Erweiterung", erw, Math.min(el, k.n - FUSS - erw), 0, "Erweiterungsbereich (" + el + " Byte)");
+            }
+            if (ent > 0 && ent + 2 <= k.n - FUSS) {
+                int anzahl = Metadaten.u16(k.bytes(ent, 2), 0, false);
+                k.block(0, "Entwickler", ent, 2 + 10L * anzahl, 0, "Entwicklerverzeichnis mit " + anzahl + " Eintr\u00e4gen");
+            }
+        }
         if (!rle) {
             datenEnde = start + pixel * bpp;
+            if (k.beobachtet()) {
+                k.block(0, "Bilddaten", start, pixel * bpp, 0, "unkomprimiert, " + pixel + " Pixel zu " + bpp + " Byte");
+            }
             if (datenEnde > ende) {
                 throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, String.format(
                         "Kopf nennt %d x %d Pixel (%d Byte), vorhanden sind %d Byte", w, h, pixel * bpp,
-                        Math.max(0, ende - start)));
+                        Math.max(0, ende - start))).bei(ende);
             }
         } else {
-            datenEnde = rleDurchlaufen(k, start, ende, pixel, bpp, null);
+            try {
+                datenEnde = rleDurchlaufen(k, start, ende, pixel, bpp, null);
+            } catch (Bildfehler x) {
+                if (k.beobachtet()) {
+                    k.block(0, "Bilddaten", start, ende - start, 0, "RLE, unvollst\u00e4ndig");
+                }
+                throw x;
+            }
+            if (k.beobachtet()) {
+                k.block(0, "Bilddaten", start, datenEnde - start, 0, "RLE, " + pixel + " Pixel");
+            }
         }
         if (!fuss) {
             k.restPruefen(datenEnde);
@@ -216,13 +257,13 @@ final class TgaLeser {
         long gezaehlt = 0;
         while (gezaehlt < pixel) {
             if (p >= d.length) {
-                throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, gezaehlt + " von " + pixel + " Pixeln vorhanden");
+                throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, gezaehlt + " von " + pixel + " Pixeln vorhanden").bei(ende);
             }
             int kopf = d[p++] & 0xFF;
             int anzahl = (kopf & 0x7F) + 1;
             if ((kopf & 0x80) != 0) {
                 if (p + bpp > d.length) {
-                    throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, gezaehlt + " von " + pixel + " Pixeln vorhanden");
+                    throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, gezaehlt + " von " + pixel + " Pixeln vorhanden").bei(ende);
                 }
                 if (wa != null) {
                     for (int i = 0; i < anzahl; i++) {
@@ -232,7 +273,7 @@ final class TgaLeser {
                 p += bpp;
             } else {
                 if (p + anzahl * bpp > d.length) {
-                    throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, gezaehlt + " von " + pixel + " Pixeln vorhanden");
+                    throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, gezaehlt + " von " + pixel + " Pixeln vorhanden").bei(ende);
                 }
                 if (wa != null) {
                     for (int i = 0; i < anzahl; i++) {

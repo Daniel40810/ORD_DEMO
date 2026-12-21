@@ -20,7 +20,7 @@ Oracle Multimedia ist seit 19c ohne Support, die Implementierung ist entfernt; i
 | 1 | Fundament: Benutzer, Rechte, Kern-Tabellen | erledigt (Selbsttest 24/24) |
 | 2 | Medien-Generator Küstenarchiv | erledigt: 42 Bilder, 15 Klänge, 6 Filme, 10 Dokumente, 14 Fehlerfälle (87 Medien, 41 MB); Nachtrag 3b: 20 Prüfbilder in Formatvarianten, Pixel-Prüfsumme; Nachtrag 3c: 22 Prüfdateien für Ton, Film, Dokument, 5 Fehlerfälle, Ton-Prüfsumme (134 Medien, 46 MB) |
 | 3 | ORDX-Kern: Formaterkennung, Eigenschaften | erledigt · 3a: Engine-Fundament und Formaterkennung (Selbsttest 103 OK, 0 Fehler; Manifest-Abgleich 87/87) · 3b erledigt: Bildleser für 12 Formate, Dekoder, Pixel-Prüfsumme, `ORDX_IMAGE` (Selbsttest 92: 124 OK, 0 Fehler, Manifest-Abgleich 107/107; 93: 153/153, 40 Pixel-Prüfsummen gleich) · 3c erledigt: Ton (WAVE, AUFF, AIFF, AIFC), Film (AVI, QuickTime, MP4), Dokument (PDF, Text), `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC`, comments als XML, Engine 0.3.0 (Selbsttest 0 Fehler; Manifest-Abgleich 134/134; 94: 155 OK, 31 Ton- und Pixel-Prüfsummen gleich) |
-| 4 | Laden und Befüllen | erledigt · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 4“ · 4a gebaut: ORDX 0.4.0 mit `import`, `importFrom`, `export`, Zugriff auf die Quelle und relationaler Schnittstelle (`getProperties`, Pakete `ORD_*`), Directory `ORD_DEMO_EXPORT`, Selbsttest Teil 95 ([stufe4a.md](doc/pruefung/stufe4a.md)) – Selbsttest 0 Fehler · 4b gebaut: Lader `KA_LADEN` (92 Medien, Dubletten, relationale Spur `KA_ROH`, Ladeprotokoll), Selbsttest Teil 96 ([stufe4b.md](doc/pruefung/stufe4b.md)) – 92 Medien in 2,2 s geladen, Selbsttest 0 Fehler (Teil 96 29/29) |
+| 4 | Laden und Befüllen | erledigt · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 4“ · 4a gebaut: ORDX 0.4.0 mit `import`, `importFrom`, `export`, Zugriff auf die Quelle und relationaler Schnittstelle (`getProperties`, Pakete `ORD_*`), Directory `ORD_DEMO_EXPORT`, Selbsttest Teil 95 ([stufe4a.md](doc/pruefung/stufe4a.md)) – Selbsttest 0 Fehler · 4b gebaut: Lader `KA_LADEN` (92 Medien, Dubletten, relationale Spur `KA_ROH`, Ladeprotokoll), Selbsttest Teil 96 ([stufe4b.md](doc/pruefung/stufe4b.md)) – 92 Medien in 2,2 s geladen, Selbsttest 0 Fehler (Teil 96 29/29) · 4c gebaut: ORDX 0.4.1 mit Struktur-Beobachter (Blöcke und Befunde an ihrer Stelle, für den Struktur-Inspektor von ORD_Studio C3), gleiche Ergebnisse wie 0.4.0, Erneuern ohne Neuinstallation mit `ordx_aktualisieren.sql` ([stufe4c.md](doc/pruefung/stufe4c.md)) – Strukturfälle 14/14, alle 134 Medien mit und ohne Beobachter gleich |
 | 5 | Process-Sprache, Thumbnails, Ableitungen | offen |
 | 6 | SQL/MM Still Image, Ähnlichkeitssuche | offen |
 | 7 | Metadaten, GPS, Volltext | offen |
@@ -62,6 +62,13 @@ sqlplus ord_demo@pdborcl
 @install/selbsttest.sql
 ```
 
+**Nur die Engine erneuern** – als SYS, ab Stufe 4c: ersetzt `ORDX_INFO` und die Java-Quellen und übersetzt ORDX und ORD_DEMO neu; das geladene Archiv bleibt, `laden.sql` muss nicht erneut laufen. Für Versionen, die sich nur in der dritten Stelle unterscheiden (0.4.0 → 0.4.1: dieselben Ergebnisse). Vorher alle Verbindungen von ORD_DEMO trennen (ORD_Studio, SQL Developer). Protokoll `doc/pruefung/stufe4c_aktualisieren.txt`.
+
+```
+sqlplus sys@pdborcl as sysdba
+@install/ordx_aktualisieren.sql
+```
+
 **Deinstallieren** – als SYS: `@install/deinstall.sql` (die Dateien in `media/` und `export/` bleiben).
 
 ## Verzeichnisse
@@ -100,7 +107,7 @@ SELECT ordx.ordx_format.erkennen(BFILENAME('ORD_DEMO_MEDIEN', 'bilder/b01_leucht
   FROM dual;
 -- {"status":"OK","art":"BILD","format":"JFIF","mime":"image/jpeg","bytes":68876,"endung":"jpg",
 --  "breite":1280,"hoehe":720,"inhaltsformat":"24BITRGB","kompression":"JPEG","einzelbilder":1,
---  "exif":true,"xmp":true,"gps":true,"befunde":[],"ordx":"0.3.0"}
+--  "exif":true,"xmp":true,"gps":true,"befunde":[],"ordx":"0.4.1"}
 
 DECLARE
   l_bild ORDSYS.ORDImage := ordx.ordx_image.init('FILE', 'ORD_DEMO_MEDIEN',

@@ -53,6 +53,10 @@ final class AtomLeser {
         long[] groessen;
         long anzahl;
         int edits;
+        /** Stellen fuer Befunde (ab 0.4.1, nur fuer den Beobachter): erste Eintraege von stco/co64 und stsz. */
+        long chunksPos = -1;
+        int chunksBreite = 4;
+        long stszPos = -1;
     }
 
     /** Zustand des Lesens. */
@@ -84,17 +88,21 @@ final class AtomLeser {
             }
             if (groesse < kopf || !k.kennung(pos + 4)) {
                 if (lauf.moov) {
-                    k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "unlesbare Daten ab Stelle " + pos + " (uebergangen)");
+                    k.befundBei(pos, Meldung.FILM_KOPF_ABWEICHUNG, "unlesbare Daten ab Stelle " + pos
+                                + " (uebergangen)");
                     break;
                 }
-                throw new Filmfehler(Meldung.FILM_STRUKTUR, "Atom an Stelle " + pos + " ungueltig");
+                throw new Filmfehler(Meldung.FILM_STRUKTUR, "Atom an Stelle " + pos + " ungueltig").bei(pos);
             }
             long ende = pos + groesse;
+            if (k.beobachtet()) {
+                melden(k, 0, typ, pos, groesse, (int) kopf);
+            }
             if (ende > k.n) {
                 if (typ.equals("moov")) {
-                    throw new Filmfehler(Meldung.FILM_KOPF, "moov reicht ueber das Dateiende");
+                    throw new Filmfehler(Meldung.FILM_KOPF, "moov reicht ueber das Dateiende").bei(pos);
                 }
-                k.befund(Meldung.CONTAINER_LAENGE, "Atom '" + typ + "' reicht " + (ende - k.n)
+                k.befundBei(pos, Meldung.CONTAINER_LAENGE, "Atom '" + typ + "' reicht " + (ende - k.n)
                          + " Byte ueber das Dateiende");
             }
             if (typ.equals("moov")) {
@@ -109,6 +117,16 @@ final class AtomLeser {
         }
         k.kopfGelesen = true;
         auswerten(k, lauf);
+        if (k.beobachtet()) {
+            for (int i = 0; i < k.bilder.size(); i++) {
+                long[] b = k.bilder.get(i);
+                k.block(1, "Bild " + (i + 1), b[0], b[1], 0, "Einzelbild " + (i + 1) + ", " + b[1] + " Byte");
+            }
+            for (int i = 0; i < k.tonBloecke.size(); i++) {
+                long[] b = k.tonBloecke.get(i);
+                k.block(1, "Ton " + (i + 1), b[0], b[1], 0, "Tonblock " + (i + 1) + ", " + b[1] + " Byte");
+            }
+        }
     }
 
     private static long u64(Leser l) throws IOException {
@@ -118,7 +136,8 @@ final class AtomLeser {
     }
 
     /** Kinder eines Containers: {Position Inhalt, Ende, Kennung als long} je Atom. */
-    private static List<Object[]> kinder(Filmkontext k, Leser l, long start, long ende) throws IOException {
+    private static List<Object[]> kinder(Filmkontext k, Leser l, long start, long ende, int ebene)
+            throws IOException {
         List<Object[]> liste = new ArrayList<Object[]>();
         long pos = start;
         while (pos + 8 <= ende) {
@@ -133,9 +152,12 @@ final class AtomLeser {
                 groesse = ende - pos;
             }
             if (groesse < kopf || pos + groesse > ende) {
-                k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "Atom '" + typ + "' an Stelle " + pos
+                k.befundBei(pos, Meldung.FILM_KOPF_ABWEICHUNG, "Atom '" + typ + "' an Stelle " + pos
                          + " passt nicht in den umgebenden Block (uebergangen)");
                 break;
+            }
+            if (ebene >= 0 && k.beobachtet()) {
+                melden(k, ebene, typ, pos, groesse, (int) kopf);
             }
             liste.add(new Object[] {typ, pos + kopf, pos + groesse});
             pos += groesse;
@@ -144,7 +166,7 @@ final class AtomLeser {
     }
 
     private static void moov(Filmkontext k, Leser l, Lauf lauf, long start, long ende) throws IOException {
-        for (Object[] a : kinder(k, l, start, ende)) {
+        for (Object[] a : kinder(k, l, start, ende, 1)) {
             String typ = (String) a[0];
             long s = (Long) a[1];
             long e = (Long) a[2];
@@ -166,9 +188,9 @@ final class AtomLeser {
                 trak(k, l, lauf, sp, s, e, 0);
                 lauf.spuren.add(sp);
             } else if (typ.equals("udta")) {
-                udta(k, l, lauf, s, e);
+                udta(k, l, lauf, s, e, 2);
             } else if (typ.equals("meta")) {
-                meta(k, l, lauf, s, e);
+                meta(k, l, lauf, s, e, 2);
             }
         }
     }
@@ -179,7 +201,7 @@ final class AtomLeser {
         if (tiefe > MAX_TIEFE) {
             return;
         }
-        for (Object[] a : kinder(k, l, start, ende)) {
+        for (Object[] a : kinder(k, l, start, ende, 2 + tiefe)) {
             String typ = (String) a[0];
             long s = (Long) a[1];
             long e = (Long) a[2];
@@ -218,7 +240,7 @@ final class AtomLeser {
                     sp.handler = h;
                 }
             } else if (typ.equals("stsd")) {
-                stsd(k, l, sp, s, e);
+                stsd(k, l, sp, s, e, 3 + tiefe);
             } else if (typ.equals("stts")) {
                 l.setzen(s + 4);
                 long m = l.u32();
@@ -232,6 +254,7 @@ final class AtomLeser {
                     sp.stsc.add(new long[] {l.u32(), l.u32(), l.u32()});
                 }
             } else if (typ.equals("stsz")) {
+                sp.stszPos = s - 8;
                 l.setzen(s + 4);
                 sp.stszGroesse = l.u32();
                 sp.anzahl = l.u32();
@@ -245,19 +268,21 @@ final class AtomLeser {
             } else if (typ.equals("stco") || typ.equals("co64")) {
                 l.setzen(s + 4);
                 int breite = typ.equals("co64") ? 8 : 4;
+                sp.chunksPos = s + 8;
+                sp.chunksBreite = breite;
                 int m = (int) Math.min(l.u32(), (e - l.pos()) / breite);
                 sp.chunks = new long[m];
                 for (int i = 0; i < m; i++) {
                     sp.chunks[i] = breite == 8 ? u64(l) : l.u32();
                 }
             } else if (typ.equals("udta")) {
-                udta(k, l, lauf, s, e);
+                udta(k, l, lauf, s, e, 3 + tiefe);
             }
         }
     }
 
     /** Erste Beschreibung in stsd (Bild oder Ton). */
-    private static void stsd(Filmkontext k, Leser l, Spur sp, long start, long ende) throws IOException {
+    private static void stsd(Filmkontext k, Leser l, Spur sp, long start, long ende, int ebene) throws IOException {
         l.setzen(start + 4);
         long m = l.u32();
         if (m < 1 || l.pos() + 16 > ende) {
@@ -267,6 +292,10 @@ final class AtomLeser {
         long egroesse = l.u32();
         sp.format = l.kennung();
         long eEnde = Math.min(epos + egroesse, ende);
+        if (k.beobachtet()) {
+            k.block(ebene, "'" + sp.format + "'", epos, egroesse, 8, "Beschreibung: " + ("vide".equals(sp.handler)
+                    ? "Bildformat" : "soun".equals(sp.handler) ? "Tonformat" : "Format") + " '" + sp.format + "'");
+        }
         l.setzen(epos + 16);
         if ("vide".equals(sp.handler)) {
             if (epos + 86 > eEnde) {
@@ -283,7 +312,7 @@ final class AtomLeser {
             sp.tiefe = l.u16();
             l.u16();
             // Unteratome der Bildbeschreibung (esds fuer mp4v)
-            for (Object[] a : kinder(k, l, epos + 86, eEnde)) {
+            for (Object[] a : kinder(k, l, epos + 86, eEnde, ebene + 1)) {
                 if ("esds".equals(a[0])) {
                     sp.esdsObjekttyp = objekttyp(k.q.bytes((Long) a[1], (int) Math.min((Long) a[2] - (Long) a[1], 256)));
                 }
@@ -354,13 +383,14 @@ final class AtomLeser {
     }
 
     /** udta: QuickTime-Texte (\u00a9xxx) und meta/ilst. */
-    private static void udta(Filmkontext k, Leser l, Lauf lauf, long start, long ende) throws IOException {
-        for (Object[] a : kinder(k, l, start, ende)) {
+    private static void udta(Filmkontext k, Leser l, Lauf lauf, long start, long ende, int ebene)
+            throws IOException {
+        for (Object[] a : kinder(k, l, start, ende, ebene)) {
             String typ = (String) a[0];
             long s = (Long) a[1];
             long e = (Long) a[2];
             if (typ.equals("meta")) {
-                meta(k, l, lauf, s, e);
+                meta(k, l, lauf, s, e, ebene + 1);
             } else if (typ.charAt(0) == '\u00a9' && e - s >= 4) {
                 byte[] b = k.q.bytes(s, (int) Math.min(e - s, 1 << 16));
                 int p = 0;
@@ -368,7 +398,7 @@ final class AtomLeser {
                     int len = ((b[p] & 0xFF) << 8) | (b[p + 1] & 0xFF);
                     int sprache = ((b[p + 2] & 0xFF) << 8) | (b[p + 3] & 0xFF);
                     if (p + 4 + len > b.length) {
-                        k.befund(Meldung.FILM_METADATEN, "Text in '" + typ + "' reicht ueber das Atomende");
+                        k.befundBei(s + p, Meldung.FILM_METADATEN, "Text in '" + typ + "' reicht ueber das Atomende");
                         break;
                     }
                     byte[] t = java.util.Arrays.copyOfRange(b, p + 4, p + 4 + len);
@@ -384,18 +414,19 @@ final class AtomLeser {
     }
 
     /** meta (mit oder ohne Versionsfeld) mit hdlr und ilst. */
-    private static void meta(Filmkontext k, Leser l, Lauf lauf, long start, long ende) throws IOException {
+    private static void meta(Filmkontext k, Leser l, Lauf lauf, long start, long ende, int ebene)
+            throws IOException {
         long s = start;
         l.setzen(start + 4);
         if (start + 8 <= ende && !l.kennung().equals("hdlr")) {
             s = start + 4;               // Full-Box (ISO): Version und Flags
         }
-        for (Object[] a : kinder(k, l, s, ende)) {
+        for (Object[] a : kinder(k, l, s, ende, ebene)) {
             if (!"ilst".equals(a[0])) {
                 continue;
             }
-            for (Object[] item : kinder(k, l, (Long) a[1], (Long) a[2])) {
-                for (Object[] d : kinder(k, l, (Long) item[1], (Long) item[2])) {
+            for (Object[] item : kinder(k, l, (Long) a[1], (Long) a[2], ebene + 1)) {
+                for (Object[] d : kinder(k, l, (Long) item[1], (Long) item[2], ebene + 2)) {
                     if (!"data".equals(d[0]) || (Long) d[2] - (Long) d[1] < 8) {
                         continue;
                     }
@@ -511,11 +542,12 @@ final class AtomLeser {
             }
             if (pos > k.n) {
                 throw new Filmfehler(Meldung.VERWEIS_HINTER_ENDE, "Spur '" + sp.handler + "', Block " + (c + 1)
-                                     + " endet bei Byte " + pos + ", Datei hat " + k.n + " Byte");
+                                     + " endet bei Byte " + pos + ", Datei hat " + k.n + " Byte")
+                    .bei(sp.chunksPos < 0 ? -1 : sp.chunksPos + (long) c * sp.chunksBreite);
             }
         }
         if (sample < sp.anzahl) {
-            k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "Spur '" + sp.handler + "': stsz nennt " + sp.anzahl
+            k.befundBei(sp.stszPos, Meldung.FILM_KOPF_ABWEICHUNG, "Spur '" + sp.handler + "': stsz nennt " + sp.anzahl
                      + " Samples, die Bloecke fassen " + sample);
         }
         return l;
@@ -664,5 +696,77 @@ final class AtomLeser {
         if (bild == null && ton == null) {
             throw new Filmfehler(Meldung.FILM_KOPF, "weder Bild- noch Tonspur");
         }
+    }
+
+    // ----------------------------------------------------------- Beobachter
+
+    /** Meldet ein Atom mit kurzem Text. */
+    private static void melden(Filmkontext k, int ebene, String typ, long pos, long groesse, int kopf)
+            throws IOException {
+        String text;
+        if (typ.equals("ftyp") && groesse >= 16 && pos + 16 <= k.n) {
+            byte[] b = k.q.bytes(pos + 8, 4);
+            text = "Dateityp '" + new String(b, StandardCharsets.ISO_8859_1) + "'";
+        } else if (typ.equals("moov")) {
+            text = "Filmkopf (alle Spuren)";
+        } else if (typ.equals("mdat")) {
+            text = "Film- und Tondaten";
+        } else if (typ.equals("free") || typ.equals("skip") || typ.equals("wide")) {
+            text = "Freiraum";
+        } else if (typ.equals("mvhd")) {
+            text = "Filmkopf: Zeitbasis und Dauer";
+        } else if (typ.equals("trak")) {
+            text = "Spur";
+        } else if (typ.equals("tkhd")) {
+            text = "Spurkopf";
+        } else if (typ.equals("edts") || typ.equals("elst")) {
+            text = "Schnittliste";
+        } else if (typ.equals("mdia")) {
+            text = "Medium der Spur";
+        } else if (typ.equals("mdhd")) {
+            text = "Medienkopf: Zeitbasis und Dauer";
+        } else if (typ.equals("hdlr") && pos + kopf + 12 <= k.n) {
+            byte[] b = k.q.bytes(pos + kopf + 8, 4);
+            String h = new String(b, StandardCharsets.ISO_8859_1);
+            text = "Art '" + h + "'" + (h.equals("vide") ? " (Bild)" : h.equals("soun") ? " (Ton)" : "");
+        } else if (typ.equals("minf")) {
+            text = "Medieninformation";
+        } else if (typ.equals("vmhd") || typ.equals("smhd") || typ.equals("gmhd")) {
+            text = "Medienkopf der Art";
+        } else if (typ.equals("dinf") || typ.equals("dref")) {
+            text = "Datenverweis";
+        } else if (typ.equals("stbl")) {
+            text = "Beispieltabelle";
+        } else if (typ.equals("stsd")) {
+            text = "Beschreibungen";
+        } else if (typ.equals("stts")) {
+            text = "Dauer je Sample";
+        } else if (typ.equals("stsc")) {
+            text = "Samples je Block";
+        } else if (typ.equals("stsz")) {
+            text = "Gr\u00f6\u00dfe je Sample";
+        } else if (typ.equals("stco")) {
+            text = "Lage der Bl\u00f6cke (32 Bit)";
+        } else if (typ.equals("co64")) {
+            text = "Lage der Bl\u00f6cke (64 Bit)";
+        } else if (typ.equals("stss")) {
+            text = "Schl\u00fcsselbilder";
+        } else if (typ.equals("udta")) {
+            text = "Benutzerdaten";
+        } else if (typ.equals("meta")) {
+            text = "Metadaten";
+        } else if (typ.equals("ilst")) {
+            text = "iTunes-Metadaten";
+        } else if (typ.equals("data")) {
+            text = "Wert";
+        } else if (typ.equals("esds")) {
+            text = "MPEG-4-Beschreibung";
+        } else if (typ.charAt(0) == '\u00a9') {
+            String n = name(typ);
+            text = "Text" + (n == null ? "" : " (" + n + ")");
+        } else {
+            text = null;
+        }
+        k.block(ebene, typ, pos, groesse, kopf, text);
     }
 }

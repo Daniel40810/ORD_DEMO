@@ -30,15 +30,18 @@ final class TiffLeser {
         }
         l.setzen(4);
         long ifd = l.u32();
+        TiffBloecke.datei(k);
         List<TiffVerzeichnis.Seite> seiten = new ArrayList<TiffVerzeichnis.Seite>();
         Set<Long> gesehen = new HashSet<Long>();
         while (ifd != 0) {
             if (ifd < 8 || ifd + 2 > k.n) {
                 throw new Bildfehler(seiten.isEmpty() ? Meldung.STRUKTUR_FEHLER : Meldung.DATEN_UNVOLLSTAENDIG,
-                        "Verzeichnis " + (seiten.size() + 1) + " bei Byte " + ifd + " liegt ausserhalb der Datei");
+                        "Verzeichnis " + (seiten.size() + 1) + " bei Byte " + ifd + " liegt ausserhalb der Datei")
+                    .bei(Math.min(ifd, k.n));
             }
             if (!gesehen.add(ifd)) {
-                throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Verzeichniskette laeuft im Kreis (Byte " + ifd + ")");
+                throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Verzeichniskette laeuft im Kreis (Byte " + ifd + ")")
+                    .bei(ifd);
             }
             if (seiten.size() >= MAX_SEITEN) {
                 throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "mehr als " + MAX_SEITEN + " Seiten");
@@ -112,7 +115,7 @@ final class TiffLeser {
         int anzahl = l.u16();
         if (ifd + 2 + 12L * anzahl + 4 > k.n) {
             throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG,
-                    "Verzeichnis " + nummer + " (" + anzahl + " Eintraege) endet hinter dem Dateiende");
+                    "Verzeichnis " + nummer + " (" + anzahl + " Eintraege) endet hinter dem Dateiende").bei(ifd);
         }
         TiffVerzeichnis.Seite s = new TiffVerzeichnis.Seite(nummer);
         for (int i = 0; i < anzahl; i++) {
@@ -134,9 +137,9 @@ final class TiffLeser {
                     if (tag == TiffVerzeichnis.STREIFEN || tag == TiffVerzeichnis.STREIFEN_BYTES || tag == TiffVerzeichnis.KACHELN || tag == TiffVerzeichnis.KACHEL_BYTES
                             || tag == TiffVerzeichnis.BITS || tag == TiffVerzeichnis.FARBTABELLE) {
                         throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG,
-                                "Werte von Tag " + tag + " (Seite " + nummer + ") liegen hinter dem Dateiende");
+                                "Werte von Tag " + tag + " (Seite " + nummer + ") liegen hinter dem Dateiende").bei(p);
                     }
-                    k.befund(Meldung.METADATEN_FEHLER, "Werte von Tag " + tag + " (Seite " + nummer
+                    k.befundBei(p, Meldung.METADATEN_FEHLER, "Werte von Tag " + tag + " (Seite " + nummer
                             + ") liegen hinter dem Dateiende");
                     continue;
                 }
@@ -209,7 +212,8 @@ final class TiffLeser {
             long ende = o[i] + (n == null ? 0 : n[i]);
             if (o[i] > k.n || ende > k.n) {
                 throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, (kacheln ? "Kachel " : "Streifen ") + (i + 1)
-                        + " von Seite " + s.nummer + " endet hinter dem Dateiende (Byte " + ende + ")");
+                        + " von Seite " + s.nummer + " endet hinter dem Dateiende (Byte " + ende + ")")
+                    .bei(Math.min(o[i], k.n));
             }
         }
     }

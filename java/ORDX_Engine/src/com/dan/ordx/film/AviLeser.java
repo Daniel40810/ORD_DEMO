@@ -38,12 +38,17 @@ final class AviLeser {
         long moviBasis = -1;
         boolean movi;
         int unvollstaendig;
+        /** Stellen fuer Befunde (ab 0.4.1, nur fuer den Beobachter). */
+        long unvollstaendigAb = -1;
+        long avihPos = -1;
+        long dmlhPos = -1;
+        long idx1Pos = -1;
     }
 
     static void lesen(Filmkontext k) throws IOException, Filmfehler {
         Leser l = k.leser().littleEndian();
         if (k.n < 12) {
-            throw new Filmfehler(Meldung.FILM_KOPF, "RIFF-Kopf unvollstaendig (" + k.n + " Byte)");
+            throw new Filmfehler(Meldung.FILM_KOPF, "RIFF-Kopf unvollstaendig (" + k.n + " Byte)").bei(0);
         }
         Lauf lauf = new Lauf();
         long riffStart = 0;
@@ -58,8 +63,12 @@ final class AviLeser {
             if (!erster && !typ.equals("AVIX")) {
                 break;
             }
+            if (k.beobachtet()) {
+                k.block(0, "RIFF " + typ.trim(), riffStart, riffEnde - riffStart, 12, typ.equals("AVIX")
+                        ? "OpenDML-Erweiterung (weiterer RIFF-Abschnitt)" : "RIFF-Container AVI");
+            }
             if (riffEnde > k.n) {
-                k.befund(Meldung.CONTAINER_LAENGE, "RIFF-Laenge zeigt " + (riffEnde - k.n)
+                k.befundBei(riffStart + 4, Meldung.CONTAINER_LAENGE, "RIFF-Laenge zeigt " + (riffEnde - k.n)
                          + " Byte ueber das Dateiende");
             }
             abschnitt(k, l, lauf, riffStart + 12, Math.min(riffEnde, k.n));
@@ -67,7 +76,10 @@ final class AviLeser {
             riffStart = riffEnde + (riffEnde & 1);
         }
         if (riffStart < k.n && !erster && riffStart > 12) {
-            k.befund(Meldung.FILM_NACH_ENDE, k.n - riffStart);
+            if (k.beobachtet()) {
+                k.block(0, "Rest", riffStart, k.n - riffStart, 0, "Daten nach dem letzten RIFF-Abschnitt");
+            }
+            k.befundBei(riffStart, Meldung.FILM_NACH_ENDE, k.n - riffStart);
         }
         if (!k.kopfGelesen) {
             throw new Filmfehler(Meldung.FILM_KOPF, "hdrl/avih fehlt");
@@ -79,7 +91,7 @@ final class AviLeser {
             throw new Filmfehler(Meldung.FILM_STRUKTUR, "movi fehlt");
         }
         if (lauf.unvollstaendig > 0) {
-            k.befund(Meldung.CONTAINER_LAENGE, lauf.unvollstaendig
+            k.befundBei(lauf.unvollstaendigAb, Meldung.CONTAINER_LAENGE, lauf.unvollstaendig
                      + " Block/Bloecke in movi reichen ueber das Dateiende (verworfen)");
         }
         if (!lauf.index) {
@@ -88,12 +100,13 @@ final class AviLeser {
         }
         long kopf = lauf.dmlhBilder >= 0 ? lauf.dmlhBilder : lauf.avihBilder;
         if (kopf >= 0 && kopf != k.bilder.size()) {
-            k.befund(Meldung.FILM_KOPF_ABWEICHUNG, (lauf.dmlhBilder >= 0 ? "dmlh" : "avih") + " nennt " + kopf
-                     + " Einzelbilder, movi enthaelt " + k.bilder.size());
+            k.befundBei(lauf.dmlhBilder >= 0 ? lauf.dmlhPos : lauf.avihPos, Meldung.FILM_KOPF_ABWEICHUNG,
+                        (lauf.dmlhBilder >= 0 ? "dmlh" : "avih") + " nennt " + kopf
+                        + " Einzelbilder, movi enthaelt " + k.bilder.size());
         }
         if (lauf.idx1Bilder >= 0 && lauf.idx1Bilder != k.bilder.size()) {
-            k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "idx1 nennt " + lauf.idx1Bilder + " Einzelbilder, movi enthaelt "
-                     + k.bilder.size());
+            k.befundBei(lauf.idx1Pos, Meldung.FILM_KOPF_ABWEICHUNG, "idx1 nennt " + lauf.idx1Bilder
+                        + " Einzelbilder, movi enthaelt " + k.bilder.size());
         }
         if (k.rate <= 0 || k.scale <= 0) {
             if (lauf.avihMikro > 0) {
@@ -121,12 +134,15 @@ final class AviLeser {
             long daten = pos + 8;
             if (!k.kennung(pos)) {
                 if (lauf.movi) {
-                    k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "unlesbare Daten ab Stelle " + pos + " (uebergangen)");
+                    k.befundBei(pos, Meldung.FILM_KOPF_ABWEICHUNG, "unlesbare Daten ab Stelle " + pos + " (uebergangen)");
                     return;
                 }
-                throw new Filmfehler(Meldung.FILM_STRUKTUR, "keine Blockkennung an Stelle " + pos);
+                throw new Filmfehler(Meldung.FILM_STRUKTUR, "keine Blockkennung an Stelle " + pos).bei(pos);
             }
             long blockEnde = Math.min(daten + len, k.n);
+            if (k.beobachtet()) {
+                melden(k, 1, id, pos, len, -1);
+            }
             if (id.equals("LIST") && len >= 4) {
                 l.setzen(daten);
                 String typ = l.kennung();
@@ -134,22 +150,24 @@ final class AviLeser {
                     hdrl(k, l, lauf, daten + 4, blockEnde);
                 } else if (typ.equals("INFO")) {
                     byte[] b = k.q.bytes(daten, (int) Math.min(blockEnde - daten, 1 << 20));
+                    RiffInfo.bloecke(k.e, b, 4, daten, 2);
                     RiffInfo.Info info = RiffInfo.lesen(b, 4, k.e);
                     if (info.felder > 0) {
                         k.metadaten = RiffInfo.QUELLE;
                         k.zeichensatz = info.zeichensatz;
                     }
                     if (info.problem != null) {
-                        k.befund(Meldung.FILM_METADATEN, info.problem);
+                        k.befundBei(daten, Meldung.FILM_METADATEN, info.problem);
                     }
                 } else if (typ.equals("movi")) {
                     lauf.movi = true;
                     if (lauf.moviBasis < 0) {
                         lauf.moviBasis = daten;
                     }
-                    movi(k, l, lauf, daten + 4, blockEnde);
+                    movi(k, l, lauf, daten + 4, blockEnde, 2);
                 }
             } else if (id.equals("idx1")) {
+                lauf.idx1Pos = pos;
                 idx1(k, l, lauf, daten, blockEnde);
             }
             if (daten + len > k.n) {
@@ -167,13 +185,18 @@ final class AviLeser {
             String id = l.kennung();
             long len = l.u32();
             long daten = pos + 8;
+            if (k.beobachtet()) {
+                melden(k, 2, id, pos, len, -1);
+            }
             if (daten + len > ende) {
-                throw new Filmfehler(Meldung.FILM_KOPF, "Block '" + id.trim() + "' in hdrl reicht ueber das Ende");
+                throw new Filmfehler(Meldung.FILM_KOPF, "Block '" + id.trim() + "' in hdrl reicht ueber das Ende")
+                    .bei(pos);
             }
             if (id.equals("avih")) {
                 if (len < 40) {
-                    throw new Filmfehler(Meldung.FILM_KOPF, "avih hat nur " + len + " Byte");
+                    throw new Filmfehler(Meldung.FILM_KOPF, "avih hat nur " + len + " Byte").bei(pos);
                 }
+                lauf.avihPos = daten + 16;
                 l.setzen(daten);
                 lauf.avihMikro = l.u32();
                 l.u32();
@@ -197,20 +220,24 @@ final class AviLeser {
                     lauf.strom++;
                     strl(k, l, lauf, daten + 4, daten + len);
                 } else if (typ.equals("odml")) {
-                    odml(l, lauf, daten + 4, daten + len);
+                    odml(k, l, lauf, daten + 4, daten + len);
                 }
             }
             pos = daten + len + (len & 1);
         }
     }
 
-    private static void odml(Leser l, Lauf lauf, long start, long ende) throws IOException {
+    private static void odml(Filmkontext k, Leser l, Lauf lauf, long start, long ende) throws IOException {
         long pos = start;
         while (pos + 8 <= ende) {
             l.setzen(pos);
             String id = l.kennung();
             long len = l.u32();
+            if (k.beobachtet()) {
+                melden(k, 3, id, pos, len, -1);
+            }
             if (id.equals("dmlh") && len >= 4) {
+                lauf.dmlhPos = pos + 8;
                 lauf.dmlhBilder = l.u32();
             }
             pos += 8 + len + (len & 1);
@@ -228,6 +255,9 @@ final class AviLeser {
             String id = l.kennung();
             long len = l.u32();
             long daten = pos + 8;
+            if (k.beobachtet()) {
+                melden(k, 3, id, pos, len, -1);
+            }
             if (id.equals("strh") && len >= 48) {
                 l.setzen(daten);
                 art = l.kennung();
@@ -247,9 +277,13 @@ final class AviLeser {
             } else if (id.equals("strf") && art != null) {
                 byte[] b = k.q.bytes(daten, (int) Math.min(len, 1 << 16));
                 if (art.equals("vids") && lauf.bildStrom == lauf.strom) {
-                    bildformat(k, b);
+                    try {
+                        bildformat(k, b);
+                    } catch (Filmfehler f) {
+                        throw f.bei(pos);
+                    }
                 } else if (art.equals("auds") && lauf.tonStrom == lauf.strom) {
-                    tonformat(k, b);
+                    tonformat(k, b, pos);
                 }
             } else if (id.equals("indx")) {
                 lauf.index = true;
@@ -326,12 +360,12 @@ final class AviLeser {
     }
 
     /** WAVEFORMATEX (strf des Tonstroms). */
-    private static void tonformat(Filmkontext k, byte[] b) {
+    private static void tonformat(Filmkontext k, byte[] b, long pos) {
         WaveFormat wf;
         try {
             wf = WaveFormat.lesen(b);
         } catch (IllegalArgumentException x) {
-            k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "Tonformat: " + x.getMessage());
+            k.befundBei(pos, Meldung.FILM_KOPF_ABWEICHUNG, "Tonformat: " + x.getMessage());
             return;
         }
         k.ton = true;
@@ -367,13 +401,15 @@ final class AviLeser {
             long groesse = l.u32();
             if (versatz + groesse > k.n) {
                 throw new Filmfehler(Meldung.VERWEIS_HINTER_ENDE, "indx-Eintrag " + (i + 1) + " zeigt auf Byte "
-                                     + versatz + " bis " + (versatz + groesse) + ", Datei hat " + k.n + " Byte");
+                                     + versatz + " bis " + (versatz + groesse) + ", Datei hat " + k.n + " Byte")
+                    .bei(daten + 24 + i * 16);
             }
         }
     }
 
     /** Bild- und Tonbloecke in movi (auch in "rec "-Listen). */
-    private static void movi(Filmkontext k, Leser l, Lauf lauf, long start, long ende) throws IOException {
+    private static void movi(Filmkontext k, Leser l, Lauf lauf, long start, long ende, int ebene)
+            throws IOException {
         long pos = start;
         String bildNr = lauf.bildStrom >= 0 ? String.format(Locale.ROOT, "%02d", lauf.bildStrom) : "--";
         String tonNr = lauf.tonStrom >= 0 ? String.format(Locale.ROOT, "%02d", lauf.tonStrom) : "--";
@@ -383,23 +419,44 @@ final class AviLeser {
             long len = l.u32();
             long daten = pos + 8;
             if (!k.kennung(pos)) {
-                k.befund(Meldung.FILM_KOPF_ABWEICHUNG, "unlesbare Daten in movi ab Stelle " + pos + " (uebergangen)");
+                k.befundBei(pos, Meldung.FILM_KOPF_ABWEICHUNG, "unlesbare Daten in movi ab Stelle " + pos
+                            + " (uebergangen)");
                 return;
             }
             if (daten + len > k.n) {
+                if (k.beobachtet()) {
+                    k.block(ebene, id, pos, 8 + len, 8, "reicht \u00fcber das Dateiende (verworfen)");
+                }
+                if (lauf.unvollstaendig == 0) {
+                    lauf.unvollstaendigAb = pos;
+                }
                 lauf.unvollstaendig++;
                 return;
             }
             if (id.equals("LIST") && len >= 4) {
-                movi(k, l, lauf, daten + 4, daten + len);
+                if (k.beobachtet()) {
+                    melden(k, ebene, id, pos, len, -1);
+                }
+                movi(k, l, lauf, daten + 4, daten + len, ebene + 1);
             } else if (id.startsWith("ix")) {
                 lauf.index = true;
+                if (k.beobachtet()) {
+                    k.block(ebene, id, pos, 8 + len, 8, "OpenDML-Standardindex");
+                }
             } else if (id.startsWith(bildNr) && (id.endsWith("dc") || id.endsWith("db"))) {
                 k.bilder.add(new long[] {daten, len});
                 k.nutzBytes += len;
+                if (k.beobachtet()) {
+                    k.block(ebene, id, pos, 8 + len, 8, "Einzelbild " + k.bilder.size() + ", " + len + " Byte");
+                }
             } else if (id.startsWith(tonNr) && id.endsWith("wb")) {
                 k.tonBloecke.add(new long[] {daten, len});
                 k.nutzBytes += len;
+                if (k.beobachtet()) {
+                    k.block(ebene, id, pos, 8 + len, 8, "Tonblock " + k.tonBloecke.size() + ", " + len + " Byte");
+                }
+            } else if (k.beobachtet()) {
+                melden(k, ebene, id, pos, len, -1);
             }
             pos = daten + len + (len & 1);
         }
@@ -430,12 +487,56 @@ final class AviLeser {
             long datenEnde = basis + versatz + 8 + len;
             if (datenEnde > k.n) {
                 throw new Filmfehler(Meldung.VERWEIS_HINTER_ENDE, "idx1-Eintrag " + (i + 1) + " (" + id
-                                     + ") endet bei Byte " + datenEnde + ", Datei hat " + k.n + " Byte");
+                                     + ") endet bei Byte " + datenEnde + ", Datei hat " + k.n + " Byte")
+                    .bei(start + i * 16);
             }
             if (id.startsWith(bildNr) && (id.endsWith("dc") || id.endsWith("db"))) {
                 bilder++;
             }
         }
         lauf.idx1Bilder = bilder;
+    }
+
+    // ----------------------------------------------------------- Beobachter
+
+    /** Meldet einen RIFF-Block mit kurzem Text (LIST mit ihrem Typ). */
+    private static void melden(Filmkontext k, int ebene, String id, long pos, long len, int nr) throws IOException {
+        String kennung = id.trim();
+        String text;
+        int kopf = 8;
+        if (id.equals("LIST") && len >= 4 && pos + 12 <= k.n) {
+            String typ = new String(k.q.bytes(pos + 8, 4), StandardCharsets.ISO_8859_1);
+            kennung = "LIST " + typ.trim();
+            kopf = 12;
+            text = typ.equals("hdrl") ? "Kopfliste" : typ.equals("strl") ? "Stromliste" : typ.equals("movi")
+                ? "Film- und Tondaten" : typ.equals("INFO") ? "Metadaten (RIFF-INFO)" : typ.equals("odml")
+                ? "OpenDML-Kopf" : typ.equals("rec ") ? "Gruppe" : "Liste";
+        } else if (id.equals("avih") && len >= 40 && pos + 48 <= k.n) {
+            byte[] b = k.q.bytes(pos + 8, 40);
+            text = "Hauptkopf: " + le32(b, 16) + " Einzelbilder, " + le32(b, 32) + " \u00d7 " + le32(b, 36) + ", "
+                + le32(b, 0) + " \u00b5s je Bild, " + le32(b, 24) + " Str\u00f6me";
+        } else if (id.equals("strh") && len >= 48 && pos + 56 <= k.n) {
+            byte[] b = k.q.bytes(pos + 8, 48);
+            text = "Stromkopf: " + new String(b, 0, 4, StandardCharsets.ISO_8859_1) + " "
+                + new String(b, 4, 4, StandardCharsets.ISO_8859_1).trim() + ", Rate " + le32(b, 24) + "/" + le32(b, 20)
+                + ", L\u00e4nge " + le32(b, 32);
+        } else if (id.equals("strf")) {
+            text = "Stromformat (BITMAPINFOHEADER oder WAVEFORMATEX)";
+        } else if (id.equals("strn")) {
+            text = "Stromname";
+        } else if (id.equals("strd")) {
+            text = "Stromdaten des Kodierers";
+        } else if (id.equals("indx")) {
+            text = "OpenDML-Superindex";
+        } else if (id.equals("dmlh")) {
+            text = "Gesamtzahl der Einzelbilder";
+        } else if (id.equals("idx1")) {
+            text = "Index, " + len / 16 + " Eintr\u00e4ge";
+        } else if (id.equals("JUNK")) {
+            text = "F\u00fcllung";
+        } else {
+            text = "Zusatzblock";
+        }
+        k.block(ebene, kennung, pos, 8 + len, kopf, text);
     }
 }

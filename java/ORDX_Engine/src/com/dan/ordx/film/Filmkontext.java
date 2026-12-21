@@ -92,6 +92,21 @@ final class Filmkontext {
         e.befund(m, werte);
     }
 
+    /** Befund an einer Stelle (ab 0.4.1; die Stelle sieht nur der Beobachter). */
+    void befundBei(long stelle, Meldung m, Object... werte) {
+        e.befundBei(stelle, m, werte);
+    }
+
+    /** Wird der Aufbau beobachtet (ab 0.4.1)? */
+    boolean beobachtet() {
+        return e.beobachtet();
+    }
+
+    /** Ein Block fuer den Beobachter (siehe com.dan.ordx.Beobachter). */
+    void block(int ebene, String kennung, long versatz, long laenge, int kopf, String text) {
+        e.block(ebene, kennung, versatz, laenge, kopf, text);
+    }
+
     /** Vier Byte an Stelle p sind eine lesbare Kennung (FourCC)? */
     boolean kennung(long p) throws IOException {
         if (p < 0 || p + 4 > n) {

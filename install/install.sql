@@ -1,5 +1,6 @@
 -- ===========================================================================
--- ORD_DEMO - Installation (Stand: Stufe 4b - ORDX 0.4.0, Lader KA_LADEN, Ladeprotokoll)
+-- ORD_DEMO - Installation (Stand: Stufe 4b - Lader KA_LADEN, Ladeprotokoll;
+-- ORDX 0.4.1 seit Stufe 4c)
 --
 -- Aufruf als SYS AS SYSDBA direkt in der PDB, aus dem Repo-Verzeichnis:
 --   sqlplus sys@pdborcl as sysdba
@@ -17,6 +18,9 @@
 -- ausfuehren (@install/selbsttest.sql). Die Installation legt ORD_DEMO neu an:
 -- ein geladenes Archiv ist danach leer und wird mit laden.sql neu geladen.
 --
+-- Nur die Engine erneuern (ohne Neuinstallation, das Archiv bleibt geladen):
+--   @install/ordx_aktualisieren.sql  (ebenfalls als SYS in der PDB)
+--
 -- Alle Unterskripte werden relativ zum Repo-Verzeichnis aufgerufen
 -- (@install/...); SQL*Plus muss deshalb dort gestartet werden. Fehlt ein
 -- Unterskript, bricht der Lauf sofort ab (WHENEVER OSERROR).
@@ -32,7 +36,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT ORD_DEMO - Installation Stufe 4b (Fundament + ORDX 0.4.0 + Lader KA_LADEN)
+PROMPT ORD_DEMO - Installation Stufe 4b (Fundament + ORDX 0.4.1 + Lader KA_LADEN)
 PROMPT ===========================================
 PROMPT Vorhandene Benutzer ORD_DEMO und ORDX, die oeffentlichen Synonyme auf ORDX,
 PROMPT die Directories ORD_DEMO_MEDIEN und ORD_DEMO_EXPORT und der Tablespace

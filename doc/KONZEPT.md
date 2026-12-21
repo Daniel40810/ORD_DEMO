@@ -1,6 +1,6 @@
 # ORD_DEMO – Konzept
 
-Stand: 20.12.2026 (Stufe 4 abgeschlossen)
+Stand: 21.12.2026 (Stufe 4 abgeschlossen, Nachtrag 4c für ORD_Studio C3)
 
 ## Ziel
 
@@ -230,6 +230,27 @@ Festlegungen beim Bau:
 - Sicht `KA_LADESTAND`: je Medium der letzte Lauf mit Schritten, Warnungen und Dauer – Grundlage der Ladeansicht in ORD_Studio.
 - ORDX bleibt unverändert bei 0.4.0; 4b ist reine Arbeit im Schema ORD_DEMO.
 
+#### Stufe 4c – Struktur-Beobachter, ORDX 0.4.1 (21.12.2026)
+
+Ein Nachtrag für den Struktur-Inspektor von ORD_Studio (Studio-Stufe C3): Die Engine meldet auf Wunsch, **wie** sie eine Datei liest – Block für Block, und jeden Befund an seiner Stelle. Die Ergebnisse (JSON, comments, Eigenschaften der Objekte) bleiben genau die von 0.4.0; die Datenbank-API und die Daten ändern sich nicht.
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Schnittstelle | abstrakte Klasse `com.dan.ordx.Beobachter` (keine Default-Methoden in der OJVM) mit `block(ebene, kennung, versatz, länge, kopf, text)` und `befund(befund, versatz)`; neue Überladung `Ordx.analysieren(…, Beobachter)`. Ohne Beobachter (so immer in der Datenbank) läuft alles wie bisher |
+| 2 | Baum | Ebene 0 sind die obersten Blöcke; ein Block der Ebene n gehört zum letzten gemeldeten Block der Ebene n−1, der ihn enthält. Länge 0 ist erlaubt (Objekte in Objektströmen von PDF) |
+| 3 | Feinheit | bis zu den wichtigen Kopffeldern: JPEG-Segmente mit EXIF-Verzeichnissen (`TiffBloecke`, jeder Eintrag mit Wert), PNG-Blöcke mit CRC, GIF-Blöcke, TIFF-Verzeichnisse mit Einträgen, Werten, Streifen und Kacheln, RIFF/AIFF-Blöcke mit INFO-Feldern, QuickTime-Atome bis `stbl`, jedes Einzelbild und jeder Tonblock (`movi`, `mdat`), PDF-Objekte mit Strom, Querverweise, Trailer, `startxref` (`PdfStruktur`), Text mit BOM und Zeilenzahl |
+| 4 | Befunde an ihrer Stelle | die Leser geben den Versatz weiter (`Bildfehler`/`Tonfehler`/`Filmfehler.bei(stelle)`, `Ergebnis.befundBei`); ohne Stelle (z. B. AVI ohne Index) gehört der Befund zur Datei |
+| 5 | Versionsregel | die dritte Stelle ändert keine Ergebnisse: 0.4.1 liefert dieselben JSON und comments wie 0.4.0. Ein Ladelauf mit 0.4.0 bleibt gültig; ORD_Studio meldet ihn als „gleiche Ergebnisse“ |
+| 6 | Erneuern | `install/ordx_aktualisieren.sql` (als SYS): `ORDX_INFO` und Java-Quellen ersetzen, Java nachlösen, ORDX und ORD_DEMO neu übersetzen, Version prüfen (über `ORDX_INFO`; die Engine selbst ruft SYS nicht auf – Aufruferrechte, ORA-06598) – ohne Neuinstallation, das Archiv bleibt geladen |
+| 7 | PDF-Leser | `PdfDatei` und `PdfParser` werden öffentlich (mit den Ergänzungen, die ORD_Studio für die Seitenansicht brauchte: Längen, Bildfilter, Entpacken, Objektnummern, Lage); das Studio benutzt die Klassen der Engine statt einer Kopie |
+| 8 | Prüfung | `StrukturFaelle`: alle 134 Medien mit und ohne Beobachter (STRUKTUR und VOLL) – JSON und XML gleich; Baum, Lückenlosigkeit der Blockketten, Befunde der Fehlerfälle an ihrer Stelle |
+
+Festlegungen beim Bau:
+
+- Ein Beobachter darf nichts am Ergebnis ändern: `TiffBloecke` und `PdfStruktur` laufen in eigenem `try/catch`, Ausnahmen darin bleiben folgenlos. Der Prüflauf vergleicht dafür jedes Medium in beiden Tiefen.
+- Abgeschnittene Dateien: der Befund steht am Ende der Datei (F02, F08, F11, F12, F15) – dort, wo der fehlende Teil beginnen müsste. F05 (falsche Prüfsumme) zeigt auf das CRC-Feld des IDAT-Blocks, F16 auf den Eintrag in `stco`, F19 rechnet Zeile und Spalte des XML-Parsers in eine Byte-Stelle um.
+- Nicht lückenlos sind nur Formate, deren Aufbau Lücken erlaubt (TIFF, PDF) und Fehlerfälle; die übrigen 110 Medien sind Byte für Byte von Blöcken bedeckt.
+
 ## Architektur
 
 ```
@@ -358,4 +379,5 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Erledigt in 3c: Zeichensatz der Metadaten je Format (RIFF-INFO, AU-Anmerkung, AIFF-Textblöcke, QuickTime-Benutzerdaten in Mac Roman), AIFF-Füllbytes, Datenlänge abgeschnittener WAV (F08) und AVI ohne Index (F10). Erledigt in 3b: Zeilenauffüllung bei Sun-Raster-RLE, EOI-Prüfung bei JPEG (F02).
 - Stufe 7: `sprache` aus dem Text (8 Dokumente ohne Sprachangabe), XML-Schema für comments registrieren (Namensraum `urn:ordx:medium:1`), Abgleich mit den XML-Schemata von ORDSYS.
 - Stufe 4 abgeschlossen: 4a (ORDX 0.4.0, [stufe4a.md](pruefung/stufe4a.md)), 4b (Küstenarchiv mit 92 Medien geladen, Teil 96 29/29, [stufe4b.md](pruefung/stufe4b.md)). Als Nächstes der Stufenplan für ORD_Studio.
+- Nachtrag 4c (ORDX 0.4.1, Struktur-Beobachter, [stufe4c.md](pruefung/stufe4c.md)): in der Datenbank mit `@install/ordx_aktualisieren.sql` einspielen; ORD_Studio C3 erwartet 0.4.1.
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).

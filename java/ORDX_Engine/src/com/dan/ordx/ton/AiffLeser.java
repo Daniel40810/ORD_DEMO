@@ -43,12 +43,14 @@ final class AiffLeser {
     static void lesen(Tonkontext k) throws IOException, Tonfehler {
         Leser l = k.leser().bigEndian();
         if (k.n < 12) {
-            throw new Tonfehler(Meldung.TON_KOPF, "FORM-Kopf unvollstaendig (" + k.n + " Byte)");
+            throw new Tonfehler(Meldung.TON_KOPF, "FORM-Kopf unvollstaendig (" + k.n + " Byte)").bei(0);
         }
         l.setzen(4);
         long formEnde = 8 + l.u32();
         boolean aifc = l.kennung().equals("AIFC");
         long ende = Math.min(formEnde, k.n);
+        k.block(0, aifc ? "FORM AIFC" : "FORM AIFF", 0, formEnde, 12, "IFF-Container, " + (formEnde - 8) + " Byte");
+        long commPos = -1;
 
         boolean comm = false;
         long rahmen = 0;
@@ -65,14 +67,17 @@ final class AiffLeser {
             long daten = pos + 8;
             if (!k.kennung(pos)) {
                 if (comm && ssndStart >= 0) {
-                    k.befund(Meldung.TON_KOPF_ABWEICHUNG, "unlesbare Daten ab Stelle " + pos + " (uebergangen)");
+                    k.befundBei(pos, Meldung.TON_KOPF_ABWEICHUNG, "unlesbare Daten ab Stelle " + pos + " (uebergangen)");
                     break;
                 }
-                throw new Tonfehler(Meldung.TON_STRUKTUR, "keine Blockkennung an Stelle " + pos);
+                throw new Tonfehler(Meldung.TON_STRUKTUR, "keine Blockkennung an Stelle " + pos).bei(pos);
+            }
+            if (k.beobachtet()) {
+                blockMelden(k, id, pos, len);
             }
             if (id.equals("SSND")) {
                 if (len < 8 || daten + 8 > k.n) {
-                    throw new Tonfehler(Meldung.TON_STRUKTUR, "SSND-Kopf unvollstaendig");
+                    throw new Tonfehler(Meldung.TON_STRUKTUR, "SSND-Kopf unvollstaendig").bei(pos);
                 }
                 l.setzen(daten);
                 long versatz = l.u32();
@@ -85,13 +90,14 @@ final class AiffLeser {
                 }
             } else if (daten + len > k.n) {
                 if (id.equals("COMM")) {
-                    throw new Tonfehler(Meldung.TON_KOPF, "COMM-Block reicht ueber das Dateiende");
+                    throw new Tonfehler(Meldung.TON_KOPF, "COMM-Block reicht ueber das Dateiende").bei(pos);
                 }
-                k.befund(Meldung.TON_METADATEN, "Block '" + id.trim() + "' reicht ueber das Dateiende");
+                k.befundBei(pos, Meldung.TON_METADATEN, "Block '" + id.trim() + "' reicht ueber das Dateiende");
                 break;
             } else if (id.equals("COMM")) {
+                commPos = pos;
                 if (len < 18) {
-                    throw new Tonfehler(Meldung.TON_KOPF, "COMM-Block hat nur " + len + " Byte");
+                    throw new Tonfehler(Meldung.TON_KOPF, "COMM-Block hat nur " + len + " Byte").bei(pos);
                 }
                 l.setzen(daten);
                 k.kanaele = l.u16();
@@ -105,13 +111,13 @@ final class AiffLeser {
                 comm = true;
                 k.kopfGelesen = true;
                 if (Math.abs(rate - Math.rint(rate)) > 1e-9) {
-                    k.befund(Meldung.TON_KOPF_ABWEICHUNG, String.format(Locale.ROOT,
+                    k.befundBei(daten + 8, Meldung.TON_KOPF_ABWEICHUNG, String.format(Locale.ROOT,
                              "Abtastrate %.4f Hz, als %d Hz gefuehrt", rate, k.abtastrate));
                 }
             } else if (id.equals("NAME") || id.equals("AUTH") || id.equals("(c) ") || id.equals("ANNO")) {
                 text(k, id, k.q.bytes(daten, (int) Math.min(len, 1 << 16)));
             } else if (id.equals("COMT")) {
-                kommentare(k, k.q.bytes(daten, (int) Math.min(len, 1 << 16)));
+                kommentare(k, k.q.bytes(daten, (int) Math.min(len, 1 << 16)), daten);
             }
             pos = k.naechster(daten, len, ende, id);
         }
@@ -122,7 +128,7 @@ final class AiffLeser {
         metadatenAbschliessen(k);
         int kanaele = k.kanaele;
         if (kanaele <= 0 || k.abtastrate <= 0) {
-            throw new Tonfehler(Meldung.TON_KOPF, "Kanaele " + kanaele + ", Abtastrate " + k.abtastrate);
+            throw new Tonfehler(Meldung.TON_KOPF, "Kanaele " + kanaele + ", Abtastrate " + k.abtastrate).bei(commPos);
         }
 
         // Kompression und Darstellung
@@ -184,20 +190,20 @@ final class AiffLeser {
             return;
         }
         if (formEnde < k.n) {
-            k.befund(Meldung.TON_NACH_ENDE, k.n - formEnde);
+            k.rest(formEnde);
         }
         if (bytesJeWert > 0) {
             long rahmenBytes = (long) bytesJeWert * kanaele;
             long erwartet = rahmen * rahmenBytes;
             if (ssndLaenge < erwartet) {
-                k.befund(Meldung.TON_KUERZER, "COMM nennt " + rahmen + " Tonrahmen (" + erwartet
+                k.befundBei(k.n, Meldung.TON_KUERZER, "COMM nennt " + rahmen + " Tonrahmen (" + erwartet
                          + " Byte), vorhanden sind " + ssndLaenge + " Byte");
                 k.einzelwerte = ssndLaenge / rahmenBytes;
             } else {
                 k.einzelwerte = rahmen;
                 if (ssndKopf > erwartet + 3) {
-                    k.befund(Meldung.TON_KOPF_ABWEICHUNG, "SSND enthaelt " + (ssndKopf - erwartet)
-                             + " Byte mehr als die Tonrahmen");
+                    k.befundBei(ssndStart + erwartet, Meldung.TON_KOPF_ABWEICHUNG, "SSND enthaelt "
+                                + (ssndKopf - erwartet) + " Byte mehr als die Tonrahmen");
                 }
             }
             k.datenLaenge = Math.min(ssndLaenge, erwartet);
@@ -207,12 +213,46 @@ final class AiffLeser {
             k.ohneDekoder = "Kompression " + k.kompression + " hat keinen Dekoder in ORDX";
         }
         if (formEnde > k.n && ssndLaenge >= ssndKopf) {
-            k.befund(Meldung.TON_KOPF_ABWEICHUNG, "FORM-Laenge zeigt " + (formEnde - k.n)
+            k.befundBei(4, Meldung.TON_KOPF_ABWEICHUNG, "FORM-Laenge zeigt " + (formEnde - k.n)
                      + " Byte ueber das Dateiende");
         }
         k.datenStart = ssndStart;
         k.darstellung = darstellung;
         k.dekodieren();
+    }
+
+    /** Meldet einen Block des IFF-Containers (Ebene 1) mit kurzem Text. */
+    private static void blockMelden(Tonkontext k, String id, long pos, long len) throws IOException {
+        String text;
+        if (id.equals("COMM") && len >= 18 && pos + 26 <= k.n) {
+            byte[] c = k.q.bytes(pos + 8, 18);
+            double rate = extended(java.util.Arrays.copyOfRange(c, 8, 18));
+            text = "Kopf: " + (((c[0] & 0xFF) << 8) | (c[1] & 0xFF)) + " Kanal/Kan\u00e4le, "
+                + ((c[2] & 0xFFL) << 24 | (c[3] & 0xFFL) << 16 | (c[4] & 0xFFL) << 8 | (c[5] & 0xFFL)) + " Tonrahmen, "
+                + (((c[6] & 0xFF) << 8) | (c[7] & 0xFF)) + " Bit, "
+                + String.format(Locale.ROOT, "%.0f", rate) + " Hz";
+        } else if (id.equals("SSND")) {
+            text = "Tondaten, " + Math.max(0, len - 8) + " Byte nach Versatz und Blockgr\u00f6\u00dfe";
+        } else if (id.equals("FVER")) {
+            text = "AIFC-Version";
+        } else if (id.equals("NAME") || id.equals("AUTH") || id.equals("(c) ") || id.equals("ANNO")) {
+            byte[] t = k.q.bytes(pos + 8, (int) Math.min(len, 60));
+            text = (id.equals("NAME") ? "Titel" : id.equals("AUTH") ? "Autor" : id.equals("ANNO") ? "Anmerkung"
+                : "Rechte") + ": " + new String(t, java.nio.charset.StandardCharsets.ISO_8859_1).trim();
+        } else if (id.equals("COMT")) {
+            text = "Kommentare";
+        } else if (id.equals("MARK")) {
+            text = "Marken";
+        } else if (id.equals("INST")) {
+            text = "Instrument";
+        } else if (id.equals("APPL")) {
+            text = "Anwendungsdaten";
+        } else if (id.equals("ID3 ")) {
+            text = "ID3-Metadaten";
+        } else {
+            text = "Zusatzblock";
+        }
+        k.block(1, id.trim(), pos, 8 + len, 8, text);
     }
 
     private static String name(String id) {
@@ -234,7 +274,7 @@ final class AiffLeser {
     }
 
     /** COMT: Anzahl, dann je Kommentar Zeitstempel, Marke, Laenge, Text (auf gerade Laenge aufgefuellt). */
-    private static void kommentare(Tonkontext k, byte[] b) {
+    private static void kommentare(Tonkontext k, byte[] b, long basis) {
         if (b.length < 2) {
             return;
         }
@@ -244,7 +284,7 @@ final class AiffLeser {
             int len = ((b[p + 6] & 0xFF) << 8) | (b[p + 7] & 0xFF);
             p += 8;
             if (p + len > b.length) {
-                k.befund(Meldung.TON_METADATEN, "COMT-Eintrag reicht ueber das Blockende");
+                k.befundBei(basis + p - 8, Meldung.TON_METADATEN, "COMT-Eintrag reicht ueber das Blockende");
                 return;
             }
             text(k, "COMT", java.util.Arrays.copyOfRange(b, p, p + len));

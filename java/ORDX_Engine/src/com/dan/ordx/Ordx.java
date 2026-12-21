@@ -20,7 +20,8 @@ import java.io.IOException;
  *
  * Ausbau: 3a Erkennung und Textangaben - 3b Bildleser (Struktur, Dekoder,
  * Pixel-Pruefsumme) - 3c Ton (WAV, AU, AIFF/AIFC), Film (AVI, QuickTime,
- * MP4), Dokument (PDF, Sprache, XML), Ton-Pruefsumme.
+ * MP4), Dokument (PDF, Sprache, XML), Ton-Pruefsumme - 4c (0.4.1) Beobachter
+ * fuer den Aufbau (Bloecke, Befunde an ihrer Stelle).
  */
 public final class Ordx {
 
@@ -48,7 +49,19 @@ public final class Ordx {
      * (Klaenge, Tonspuren). Ohne Senke rechnet Java die Pruefsumme selbst.
      */
     public static Ergebnis analysieren(Quelle q, String name, Optionen o, Senke pixel, Senke ton) {
+        return analysieren(q, name, o, pixel, ton, null);
+    }
+
+    /**
+     * Wie oben, dazu ein Beobachter, der den Aufbau des Mediums aufnimmt
+     * (ab 0.4.1, Struktur-Inspektor von ORD_Studio): jeden Block mit Ebene,
+     * Versatz und Laenge, jeden Befund an seiner Stelle. Das Ergebnis ist mit
+     * und ohne Beobachter dasselbe. In der Datenbank gibt es keinen (null).
+     */
+    public static Ergebnis analysieren(Quelle q, String name, Optionen o, Senke pixel, Senke ton,
+                                       Beobachter beobachter) {
         Ergebnis e = new Ergebnis();
+        e.beobachter(beobachter);
         try {
             Erkennung.erkennen(q, name, e);
             boolean voll = o.tiefe() == Optionen.Tiefe.VOLL;

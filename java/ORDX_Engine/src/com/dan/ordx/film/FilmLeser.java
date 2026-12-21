@@ -58,10 +58,10 @@ public final class FilmLeser {
             }
         } catch (Filmfehler f) {
             verwerfen(e);
-            e.befund(f.meldung(), f.werte());
+            e.befundBei(f.versatz(), f.meldung(), f.werte());
         } catch (EOFException x) {
             verwerfen(e);
-            e.befund(k.kopfGelesen ? Meldung.FILM_STRUKTUR : Meldung.FILM_KOPF, x.getMessage());
+            e.befundBei(k.n, k.kopfGelesen ? Meldung.FILM_STRUKTUR : Meldung.FILM_KOPF, x.getMessage());
         } finally {
             abschliessen(k);
         }
@@ -156,12 +156,12 @@ public final class FilmLeser {
                     } catch (IOException | RuntimeException x) {
                         String m = x.getMessage();
                         throw new Filmfehler(Meldung.EINZELBILD_FEHLER, "Einzelbild " + (i + 1) + ": "
-                                             + x.getClass().getSimpleName() + (m == null ? "" : ": " + m));
+                                             + x.getClass().getSimpleName() + (m == null ? "" : ": " + m)).bei(b[0]);
                     }
                     if (bild.getWidth() != k.breite || bild.getHeight() != k.hoehe) {
                         throw new Filmfehler(Meldung.EINZELBILD_FEHLER, "Einzelbild " + (i + 1) + " hat "
                                              + bild.getWidth() + " x " + bild.getHeight() + " Pixel, der Kopf nennt "
-                                             + k.breite + " x " + k.hoehe);
+                                             + k.breite + " x " + k.hoehe).bei(b[0]);
                     }
                 }
             } finally {
@@ -185,7 +185,7 @@ public final class FilmLeser {
             }
             if (b[1] < soll) {
                 throw new Filmfehler(Meldung.EINZELBILD_FEHLER, "Einzelbild " + (i + 1) + " hat " + b[1]
-                                     + " Byte, erwartet " + soll);
+                                     + " Byte, erwartet " + soll).bei(b[0]);
             }
             if (erstes && pixel != null) {
                 byte[] d = k.q.bytes(b[0], (int) soll);

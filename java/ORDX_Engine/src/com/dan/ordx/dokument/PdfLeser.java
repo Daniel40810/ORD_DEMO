@@ -71,7 +71,7 @@ final class PdfLeser {
             if (d.problem != null) {
                 String grund = d.problem;
                 d.wiederherstellen();
-                e.befund(Meldung.PDF_WIEDERHERGESTELLT, grund);
+                e.befundBei(d.n, Meldung.PDF_WIEDERHERGESTELLT, grund);
                 katalog = d.verzeichnis(d.trailer.get("Root"));
             } else {
                 fassungen = d.fassungen - (linearisiert(d) ? 1 : 0);
@@ -79,7 +79,7 @@ final class PdfLeser {
                     e.befund(Meldung.PDF_FASSUNGEN, fassungen);
                 }
                 if (d.eofFehlt) {
-                    e.befund(Meldung.DOKUMENT_KOPF_ABWEICHUNG, "%%EOF fehlt nach startxref");
+                    e.befundBei(d.n, Meldung.DOKUMENT_KOPF_ABWEICHUNG, "%%EOF fehlt nach startxref");
                 }
             }
             Object verschl = d.trailer.get("Encrypt");
@@ -126,6 +126,7 @@ final class PdfLeser {
         e.wert("fassungen", fassungen);
         e.wert("xmp", xmp);
         e.wert("verschluesselt", verschluesselt);
+        PdfStruktur.melden(d, e);
     }
 
     private static Map<String, Object> sicher(PdfDatei d, Object o) {

@@ -22,14 +22,18 @@ final class WbmpLeser {
         }
         long w = mehrbyte(l);
         long h = mehrbyte(l);
+        int zeile = (int) ((w + 7) / 8);
+        if (k.beobachtet()) {
+            k.block(0, "Kopf", 0, l.pos(), 0, "Typ 0, " + w + " \u00d7 " + h + " Pixel (Mehrbyte-Zahlen)");
+            k.block(0, "Bilddaten", l.pos(), (long) zeile * h, 0, h + " Zeilen zu " + zeile + " Byte, 1 Bit je Pixel");
+        }
         k.masse(w, h);
         k.inhalt("1BITMONOCHROME");
         k.kompression("NONE");
         k.einzelbilder(1);
-        int zeile = (int) ((w + 7) / 8);
         long ende = l.pos() + (long) zeile * h;
         if (ende > k.n) {
-            throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, (ende - k.n) + " Byte fehlen");
+            throw new Bildfehler(Meldung.DATEN_UNVOLLSTAENDIG, (ende - k.n) + " Byte fehlen").bei(k.n);
         }
         k.restPruefen(ende);
 
