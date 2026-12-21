@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 4b / 34: Paket KA_LADEN (Kuestenarchiv laden), Stand 5c
+-- ORD_DEMO - Stufe 4b / 34: Paket KA_LADEN (Kuestenarchiv laden), Stand 6b
 --
 -- Laedt die Medien aus media/manifest.json (ohne die Pruefvarianten) ueber
 -- ORDX in das Archiv. Aufruf als ORD_DEMO, ueblich ueber @install/laden.sql:
@@ -22,7 +22,9 @@
 -- Ab 5c legt der Lader Ableitungen an (Paket KA_ABLEITEN, Tabelle
 -- KA_ABLEITUNG): je Bild und Film ein Vorschaubild und nach dem letzten
 -- Medium die Demo-Ableitungen der Medien dieses Laufs. Geht dabei etwas
--- nicht, ist das eine Warnung - das Medium bleibt ANALYSIERT.
+-- nicht, ist das eine Warnung - das Medium bleibt ANALYSIERT. Ab 6b rechnet
+-- er je Bild und Film auch die Merkmale fuer die Aehnlichkeitssuche (Paket
+-- KA_AEHNLICH, Spalten STILLIMAGE), ebenso nur mit Warnung bei Fehlern.
 --
 -- Schritte je Medium (KA_LADEPROTOKOLL), Endstand in KA_MEDIUM:
 --   KOPF        Sammlung und Ort aus dem Manifest; ein Medium gleicher Kennung
@@ -40,6 +42,8 @@
 --   VORSCHAU    ab 5c, Bilder und Filme mit Standbild: Vorschaubild mit
 --               hoechstens 160 Pixel Kante (KA_BILD.VORSCHAU, bei Filmen in
 --               KA_ABLEITUNG)
+--   MERKMALE    ab 6b, Bilder und Filme mit Standbild: Farbe, Histogramm,
+--               Position und Textur nach STILLIMAGE, Herkunft in KA_MERKMAL
 --   ROH         relationale Spur: get_properties(BLOB) mit XML -> KA_ROH;
 --               Vergleich mit der Objektspur (Warnung bei Abweichung)
 --   SPEICHERN   Status, Meldung, Pruefsumme, Dublette in den Kopfsatz, Commit.
@@ -80,7 +84,7 @@ CREATE OR REPLACE PACKAGE ka_laden AUTHID DEFINER AS
 
   -- ------------------------------------------------------------- ab 4d
 
-  -- Stand des Pakets: '5c' (vorher '4d'; aeltere Pakete kennen stand nicht)
+  -- Stand des Pakets: '6b' (vorher '4d', '5c'; aeltere Pakete kennen stand nicht)
   FUNCTION stand RETURN VARCHAR2;
 
   -- Kennungen, die laden(p_filter) laden wuerde, kommagetrennt in
@@ -142,6 +146,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
   TYPE t_fertig IS TABLE OF NUMBER INDEX BY VARCHAR2(20);
   g_fertig     t_fertig;
   g_vorschau   PLS_INTEGER := 0;
+  g_merkmale   PLS_INTEGER := 0;   -- ab 6b
   g_abgeleitet PLS_INTEGER := 0;
 
   -- Medien des Manifests ohne Pruefvarianten, in der Reihenfolge der Datei
@@ -597,6 +602,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
         -- Ableitungen koennen daran haengen), gelten bis zum Schritt VORSCHAU
         -- aber als leer
         ka_ableiten.lader_leeren(l_id);
+        DELETE FROM ka_merkmal  WHERE medium_id = l_id;
         DELETE FROM ka_roh      WHERE medium_id = l_id;
         DELETE FROM ka_bild     WHERE medium_id = l_id;
         DELETE FROM ka_audio    WHERE medium_id = l_id;
@@ -944,6 +950,25 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       END;
     END IF;
 
+    -- ============================================================ MERKMALE
+    -- ab 6b: rechnet KA_AEHNLICH aus demselben Bild, in der Transaktion dieses
+    -- Mediums
+    IF l_geladen AND l_status = 'ANALYSIERT'
+       AND (p.art = 'BILD' OR (p.art = 'VIDEO' AND l_standbild IS NOT NULL)) THEN
+      l_t0 := SYSTIMESTAMP;
+      BEGIN
+        ka_aehnlich.merkmale_anlegen(l_id, l_sha, l_text);
+        g_merkmale := g_merkmale + 1;
+        schritt(p.kennung, l_id, 'MERKMALE', 'OK', NULL, l_text, l_t0);
+      EXCEPTION
+        WHEN OTHERS THEN
+          l_meldung := SQLERRM;
+          l_c       := code_von(SQLCODE, l_meldung);
+          dazu(l_warn, 'keine Merkmale: ' || l_meldung);
+          schritt(p.kennung, l_id, 'MERKMALE', 'WARNUNG', l_c, l_meldung, l_t0);
+      END;
+    END IF;
+
     -- Kenndaten der Objektspur (fuer ROH und die Ausgabe)
     IF l_geladen THEN
       l_mime := CASE p.art WHEN 'BILD'  THEN l_bild.mimeType  WHEN 'AUDIO' THEN l_audio.mimeType
@@ -1183,6 +1208,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     g_neue_id    := NULL;
     g_fertig.DELETE;
     g_vorschau   := 0;
+    g_merkmale   := 0;
     g_abgeleitet := 0;
     lauf_beginnen(p_filter);
 
@@ -1245,7 +1271,8 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
                          '   Dubletten: ' || g_dubletten ||
                          CASE WHEN g_22288 > 0 THEN '   ORA-22288: ' || g_22288 END ||
                          '   Dauer: ' || TO_CHAR(ms_seit(l_t0) / 1000, 'FM99990D0') || ' s');
-    DBMS_OUTPUT.PUT_LINE('Vorschaubilder: ' || g_vorschau || '   Demo-Ableitungen: ' || g_abgeleitet);
+    DBMS_OUTPUT.PUT_LINE('Vorschaubilder: ' || g_vorschau || '   Merkmale: ' || g_merkmale ||
+                         '   Demo-Ableitungen: ' || g_abgeleitet);
   END laden;
 
   FUNCTION letzter_lauf RETURN NUMBER IS
@@ -1257,7 +1284,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
 
   FUNCTION stand RETURN VARCHAR2 IS
   BEGIN
-    RETURN '5c';
+    RETURN '6b';
   END stand;
 
   FUNCTION auswahl(p_filter VARCHAR2 DEFAULT NULL) RETURN VARCHAR2 IS
@@ -1359,6 +1386,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     g_22288      := 0;
     g_fertig.DELETE;
     g_vorschau   := 0;
+    g_merkmale   := 0;
     g_abgeleitet := 0;
     g_quelle     := 'HINZUGEFUEGT';
     l_id         := ka_medium_seq.NEXTVAL;

@@ -1,7 +1,7 @@
 # Kompatibilitätsmatrix ORDSYS ↔ ORDX
 
 Was bietet Oracle Multimedia auf 21c noch, und was übernimmt ORDX?
-Stand: 21.12.2026, Stufe 6a (SQL/MM Still Image mit `ORDX_SI`, ORDX 0.6.0) gebaut, Lauf in der Datenbank steht aus. Stufe 5b (Wasserzeichen und Thumbnails, ORDX 0.5.1) und 5a (Bildwerkstatt, ORDX 0.5.0) in der Datenbank mit Teil 98 bestanden (155 OK, 0 Fehler); 5c (ORDX 0.5.2: Ableitungsbaum im Küstenarchiv, an der API nur NULL-Angaben in `ORDX_FEHLER` und bei comments) abgeschlossen, Selbsttest 823 Tests ohne Fehler (Teil 99 45/45). Davor Stufe 4 (4a: Selbsttest 0 Fehler, Teil 95 mit allen 134 Medien; 4b: das Küstenarchiv mit 92 Medien über ORDX geladen, Teil 96 29/29). Wird mit jeder Stufe fortgeschrieben; in Stufe 9 erzeugt ein Selbsttest-Paket diese Tabelle automatisch.
+Stand: 21.12.2026, Stufe 6a (SQL/MM Still Image mit `ORDX_SI`, ORDX 0.6.0) in der Datenbank mit Teil 100 bestanden (131 OK, 0 Fehler); 6b (Ähnlichkeitssuche im Küstenarchiv) ändert an der API nichts, Selbsttest danach 988 Tests ohne Fehler. Stufe 5b (Wasserzeichen und Thumbnails, ORDX 0.5.1) und 5a (Bildwerkstatt, ORDX 0.5.0) in der Datenbank mit Teil 98 bestanden (155 OK, 0 Fehler); 5c (ORDX 0.5.2: Ableitungsbaum im Küstenarchiv, an der API nur NULL-Angaben in `ORDX_FEHLER` und bei comments) abgeschlossen, Selbsttest 823 Tests ohne Fehler (Teil 99 45/45). Davor Stufe 4 (4a: Selbsttest 0 Fehler, Teil 95 mit allen 134 Medien; 4b: das Küstenarchiv mit 92 Medien über ORDX geladen, Teil 96 29/29). Wird mit jeder Stufe fortgeschrieben; in Stufe 9 erzeugt ein Selbsttest-Paket diese Tabelle automatisch.
 
 Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht geprüft
 

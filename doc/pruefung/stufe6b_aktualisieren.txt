@@ -1,0 +1,166 @@
+
+ORD_DEMO - Stufe 6b einspielen (Aehnlichkeit im Archiv)
+========================================================
+
+Vorher
+
+CONTAINER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BENUTZER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT
+-------------------
+PDBORCL
+SYS
+21.12.2026 18:40:58
+
+
+1 Zeile wurde ausgewählt.
+
+ORDX 0.6.0, KA_LADEN Stand 5c
+keine offene Sitzung von ORD_DEMO
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+MEDIEN_VORHER
+-------------
+           92
+
+1 Zeile wurde ausgewählt.
+
+
+=== 31b ORD_DEMO: Tabelle KA_MERKMAL, Spalte KA_VIDEO.STILLIMAGE ===
+
+Session wurde geändert.
+
+KA_VIDEO.STILLIMAGE angelegt
+KA_MERKMAL angelegt
+KA_LADEPROTOKOLL: Schritt MERKMALE erlaubt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 33 ORD_DEMO: Sichten ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 33b ORD_DEMO: Paket KA_AEHNLICH ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 34 ORD_DEMO: Paket KA_LADEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+Session wurde geändert.
+
+
+=== Neu uebersetzen und pruefen ===
+ORDX und ORD_DEMO: alle Objekte gueltig.
+KA_LADEN Stand 6b, KA_ABLEITEN Stand 5c, KA_AEHNLICH Stand 6b, 0 Medien mit Merkmalen
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+MEDIEN_NACHHER
+--------------
+            92
+
+1 Zeile wurde ausgewählt.
+
+
+Stufe 6b eingespielt: KA_AEHNLICH, KA_BILDMERKMALE und KA_LADEN 6b. Das Archiv ist unveraendert.
+Naechste Schritte als ORD_DEMO:
+@install/merkmale.sql    Merkmale fuer das geladene Archiv nachholen
+@install/selbsttest.sql  (Teil 101 neu)

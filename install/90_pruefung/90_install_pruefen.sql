@@ -5,7 +5,8 @@
 -- nicht sichtbar ist, Java- und PL/SQL-Seite verschiedene Versionen haben oder
 -- ein Directory (ORD_DEMO_MEDIEN lesend, ORD_DEMO_EXPORT lesend und
 -- schreibend fuer ORD_DEMO) fehlt. Ab 4b: 10 KA_-Tabellen und das Paket
--- KA_LADEN; ab 4d dessen Stand (ka_laden.stand = 4d).
+-- KA_LADEN; ab 4d dessen Stand (ka_laden.stand = 6b), ab 5c KA_ABLEITEN, ab
+-- 6b 12 Tabellen und KA_AEHNLICH.
 -- ===========================================================================
 
 PROMPT
@@ -123,18 +124,18 @@ BEGIN
   IF l_basic > 0 THEN
     RAISE_APPLICATION_ERROR(-20191, l_basic || ' Medien-LOBs sind keine SecureFiles.');
   END IF;
-  IF l_tabellen <> 11 THEN
-    RAISE_APPLICATION_ERROR(-20192, 'Erwartet 11 KA_-Tabellen, gefunden ' || l_tabellen || '.');
+  IF l_tabellen <> 12 THEN
+    RAISE_APPLICATION_ERROR(-20192, 'Erwartet 12 KA_-Tabellen, gefunden ' || l_tabellen || '.');
   END IF;
 
   SELECT COUNT(*) INTO l_paket
     FROM dba_objects
    WHERE owner = 'ORD_DEMO'
-     AND object_name IN ('KA_LADEN', 'KA_ABLEITEN')
+     AND object_name IN ('KA_LADEN', 'KA_ABLEITEN', 'KA_AEHNLICH')
      AND object_type IN ('PACKAGE', 'PACKAGE BODY')
      AND status = 'VALID';
-  IF l_paket <> 4 THEN
-    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_LADEN oder KA_ABLEITEN fehlt oder ist ungueltig.');
+  IF l_paket <> 6 THEN
+    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_LADEN, KA_ABLEITEN oder KA_AEHNLICH fehlt oder ist ungueltig.');
   END IF;
 
   SELECT COUNT(*) INTO l_quellen
@@ -163,8 +164,8 @@ BEGIN
   END IF;
   -- KA_LADEN mit dem Stand des Pakets (ab 4d; Definer-Rechte, auch fuer SYS)
   EXECUTE IMMEDIATE 'BEGIN :s := ord_demo.ka_laden.stand; END;' USING OUT l_stand;
-  IF l_stand IS NULL OR l_stand <> '5c' THEN
-    RAISE_APPLICATION_ERROR(-20198, 'KA_LADEN hat Stand ' || NVL(l_stand, '?') || ', erwartet 5c.');
+  IF l_stand IS NULL OR l_stand <> '6b' THEN
+    RAISE_APPLICATION_ERROR(-20198, 'KA_LADEN hat Stand ' || NVL(l_stand, '?') || ', erwartet 6b.');
   END IF;
   EXECUTE IMMEDIATE 'BEGIN :p := ordx.ordx_info.version; :j := ordx.ordx_info.engine_version; END;'
     USING OUT l_plsql, OUT l_java;
@@ -173,7 +174,7 @@ BEGIN
                             NVL(l_java, '(nicht erreichbar)') || '.');
   END IF;
 
-  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 11 Tabellen, KA_LADEN und KA_ABLEITEN ' || l_stand || ', alle Objekte gueltig, ' ||
+  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 12 Tabellen, KA_LADEN ' || l_stand || ', KA_ABLEITEN, KA_AEHNLICH, alle Objekte gueltig, ' ||
                        'alle Medien-LOBs als SecureFile, beide Directories, ' || l_quellen || ' Java-Quellen, ' ||
                        'Engine ' || l_java || '.');
 END;

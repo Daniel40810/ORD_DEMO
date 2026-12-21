@@ -619,7 +619,7 @@ BEGIN
         FROM ka_ladeprotokoll WHERE lauf_id = l_lauf AND kennung = 'B41';
       melde('LADEN', 'B41 neu laden: Vorschau in derselben Zeile',
             l_vorher = l_nachher AND gleich(aktuell(l_nachher), 'JA')
-            AND gleich(l_sch, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,ROH,SPEICHERN'),
+            AND gleich(l_sch, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,ROH,SPEICHERN'),
             'ABLEITUNG_ID ' || l_vorher || ' -> ' || l_nachher || ', Schritte ' || l_sch);
       melde('LADEN', 'eigene Ableitung bleibt beim Neuladen stehen', gleich(aktuell(id_b41), 'JA'),
             'Ableitung ' || id_b41 || ' aktuell: ' || aktuell(id_b41));
@@ -633,7 +633,7 @@ BEGIN
         FROM ka_ladeprotokoll WHERE lauf_id = l_lauf AND kennung = 'B06';
       melde('LADEN', 'B06 neu laden: Demo-Ableitung R09 in derselben Zeile',
             l_demo_v = l_demo_n AND gleich(l_sha_v, l_sha_n) AND gleich(aktuell(l_demo_n), 'JA')
-            AND gleich(l_sch, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,ROH,SPEICHERN,ABLEITEN'),
+            AND gleich(l_sch, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,ROH,SPEICHERN,ABLEITEN'),
             'ABLEITUNG_ID ' || l_demo_v || ' -> ' || l_demo_n || ', Schritte ' || l_sch);
     EXCEPTION
       WHEN OTHERS THEN

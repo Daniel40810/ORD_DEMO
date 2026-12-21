@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 33: Sichten (Stand 5c)
+-- ORD_DEMO - Stufe 1 / 33: Sichten (Stand 6b)
 --
 -- KA_MEDIUM_UEBERSICHT  flache Liste aller Medien ohne LOBs - die Kenndaten
 --                       werden direkt aus den Attributen der ORDSYS-Objekte
@@ -16,6 +16,8 @@
 --                       Warnungen und Dauer - Grundlage der Ladeansicht
 -- KA_ABLEITUNGSBAUM     ab 5c: Original und Ableitungen als Baum, mit Kenndaten
 --                       und der Angabe, ob eine Ableitung noch aktuell ist
+-- KA_BILDMERKMALE       ab 6b: Merkmale je Bild und Film als Zahlen und als
+--                       Text, mit der Angabe, ob sie noch aktuell sind
 -- ===========================================================================
 
 PROMPT
@@ -271,5 +273,91 @@ SELECT b.folge,
 
 COMMENT ON TABLE ka_ableitungsbaum IS
   'Kuestenarchiv: Original und Ableitungen als Baum (ORDER BY folge), mit Rechenweg, Kenndaten und AKTUELL, ab 5c';
+
+-- --------------------------------------------------------- KA_BILDMERKMALE
+-- Eine Zeile je Medium mit Merkmalen (Bilder; Filme mit dem Standbild).
+-- MERKMALE ist die Textform von ORDX ("farbe|histogramm|positionen|textur"),
+-- so gehen sie in ordx_format.aehnlichkeit und in ORD_Studio; die uebrigen
+-- Spalten sind daraus gelesen. AKTUELL ist JA, wenn das Bild heute noch
+-- dieselbe SHA-256 hat und ORDX in den ersten beiden Stellen dieselbe Version
+-- (die dritte aendert keine Ergebnisse); sonst rechnet ka_aehnlich.nachholen
+-- neu.
+CREATE OR REPLACE VIEW ka_bildmerkmale AS
+WITH x AS (
+  SELECT /*+ NO_MERGE */
+         b.medium_id,
+         ordx.ordx_si.merkmalstext(b.stillimage) AS merkmale,
+         b.stillimage.width_SI                   AS breite,
+         b.stillimage.height_SI                  AS hoehe,
+         b.stillimage.format_SI                  AS format
+    FROM ka_bild b
+   WHERE b.stillimage IS NOT NULL
+  UNION ALL
+  SELECT v.medium_id,
+         ordx.ordx_si.merkmalstext(v.stillimage),
+         v.stillimage.width_SI,
+         v.stillimage.height_SI,
+         v.stillimage.format_SI
+    FROM ka_video v
+   WHERE v.stillimage IS NOT NULL
+),
+y AS (
+  SELECT x.medium_id,
+         x.merkmale,
+         x.breite,
+         x.hoehe,
+         x.format,
+         SUBSTR(x.merkmale, 1, 6)                                          AS farbe,
+         SUBSTR(x.merkmale, INSTR(x.merkmale, '|') + 1,
+                INSTR(x.merkmale, '|', 1, 2) - INSTR(x.merkmale, '|') - 1) AS histogramm,
+         SUBSTR(x.merkmale, INSTR(x.merkmale, '|', 1, 3) + 1)              AS textur
+    FROM x
+   WHERE x.merkmale IS NOT NULL
+)
+SELECT m.medium_id,
+       m.kennung,
+       m.art,
+       m.titel,
+       s.kuerzel                                                           AS sammlung,
+       k.quelle,
+       y.format,
+       y.breite,
+       y.hoehe,
+       y.farbe,
+       TO_NUMBER(SUBSTR(y.farbe, 1, 2), 'XX')                              AS rot,
+       TO_NUMBER(SUBSTR(y.farbe, 3, 2), 'XX')                              AS gruen,
+       TO_NUMBER(SUBSTR(y.farbe, 5, 2), 'XX')                              AS blau,
+       REGEXP_COUNT(y.histogramm, ':')                                     AS farben,
+       SUBSTR(y.histogramm, 1, 6)                                          AS hauptfarbe,
+       TO_NUMBER(REGEXP_SUBSTR(y.histogramm, '[0-9.]+', 8), '9990D9999',
+                 'NLS_NUMERIC_CHARACTERS=''.,''')                          AS hauptanteil,
+       TO_NUMBER(REGEXP_SUBSTR(y.textur, '[^ ]+', 1, 1), '9990D9999',
+                 'NLS_NUMERIC_CHARACTERS=''.,''')                          AS grobheit,
+       TO_NUMBER(REGEXP_SUBSTR(y.textur, '[^ ]+', 1, 2), '9990D9999',
+                 'NLS_NUMERIC_CHARACTERS=''.,''')                          AS kontrast,
+       TO_NUMBER(REGEXP_SUBSTR(y.textur, '[^ ]+', 1, 3), '9990D9999',
+                 'NLS_NUMERIC_CHARACTERS=''.,''')                          AS gerichtetheit,
+       TO_NUMBER(REGEXP_SUBSTR(y.textur, '[^ ]+', 1, 4), '9990D9999',
+                 'NLS_NUMERIC_CHARACTERS=''.,''')                          AS richtung,
+       TO_NUMBER(REGEXP_SUBSTR(y.textur, '[^ ]+', 1, 5), '9990D9999',
+                 'NLS_NUMERIC_CHARACTERS=''.,''')                          AS kanten,
+       CASE WHEN REGEXP_SUBSTR(k.ordx_version, '^[0-9]+[.][0-9]+')
+                 = REGEXP_SUBSTR(ordx.ordx_info.version, '^[0-9]+[.][0-9]+')
+             AND (   (k.quelle = 'BILD' AND k.pruefsumme = m.pruefsumme)
+                  OR (k.quelle = 'STANDBILD' AND k.pruefsumme = a.pruefsumme
+                      AND a.eltern_pruefsumme = m.pruefsumme))
+            THEN 'JA' ELSE 'NEIN' END                                      AS aktuell,
+       k.ordx_version,
+       k.dauer_ms,
+       k.gerechnet_am,
+       y.merkmale
+  FROM y
+  JOIN ka_medium m         ON m.medium_id = y.medium_id
+  JOIN ka_sammlung s       ON s.sammlung_id = m.sammlung_id
+  LEFT JOIN ka_merkmal k   ON k.medium_id = y.medium_id
+  LEFT JOIN ka_ableitung a ON a.medium_id = y.medium_id AND a.art = 'STANDBILD';
+
+COMMENT ON TABLE ka_bildmerkmale IS
+  'Kuestenarchiv: Merkmale nach SQL/MM Still Image je Bild und Film (Farbe, Histogramm, Position, Textur), mit AKTUELL, ab 6b';
 
 ALTER SESSION SET CURRENT_SCHEMA = SYS;

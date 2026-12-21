@@ -1,13 +1,15 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 6 einspielen, ohne neu zu installieren (Stand 6a)
+-- ORD_DEMO - Stufe 6 einspielen, ohne neu zu installieren (Stand 6b)
 --
--- Bringt eine Datenbank ab Stand 4b auf Stufe 6a: ORDX 0.6.0 mit SQL/MM Still
--- Image - Merkmale (Durchschnittsfarbe, Farbhistogramm, Farbe nach Position,
+-- Bringt eine Datenbank ab Stand 4b auf Stufe 6b. Ist 6a schon da, geht es
+-- schneller mit @install/stufe6b_aktualisieren.sql. Neu: ORDX 0.6.0 mit SQL/MM
+-- Still Image - Merkmale (Durchschnittsfarbe, Farbhistogramm, Farbe nach Position,
 -- Textur) und Scores in der Engine, ORDX_FORMAT.merkmale und aehnlichkeit,
 -- das Paket ORDX_SI mit allen SI-Funktionen von ORDSYS und den Vorlagen der
--- Merkmalstypen (24a: drei Objekttabellen mit je einer Zeile). Wer von 4b, 4d
--- oder 5a kommt, bekommt auch Stufe 5 (Bildwerkstatt, Ableitungsbaum) und
--- ruft danach @install/ableiten.sql.
+-- Merkmalstypen (24a: drei Objekttabellen mit je einer Zeile), und in ORD_DEMO
+-- die Aehnlichkeitssuche (KA_MERKMAL, KA_BILDMERKMALE, KA_AEHNLICH, KA_LADEN
+-- 6b). Wer von 4b, 4d oder 5a kommt, bekommt auch Stufe 5 (Bildwerkstatt,
+-- Ableitungsbaum) und ruft danach @install/ableiten.sql.
 --
 -- Ersetzt alle ORDX-Skripte 20-29 (Java-Quellen und Pakete; alle CREATE OR
 -- REPLACE), legt an, was in ORD_DEMO fehlt, und uebersetzt danach neu. Das
@@ -17,10 +19,11 @@
 -- Aufruf als SYS AS SYSDBA direkt in der PDB, aus dem Repo-Verzeichnis:
 --   sqlplus sys@pdborcl as sysdba
 --   @install/stufe6_aktualisieren.sql
--- Danach als ORD_DEMO den Selbsttest (@install/selbsttest.sql, neu: Teil
--- 100). Er braucht Dateien vom Prueflauf der Engine (NetBeans, ORDX_Engine:
--- Clean and Build, dann Run): media/bearbeitung.json (Teil 98),
--- media/ableitungen.json (Teil 99) und neu media/merkmale.json (Teil 100).
+-- Danach als ORD_DEMO @install/merkmale.sql (Merkmale fuer das geladene Archiv)
+-- und den Selbsttest (@install/selbsttest.sql, neu: Teile 100 und 101). Er
+-- braucht Dateien vom Prueflauf der Engine (NetBeans, ORDX_Engine: Clean and
+-- Build, dann Run): media/bearbeitung.json (Teil 98), media/ableitungen.json
+-- (Teil 99) und neu media/merkmale.json (Teile 100 und 101).
 --
 -- Vorher alle Sitzungen von ORD_DEMO schliessen (ORD_Studio trennen, SQL
 -- Developer abmelden): Wer waehrend des Austauschs die Engine benutzt, wartet
@@ -45,7 +48,7 @@ WHENEVER OSERROR EXIT FAILURE ROLLBACK
 SPOOL doc/pruefung/stufe6_aktualisieren.txt
 
 PROMPT
-PROMPT ORD_DEMO - Stufe 6 einspielen (Stand 6a, ORDX 0.6.0)
+PROMPT ORD_DEMO - Stufe 6 einspielen (Stand 6b, ORDX 0.6.0)
 PROMPT =====================================================
 
 PROMPT
@@ -122,11 +125,13 @@ PROMPT === Pakete 22-29 (neu in 6a: ORDX_VORLAGE, ORDX_SI vollstaendig) ===
 ALTER SESSION SET CURRENT_SCHEMA = SYS;
 
 PROMPT
-PROMPT === ORD_DEMO: Ableitungsbaum (Stand 5c, unveraendert) ===
+PROMPT === ORD_DEMO: Ableitungsbaum (5c), Aehnlichkeit (6b) ===
 @install/30_ord_demo/31a_ka_ableitung.sql
+@install/30_ord_demo/31b_ka_merkmal.sql
 @install/30_ord_demo/32_trigger.sql
 @install/30_ord_demo/33_sichten.sql
 @install/30_ord_demo/33a_ka_ableiten.sql
+@install/30_ord_demo/33b_ka_aehnlich.sql
 @install/30_ord_demo/34_ka_laden.sql
 ALTER SESSION SET CURRENT_SCHEMA = SYS;
 
@@ -237,8 +242,8 @@ BEGIN
   EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM ord_demo.ka_ableitung' INTO l_anzahl;
   DBMS_OUTPUT.PUT_LINE('  KA_LADEN Stand ' || l_laden || ', KA_ABLEITEN Stand ' || l_ableit || ', ' ||
                        l_anzahl || ' Ableitungen');
-  IF NVL(l_laden, '-') <> '5c' OR NVL(l_ableit, '-') <> '5c' THEN
-    RAISE_APPLICATION_ERROR(-20196, 'Erwartet KA_LADEN und KA_ABLEITEN mit Stand 5c.');
+  IF NVL(l_laden, '-') <> '6b' OR NVL(l_ableit, '-') <> '5c' THEN
+    RAISE_APPLICATION_ERROR(-20196, 'Erwartet KA_LADEN mit Stand 6b und KA_ABLEITEN mit Stand 5c.');
   END IF;
   -- Eine Analyse als Probe gehoert zu ORD_DEMO (Aufruferrechte, siehe oben):
   -- der Selbsttest und ORD_Studio (Umgebungscheck, C3Check) laufen so.
@@ -249,9 +254,10 @@ END;
 SELECT COUNT(*) AS medien_nachher FROM ord_demo.ka_medium;
 
 PROMPT
-PROMPT Stufe 6a eingespielt: ORDX 0.6.0 mit ORDX_SI (SQL/MM Still Image). Das Archiv ist unveraendert.
-PROMPT Naechster Schritt als ORD_DEMO:
-PROMPT   @install/selbsttest.sql  (Teil 100 neu)
+PROMPT Stufe 6b eingespielt: ORDX 0.6.0 mit ORDX_SI, KA_AEHNLICH, KA_LADEN 6b. Das Archiv ist unveraendert.
+PROMPT Naechste Schritte als ORD_DEMO:
+PROMPT   @install/merkmale.sql    Merkmale fuer das geladene Archiv nachholen
+PROMPT   @install/selbsttest.sql  (Teile 100 und 101 neu)
 PROMPT Der erste Lauf dauert laenger, bis die OJVM den neuen Java-Code uebersetzt hat.
 
 SPOOL OFF

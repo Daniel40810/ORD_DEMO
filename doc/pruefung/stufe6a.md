@@ -6,7 +6,8 @@ Stand 21.12.2026. Plan: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 6“ (En
 > **In der Datenbank (21.12.2026, PDBORCL), erster Lauf:** `stufe6_aktualisieren.sql` um 17:53 ohne Übersetzungsfehler – 98 Java-Quellen und alle Objekte gültig, „ORDX jetzt: 0.6.0 (Teilstufe 6a, Java 0.6.0)“, 92 Medien unverändert. Selbsttest: Teile 91–99 mit 823 Tests und 0 Fehlern; Teil 100 mit 47 OK, 5 FEHLER, 1 INFO.
 > - Ein Fehler, weil `media/merkmale.json` fehlte (der Prüflauf der Engine war noch nicht gelaufen); damit fielen auch die Bereiche MERKMAL, SCORE, SUCHE und SQL aus.
 > - Vier Fehler im Bereich BILD mit einer Ursache: `merkmalstext` schrieb gespeicherte Werte unter 1 ohne führende Null („.4643“), die Engine mit („0.4643“). Die Merkmale selbst und die Scores waren gleich, nur der Text nicht. Behoben in `28e_ordx_si.sql` (Funktion `zahl_text`).
-> **Der zweite Lauf mit den Sollwerten steht aus.**
+> **Zweiter Lauf (18:05) ohne Fehler:** Selbsttest 91–100 mit 954 Tests, 0 Fehlern; **Teil 100: 131 Tests, 131 OK (15,6 s)**. Alle 52 Medien haben in der OJVM Stelle für Stelle dieselben Merkmale wie außerhalb (Java 21), alle 312 Vergleiche und die sechs Trefferlisten sind gleich. Ein Bild messen dauert 0 bis 150 ms (mit Dekodieren), ein Vergleich etwa 20 ms.
+> **Damit ist 6a abgeschlossen.**
 
 ## Was 6a liefert
 
@@ -105,7 +106,7 @@ Die Teile 95 und 98 lassen jetzt auch die Version 0.6.x zu, sonst sind die alten
 2. Alle Verbindungen von ORD_DEMO trennen, als SYS: `@install/stufe6_aktualisieren.sql` – erwartet 98 Java-Quellen und alle Objekte gültig, „ORDX jetzt: 0.6.0 (Teilstufe 6a, Java 0.6.0)“, 92 Medien vorher und nachher.
 3. Als ORD_DEMO: `@install/selbsttest.sql` (Protokoll `stufe6a_selbsttest.txt`) – Teile 91–100 ohne Fehler. Der erste Lauf dauert länger, bis die OJVM den neuen Code übersetzt hat.
 
-ORD_Studio 0.11.0 läuft mit ORDX 0.6.0 weiter, erwartet aber 0.5.2: Umgebungscheck und Statuszeile zeigen bis zum Nachtrag 0.11.1 (mit 6b) Gelb.
+ORD_Studio 0.11.0 läuft mit ORDX 0.6.0 weiter, erwartet aber 0.5.2: Umgebungscheck und Statuszeile zeigen Gelb. Der Nachtrag 0.11.1 kommt mit 6b ([stufe6b.md](stufe6b.md)).
 
 ## Dateien
 

@@ -22,7 +22,7 @@ Oracle Multimedia ist seit 19c ohne Support, die Implementierung ist entfernt; i
 | 3 | ORDX-Kern: Formaterkennung, Eigenschaften | erledigt · 3a: Engine-Fundament und Formaterkennung (Selbsttest 103 OK, 0 Fehler; Manifest-Abgleich 87/87) · 3b erledigt: Bildleser für 12 Formate, Dekoder, Pixel-Prüfsumme, `ORDX_IMAGE` (Selbsttest 92: 124 OK, 0 Fehler, Manifest-Abgleich 107/107; 93: 153/153, 40 Pixel-Prüfsummen gleich) · 3c erledigt: Ton (WAVE, AUFF, AIFF, AIFC), Film (AVI, QuickTime, MP4), Dokument (PDF, Text), `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC`, comments als XML, Engine 0.3.0 (Selbsttest 0 Fehler; Manifest-Abgleich 134/134; 94: 155 OK, 31 Ton- und Pixel-Prüfsummen gleich) |
 | 4 | Laden und Befüllen | erledigt · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 4“ · 4a gebaut: ORDX 0.4.0 mit `import`, `importFrom`, `export`, Zugriff auf die Quelle und relationaler Schnittstelle (`getProperties`, Pakete `ORD_*`), Directory `ORD_DEMO_EXPORT`, Selbsttest Teil 95 ([stufe4a.md](doc/pruefung/stufe4a.md)) – Selbsttest 0 Fehler · 4b gebaut: Lader `KA_LADEN` (92 Medien, Dubletten, relationale Spur `KA_ROH`, Ladeprotokoll), Selbsttest Teil 96 ([stufe4b.md](doc/pruefung/stufe4b.md)) – 92 Medien in 2,2 s geladen, Selbsttest 0 Fehler (Teil 96 29/29) · 4c gebaut: ORDX 0.4.1 mit Struktur-Beobachter (Blöcke und Befunde an ihrer Stelle, für den Struktur-Inspektor von ORD_Studio C3), gleiche Ergebnisse wie 0.4.0, Erneuern ohne Neuinstallation mit `ordx_aktualisieren.sql` ([stufe4c.md](doc/pruefung/stufe4c.md)) – Strukturfälle 14/14, alle 134 Medien mit und ohne Beobachter gleich; in der Datenbank eingespielt, 92 Medien gleich der Engine außerhalb (ORD_Studio `C3Check`) · 4d gebaut: `KA_LADEN` für den Lade-Leitstand von ORD_Studio D – Abbruchwunsch zwischen zwei Medien, ein Lauf zur Zeit, Auswahl als Vorschau, Medien hinzufügen und entfernen, Selbsttest Teil 97 ([stufe4d.md](doc/pruefung/stufe4d.md)) – eingespielt mit `stufe4d_aktualisieren.sql`, Selbsttest 0 Fehler (Teil 96 29/29, Teil 97 22/22) |
 | 5 | Process-Sprache, Thumbnails, Ableitungen | erledigt · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 5“ · 5a gebaut: ORDX 0.5.0 mit der Bildwerkstatt – `process`, `processCopy`, die Bildbefehle von `ORD_IMAGE`, Schreiber für alle 12 Bildformate, Selbsttest Teil 98 ([stufe5a.md](doc/pruefung/stufe5a.md)) – außerhalb der Datenbank `WerkstattFaelle` 186/186, Probenlauf 46/46; in der Datenbank eingespielt, Selbsttest 0 Fehler (Teil 98 116 OK; im ersten Lauf behoben: BMP mit RLE und der BMP-Leser von Java 8 in der OJVM) · 5b gebaut: ORDX 0.5.1 mit `applyWatermark` (Text in Hershey-Strichschrift und Bild, alle sechs Formen), `ORD_IMAGE.thumbnail` und dem Paket `ORDX_SI` für die SQL/MM-Thumbnails ([stufe5b.md](doc/pruefung/stufe5b.md)) – außerhalb der Datenbank `WerkstattFaelle` 230/230, Probenlauf 60/60; in der Datenbank eingespielt, Selbsttest 0 Fehler (777 Tests, Teil 98 155 OK) · 5c abgeschlossen: Ableitungsbaum im Küstenarchiv – `KA_ABLEITUNG`, Sicht `KA_ABLEITUNGSBAUM`, Paket `KA_ABLEITEN`, Vorschaubilder und 12 Demo-Ableitungen, Selbsttest Teil 99, ORDX 0.5.2 ([stufe5c.md](doc/pruefung/stufe5c.md)) – Rezeptlauf 12 Rezepte und 52 Vorschaubilder ohne Fehler, Selbsttest ohne Fehler (823 Tests, Teil 99 45/45) |
-| 6 | SQL/MM Still Image, Ähnlichkeitssuche | in Arbeit · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 6“ · 6a gebaut: ORDX 0.6.0 mit Durchschnittsfarbe, Farbhistogramm, Farbe nach Position und Textur, Scores und dem vollständigen Paket `ORDX_SI` (alle 39 Funktionen und Prozeduren `SI_…` und die Methoden der Typen), Selbsttest Teil 100 ([stufe6a.md](doc/pruefung/stufe6a.md)) – außerhalb der Datenbank `MerkmalFaelle` 75/75, Merkmallauf 52 Medien und 2704 Vergleiche ohne Fehler; Lauf in der Datenbank steht aus · 6b (Merkmale im Küstenarchiv, Ähnlichkeitssuche, Paletten) folgt |
+| 6 | SQL/MM Still Image, Ähnlichkeitssuche | **fertig** · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 6“ · 6a: ORDX 0.6.0 mit Durchschnittsfarbe, Farbhistogramm, Farbe nach Position und Textur, Scores und dem vollständigen Paket `ORDX_SI` (alle 39 Funktionen und Prozeduren `SI_…` und die Methoden der Typen), Selbsttest Teil 100 ([stufe6a.md](doc/pruefung/stufe6a.md)) – außerhalb der Datenbank `MerkmalFaelle` 75/75, Merkmallauf 52 Medien und 2704 Vergleiche ohne Fehler; in der Datenbank eingespielt, Selbsttest 0 Fehler (954 Tests, Teil 100 131/131) · 6b: Ähnlichkeit im Küstenarchiv – Merkmale in `KA_BILD.STILLIMAGE` und `KA_VIDEO.STILLIMAGE`, Sicht `KA_BILDMERKMALE`, Paket `KA_AEHNLICH` (Suche nach Medium, fremdem Bild oder Farbe, Farbnamen und Paletten aus COLOR_ADMIN), Selbsttest Teil 101 ([stufe6b.md](doc/pruefung/stufe6b.md)) – in der Datenbank eingespielt, 52 Medien mit Merkmalen, Selbsttest 0 Fehler (988 Tests, Teil 101 34/34) |
 | 7 | Metadaten, GPS, Volltext | offen |
 | 8 | Migrationsspur SecureFiles + JSON | offen |
 | 9 | Selbsttest, Kompatibilitätsmatrix, Version 1.0 | offen |
@@ -55,7 +55,7 @@ sqlplus ord_demo@pdborcl
 
 Teilmengen oder die volle Prüfung direkt: `EXEC ka_laden.laden('F%')`, `EXEC ka_laden.laden(p_tiefe => 'voll')`. Ergebnis je Medium in `KA_MEDIUM` (`status`, `meldung`), Schritte in `KA_LADEPROTOKOLL`, Übersicht in den Sichten `KA_LADESTAND`, `KA_DUBLETTEN`, `KA_ROH_VERGLEICH`.
 
-**3. Selbsttest** – als ORD_DEMO (rollt am Ende alles zurück; ab 5a prüft Teil 98 die Bildwerkstatt mit den Sollwerten aus `media/bearbeitung.json`, die der Prüflauf der Engine schreibt – vorher also in NetBeans `ORDX_Engine` mit Run (F6) laufen lassen; Teil 92 gleicht alle Medien mit `media/manifest.json` ab, Teil 93 prüft `ORDX_IMAGE` und dekodiert alle Bilder, Teil 94 prüft `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC` und dekodiert alle Töne und Filme, Teil 95 prüft `import`, `export`, den Zugriff auf die Quelle und die relationale Schnittstelle auf allen Medien – die Medien müssen also mit dem aktuellen Generator erzeugt sein; Teil 95 schreibt kurz nach `export/` und räumt danach auf; Teil 96 prüft das geladene Archiv gegen das Manifest und meldet ohne geladenes Archiv nur eine INFO-Zeile; ab 4d prüft Teil 97 die neuen Teile von `KA_LADEN` – er lädt und entfernt dabei zwei Medien und räumt seine Läufe wieder ab, während des Selbsttests darf also kein Ladelauf laufen; ab 5c prüft Teil 99 den Ableitungsbaum gegen `media/ableitungen.json`, lädt dabei B41 und B06 neu und räumt ebenso auf; ab 6a prüft Teil 100 die Merkmale und Scores von `ORDX_SI` gegen `media/merkmale.json`, ebenfalls vom Prüflauf der Engine):
+**3. Selbsttest** – als ORD_DEMO (rollt am Ende alles zurück; ab 5a prüft Teil 98 die Bildwerkstatt mit den Sollwerten aus `media/bearbeitung.json`, die der Prüflauf der Engine schreibt – vorher also in NetBeans `ORDX_Engine` mit Run (F6) laufen lassen; Teil 92 gleicht alle Medien mit `media/manifest.json` ab, Teil 93 prüft `ORDX_IMAGE` und dekodiert alle Bilder, Teil 94 prüft `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC` und dekodiert alle Töne und Filme, Teil 95 prüft `import`, `export`, den Zugriff auf die Quelle und die relationale Schnittstelle auf allen Medien – die Medien müssen also mit dem aktuellen Generator erzeugt sein; Teil 95 schreibt kurz nach `export/` und räumt danach auf; Teil 96 prüft das geladene Archiv gegen das Manifest und meldet ohne geladenes Archiv nur eine INFO-Zeile; ab 4d prüft Teil 97 die neuen Teile von `KA_LADEN` – er lädt und entfernt dabei zwei Medien und räumt seine Läufe wieder ab, während des Selbsttests darf also kein Ladelauf laufen; ab 5c prüft Teil 99 den Ableitungsbaum gegen `media/ableitungen.json`, lädt dabei B41 und B06 neu und räumt ebenso auf; ab 6a prüft Teil 100 die Merkmale und Scores von `ORDX_SI` gegen `media/merkmale.json`, ebenfalls vom Prüflauf der Engine; ab 6b prüft Teil 101 die Merkmale im Archiv und die Suche mit `KA_AEHNLICH`):
 
 ```
 sqlplus ord_demo@pdborcl
@@ -69,11 +69,25 @@ sqlplus sys@pdborcl as sysdba
 @install/ordx_aktualisieren.sql
 ```
 
-**Stufe 6 einspielen** – als SYS, ab Stufe 6a: ersetzt die ORDX-Skripte 20–29 (Java-Quellen und Pakete; neu die Merkmale und Scores, `ORDX_SI` vollständig) und übersetzt ORDX und ORD_DEMO neu; das geladene Archiv und seine Ableitungen bleiben, `laden.sql` muss nicht erneut laufen. Bringt auch Stufe 5 mit (Bildwerkstatt, Ableitungsbaum, Spalten aus 4d), falls sie noch fehlt – dann danach `ableiten.sql`. Vorher alle Verbindungen von ORD_DEMO trennen. Protokoll `doc/pruefung/stufe6_aktualisieren.txt`.
+**Stufe 6 einspielen** – als SYS, ab Stufe 6a: ersetzt die ORDX-Skripte 20–29 (Java-Quellen und Pakete; neu die Merkmale und Scores, `ORDX_SI` vollständig) und übersetzt ORDX und ORD_DEMO neu; das geladene Archiv und seine Ableitungen bleiben, `laden.sql` muss nicht erneut laufen. Ab 6b kommen in ORD_DEMO die Ähnlichkeitssuche (`KA_MERKMAL`, `KA_BILDMERKMALE`, `KA_AEHNLICH`) und `KA_LADEN` 6b dazu. Bringt auch Stufe 5 mit (Bildwerkstatt, Ableitungsbaum, Spalten aus 4d), falls sie noch fehlt – dann danach `ableiten.sql`. Vorher alle Verbindungen von ORD_DEMO trennen. Protokoll `doc/pruefung/stufe6_aktualisieren.txt`.
 
 ```
 sqlplus sys@pdborcl as sysdba
 @install/stufe6_aktualisieren.sql
+```
+
+**Von 6a nach 6b** geht es schneller, weil ORDX und die Java-Klassen bleiben – als SYS, Protokoll `doc/pruefung/stufe6b_aktualisieren.txt`:
+
+```
+sqlplus sys@pdborcl as sysdba
+@install/stufe6b_aktualisieren.sql
+```
+
+**Merkmale nachholen** – als ORD_DEMO, ab Stufe 6b, für ein Archiv, das vorher geladen wurde: rechnet Farbe, Histogramm, Position und Textur aller lesbaren Bilder und Standbilder und zeigt eine Übersicht mit ein paar Suchen. Protokoll `doc/pruefung/stufe6b_merkmale.txt`.
+
+```
+sqlplus ord_demo@pdborcl
+@install/merkmale.sql
 ```
 
 **Ableitungen nachholen** – als ORD_DEMO, ab Stufe 5c, für ein Archiv, das vorher geladen wurde: rechnet Vorschaubilder und Demo-Ableitungen und zeigt den Baum. Protokoll `doc/pruefung/stufe5c_ableiten.txt`.
@@ -92,13 +106,14 @@ Danach aus ORD_Studio (Modul Laden, Strg+L) oder hier: `EXEC ka_laden.abbrechen`
 ```
 install/
   install.sql, laden.sql, selbsttest.sql, deinstall.sql   Einstiegspunkte
-  ordx_aktualisieren.sql, stufe6_aktualisieren.sql (SYS)   Nachträge ohne Neuinstallation
-  ableiten.sql (ORD_DEMO)                                  Ableitungen für ein geladenes Archiv
+  ordx_aktualisieren.sql, stufe6_aktualisieren.sql,
+  stufe6b_aktualisieren.sql (SYS)                          Nachträge ohne Neuinstallation
+  ableiten.sql, merkmale.sql (ORD_DEMO)                    Ableitungen und Merkmale für ein geladenes Archiv
   00_pruefung/    Stufe 0 – nur lesende Prüfskripte
   10_fundament/   Vorabprüfung, Aufräumen, Tablespace, Benutzer, Directory
   20_ordx/        Code-Schema ORDX: Java-Engine (21, erzeugt), PL/SQL-API, Rechte
   30_ord_demo/    Daten-Schema ORD_DEMO: Sequenzen, Tabellen, Trigger, Sichten,
-                  Lader KA_LADEN, Ableitungen KA_ABLEITEN
+                  Lader KA_LADEN, Ableitungen KA_ABLEITEN, Ähnlichkeit KA_AEHNLICH
   90_pruefung/    Installationsprüfung und Selbsttest
 java/
   ORDX_Engine/      NetBeans-Projekt: Java-Engine (com.dan.ordx), Prueflauf, SQL-Export
@@ -211,6 +226,16 @@ BEGIN
   DBMS_LOB.FREETEMPORARY(l_tn);
 END;
 /
+
+-- ab Stufe 6b: aehnliche Medien im Archiv
+SELECT rang, kennung, titel, score, farbe, histogramm, position, textur
+  FROM TABLE(ka_aehnlich.zu_medium('B01', p_anzahl => 5));
+SELECT rang, kennung, titel, score                          -- Farbe doppelt, Textur gar nicht, nur Leuchttuerme
+  FROM TABLE(ka_aehnlich.zu_medium('B01', p_farbe => 2, p_textur => 0, p_sammlung => 'LEUCHTTURM'));
+SELECT kennung, titel, score FROM TABLE(ka_aehnlich.zu_farbe('6484B1', 20)) WHERE score = 0;
+                                                            -- mindestens 20 Prozent von diesem Blau
+SELECT nr, farbe, anteil, name FROM TABLE(ka_aehnlich.farben('B01'));
+SELECT rang, name, score FROM TABLE(ka_aehnlich.paletten('B01'));   -- braucht COLOR_ADMIN
 
 -- ab Stufe 6a: Merkmale und Aehnlichkeit, 0 = gleich, 100 = voellig verschieden
 DECLARE

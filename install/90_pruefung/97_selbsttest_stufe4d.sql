@@ -3,7 +3,7 @@
 -- (als ORD_DEMO)
 --
 -- SCHEMA     neue Spalten (HERKUNFT, QUELLE, GEPLANT, ABBRUCH_AM, SITZUNG),
---            ka_laden.stand = 5c, Medien des Manifests mit HERKUNFT MANIFEST
+--            ka_laden.stand = 6b, Medien des Manifests mit HERKUNFT MANIFEST
 -- AUSWAHL    anzahl und auswahl gegen das Manifest (alle, F0%, nichts)
 -- HINZU      eine Kopie von B01 als hinzugefuegtes Bild: Kennung M<id>,
 --            HERKUNFT, Art aus ORDX, ANALYSIERT, Dublette von B01, Quelle
@@ -180,11 +180,11 @@ BEGIN
       FROM user_objects
      WHERE object_name = 'KA_LADEN' AND object_type IN ('PACKAGE', 'PACKAGE BODY') AND status = 'VALID';
     l_text := ka_laden.stand;
-    melde('SCHEMA', 'Spalten aus 4d, KA_LADEN mit Stand 5c', l_n = 5 AND l_n2 = 2 AND gleich(l_text, '5c'),
+    melde('SCHEMA', 'Spalten aus 4d, KA_LADEN mit Stand 6b', l_n = 5 AND l_n2 = 2 AND gleich(l_text, '6b'),
           l_n || ' von 5 Spalten, Paket gueltig ' || l_n2 || '/2, Stand ' || l_text);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('SCHEMA', 'Spalten aus 4d, KA_LADEN mit Stand 5c', FALSE, SQLERRM);
+      melde('SCHEMA', 'Spalten aus 4d, KA_LADEN mit Stand 6b', FALSE, SQLERRM);
   END;
 
   BEGIN
@@ -333,7 +333,7 @@ BEGIN
       melde('HINZU', 'eigener Lauf: HINZUGEFUEGT, geplant 1, FERTIG',
             gleich(l_lauf.status, 'FERTIG') AND ja(l_lauf.geplant = 1) AND ja(l_lauf.anzahl = 1)
             AND ja(l_lauf.dubletten = 1) AND l_lauf.sitzung IS NOT NULL
-            AND gleich(l_sch, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,ROH,SPEICHERN'),
+            AND gleich(l_sch, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,ROH,SPEICHERN'),
             'Lauf ' || l_lauf.lauf_id || ' ' || l_lauf.status || ', Filter ' || l_lauf.filter || ', geplant ' ||
             l_lauf.geplant || ', Schritte ' || l_sch);
     EXCEPTION

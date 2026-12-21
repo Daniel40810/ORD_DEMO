@@ -1,6 +1,6 @@
 # ORD_DEMO – Konzept
 
-Stand: 21.12.2026 (Stufe 5 abgeschlossen: 5a Bildwerkstatt, 5b Wasserzeichen und Thumbnails, 5c Ableitungsbaum)
+Stand: 21.12.2026 (Stufe 6 abgeschlossen: 6a SQL/MM Still Image mit `ORDX_SI`, 6b Ähnlichkeit im Küstenarchiv)
 
 ## Ziel
 
@@ -394,6 +394,19 @@ Festlegungen beim Bau:
 - **NULL-Regeln** nach dem Handbuch und dem Verhalten der verbliebenen ORDSYS-Funktionen; eigene Meldungen nur, wo Oracle eine Ausnahme vorsieht (ORA-20707).
 - **Gespeicherte Merkmale** gelten auch ohne Inhalt (Erweiterung gegenüber Oracle, nötig für Entscheidung 7).
 
+#### Stufe 6b – Ähnlichkeit im Küstenarchiv (21.12.2026)
+
+Setzt die Entscheidungen 7 bis 11 um. Festlegungen beim Bau:
+
+- **ORDX bleibt 0.6.0 (Teilstufe 6a):** 6b ändert nur ORD_DEMO. `stufe6b_aktualisieren.sql` fasst die Java-Klassen deshalb nicht an, und die OJVM behält ihren übersetzten Code. `stufe6_aktualisieren.sql` bringt ältere Stände direkt nach 6b.
+- **`KA_MERKMAL` hält nur die Herkunft**, die Merkmale selbst stehen in `STILLIMAGE`. Die Sicht `KA_BILDMERKMALE` zeigt sie als Zahlen und als Text; `AKTUELL` vergleicht die Prüfsumme des Bildes und die ersten beiden Stellen der ORDX-Version.
+- **Suchergebnisse sind Tabellenfunktionen** (`SELECT … FROM TABLE(ka_aehnlich.zu_medium('B01'))`) mit den vier Einzelscores neben dem Gesamtscore. So kann ORD_Studio die Gewichte ändern, ohne neu zu suchen.
+- **Das gesuchte Medium** steht nicht in seinem eigenen Ergebnis, eine Dublette schon (Score 0).
+- **Farbsuche:** ohne Anteil nach der Durchschnittsfarbe, mit Anteil nach dem Histogramm („mindestens 20 Prozent von diesem Blau“).
+- **Paletten** bekommen das Mittel aus Deckung (Bild → Palette) und Nutzung (Palette → Bild). Nur nach Deckung gewänne immer die Palette mit den meisten Farben, die 140 CSS-Farben.
+- **COLOR_ADMIN** wird nur dynamisch gelesen: Das Paket ist auch ohne das Schema gültig, Farbnamen sind dann NULL, `paletten` meldet ORA-20825.
+- **`KA_ABLEITEN` behält Stand 5c**, `KA_LADEN` bekommt 6b (neuer Schritt MERKMALE nach VORSCHAU; ein Fehler dort ist eine Warnung).
+
 ## Architektur
 
 ```
@@ -477,7 +490,7 @@ KA_SAMMLUNG 1 ──< KA_MEDIUM >── 0..1 KA_ORT
 | `KA_MEDIUM` | Kopfsatz: Kennung (ab 4b), Art, Titel, Sammlung, Ort, Aufnahmezeit, Dateiname, Prüfsumme, Dublette (ab 4b), Status, Meldung |
 | `KA_BILD` | `bild` und `vorschau` (ORDImage), `stillimage` (SI_StillImage) |
 | `KA_AUDIO` | `audio` (ORDAudio) |
-| `KA_VIDEO` | `video` (ORDVideo), `standbild` (ORDImage) |
+| `KA_VIDEO` | `video` (ORDVideo), `standbild` (ORDImage), ab 6b `stillimage` (SI_StillImage) |
 | `KA_DOKUMENT` | `dokument` (ORDDoc) |
 | Sicht `KA_MEDIUM_UEBERSICHT` | alle Medien flach, Kenndaten direkt aus den ORDSYS-Attributen |
 | Sicht `ONLINE_MEDIA` | eine Zeile je Medium mit allen Objektspalten, im Stil von `PM.ONLINE_MEDIA` |
@@ -489,6 +502,9 @@ KA_SAMMLUNG 1 ──< KA_MEDIUM >── 0..1 KA_ORT
 | `KA_ABLEITUNG` (5c) | Ableitungen als Baum je Medium: Eltern, Art, Herkunft, Befehl oder Wasserzeichen, Prüfsummen, Bild (`ORDImage`) |
 | Sicht `KA_ABLEITUNGSBAUM` (5c) | Original und Ableitungen in Baumfolge, mit Rechenweg, Kenndaten und `AKTUELL` |
 | Paket `KA_ABLEITEN` (5c) | rechnet Ableitungen mit der Bildwerkstatt von ORDX |
+| `KA_MERKMAL` (6b) | Herkunft der Merkmale je Medium: Quelle, Prüfsumme, ORDX-Version, Dauer |
+| Sicht `KA_BILDMERKMALE` (6b) | Merkmale je Bild und Film als Zahlen und Text, mit `AKTUELL` |
+| Paket `KA_AEHNLICH` (6b) | Ähnlichkeitssuche, Farben und Paletten, Merkmale rechnen |
 
 Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 
@@ -499,7 +515,7 @@ Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 | `KA_METADATEN` | EXIF, IPTC, XMP als `XMLType` | 7 |
 | `KA_MODERN` | SecureFile-BLOB + `JSON` (Migrationsspur) | 8 |
 
-`KA_BILD.STILLIMAGE` bekommt in 6b nur Merkmale und Kenndaten, keine Kopie des Bildes (Stufe 6, Entscheidung 7).
+`KA_BILD.STILLIMAGE` und `KA_VIDEO.STILLIMAGE` enthalten seit 6b nur Merkmale und Kenndaten, keine Kopie des Bildes (Stufe 6, Entscheidung 7).
 
 ## Stufenplan
 
@@ -529,5 +545,6 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 5a (ORDX 0.5.0, Bildwerkstatt, [stufe5a.md](pruefung/stufe5a.md)): außerhalb der Datenbank fertig geprüft; am 21.12.2026 eingespielt, Teil 98 im ersten Lauf 115 OK, 1 Fehler (W11: BMP mit RLE, das der BMP-Leser von Java 8 in der OJVM anders liest – der Schreiber ist angepasst, `WerkstattFaelle` liest jedes BMP mit RLE zusätzlich wie JDK 8). Im zweiten Lauf Selbsttest 0 Fehler, Teil 98 116 OK.
 - Stufe 5b (ORDX 0.5.1, Wasserzeichen und Thumbnails, Paket `ORDX_SI`, [stufe5b.md](pruefung/stufe5b.md)): abgeschlossen – außerhalb der Datenbank `WerkstattFaelle` 230/230 und Probenlauf 60/60, am 21.12.2026 eingespielt, Selbsttest im ersten Lauf 777 Tests, 0 Fehler (Teil 98 155 OK, 1 INFO). Danach 5c.
 - Stufe 5c (Ableitungsbaum, ORDX 0.5.2, `KA_ABLEITEN`, `KA_LADEN` 5c, [stufe5c.md](pruefung/stufe5c.md)): abgeschlossen – am 21.12.2026 im ersten Lauf eingespielt, 52 Vorschaubilder und 12 Demo-Ableitungen ohne Fehler, Selbsttest 823 Tests, 0 Fehler (Teil 99 45/45). Damit ist Stufe 5 fertig; als Nächstes ORD_Studio Stufe F (Werkstatt), danach Stufe 6 (Still Image).
-- Stufe 6a (ORDX 0.6.0, Merkmale, Scores, `ORDX_SI`, [stufe6a.md](pruefung/stufe6a.md)): gebaut und außerhalb der Datenbank geprüft; Lauf in PDBORCL steht aus. Danach 6b.
+- Stufe 6a (ORDX 0.6.0, Merkmale, Scores, `ORDX_SI`, [stufe6a.md](pruefung/stufe6a.md)): abgeschlossen – am 21.12.2026 eingespielt, Selbsttest im zweiten Lauf 954 Tests, 0 Fehler (Teil 100 131/131). Der erste Lauf fand einen Fehler in der Textform gespeicherter Merkmale.
+- Stufe 6b (`KA_AEHNLICH`, `KA_MERKMAL`, `KA_LADEN` 6b, [stufe6b.md](pruefung/stufe6b.md)): abgeschlossen – am 21.12.2026 im ersten Lauf eingespielt, 52 Medien in 2,4 s gerechnet, Selbsttest 988 Tests, 0 Fehler (Teil 101 34/34). Damit ist Stufe 6 fertig; als Nächstes ORD_Studio Stufe G (Ähnlichkeit).
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).

@@ -13,7 +13,8 @@
 --   EXEC ka_laden.laden(p_tiefe => 'voll')
 -- Protokoll: doc/pruefung/stufe4b_laden.txt
 -- Danach den Selbsttest ausfuehren: @install/selbsttest.sql (Teil 96 prueft
--- das geladene Archiv, Teil 99 die Ableitungen).
+-- das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit).
+-- Ab 6b rechnet der Lauf auch die Merkmale fuer die Aehnlichkeitssuche.
 -- Ab 5c entstehen dabei auch die Vorschaubilder und die Demo-Ableitungen
 -- (Rezepte aus media/ableitungen.json, vom Prueflauf der Engine).
 -- ===========================================================================
@@ -113,6 +114,15 @@ SELECT art, herkunft, COUNT(*) AS anzahl, SUM(dauer_ms) AS ms
  ORDER BY art, herkunft;
 
 PROMPT
+PROMPT === Merkmale fuer die Aehnlichkeitssuche (KA_MERKMAL, ab 6b) ===
+SELECT k.quelle, COUNT(*) AS anzahl, SUM(CASE WHEN x.aktuell = 'JA' THEN 1 ELSE 0 END) AS aktuell_ja,
+       SUM(k.dauer_ms) AS ms
+  FROM ka_merkmal k
+  LEFT JOIN ka_bildmerkmale x ON x.medium_id = k.medium_id
+ GROUP BY k.quelle
+ ORDER BY k.quelle;
+
+PROMPT
 PROMPT === Platz in ORD_DEMO_DATA ===
 SELECT NVL(seg, 'gesamt') AS segment, mb
   FROM (SELECT seg, ROUND(SUM(bytes) / 1024 / 1024, 1) AS mb
@@ -126,6 +136,6 @@ SELECT NVL(seg, 'gesamt') AS segment, mb
  ORDER BY mb DESC;
 
 PROMPT
-PROMPT Naechster Schritt:  @install/selbsttest.sql  (Teil 96 prueft das geladene Archiv, Teil 99 die Ableitungen)
+PROMPT Naechster Schritt:  @install/selbsttest.sql  (Teil 96 prueft das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit)
 
 SPOOL OFF
