@@ -1,9 +1,10 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 33: Sichten (Stand 4b)
+-- ORD_DEMO - Stufe 1 / 33: Sichten (Stand 4d)
 --
 -- KA_MEDIUM_UEBERSICHT  flache Liste aller Medien ohne LOBs - die Kenndaten
 --                       werden direkt aus den Attributen der ORDSYS-Objekte
---                       gelesen (deren Lesemethoden werfen auf 21c).
+--                       gelesen (deren Lesemethoden werfen auf 21c); ab 4d
+--                       mit HERKUNFT (am Ende).
 -- ONLINE_MEDIA          eine Zeile je Medium mit allen Objektspalten - im
 --                       Stil der Tabelle ONLINE_MEDIA aus Oracles frueherem
 --                       Beispielschema PM (Product Media).
@@ -48,7 +49,8 @@ SELECT m.medium_id,
        COALESCE(b.bild.source.srcType, a.audio.source.srcType,
                 v.video.source.srcType, d.dokument.source.srcType) AS quelle,
        m.angelegt_am,
-       m.geaendert_am
+       m.geaendert_am,
+       m.herkunft
   FROM ka_medium m
   JOIN ka_sammlung s      ON s.sammlung_id = m.sammlung_id
   LEFT JOIN ka_ort o      ON o.ort_id      = m.ort_id

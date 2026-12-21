@@ -1,11 +1,11 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 90: Installation pruefen (als SYS, Stand 4b)
+-- ORD_DEMO - Stufe 1 / 90: Installation pruefen (als SYS, Stand 4d)
 -- Zeigt, was angelegt wurde, und bricht mit Fehler ab, wenn Objekte
 -- ungueltig sind, LOBs nicht als SecureFile angelegt wurden, der Java-Einstieg
 -- nicht sichtbar ist, Java- und PL/SQL-Seite verschiedene Versionen haben oder
 -- ein Directory (ORD_DEMO_MEDIEN lesend, ORD_DEMO_EXPORT lesend und
 -- schreibend fuer ORD_DEMO) fehlt. Ab 4b: 10 KA_-Tabellen und das Paket
--- KA_LADEN.
+-- KA_LADEN; ab 4d dessen Stand (ka_laden.stand = 4d).
 -- ===========================================================================
 
 PROMPT
@@ -92,6 +92,7 @@ DECLARE
   l_java      VARCHAR2(50);
   l_rechte    NUMBER;
   l_paket     NUMBER;
+  l_stand     VARCHAR2(10);
 BEGIN
   SELECT COUNT(*) INTO l_ungueltig
     FROM dba_objects
@@ -153,6 +154,11 @@ BEGIN
     RAISE_APPLICATION_ERROR(-20196, 'Directories: erwartet READ auf ORD_DEMO_MEDIEN und READ, WRITE ' ||
                             'auf ORD_DEMO_EXPORT fuer ORD_DEMO, gefunden ' || l_rechte || ' von 3 Rechten.');
   END IF;
+  -- KA_LADEN mit dem Stand des Pakets (ab 4d; Definer-Rechte, auch fuer SYS)
+  EXECUTE IMMEDIATE 'BEGIN :s := ord_demo.ka_laden.stand; END;' USING OUT l_stand;
+  IF l_stand IS NULL OR l_stand <> '4d' THEN
+    RAISE_APPLICATION_ERROR(-20198, 'KA_LADEN hat Stand ' || NVL(l_stand, '?') || ', erwartet 4d.');
+  END IF;
   EXECUTE IMMEDIATE 'BEGIN :p := ordx.ordx_info.version; :j := ordx.ordx_info.engine_version; END;'
     USING OUT l_plsql, OUT l_java;
   IF l_java IS NULL OR l_java <> l_plsql THEN
@@ -160,7 +166,7 @@ BEGIN
                             NVL(l_java, '(nicht erreichbar)') || '.');
   END IF;
 
-  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 10 Tabellen, Paket KA_LADEN, alle Objekte gueltig, ' ||
+  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 10 Tabellen, Paket KA_LADEN ' || l_stand || ', alle Objekte gueltig, ' ||
                        'alle Medien-LOBs als SecureFile, beide Directories, ' || l_quellen || ' Java-Quellen, ' ||
                        'Engine ' || l_java || '.');
 END;

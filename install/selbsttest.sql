@@ -5,7 +5,8 @@
 --   sqlplus ord_demo@pdborcl
 --   @install/selbsttest.sql
 --
--- Arbeitet in einer Transaktion und rollt am Ende alles zurueck.
+-- Arbeitet in einer Transaktion und rollt am Ende alles zurueck (Teil 97
+-- schreibt ueber KA_LADEN fest und raeumt selbst wieder auf).
 -- Teile: 91 Fundament (Stufe 1), 92 ORDX-Kern mit Manifest-Abgleich (Stufe 3a-3c),
 -- 93 Bilder: ORDX_IMAGE und volle Pruefung mit Pixel-Pruefsumme (Stufe 3b),
 -- 94 Ton, Film, Dokument: ORDX_AUDIO, ORDX_VIDEO, ORDX_DOC, comments als XML,
@@ -14,8 +15,12 @@
 -- Vollstaendigkeit gegen ORDSYS (Stufe 4a; schreibt kurz nach export/ und in
 -- eine Testzeile und raeumt beides wieder auf),
 -- 96 geladenes Kuestenarchiv gegen das Manifest (Stufe 4b; nur lesend, ohne
--- geladenes Archiv eine INFO-Zeile - vorher @install/laden.sql).
--- Protokoll: doc/pruefung/stufe4b_selbsttest.txt
+-- geladenes Archiv eine INFO-Zeile - vorher @install/laden.sql; ab 4d stoeren
+-- Teillaeufe, abgebrochene Laeufe und hinzugefuegte Medien nicht),
+-- 97 KA_LADEN fuer den Lade-Leitstand: auswahl, abbrechen, hinzufuegen,
+-- entfernen, ein Lauf zur Zeit (Stufe 4d; legt ein Bild und einen Text an
+-- und entfernt sie wieder - waehrenddessen darf kein Lauf laufen).
+-- Protokoll: doc/pruefung/stufe4d_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -28,7 +33,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe4b_selbsttest.txt
+SPOOL doc/pruefung/stufe4d_selbsttest.txt
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
 @install/90_pruefung/92_selbsttest_stufe3.sql
@@ -36,5 +41,6 @@ SPOOL doc/pruefung/stufe4b_selbsttest.txt
 @install/90_pruefung/94_selbsttest_ton_film_dok.sql
 @install/90_pruefung/95_selbsttest_stufe4a.sql
 @install/90_pruefung/96_selbsttest_stufe4b.sql
+@install/90_pruefung/97_selbsttest_stufe4d.sql
 
 SPOOL OFF

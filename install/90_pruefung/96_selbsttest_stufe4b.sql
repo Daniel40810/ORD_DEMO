@@ -6,7 +6,12 @@
 -- Teil eine INFO-Zeile und sonst nichts (der Selbsttest laeuft vor und nach
 -- dem Laden).
 --
--- ARCHIV    letzter Ladelauf FERTIG, Manifest gelesen
+-- Ab 4d: geprueft werden die Medien des Manifests, jedes mit seinem letzten
+-- Lauf. Teillaeufe und abgebrochene Laeufe (etwa aus ORD_Studio) und
+-- hinzugefuegte Medien (HERKUNFT HINZUGEFUEGT) stoeren nicht.
+--
+-- ARCHIV    letzter Ladelauf aus dem Manifest FERTIG (spaeter abgebrochene:
+--           INFO), Manifest gelesen
 -- STAMM     Sammlungen und Orte (Kuerzel, Gemeinde, Punkt in SRID 8307)
 -- KOPF      alle 92 Medien da; Art, Titel, Sammlung, Ort, Datei, Datum,
 --           Schlagworte
@@ -677,7 +682,10 @@ DECLARE
           NVL(a_still, n_still || ' Standbilder bei ' || n_filme || ' Filmen (ohne die mit FEHLER)'));
 
     BEGIN
-      SELECT COUNT(*) INTO l_n FROM ka_dubletten;
+      SELECT COUNT(*) INTO l_n
+        FROM ka_dubletten d
+        JOIN ka_medium k ON k.medium_id = d.medium_id
+       WHERE k.herkunft = 'MANIFEST';
       melde('DUBLETTE', 'Dubletten wie im Manifest (gleicher SHA)',
             a_dub IS NULL AND n_dub = l_soll_dub.COUNT AND l_n = l_soll_dub.COUNT
             AND l_soll_dub.COUNT > 0,
@@ -767,7 +775,8 @@ DECLARE
     BEGIN
       SELECT * INTO l_l
         FROM ka_ladelauf
-       WHERE lauf_id = (SELECT MAX(lauf_id) FROM ka_ladelauf WHERE status = 'FERTIG' AND filter IS NULL);
+       WHERE lauf_id = (SELECT MAX(lauf_id) FROM ka_ladelauf
+                         WHERE status = 'FERTIG' AND filter IS NULL AND quelle = 'MANIFEST');
       melde('PROTOKOLL', 'KA_LADELAUF: Zahlen = Tabellen',
             ja(l_l.anzahl = n_med AND l_l.analysiert = n_analys AND l_l.mit_warnung = n_warn
                AND l_l.fehler = n_fehler AND l_l.dubletten = l_soll_dub.COUNT),
@@ -821,7 +830,7 @@ BEGIN
 
   -- ------------------------------------------------------------ ARCHIV
   BEGIN
-    SELECT MAX(lauf_id) INTO l_lauf FROM ka_ladelauf WHERE status = 'FERTIG';
+    SELECT MAX(lauf_id) INTO l_lauf FROM ka_ladelauf WHERE status = 'FERTIG' AND quelle = 'MANIFEST';
     IF l_lauf IS NULL THEN
       melde('ARCHIV', 'Archiv geladen (letzter Lauf FERTIG)', NULL,
             'noch nicht geladen - erst @install/laden.sql, dann den Selbsttest erneut');
@@ -832,9 +841,12 @@ BEGIN
         INTO l_text
         FROM ka_ladelauf
        WHERE lauf_id = l_lauf;
+      -- spaeter abgebrochene Laeufe (Abbruch zwischen zwei Medien, ab 4d) sind
+      -- kein Fehler des Archivs: geprueft wird jedes Medium mit seinem letzten Lauf
       SELECT COUNT(*) INTO l_n FROM ka_ladelauf WHERE status <> 'FERTIG' AND lauf_id > l_lauf;
-      melde('ARCHIV', 'Archiv geladen (letzter Lauf FERTIG)', l_n = 0,
-            l_text || CASE WHEN l_n > 0 THEN '; danach ' || l_n || ' Lauf/Laeufe nicht FERTIG' END);
+      melde('ARCHIV', 'Archiv geladen (letzter Lauf FERTIG)', CASE WHEN l_n = 0 THEN TRUE END,
+            l_text || CASE WHEN l_n > 0 THEN '; danach ' || l_n || ' Lauf/Laeufe nicht FERTIG' ||
+                                             ' (abgebrochen; jedes Medium zaehlt mit seinem letzten Lauf)' END);
     END IF;
   EXCEPTION
     WHEN OTHERS THEN

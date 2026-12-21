@@ -1,6 +1,6 @@
 # ORD_DEMO – Konzept
 
-Stand: 21.12.2026 (Stufe 4 abgeschlossen, Nachtrag 4c für ORD_Studio C3)
+Stand: 21.12.2026 (Stufe 4 abgeschlossen, Nachträge 4c und 4d für ORD_Studio C3 und D)
 
 ## Ziel
 
@@ -251,6 +251,29 @@ Festlegungen beim Bau:
 - Abgeschnittene Dateien: der Befund steht am Ende der Datei (F02, F08, F11, F12, F15) – dort, wo der fehlende Teil beginnen müsste. F05 (falsche Prüfsumme) zeigt auf das CRC-Feld des IDAT-Blocks, F16 auf den Eintrag in `stco`, F19 rechnet Zeile und Spalte des XML-Parsers in eine Byte-Stelle um.
 - Nicht lückenlos sind nur Formate, deren Aufbau Lücken erlaubt (TIFF, PDF) und Fehlerfälle; die übrigen 110 Medien sind Byte für Byte von Blöcken bedeckt.
 
+#### Stufe 4d – KA_LADEN für den Lade-Leitstand (21.12.2026)
+
+Ein Nachtrag für den Lade-Leitstand von ORD_Studio (Studio-Stufe D, Entscheidungen dort D-1 bis D-12): Läufe aus dem Studio starten, verfolgen und abbrechen (D1), Medien hinzufügen und entfernen (D2). Alles, was D in der Datenbank braucht, kommt in **einem** Nachtrag; ORDX bleibt 0.4.1, das Archiv bleibt geladen.
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Lauf | `KA_LADELAUF` bekommt `quelle` (MANIFEST oder HINZUGEFUEGT), `geplant` (Zahl der Medien, sobald die Auswahl steht), `abbruch_am` (Abbruchwunsch) und `sitzung` (`DBMS_SESSION.UNIQUE_SESSION_ID` der Sitzung, die lädt) |
+| 2 | Abbruchwunsch | `ka_laden.abbrechen(p_lauf)` (NULL: jeder laufende) schreibt `abbruch_am` in eigener Transaktion; der Lauf prüft ihn **vor jedem Medium** und endet mit ABGEBROCHEN „vom Benutzer abgebrochen nach n von m Medien“ – das Medium, das gerade lädt, wird fertig. Der Abbruch der Anweisung allein (ORA-01013) reicht auf der Windows-Datenbank nicht immer |
+| 3 | Ein Lauf zur Zeit | lebt die Sitzung eines Laufs auf LAEUFT, scheitert ein neuer mit ORA-20805; einen Lauf, dessen Sitzung endete (ORA-03113, Abbruch der Anweisung), schließt der nächste als ABGEBROCHEN ab |
+| 4 | Vorschau | `ka_laden.auswahl(p_filter)` (Kennungen mit Komma, in Ladereihenfolge) und `ka_laden.anzahl(p_filter)` – dieselbe Auswahl wie `laden`, aus dem Manifest der Datenbank |
+| 5 | Hinzufügen | `ka_laden.hinzufuegen(p_inhalt BLOB, p_dateiname, p_titel, p_sammlung, p_ort, p_aufgenommen, p_schlagworte, p_beschreibung, p_tiefe)` – dieselben Schritte wie `laden` (KOPF … SPEICHERN) ohne Manifest, in einem eigenen Lauf mit Quelle HINZUGEFUEGT; die Art erkennt ORDX (sonst DOKUMENT), Kennung `M<medium_id>`, Herkunft HINZUGEFUEGT; Quelle LOCAL ohne Directory |
+| 6 | Entfernen | `ka_laden.entfernen(p_kennung)` nur für Medien mit Herkunft HINZUGEFUEGT (ORA-20806), unbekannte Kennung ORA-20809; Detailzeile, `KA_ROH` und Protokoll gehen mit (CASCADE) |
+| 7 | Herkunft | `KA_MEDIUM.herkunft` (MANIFEST oder HINZUGEFUEGT, Vorgabe MANIFEST), auch in `KA_MEDIUM_UEBERSICHT` |
+| 8 | Einspielen | `install/stufe4d_aktualisieren.sql` **als ORD_DEMO** (kein SYS): Spalten nachrüsten (idempotent), Sicht und Paket neu, Schema übersetzen, alles gültig, `ka_laden.stand = '4d'`; `install.sql` legt gleich 4d an |
+| 9 | Selbsttest | Teil 96 prüft die Medien des Manifests mit ihrem letzten Lauf – Teilläufe, abgebrochene Läufe und hinzugefügte Medien stören nicht; neuer Teil 97 für 4d (räumt alles wieder ab) |
+
+Festlegungen beim Bau:
+
+- Der Filter wird wie bisher mit `LIKE UPPER(p_filter)` verglichen und im Lauf so vermerkt, wie er kam; ORD_Studio schickt ihn groß geschrieben.
+- `KA_LADELAUF.anzahl` und die übrigen Zahlen stehen wie bisher erst am Ende des Laufs fest; den Fortschritt liest ORD_Studio aus `KA_LADEPROTOKOLL` (autonome Transaktion, sofort sichtbar).
+- Ein hinzugefügter Inhalt wird als `IN`-Parameter übergeben und direkt in den LOB der Zeile kopiert (`DBMS_LOB.COPY`); eine Zuweisung an eine Paketvariable hätte eine tiefe Kopie im temporären Tablespace erzeugt.
+- Sammlung und Ort eines hinzugefügten Mediums sind Kürzel aus `KA_SAMMLUNG` und `KA_ORT`; ein unbekanntes Kürzel scheitert vor dem Lauf (ORA-20802, ORA-20803), ein leerer Inhalt mit ORA-20807, eine unbekannte Tiefe mit ORA-20800.
+
 ## Architektur
 
 ```
@@ -341,7 +364,8 @@ KA_SAMMLUNG 1 ──< KA_MEDIUM >── 0..1 KA_ORT
 | `KA_ROH` (4b) | dieselben Medien als nackte BLOBs, Eigenschaften aus `get_properties` als binäres XMLType |
 | `KA_LADELAUF`, `KA_LADEPROTOKOLL` (4b) | Ladeläufe und Schritte je Medium |
 | Sichten `KA_DUBLETTEN`, `KA_ROH_VERGLEICH`, `KA_LADESTAND` (4b) | Dubletten mit Original, Objekt- gegen relationale Spur, letzter Lauf je Medium |
-| Paket `KA_LADEN` (4b) | Lader: Manifest → Archiv |
+| Paket `KA_LADEN` (4b) | Lader: Manifest → Archiv; ab 4d mit `stand`, `auswahl`, `anzahl`, `abbrechen`, `hinzufuegen`, `entfernen` |
+| Spalten ab 4d | `KA_MEDIUM.herkunft`; `KA_LADELAUF.quelle`, `geplant`, `abbruch_am`, `sitzung` |
 
 Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 
@@ -379,5 +403,6 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Erledigt in 3c: Zeichensatz der Metadaten je Format (RIFF-INFO, AU-Anmerkung, AIFF-Textblöcke, QuickTime-Benutzerdaten in Mac Roman), AIFF-Füllbytes, Datenlänge abgeschnittener WAV (F08) und AVI ohne Index (F10). Erledigt in 3b: Zeilenauffüllung bei Sun-Raster-RLE, EOI-Prüfung bei JPEG (F02).
 - Stufe 7: `sprache` aus dem Text (8 Dokumente ohne Sprachangabe), XML-Schema für comments registrieren (Namensraum `urn:ordx:medium:1`), Abgleich mit den XML-Schemata von ORDSYS.
 - Stufe 4 abgeschlossen: 4a (ORDX 0.4.0, [stufe4a.md](pruefung/stufe4a.md)), 4b (Küstenarchiv mit 92 Medien geladen, Teil 96 29/29, [stufe4b.md](pruefung/stufe4b.md)). Als Nächstes der Stufenplan für ORD_Studio.
-- Nachtrag 4c (ORDX 0.4.1, Struktur-Beobachter, [stufe4c.md](pruefung/stufe4c.md)): in der Datenbank mit `@install/ordx_aktualisieren.sql` einspielen; ORD_Studio C3 erwartet 0.4.1.
+- Nachtrag 4c (ORDX 0.4.1, Struktur-Beobachter, [stufe4c.md](pruefung/stufe4c.md)): am 21.12.2026 mit `@install/ordx_aktualisieren.sql` eingespielt; ORD_Studio `C3Check` 15/0.
+- Nachtrag 4d (KA_LADEN für den Lade-Leitstand, [stufe4d.md](pruefung/stufe4d.md)): am 21.12.2026 mit `@install/stufe4d_aktualisieren.sql` eingespielt (zweiter Lauf; der erste scheiterte an ORA-00937 in der Zählung, ohne etwas zu ändern); Selbsttest 0 Fehler, Teil 96 29/29, Teil 97 22/22. Offen: ORD_Studio `DCheck`. Schönheitsfehler für den nächsten Nachtrag: die Kennungsspalte der DBMS_OUTPUT-Zeilen von `KA_LADEN` ist für `M<id>` zu schmal.
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).

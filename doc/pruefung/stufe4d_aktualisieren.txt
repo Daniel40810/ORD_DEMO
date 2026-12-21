@@ -1,0 +1,133 @@
+
+ORD_DEMO - Nachtrag 4d einspielen (KA_LADEN fuer den Lade-Leitstand)
+===================================================================
+
+Vorher
+
+CONTAINER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BENUTZER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT
+-------------------
+PDBORCL
+ORD_DEMO
+21.12.2026 02:11:19
+
+
+1 Zeile wurde ausgewählt.
+
+KA_LADEN bisher: Stand 4b
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+MEDIEN_VORHER LAEUFE_VORHER PROTOKOLL_VORHER
+------------- ------------- ----------------
+           92             1              560
+
+1 Zeile wurde ausgewählt.
+
+
+=== Spalten ===
+KA_MEDIUM.HERKUNFT angelegt
+KA_MEDIUM_HERKUNFT_CK angelegt
+KA_LADELAUF.QUELLE angelegt
+KA_LADELAUF.GEPLANT angelegt
+KA_LADELAUF.ABBRUCH_AM angelegt
+KA_LADELAUF.SITZUNG angelegt
+KA_LADELAUF_QUELLE_CK angelegt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+=== 33 ORD_DEMO: Sichten ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 34 ORD_DEMO: Paket KA_LADEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+Session wurde geändert.
+
+
+=== Neu uebersetzen und pruefen ===
+ORD_DEMO: alle Objekte gueltig.
+KA_LADEN jetzt: Stand 4d, neue Spalten 5 von 5
+Probe ka_laden.anzahl: 92 Medien im Manifest, 19 Fehlerfaelle (F01,F02,F03,F04,F05,F06,F07,F08,F09 ...)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+MEDIEN_NACHHER LAEUFE_NACHHER PROTOKOLL_NACHHER AUS_DEM_MANIFEST
+-------------- -------------- ----------------- ----------------
+            92              1               560               92
+
+1 Zeile wurde ausgewählt.
+
+
+Nachtrag 4d eingespielt. Das Archiv ist unveraendert; danach wahlweise
+@install/selbsttest.sql (Teil 97 prueft 4d) und in ORD_Studio der Leitstand.

@@ -1,11 +1,23 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 4b / 34: Paket KA_LADEN (Kuestenarchiv laden)
+-- ORD_DEMO - Stufe 4b / 34: Paket KA_LADEN (Kuestenarchiv laden), Stand 4d
 --
 -- Laedt die Medien aus media/manifest.json (ohne die Pruefvarianten) ueber
 -- ORDX in das Archiv. Aufruf als ORD_DEMO, ueblich ueber @install/laden.sql:
 --   EXEC ka_laden.laden                       -- alle 92 Medien
 --   EXEC ka_laden.laden('F%')                 -- nur die Fehlerfaelle
 --   EXEC ka_laden.laden(p_tiefe => 'voll')    -- zusaetzlich dekodieren
+--
+-- Ab 4d (fuer den Lade-Leitstand von ORD_Studio):
+--   ka_laden.auswahl('F%'), ka_laden.anzahl('F%')  -- Kennungen bzw. Zahl vorab
+--   EXEC ka_laden.abbrechen                   -- laufenden Lauf abbrechen: er
+--                                             -- endet vor dem naechsten Medium
+--   ka_laden.hinzufuegen(blob, 'datei.jpg', 'Titel', 'LEUCHTTURM')
+--                                             -- Datei ohne Manifest laden,
+--                                             -- Kennung M<medium_id>
+--   EXEC ka_laden.entfernen('M101')           -- nur hinzugefuegte Medien
+-- Ein Lauf merkt sich seine Sitzung (DBMS_SESSION.UNIQUE_SESSION_ID); ein
+-- zweiter Lauf startet nicht, solange die Sitzung eines LAEUFT-Laufs lebt
+-- (ORA-20805), und ein LAEUFT ohne lebende Sitzung wird ABGEBROCHEN.
 --
 -- Schritte je Medium (KA_LADEPROTOKOLL), Endstand in KA_MEDIUM:
 --   KOPF        Sammlung und Ort aus dem Manifest; ein Medium gleicher Kennung
@@ -54,6 +66,42 @@ CREATE OR REPLACE PACKAGE ka_laden AUTHID DEFINER AS
   -- lauf_id des letzten Laufs in dieser Sitzung (NULL vor dem ersten Lauf)
   FUNCTION letzter_lauf RETURN NUMBER;
 
+  -- ------------------------------------------------------------- ab 4d
+
+  -- Stand des Pakets: '4d'
+  FUNCTION stand RETURN VARCHAR2;
+
+  -- Kennungen, die laden(p_filter) laden wuerde, kommagetrennt in
+  -- Ladereihenfolge (liest das Manifest)
+  FUNCTION auswahl(p_filter VARCHAR2 DEFAULT NULL) RETURN VARCHAR2;
+
+  -- Zahl der Medien, die laden(p_filter) laden wuerde
+  FUNCTION anzahl(p_filter VARCHAR2 DEFAULT NULL) RETURN NUMBER;
+
+  -- Abbruchwunsch fuer den laufenden Lauf (p_lauf NULL: jeder Lauf mit Status
+  -- LAEUFT), in eigener Transaktion festgeschrieben. Der Lauf prueft ihn vor
+  -- jedem Medium und endet dann mit ABGEBROCHEN; das Medium, das gerade
+  -- laedt, wird noch fertig.
+  PROCEDURE abbrechen(p_lauf NUMBER DEFAULT NULL);
+
+  -- Laedt einen Inhalt ohne Manifest - dieselben Schritte wie laden (KOPF ...
+  -- SPEICHERN) in einem eigenen Lauf mit Quelle HINZUGEFUEGT. Die Art erkennt
+  -- ORDX (sonst DOKUMENT); p_sammlung und p_ort sind Kuerzel. Liefert die
+  -- Kennung (M<medium_id>); Herkunft HINZUGEFUEGT.
+  FUNCTION hinzufuegen(p_inhalt       BLOB,
+                       p_dateiname    VARCHAR2,
+                       p_titel        VARCHAR2,
+                       p_sammlung     VARCHAR2,
+                       p_ort          VARCHAR2 DEFAULT NULL,
+                       p_aufgenommen  DATE     DEFAULT NULL,
+                       p_schlagworte  VARCHAR2 DEFAULT NULL,
+                       p_beschreibung VARCHAR2 DEFAULT NULL,
+                       p_tiefe        VARCHAR2 DEFAULT 'struktur') RETURN VARCHAR2;
+
+  -- Entfernt ein hinzugefuegtes Medium mit Inhalt und relationaler Spur
+  -- (Medien des Manifests: ORA-20806 - ein Lauf laedt sie neu)
+  PROCEDURE entfernen(p_kennung VARCHAR2);
+
 END ka_laden;
 /
 
@@ -72,6 +120,10 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
   g_fehler     PLS_INTEGER := 0;
   g_dubletten  PLS_INTEGER := 0;
   g_22288      PLS_INTEGER := 0;
+  -- ab 4d: Quelle des Laufs und medium_id beim Hinzufuegen (der Inhalt geht
+  -- als IN-Parameter an medium: eine Zuweisung kopierte einen temporaeren LOB)
+  g_quelle     VARCHAR2(12) := 'MANIFEST';
+  g_neue_id    NUMBER;
 
   -- Medien des Manifests ohne Pruefvarianten, in der Reihenfolge der Datei
   CURSOR c_medien(p_manifest CLOB, p_filter VARCHAR2) IS
@@ -249,11 +301,33 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     COMMIT;
   END schritt;
 
+  -- Lebt die Sitzung eines Laufs noch? Die eigene Sitzung zaehlt nicht: sie
+  -- laedt gerade nichts anderes. Ohne Antwort von DBMS_SESSION: nein.
+  FUNCTION lebt(p_sitzung VARCHAR2) RETURN BOOLEAN IS
+  BEGIN
+    IF p_sitzung IS NULL OR p_sitzung = DBMS_SESSION.UNIQUE_SESSION_ID THEN
+      RETURN FALSE;
+    END IF;
+    RETURN DBMS_SESSION.IS_SESSION_ALIVE(p_sitzung);
+  EXCEPTION
+    WHEN OTHERS THEN
+      RETURN FALSE;
+  END lebt;
+
   PROCEDURE lauf_beginnen(p_filter VARCHAR2) IS
     PRAGMA AUTONOMOUS_TRANSACTION;
     l_filter  VARCHAR2(100) := kurz(p_filter, 100);
     l_version VARCHAR2(20);
   BEGIN
+    -- ein Lauf zur Zeit: lebt die Sitzung eines LAEUFT-Laufs, startet keiner
+    FOR r IN (SELECT lauf_id, sitzung FROM ka_ladelauf WHERE status = 'LAEUFT') LOOP
+      IF lebt(r.sitzung) THEN
+        ROLLBACK;
+        RAISE_APPLICATION_ERROR(-20805, 'KA_LADEN: Lauf ' || r.lauf_id ||
+                                        ' laeuft noch in einer anderen Sitzung - abwarten oder' ||
+                                        ' ka_laden.abbrechen(' || r.lauf_id || ')');
+      END IF;
+    END LOOP;
     BEGIN
       l_version := kurz(ordx.ordx_info.version, 20);
     EXCEPTION
@@ -262,14 +336,35 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     END;
     -- Laeufe, deren Sitzung abbrach (ORA-03113), stehen noch auf LAEUFT
     UPDATE ka_ladelauf
-       SET status  = 'ABGEBROCHEN',
-           meldung = 'Lauf ohne Abschluss: die Sitzung endete vorher'
+       SET status     = 'ABGEBROCHEN',
+           beendet_am = NVL(beendet_am, SYSTIMESTAMP),
+           meldung    = 'Lauf ohne Abschluss: die Sitzung endete vorher'
      WHERE status = 'LAEUFT';
     g_lauf := ka_ladelauf_seq.NEXTVAL;
-    INSERT INTO ka_ladelauf (lauf_id, filter, tiefe, ordx_version)
-    VALUES (g_lauf, l_filter, g_tiefe, l_version);
+    INSERT INTO ka_ladelauf (lauf_id, filter, tiefe, ordx_version, quelle, sitzung)
+    VALUES (g_lauf, l_filter, g_tiefe, l_version, g_quelle, DBMS_SESSION.UNIQUE_SESSION_ID);
     COMMIT;
   END lauf_beginnen;
+
+  -- Zahl der Medien, die der Lauf laden will (nach dem Lesen des Manifests)
+  PROCEDURE lauf_planen(p_geplant NUMBER) IS
+    PRAGMA AUTONOMOUS_TRANSACTION;
+  BEGIN
+    UPDATE ka_ladelauf SET geplant = p_geplant WHERE lauf_id = g_lauf;
+    COMMIT;
+  END lauf_planen;
+
+  -- Hat jemand ka_laden.abbrechen fuer diesen Lauf gerufen? (festgeschrieben
+  -- in einer anderen Sitzung, deshalb hier sichtbar)
+  FUNCTION abbruch_gewuenscht RETURN BOOLEAN IS
+    l_am TIMESTAMP;
+  BEGIN
+    SELECT abbruch_am INTO l_am FROM ka_ladelauf WHERE lauf_id = g_lauf;
+    RETURN l_am IS NOT NULL;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RETURN FALSE;
+  END abbruch_gewuenscht;
 
   PROCEDURE lauf_beenden(p_status VARCHAR2, p_meldung VARCHAR2, p_t0 TIMESTAMP) IS
     PRAGMA AUTONOMOUS_TRANSACTION;
@@ -408,7 +503,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
   -- LOB, und KA_LADEN gibt keinen LOB eines Objekts von Hand frei (Stand 4b,
   -- nach dem Abbruch ORA-07445 [kkxlln] im ersten Lauf).
 
-  PROCEDURE medium(p c_medien%ROWTYPE) IS
+  PROCEDURE medium(p c_medien%ROWTYPE, p_inhalt BLOB DEFAULT NULL) IS
     l_tm         TIMESTAMP := SYSTIMESTAMP;
     l_t0         TIMESTAMP;
     l_id         NUMBER;
@@ -418,6 +513,8 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     l_aufgenommen DATE;
     l_schlagworte VARCHAR2(1000);
     l_lob        BLOB;
+    l_typ        VARCHAR2(10);
+    l_ort_dir    VARCHAR2(30);
     l_bild       ORDSYS.ORDImage;
     l_audio      ORDSYS.ORDAudio;
     l_video      ORDSYS.ORDVideo;
@@ -471,10 +568,10 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       IF l_neu THEN
         INSERT INTO ka_medium (medium_id, kennung, art, titel, beschreibung, sammlung_id, ort_id,
                                aufgenommen_am, dateiname, schlagworte, pruefsumme, dublette_von,
-                               status, meldung)
+                               status, meldung, herkunft)
         VALUES (l_id, p.kennung, p.art, p.titel, p.beschreibung, l_sammlung, l_ort,
                 l_aufgenommen, p.datei, l_schlagworte, l_sha, p_dublette,
-                p_status, l_m);
+                p_status, l_m, g_quelle);
       ELSE
         DELETE FROM ka_roh      WHERE medium_id = l_id;
         DELETE FROM ka_bild     WHERE medium_id = l_id;
@@ -528,7 +625,9 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       END IF;
       l_sammlung    := sammlung_von(p.sammlung);
       l_ort         := ort_von(p.ort);
-      l_schlagworte := liste(p.schlagworte);
+      -- Manifest: JSON-Array; hinzugefuegt: schon kommagetrennt
+      l_schlagworte := CASE WHEN g_quelle = 'MANIFEST' THEN liste(p.schlagworte)
+                            ELSE kurz(p.schlagworte, 1000) END;
       BEGIN
         l_aufgenommen := TO_DATE(SUBSTR(p.aufgenommen_am, 1, 19), 'YYYY-MM-DD"T"HH24:MI:SS');
       EXCEPTION
@@ -541,10 +640,11 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
         l_neu := FALSE;
       EXCEPTION
         WHEN NO_DATA_FOUND THEN
-          l_id := ka_medium_seq.NEXTVAL;
+          l_id := NVL(g_neue_id, ka_medium_seq.NEXTVAL);
       END;
       schritt(p.kennung, l_id, 'KOPF', 'OK', NULL,
-              CASE WHEN l_neu THEN 'neu' ELSE 'ersetzt' END || ', medium_id ' || l_id ||
+              CASE WHEN g_quelle = 'HINZUGEFUEGT' THEN 'hinzugefuegt'
+                   WHEN l_neu THEN 'neu' ELSE 'ersetzt' END || ', medium_id ' || l_id ||
               ', Sammlung ' || p.sammlung || ', Ort ' || NVL(p.ort, '-'), l_t0);
     EXCEPTION
       WHEN OTHERS THEN
@@ -558,41 +658,53 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
 
     -- =============================================================== LADEN
     -- Kopfsatz (NEU) und Detailzeile mit leerem localData anlegen, die Datei
-    -- in den LOB der Zeile laden, dann das Objekt frisch lesen
+    -- in den LOB der Zeile laden, dann das Objekt frisch lesen. Hinzugefuegt
+    -- (ab 4d): Quelle ohne Typ und Ort, srcName = Dateiname, Inhalt p_inhalt
     l_t0 := SYSTIMESTAMP;
     BEGIN
       kopf_schreiben('NEU', NULL, NULL);
+      IF g_quelle = 'MANIFEST' THEN
+        l_typ := 'FILE';
+        l_ort_dir := c_dir;
+      ELSE
+        l_typ := NULL;
+        l_ort_dir := NULL;
+      END IF;
       CASE p.art
         WHEN 'BILD' THEN
           INSERT INTO ka_bild (medium_id, bild)
-          VALUES (l_id, ORDSYS.ORDImage(ORDSYS.ORDSource(EMPTY_BLOB(), 'FILE', c_dir, p.datei, SYSDATE, 1),
+          VALUES (l_id, ORDSYS.ORDImage(ORDSYS.ORDSource(EMPTY_BLOB(), l_typ, l_ort_dir, p.datei, SYSDATE, 1),
                                         NULL, NULL, NULL, NULL, NULL, NULL, NULL));
           SELECT b.bild.source.localData INTO l_lob
             FROM ka_bild b WHERE b.medium_id = l_id FOR UPDATE;
         WHEN 'AUDIO' THEN
           INSERT INTO ka_audio (medium_id, audio)
           VALUES (l_id, ORDSYS.ORDAudio(NULL,
-                                        ORDSYS.ORDSource(EMPTY_BLOB(), 'FILE', c_dir, p.datei, SYSDATE, 1),
+                                        ORDSYS.ORDSource(EMPTY_BLOB(), l_typ, l_ort_dir, p.datei, SYSDATE, 1),
                                         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL));
           SELECT a.audio.source.localData INTO l_lob
             FROM ka_audio a WHERE a.medium_id = l_id FOR UPDATE;
         WHEN 'VIDEO' THEN
           INSERT INTO ka_video (medium_id, video)
           VALUES (l_id, ORDSYS.ORDVideo(NULL,
-                                        ORDSYS.ORDSource(EMPTY_BLOB(), 'FILE', c_dir, p.datei, SYSDATE, 1),
+                                        ORDSYS.ORDSource(EMPTY_BLOB(), l_typ, l_ort_dir, p.datei, SYSDATE, 1),
                                         NULL, NULL, NULL, NULL, NULL, NULL, NULL,
                                         NULL, NULL, NULL, NULL, NULL));
           SELECT v.video.source.localData INTO l_lob
             FROM ka_video v WHERE v.medium_id = l_id FOR UPDATE;
         ELSE
           INSERT INTO ka_dokument (medium_id, dokument)
-          VALUES (l_id, ORDSYS.ORDDoc(ORDSYS.ORDSource(EMPTY_BLOB(), 'FILE', c_dir, p.datei, SYSDATE, 1),
+          VALUES (l_id, ORDSYS.ORDDoc(ORDSYS.ORDSource(EMPTY_BLOB(), l_typ, l_ort_dir, p.datei, SYSDATE, 1),
                                       NULL, NULL, NULL, NULL));
           SELECT d.dokument.source.localData INTO l_lob
             FROM ka_dokument d WHERE d.medium_id = l_id FOR UPDATE;
       END CASE;
 
-      ordx.ordx_source.import_from(l_lob, 'FILE', c_dir, p.datei);
+      IF g_quelle = 'MANIFEST' THEN
+        ordx.ordx_source.import_from(l_lob, 'FILE', c_dir, p.datei);
+      ELSIF NVL(DBMS_LOB.GETLENGTH(p_inhalt), 0) > 0 THEN
+        DBMS_LOB.COPY(l_lob, p_inhalt, DBMS_LOB.GETLENGTH(p_inhalt));
+      END IF;
       l_bytes := DBMS_LOB.GETLENGTH(l_lob);
 
       CASE p.art
@@ -608,7 +720,9 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       l_geladen := TRUE;
       l_status  := 'GELADEN';
       schritt(p.kennung, l_id, 'LADEN', 'OK', NULL,
-              l_bytes || ' Byte aus ' || c_dir || '/' || p.datei, l_t0);
+              l_bytes || ' Byte ' ||
+              CASE WHEN g_quelle = 'MANIFEST' THEN 'aus ' || c_dir || '/' || p.datei
+                   ELSE 'hochgeladen (' || p.datei || ')' END, l_t0);
     EXCEPTION
       WHEN OTHERS THEN
         l_meldung := SQLERRM;
@@ -941,6 +1055,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     l_tiefe  VARCHAR2(100) := UPPER(LTRIM(RTRIM(NVL(p_tiefe, 'struktur'))));
     l_medien t_medien;
     l_text   VARCHAR2(4000);
+    l_abbruch VARCHAR2(200);
   BEGIN
     IF l_tiefe NOT IN ('STRUKTUR', 'VOLL') THEN
       RAISE_APPLICATION_ERROR(-20800, 'KA_LADEN: Tiefe ' || p_tiefe ||
@@ -954,6 +1069,8 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     g_fehler     := 0;
     g_dubletten  := 0;
     g_22288      := 0;
+    g_quelle     := 'MANIFEST';
+    g_neue_id    := NULL;
     lauf_beginnen(p_filter);
 
     DBMS_OUTPUT.PUT_LINE('KA_LADEN: Lauf ' || g_lauf || ', Filter ' || NVL(p_filter, '(alle)') ||
@@ -967,7 +1084,13 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       OPEN c_medien(g_manifest, p_filter);
       FETCH c_medien BULK COLLECT INTO l_medien;
       CLOSE c_medien;
+      lauf_planen(l_medien.COUNT);
       FOR i IN 1 .. l_medien.COUNT LOOP
+        -- Abbruchwunsch (ab 4d) zwischen zwei Medien
+        IF abbruch_gewuenscht THEN
+          l_abbruch := 'vom Benutzer abgebrochen nach ' || (i - 1) || ' von ' || l_medien.COUNT || ' Medien';
+          EXIT;
+        END IF;
         medium(l_medien(i));
       END LOOP;
     EXCEPTION
@@ -985,9 +1108,14 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
         RAISE;
     END;
 
-    lauf_beenden('FERTIG',
+    lauf_beenden(CASE WHEN l_abbruch IS NULL THEN 'FERTIG' ELSE 'ABGEBROCHEN' END,
+                 l_abbruch ||
+                 CASE WHEN l_abbruch IS NOT NULL AND g_22288 > 0 THEN '; ' END ||
                  CASE WHEN g_22288 > 0 THEN 'ORA-22288 (Datei nicht lesbar): ' || g_22288 || ' mal' END,
                  l_t0);
+    IF l_abbruch IS NOT NULL THEN
+      DBMS_OUTPUT.PUT_LINE('KA_LADEN: ' || l_abbruch);
+    END IF;
     frei_c(g_manifest);
     frei_c(g_xml);
     g_manifest := NULL;
@@ -1007,6 +1135,173 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
   BEGIN
     RETURN g_lauf;
   END letzter_lauf;
+
+  -- ------------------------------------------------------------- ab 4d
+
+  FUNCTION stand RETURN VARCHAR2 IS
+  BEGIN
+    RETURN '4d';
+  END stand;
+
+  FUNCTION auswahl(p_filter VARCHAR2 DEFAULT NULL) RETURN VARCHAR2 IS
+    l_medien t_medien;
+    l_text   VARCHAR2(32767);
+  BEGIN
+    manifest_laden;
+    OPEN c_medien(g_manifest, p_filter);
+    FETCH c_medien BULK COLLECT INTO l_medien;
+    CLOSE c_medien;
+    frei_c(g_manifest);
+    g_manifest := NULL;
+    FOR i IN 1 .. l_medien.COUNT LOOP
+      l_text := l_text || CASE WHEN i > 1 THEN ',' END || l_medien(i).kennung;
+    END LOOP;
+    RETURN l_text;
+  EXCEPTION
+    WHEN OTHERS THEN
+      IF c_medien%ISOPEN THEN
+        CLOSE c_medien;
+      END IF;
+      frei_c(g_manifest);
+      g_manifest := NULL;
+      RAISE;
+  END auswahl;
+
+  FUNCTION anzahl(p_filter VARCHAR2 DEFAULT NULL) RETURN NUMBER IS
+    l_text VARCHAR2(32767) := auswahl(p_filter);
+  BEGIN
+    IF l_text IS NULL THEN
+      RETURN 0;
+    END IF;
+    RETURN LENGTH(l_text) - LENGTH(REPLACE(l_text, ',')) + 1;
+  END anzahl;
+
+  PROCEDURE abbrechen(p_lauf NUMBER DEFAULT NULL) IS
+    PRAGMA AUTONOMOUS_TRANSACTION;
+  BEGIN
+    UPDATE ka_ladelauf
+       SET abbruch_am = SYSTIMESTAMP
+     WHERE status = 'LAEUFT'
+       AND abbruch_am IS NULL
+       AND (p_lauf IS NULL OR lauf_id = p_lauf);
+    COMMIT;
+  END abbrechen;
+
+  FUNCTION hinzufuegen(p_inhalt       BLOB,
+                       p_dateiname    VARCHAR2,
+                       p_titel        VARCHAR2,
+                       p_sammlung     VARCHAR2,
+                       p_ort          VARCHAR2 DEFAULT NULL,
+                       p_aufgenommen  DATE     DEFAULT NULL,
+                       p_schlagworte  VARCHAR2 DEFAULT NULL,
+                       p_beschreibung VARCHAR2 DEFAULT NULL,
+                       p_tiefe        VARCHAR2 DEFAULT 'struktur') RETURN VARCHAR2 IS
+    l_t0    TIMESTAMP := SYSTIMESTAMP;
+    l_tiefe VARCHAR2(100) := UPPER(LTRIM(RTRIM(NVL(p_tiefe, 'struktur'))));
+    l_name  VARCHAR2(400);
+    l_erk   VARCHAR2(32767);
+    l_id    NUMBER;
+    l_s     NUMBER;
+    l_o     NUMBER;
+    l_text  VARCHAR2(4000);
+    p       c_medien%ROWTYPE;
+  BEGIN
+    IF l_tiefe NOT IN ('STRUKTUR', 'VOLL') THEN
+      RAISE_APPLICATION_ERROR(-20800, 'KA_LADEN: Tiefe ' || p_tiefe ||
+                                      ' gibt es nicht (struktur oder voll)');
+    END IF;
+    IF p_inhalt IS NULL THEN
+      RAISE_APPLICATION_ERROR(-20807, 'KA_LADEN: kein Inhalt (BLOB ist NULL)');
+    END IF;
+    -- nur der Dateiname, ohne Ordner
+    l_name := kurz(REGEXP_SUBSTR(NVL(p_dateiname, 'ohne_name'), '[^/\\]+$'), 400);
+    -- Stammdaten vorab: eine unbekannte Sammlung oder ein unbekannter Ort
+    -- bricht ab, bevor ein Lauf entsteht (ORA-20802, ORA-20803)
+    l_s := sammlung_von(p_sammlung);
+    l_o := ort_von(p_ort);
+
+    -- Art erkennt ORDX; was keine Art hat, nimmt ORDDoc
+    BEGIN
+      l_erk := ordx.ordx_format.erkennen(p_inhalt, l_name);
+      p.art := feld(l_erk, 'art');
+    EXCEPTION
+      WHEN OTHERS THEN
+        p.art := NULL;
+    END;
+    IF p.art IS NULL OR p.art NOT IN ('BILD', 'AUDIO', 'VIDEO', 'DOKUMENT') THEN
+      p.art := 'DOKUMENT';
+    END IF;
+
+    g_tiefe      := l_tiefe;
+    g_version    := NULL;
+    g_anzahl     := 0;
+    g_analysiert := 0;
+    g_warnung    := 0;
+    g_fehler     := 0;
+    g_dubletten  := 0;
+    g_22288      := 0;
+    g_quelle     := 'HINZUGEFUEGT';
+    l_id         := ka_medium_seq.NEXTVAL;
+    g_neue_id    := l_id;
+
+    p.nr             := 1;
+    p.kennung        := 'M' || l_id;
+    p.datei          := l_name;
+    p.titel          := kurz(NVL(p_titel, l_name), 200);
+    p.beschreibung   := kurz(p_beschreibung, 4000);
+    p.sammlung       := p_sammlung;
+    p.ort            := p_ort;
+    p.aufgenommen_am := TO_CHAR(p_aufgenommen, 'YYYY-MM-DD"T"HH24:MI:SS');
+    p.schlagworte    := p_schlagworte;
+    p.sha256         := NULL;
+
+    lauf_beginnen(l_name);
+    BEGIN
+      lauf_planen(1);
+      medium(p, p_inhalt);
+    EXCEPTION
+      WHEN OTHERS THEN
+        l_text := SQLERRM;
+        ROLLBACK;
+        lauf_beenden('ABGEBROCHEN', l_text, l_t0);
+        g_quelle  := 'MANIFEST';
+        g_neue_id := NULL;
+        RAISE;
+    END;
+    lauf_beenden('FERTIG', NULL, l_t0);
+    frei_c(g_xml);
+    g_xml     := NULL;
+    g_quelle  := 'MANIFEST';
+    g_neue_id := NULL;
+    RETURN p.kennung;
+  EXCEPTION
+    WHEN OTHERS THEN
+      g_quelle  := 'MANIFEST';
+      g_neue_id := NULL;
+      RAISE;
+  END hinzufuegen;
+
+  PROCEDURE entfernen(p_kennung VARCHAR2) IS
+    l_id       NUMBER;
+    l_herkunft VARCHAR2(12);
+  BEGIN
+    BEGIN
+      SELECT medium_id, herkunft INTO l_id, l_herkunft
+        FROM ka_medium
+       WHERE kennung = UPPER(p_kennung);
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(-20809, 'KA_LADEN: Medium ' || NVL(p_kennung, '(leer)') || ' gibt es nicht');
+    END;
+    IF l_herkunft <> 'HINZUGEFUEGT' THEN
+      RAISE_APPLICATION_ERROR(-20806, 'KA_LADEN: ' || UPPER(p_kennung) || ' stammt aus dem Manifest -' ||
+                                      ' entfernen geht nur bei hinzugefuegten Medien, ein Lauf laedt es neu');
+    END IF;
+    -- Detailzeilen und KA_ROH haengen mit ON DELETE CASCADE am Kopfsatz,
+    -- Dubletten dieses Mediums verlieren ihren Verweis (ON DELETE SET NULL)
+    DELETE FROM ka_medium WHERE medium_id = l_id;
+    COMMIT;
+  END entfernen;
 
 END ka_laden;
 /

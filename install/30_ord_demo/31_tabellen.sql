@@ -1,17 +1,18 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 31: Tabellen des Kuestenarchivs (Stand 4b)
+-- ORD_DEMO - Stufe 1 / 31: Tabellen des Kuestenarchivs (Stand 4d)
 --
 -- KA_SAMMLUNG       Themen: Leuchttuerme, Robben, Hafen ...
 -- KA_ORT            Fundorte mit Punktgeometrie (SRID 8307), Kuerzel (ab 4b)
 -- KA_MEDIUM         Kopfsatz je Medium (Kennung, Titel, Art, Sammlung, Ort,
---                   Status, Pruefsumme, Dublette)
+--                   Status, Pruefsumme, Dublette; ab 4d Herkunft)
 -- KA_BILD           ORDImage + Vorschau (ORDImage) + SI_StillImage
 -- KA_AUDIO          ORDAudio
 -- KA_VIDEO          ORDVideo + Standbild (ORDImage)
 -- KA_DOKUMENT       ORDDoc
 -- KA_ROH            relationale Spur (ab 4b): Inhalt als nackter BLOB,
 --                   Eigenschaften aus get_properties als binaeres XMLType
--- KA_LADELAUF       ein Satz je Lauf von KA_LADEN (ab 4b)
+-- KA_LADELAUF       ein Satz je Lauf von KA_LADEN (ab 4b; ab 4d mit Quelle,
+--                   geplanter Zahl, Abbruchwunsch und Sitzung)
 -- KA_LADEPROTOKOLL  ein Satz je Medium und Schritt (ab 4b)
 --
 -- Art-Kopplung: Jede Detailtabelle hat eine feste Spalte ART und einen
@@ -90,6 +91,7 @@ CREATE TABLE ka_medium (
   meldung        VARCHAR2(4000),
   angelegt_am    DATE           DEFAULT SYSDATE NOT NULL,
   geaendert_am   DATE,
+  herkunft       VARCHAR2(12)   DEFAULT 'MANIFEST' NOT NULL,
   CONSTRAINT ka_medium_pk          PRIMARY KEY (medium_id),
   CONSTRAINT ka_medium_kennung_uk  UNIQUE (kennung),
   CONSTRAINT ka_medium_kennung_ck  CHECK (kennung = UPPER(kennung)),
@@ -100,7 +102,8 @@ CREATE TABLE ka_medium (
   CONSTRAINT ka_medium_ort_fk      FOREIGN KEY (ort_id)      REFERENCES ka_ort (ort_id),
   CONSTRAINT ka_medium_dublette_fk FOREIGN KEY (dublette_von) REFERENCES ka_medium (medium_id)
     ON DELETE SET NULL,
-  CONSTRAINT ka_medium_dublette_ck CHECK (dublette_von <> medium_id)
+  CONSTRAINT ka_medium_dublette_ck CHECK (dublette_von <> medium_id),
+  CONSTRAINT ka_medium_herkunft_ck CHECK (herkunft IN ('MANIFEST', 'HINZUGEFUEGT'))
 );
 
 CREATE INDEX ka_medium_sammlung_ix   ON ka_medium (sammlung_id);
@@ -112,12 +115,13 @@ CREATE INDEX ka_medium_dublette_ix   ON ka_medium (dublette_von);
 COMMENT ON TABLE  ka_medium                IS 'Kuestenarchiv: Kopfsatz je Medium; Inhalt in KA_BILD, KA_AUDIO, KA_VIDEO oder KA_DOKUMENT';
 COMMENT ON COLUMN ka_medium.kennung        IS 'Fachliche Kennung, eindeutig: aus dem Manifest (B01, A01, V01, D01, F01 ...), sonst M<medium_id> (Trigger)';
 COMMENT ON COLUMN ka_medium.art            IS 'BILD, AUDIO, VIDEO oder DOKUMENT - bestimmt die Detailtabelle';
-COMMENT ON COLUMN ka_medium.dateiname      IS 'Dateiname relativ zum Directory ORD_DEMO_MEDIEN';
+COMMENT ON COLUMN ka_medium.dateiname      IS 'Dateiname relativ zum Directory ORD_DEMO_MEDIEN; bei HINZUGEFUEGT der Name der hochgeladenen Datei';
 COMMENT ON COLUMN ka_medium.schlagworte    IS 'Kommagetrennte Schlagworte';
 COMMENT ON COLUMN ka_medium.pruefsumme     IS 'SHA-256 des Inhalts als Hex (ab Stufe 4)';
 COMMENT ON COLUMN ka_medium.dublette_von   IS 'Original mit gleicher Pruefsumme (zuerst geladen); NULL, wenn das Medium selbst ein Original ist';
 COMMENT ON COLUMN ka_medium.status         IS 'NEU, GELADEN, ANALYSIERT oder FEHLER';
 COMMENT ON COLUMN ka_medium.meldung        IS 'Fehler (ORA-207xx) oder Warnungen des letzten Ladens, durch Semikolon getrennt';
+COMMENT ON COLUMN ka_medium.herkunft       IS 'MANIFEST (KA_LADEN.laden) oder HINZUGEFUEGT (KA_LADEN.hinzufuegen, Kennung M<medium_id>), ab 4d';
 
 -- ------------------------------------------------------------------- KA_BILD
 CREATE TABLE ka_bild (
@@ -243,9 +247,14 @@ CREATE TABLE ka_ladelauf (
   fehler           NUMBER(6)      DEFAULT 0 NOT NULL,
   dubletten        NUMBER(6)      DEFAULT 0 NOT NULL,
   meldung          VARCHAR2(4000),
+  quelle           VARCHAR2(12)   DEFAULT 'MANIFEST' NOT NULL,
+  geplant          NUMBER(6),
+  abbruch_am       TIMESTAMP,
+  sitzung          VARCHAR2(30),
   CONSTRAINT ka_ladelauf_pk        PRIMARY KEY (lauf_id),
   CONSTRAINT ka_ladelauf_tiefe_ck  CHECK (tiefe IN ('STRUKTUR', 'VOLL')),
-  CONSTRAINT ka_ladelauf_status_ck CHECK (status IN ('LAEUFT', 'FERTIG', 'ABGEBROCHEN'))
+  CONSTRAINT ka_ladelauf_status_ck CHECK (status IN ('LAEUFT', 'FERTIG', 'ABGEBROCHEN')),
+  CONSTRAINT ka_ladelauf_quelle_ck CHECK (quelle IN ('MANIFEST', 'HINZUGEFUEGT'))
 );
 
 COMMENT ON TABLE  ka_ladelauf             IS 'Kuestenarchiv: Laeufe von KA_LADEN (ab 4b)';
@@ -254,6 +263,10 @@ COMMENT ON COLUMN ka_ladelauf.tiefe       IS 'Pruefumfang: STRUKTUR (Standard) o
 COMMENT ON COLUMN ka_ladelauf.analysiert  IS 'Medien mit Status ANALYSIERT (mit_warnung davon mit Meldung)';
 COMMENT ON COLUMN ka_ladelauf.fehler      IS 'Medien mit Status FEHLER';
 COMMENT ON COLUMN ka_ladelauf.dubletten   IS 'Medien, die als Dublette geladen wurden';
+COMMENT ON COLUMN ka_ladelauf.quelle      IS 'MANIFEST (laden) oder HINZUGEFUEGT (hinzufuegen; filter = Dateiname), ab 4d';
+COMMENT ON COLUMN ka_ladelauf.geplant     IS 'Zahl der Medien, die der Lauf laden will (nach dem Lesen des Manifests), ab 4d';
+COMMENT ON COLUMN ka_ladelauf.abbruch_am  IS 'Abbruchwunsch (ka_laden.abbrechen); der Lauf prueft ihn vor jedem Medium, ab 4d';
+COMMENT ON COLUMN ka_ladelauf.sitzung     IS 'DBMS_SESSION.UNIQUE_SESSION_ID der ladenden Sitzung - ein LAEUFT ohne lebende Sitzung ist abgebrochen, ab 4d';
 
 
 -- ---------------------------------------------------------- KA_LADEPROTOKOLL

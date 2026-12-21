@@ -20,7 +20,7 @@ Oracle Multimedia ist seit 19c ohne Support, die Implementierung ist entfernt; i
 | 1 | Fundament: Benutzer, Rechte, Kern-Tabellen | erledigt (Selbsttest 24/24) |
 | 2 | Medien-Generator Küstenarchiv | erledigt: 42 Bilder, 15 Klänge, 6 Filme, 10 Dokumente, 14 Fehlerfälle (87 Medien, 41 MB); Nachtrag 3b: 20 Prüfbilder in Formatvarianten, Pixel-Prüfsumme; Nachtrag 3c: 22 Prüfdateien für Ton, Film, Dokument, 5 Fehlerfälle, Ton-Prüfsumme (134 Medien, 46 MB) |
 | 3 | ORDX-Kern: Formaterkennung, Eigenschaften | erledigt · 3a: Engine-Fundament und Formaterkennung (Selbsttest 103 OK, 0 Fehler; Manifest-Abgleich 87/87) · 3b erledigt: Bildleser für 12 Formate, Dekoder, Pixel-Prüfsumme, `ORDX_IMAGE` (Selbsttest 92: 124 OK, 0 Fehler, Manifest-Abgleich 107/107; 93: 153/153, 40 Pixel-Prüfsummen gleich) · 3c erledigt: Ton (WAVE, AUFF, AIFF, AIFC), Film (AVI, QuickTime, MP4), Dokument (PDF, Text), `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC`, comments als XML, Engine 0.3.0 (Selbsttest 0 Fehler; Manifest-Abgleich 134/134; 94: 155 OK, 31 Ton- und Pixel-Prüfsummen gleich) |
-| 4 | Laden und Befüllen | erledigt · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 4“ · 4a gebaut: ORDX 0.4.0 mit `import`, `importFrom`, `export`, Zugriff auf die Quelle und relationaler Schnittstelle (`getProperties`, Pakete `ORD_*`), Directory `ORD_DEMO_EXPORT`, Selbsttest Teil 95 ([stufe4a.md](doc/pruefung/stufe4a.md)) – Selbsttest 0 Fehler · 4b gebaut: Lader `KA_LADEN` (92 Medien, Dubletten, relationale Spur `KA_ROH`, Ladeprotokoll), Selbsttest Teil 96 ([stufe4b.md](doc/pruefung/stufe4b.md)) – 92 Medien in 2,2 s geladen, Selbsttest 0 Fehler (Teil 96 29/29) · 4c gebaut: ORDX 0.4.1 mit Struktur-Beobachter (Blöcke und Befunde an ihrer Stelle, für den Struktur-Inspektor von ORD_Studio C3), gleiche Ergebnisse wie 0.4.0, Erneuern ohne Neuinstallation mit `ordx_aktualisieren.sql` ([stufe4c.md](doc/pruefung/stufe4c.md)) – Strukturfälle 14/14, alle 134 Medien mit und ohne Beobachter gleich |
+| 4 | Laden und Befüllen | erledigt · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 4“ · 4a gebaut: ORDX 0.4.0 mit `import`, `importFrom`, `export`, Zugriff auf die Quelle und relationaler Schnittstelle (`getProperties`, Pakete `ORD_*`), Directory `ORD_DEMO_EXPORT`, Selbsttest Teil 95 ([stufe4a.md](doc/pruefung/stufe4a.md)) – Selbsttest 0 Fehler · 4b gebaut: Lader `KA_LADEN` (92 Medien, Dubletten, relationale Spur `KA_ROH`, Ladeprotokoll), Selbsttest Teil 96 ([stufe4b.md](doc/pruefung/stufe4b.md)) – 92 Medien in 2,2 s geladen, Selbsttest 0 Fehler (Teil 96 29/29) · 4c gebaut: ORDX 0.4.1 mit Struktur-Beobachter (Blöcke und Befunde an ihrer Stelle, für den Struktur-Inspektor von ORD_Studio C3), gleiche Ergebnisse wie 0.4.0, Erneuern ohne Neuinstallation mit `ordx_aktualisieren.sql` ([stufe4c.md](doc/pruefung/stufe4c.md)) – Strukturfälle 14/14, alle 134 Medien mit und ohne Beobachter gleich; in der Datenbank eingespielt, 92 Medien gleich der Engine außerhalb (ORD_Studio `C3Check`) · 4d gebaut: `KA_LADEN` für den Lade-Leitstand von ORD_Studio D – Abbruchwunsch zwischen zwei Medien, ein Lauf zur Zeit, Auswahl als Vorschau, Medien hinzufügen und entfernen, Selbsttest Teil 97 ([stufe4d.md](doc/pruefung/stufe4d.md)) – eingespielt mit `stufe4d_aktualisieren.sql`, Selbsttest 0 Fehler (Teil 96 29/29, Teil 97 22/22) |
 | 5 | Process-Sprache, Thumbnails, Ableitungen | offen |
 | 6 | SQL/MM Still Image, Ähnlichkeitssuche | offen |
 | 7 | Metadaten, GPS, Volltext | offen |
@@ -55,7 +55,7 @@ sqlplus ord_demo@pdborcl
 
 Teilmengen oder die volle Prüfung direkt: `EXEC ka_laden.laden('F%')`, `EXEC ka_laden.laden(p_tiefe => 'voll')`. Ergebnis je Medium in `KA_MEDIUM` (`status`, `meldung`), Schritte in `KA_LADEPROTOKOLL`, Übersicht in den Sichten `KA_LADESTAND`, `KA_DUBLETTEN`, `KA_ROH_VERGLEICH`.
 
-**3. Selbsttest** – als ORD_DEMO (rollt am Ende alles zurück; Teil 92 gleicht alle Medien mit `media/manifest.json` ab, Teil 93 prüft `ORDX_IMAGE` und dekodiert alle Bilder, Teil 94 prüft `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC` und dekodiert alle Töne und Filme, Teil 95 prüft `import`, `export`, den Zugriff auf die Quelle und die relationale Schnittstelle auf allen Medien – die Medien müssen also mit dem aktuellen Generator erzeugt sein; Teil 95 schreibt kurz nach `export/` und räumt danach auf; Teil 96 prüft das geladene Archiv gegen das Manifest und meldet ohne geladenes Archiv nur eine INFO-Zeile):
+**3. Selbsttest** – als ORD_DEMO (rollt am Ende alles zurück; Teil 92 gleicht alle Medien mit `media/manifest.json` ab, Teil 93 prüft `ORDX_IMAGE` und dekodiert alle Bilder, Teil 94 prüft `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC` und dekodiert alle Töne und Filme, Teil 95 prüft `import`, `export`, den Zugriff auf die Quelle und die relationale Schnittstelle auf allen Medien – die Medien müssen also mit dem aktuellen Generator erzeugt sein; Teil 95 schreibt kurz nach `export/` und räumt danach auf; Teil 96 prüft das geladene Archiv gegen das Manifest und meldet ohne geladenes Archiv nur eine INFO-Zeile; ab 4d prüft Teil 97 die neuen Teile von `KA_LADEN` – er lädt und entfernt dabei zwei Medien und räumt seine Läufe wieder ab, während des Selbsttests darf also kein Ladelauf laufen):
 
 ```
 sqlplus ord_demo@pdborcl
@@ -69,6 +69,15 @@ sqlplus sys@pdborcl as sysdba
 @install/ordx_aktualisieren.sql
 ```
 
+**KA_LADEN auf 4d bringen** – als ORD_DEMO, ab Stufe 4d (für den Lade-Leitstand von ORD_Studio): rüstet die Spalten nach, ersetzt die Sicht `KA_MEDIUM_UEBERSICHT` und das Paket `KA_LADEN`; das Archiv bleibt geladen. Läuft mehrfach ohne Schaden. Protokoll `doc/pruefung/stufe4d_aktualisieren.txt`.
+
+```
+sqlplus ord_demo@pdborcl
+@install/stufe4d_aktualisieren.sql
+```
+
+Danach aus ORD_Studio (Modul Laden, Strg+L) oder hier: `EXEC ka_laden.abbrechen` (bricht jeden laufenden Lauf vor dem nächsten Medium ab), `SELECT ka_laden.auswahl('F1%') FROM dual`.
+
 **Deinstallieren** – als SYS: `@install/deinstall.sql` (die Dateien in `media/` und `export/` bleiben).
 
 ## Verzeichnisse
@@ -76,6 +85,7 @@ sqlplus sys@pdborcl as sysdba
 ```
 install/
   install.sql, laden.sql, selbsttest.sql, deinstall.sql   Einstiegspunkte
+  ordx_aktualisieren.sql (SYS), stufe4d_aktualisieren.sql (ORD_DEMO)   Nachträge ohne Neuinstallation
   00_pruefung/    Stufe 0 – nur lesende Prüfskripte
   10_fundament/   Vorabprüfung, Aufräumen, Tablespace, Benutzer, Directory
   20_ordx/        Code-Schema ORDX: Java-Engine (21, erzeugt), PL/SQL-API, Rechte
