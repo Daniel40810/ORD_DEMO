@@ -1,0 +1,130 @@
+
+=== Vorschaubilder und Demo-Ableitungen (KA_ABLEITEN) ===
+B01      VORSCHAU  JFIF 160x90, 2203 Byte
+B02      VORSCHAU  JFIF 160x90, 1860 Byte
+B03      VORSCHAU  JFIF 120x160, 3319 Byte
+B04      VORSCHAU  JFIF 160x120, 2612 Byte
+B05      VORSCHAU  JFIF 160x90, 2133 Byte
+B06      VORSCHAU  JFIF 160x120, 2455 Byte
+B07      VORSCHAU  JFIF 160x120, 1200 Byte
+B08      VORSCHAU  JFIF 160x120, 2083 Byte
+B09      VORSCHAU  JFIF 160x90, 2497 Byte
+B10      VORSCHAU  JFIF 160x90, 2909 Byte
+B11      VORSCHAU  JFIF 160x120, 3011 Byte
+B12      VORSCHAU  JFIF 160x120, 1875 Byte
+B13      VORSCHAU  JFIF 160x120, 3445 Byte
+B14      VORSCHAU  JFIF 160x120, 3283 Byte
+B15      VORSCHAU  JFIF 160x160, 4264 Byte
+B16      VORSCHAU  JFIF 160x90, 2972 Byte
+B17      VORSCHAU  JFIF 160x90, 2968 Byte
+B18      VORSCHAU  JFIF 160x120, 2763 Byte
+B19      VORSCHAU  JFIF 160x120, 3580 Byte
+B20      VORSCHAU  JFIF 160x120, 4014 Byte
+B21      VORSCHAU  JFIF 160x120, 1959 Byte
+B22      VORSCHAU  JFIF 160x120, 3689 Byte
+B23      VORSCHAU  JFIF 160x90, 2872 Byte
+B24      VORSCHAU  JFIF 160x90, 2581 Byte
+B25      VORSCHAU  JFIF 160x120, 1731 Byte
+B26      VORSCHAU  JFIF 160x120, 2735 Byte
+B27      VORSCHAU  JFIF 160x120, 3694 Byte
+B28      VORSCHAU  JFIF 160x120, 2937 Byte
+B29      VORSCHAU  JFIF 160x120, 4166 Byte
+B30      VORSCHAU  JFIF 160x90, 2167 Byte
+B31      VORSCHAU  JFIF 160x90, 2277 Byte
+B32      VORSCHAU  JFIF 160x90, 1492 Byte
+B33      VORSCHAU  JFIF 160x120, 1422 Byte
+B34      VORSCHAU  JFIF 160x120, 2772 Byte
+B35      VORSCHAU  JFIF 160x120, 2957 Byte
+B36      VORSCHAU  JFIF 160x120, 2629 Byte
+B37      VORSCHAU  JFIF 160x120, 3291 Byte
+B38      VORSCHAU  JFIF 160x90, 2606 Byte
+B39      VORSCHAU  JFIF 160x120, 3362 Byte
+B40      VORSCHAU  JFIF 160x120, 3167 Byte
+B41      VORSCHAU  JFIF 160x120, 3535 Byte
+B42      VORSCHAU  JFIF 160x120, 3107 Byte
+V01      VORSCHAU  JFIF 160x90, 1719 Byte aus dem Standbild
+V02      VORSCHAU  JFIF 160x120, 2423 Byte aus dem Standbild
+V03      VORSCHAU  JFIF 160x90, 3148 Byte aus dem Standbild
+V04      VORSCHAU  JFIF 160x90, 3048 Byte aus dem Standbild
+V05      VORSCHAU  JFIF 160x90, 1819 Byte aus dem Standbild
+V06      VORSCHAU  JFIF 160x90, 2602 Byte aus dem Standbild
+F03      VORSCHAU  JFIF 160x120, 2612 Byte
+F10      VORSCHAU  JFIF 160x120, 2423 Byte aus dem Standbild
+F13      VORSCHAU  JFIF 160x120, 3535 Byte
+F14      VORSCHAU  JFIF 160x90, 2203 Byte
+B01      ABLEITEN  R01 Webfassung, R02 Webfassung mit Schriftzug, R03 Kleines GIF, R04 Graustufen, R05 Graustufen mit mehr Kontrast
+B17      ABLEITEN  R06 Ausschnitt, R07 Ausschnitt, geschärft
+B23      ABLEITEN  R08 Mit Möwe als Wasserzeichen
+B06      ABLEITEN  R09 Sturmnacht, aufgehellt
+B24      ABLEITEN  R10 Palettenbild
+B37      ABLEITEN  R11 Schwarzweiß als TIFF
+V01      ABLEITEN  R12 Titelbild
+--------------------------------------------------------------------------------------------------------------
+Vorschaubilder: 52 gerechnet, 0 schon da   Demo-Ableitungen: 12   Fehler: 0   Dauer: 31,7 s
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Ableitungsbaum der Medien mit Demo-Ableitungen ===
+
+BAUM                                             RECHENWEG                                                      FORMAT MASSE           BYTES HERKUNFT AKTUELL   DAUER_MS
+------------------------------------------------ -------------------------------------------------------------- ------ ---------- ---------- -------- ------- ----------
+B01 Leuchtturm Westerheversand im Morgenlich                                                                    JFIF   1280x720        68876          JA
+  Vorschau                                       fileFormat=JFIF maxScale=160 160                               JFIF   160x90           2203 LADER    JA            1556
+  Webfassung                                     maxScale=640 640                                               JFIF   640x360         15119 DEMO     JA             165
+    Webfassung mit Schriftzug                    Wasserzeichen "Küstenarchiv © 2026"                            JFIF   640x360         16937 DEMO     JA             156
+      Kleines GIF                                fileFormat=GIFF maxScale=320 320                               GIFF   320x180         21596 DEMO     JA            3309
+  Graustufen                                     contentFormat=8BITGRAYSCALE                                    JFIF   1280x720        35776 DEMO     JA             763
+    Graustufen mit mehr Kontrast                 contrast=30 215                                                JFIF   1280x720        38625 DEMO     JA             630
+B06 Dahmeshöved in einer Sturmnacht                                                                             TIFF   800x600       1440308          JA
+  Vorschau                                       fileFormat=JFIF maxScale=160 160                               JFIF   160x120          2455 LADER    JA             901
+  Sturmnacht, aufgehellt                         fileFormat=JFIF gamma=1.8                                      JFIF   800x600         32301 DEMO     JA             304
+B17 Niendorfer Hafen im Abendlicht                                                                              JFIF   1920x1080      248862          JA
+  Vorschau                                       fileFormat=JFIF maxScale=160 160                               JFIF   160x90           2968 LADER    JA            1285
+  Ausschnitt                                     cut=620 380 1000 620                                           JFIF   1000x620        79016 DEMO     JA             298
+    Ausschnitt, geschärft                        sharpen=1 1.5                                                  JFIF   1000x620       102096 DEMO     JA            1794
+B23 Strandkörbe am Timmendorfer Strand                                                                          JFIF   1280x720        92175          JA
+  Vorschau                                       fileFormat=JFIF maxScale=160 160                               JFIF   160x90           2872 LADER    JA              96
+  Mit Möwe als Wasserzeichen                     Wasserzeichen B41                                              JFIF   1280x720        67187 DEMO     JA             339
+B24 Strandkörbe im Abendlicht                                                                                   PNGF   1280x720       234183          JA
+  Vorschau                                       fileFormat=JFIF maxScale=160 160                               JFIF   160x90           2581 LADER    JA             665
+  Palettenbild                                   maxScale=480 480 contentFormat=8BITLUTRGB                      PNGF   480x270         44841 DEMO     JA            1345
+B37 Möwe auf dem Dalben                                                                                         JFIF   1024x768       105268          JA
+  Vorschau                                       fileFormat=JFIF maxScale=160 160                               JFIF   160x120          3291 LADER    JA              64
+  Schwarzweiß als TIFF                           fileFormat=TIFF contentFormat=1BITMONOCHROME compressionForm   TIFF   1024x768        74212 DEMO     JA             766
+V01 Leuchtfeuer Westerheversand bei Nacht                                                                       AVI    640x360       1514074          JA
+  Standbild                                      Bild 1 des Films                                               JFIF   640x360         11709 LADER    JA
+    Vorschau                                     fileFormat=JFIF maxScale=160 160                               JFIF   160x90           1719 LADER    JA              38
+    Titelbild                                    Wasserzeichen "Leuchtfeuer Westerheversand"                    JFIF   640x360         15652 DEMO     JA              89
+
+27 Zeilen ausgewählt.
+
+
+=== Ableitungen je Art ===
+
+ART           HERKUNFT     ANZAHL AKTUELL_JA         KB         MS
+------------- -------- ---------- ---------- ---------- ----------
+STANDBILD     LADER             7          7        163
+VARIANTE      DEMO              9          9        433       9374
+VORSCHAU      LADER            52         52        139      21314
+WASSERZEICHEN DEMO              3          3         97        584
+
+4 Zeilen ausgewählt.
+
+
+=== Bilder und Filme ohne Vorschau (erwartet: nur Fehlerfaelle) ===
+
+KENNUNG              ART        STATUS
+-------------------- ---------- ------------
+F01                  BILD       FEHLER
+F02                  BILD       FEHLER
+F05                  BILD       FEHLER
+F06                  BILD       FEHLER
+F11                  BILD       FEHLER
+F12                  BILD       FEHLER
+F16                  VIDEO      FEHLER
+
+7 Zeilen ausgewählt.
+
+
+Naechster Schritt:  @install/selbsttest.sql  (Teil 99 prueft die Ableitungen)
