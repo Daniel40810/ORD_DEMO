@@ -1,22 +1,28 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 5 einspielen, ohne neu zu installieren (Stand 5b)
+-- ORD_DEMO - Stufe 5 einspielen, ohne neu zu installieren (Stand 5c)
 --
--- Bringt eine Datenbank mit Stand 4c/4d oder 5a auf Stufe 5b: ORDX 0.5.1 mit
--- der Bildwerkstatt (5a: process, processCopy, ORD_IMAGE convert, crop, flip,
+-- Bringt eine Datenbank ab Stand 4b auf Stufe 5c: ORDX 0.5.2 mit der
+-- Bildwerkstatt (5a: process, processCopy, ORD_IMAGE convert, crop, flip,
 -- grayscale, mirror, page, rotate, scale; 5b: applyWatermark, thumbnail und
--- das neue Paket ORDX_SI mit den SQL/MM-Thumbnails). Ersetzt alle ORDX-Skripte 20-29
--- (Java-Quellen und Pakete; alle CREATE OR REPLACE) und uebersetzt danach die
--- ungueltig gewordenen Objekte in ORDX und ORD_DEMO neu. Tabellen, das
--- geladene Kuestenarchiv, Ladelaeufe und Protokoll bleiben unberuehrt -
--- laden.sql muss danach NICHT erneut laufen. 5c ergaenzt dieses Skript; es
--- laesst sich wiederholen.
+-- das Paket ORDX_SI mit den SQL/MM-Thumbnails) und in ORD_DEMO der
+-- Ableitungsbaum (5c: Tabelle KA_ABLEITUNG, Sicht KA_ABLEITUNGSBAUM, Paket
+-- KA_ABLEITEN, KA_LADEN mit den Schritten VORSCHAU und ABLEITEN).
+--
+-- Ersetzt alle ORDX-Skripte 20-29 (Java-Quellen und Pakete; alle CREATE OR
+-- REPLACE), legt an, was in ORD_DEMO fehlt, und uebersetzt danach neu. Das
+-- geladene Kuestenarchiv, Ladelaeufe und Protokoll bleiben - laden.sql muss
+-- NICHT erneut laufen: @install/ableiten.sql (als ORD_DEMO) holt
+-- Vorschaubilder und Demo-Ableitungen nach. Das Skript laesst sich
+-- wiederholen.
 --
 -- Aufruf als SYS AS SYSDBA direkt in der PDB, aus dem Repo-Verzeichnis:
 --   sqlplus sys@pdborcl as sysdba
 --   @install/stufe5_aktualisieren.sql
--- Danach als ORD_DEMO den Selbsttest (@install/selbsttest.sql, neu: Teil 98);
--- Teil 98 braucht media/bearbeitung.json vom Prueflauf der Engine (NetBeans,
--- ORDX_Engine: Clean and Build, dann Run).
+-- Danach als ORD_DEMO @install/ableiten.sql und den Selbsttest
+-- (@install/selbsttest.sql, neu: Teil 99). Beide brauchen Dateien vom
+-- Prueflauf der Engine (NetBeans, ORDX_Engine: Clean and Build, dann Run):
+-- media/bearbeitung.json (Teil 98) und media/ableitungen.json (Rezepte und
+-- Sollwerte fuer ableiten.sql und Teil 99).
 --
 -- Vorher alle Sitzungen von ORD_DEMO schliessen (ORD_Studio trennen, SQL
 -- Developer abmelden): Wer waehrend des Austauschs die Engine benutzt, wartet
@@ -41,7 +47,7 @@ WHENEVER OSERROR EXIT FAILURE ROLLBACK
 SPOOL doc/pruefung/stufe5_aktualisieren.txt
 
 PROMPT
-PROMPT ORD_DEMO - Stufe 5 einspielen (Stand 5b, ORDX 0.5.1)
+PROMPT ORD_DEMO - Stufe 5 einspielen (Stand 5c, ORDX 0.5.2)
 PROMPT =====================================================
 
 PROMPT
@@ -100,7 +106,7 @@ WHENEVER SQLERROR CONTINUE
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
 PROMPT
-PROMPT === Pakete 22-29 (Stand 5b: ORDX_ENGINE, ORDX_FORMAT, ORDX_IMAGE neu, ORDX_SI dazu) ===
+PROMPT === Pakete 22-29 (seit 5b neu: ORDX_FEHLER und ORDX_KOMMENTAR mit NULL-Angaben) ===
 @install/20_ordx/22_ordx_engine.sql
 @install/20_ordx/23_ordx_fehler.sql
 @install/20_ordx/24_ordx_intern.sql
@@ -114,6 +120,15 @@ PROMPT === Pakete 22-29 (Stand 5b: ORDX_ENGINE, ORDX_FORMAT, ORDX_IMAGE neu, ORD
 @install/20_ordx/28d_ordx_doc.sql
 @install/20_ordx/28e_ordx_si.sql
 @install/20_ordx/29_ordx_rechte.sql
+ALTER SESSION SET CURRENT_SCHEMA = SYS;
+
+PROMPT
+PROMPT === ORD_DEMO: Ableitungsbaum (5c) ===
+@install/30_ord_demo/31a_ka_ableitung.sql
+@install/30_ord_demo/32_trigger.sql
+@install/30_ord_demo/33_sichten.sql
+@install/30_ord_demo/33a_ka_ableiten.sql
+@install/30_ord_demo/34_ka_laden.sql
 ALTER SESSION SET CURRENT_SCHEMA = SYS;
 
 PROMPT
@@ -171,6 +186,13 @@ BEGIN
                ORDER BY owner, object_type, object_name) LOOP
       DBMS_OUTPUT.PUT_LINE('  ungueltig: ' || o.owner || '.' || o.object_name || ' (' || o.object_type || ')');
     END LOOP;
+    FOR f IN (SELECT owner, name, type, line, position, text
+                FROM dba_errors
+               WHERE owner IN ('ORDX', 'ORD_DEMO') AND attribute = 'ERROR' AND type NOT LIKE 'JAVA%'
+               ORDER BY owner, name, type, sequence) LOOP
+      DBMS_OUTPUT.PUT_LINE('  ' || f.owner || '.' || f.name || ' ' || f.type || ' ' || f.line || '/' ||
+                           f.position || ': ' || SUBSTR(f.text, 1, 200));
+    END LOOP;
     RAISE_APPLICATION_ERROR(-20194, l_ungueltig || ' ungueltige Objekte in ORDX/ORD_DEMO.');
   END IF;
   DBMS_OUTPUT.PUT_LINE('  ORDX und ORD_DEMO: alle Objekte gueltig.');
@@ -185,6 +207,9 @@ DECLARE
   l_version VARCHAR2(20);
   l_teil    VARCHAR2(5);
   l_engine  VARCHAR2(200);
+  l_laden   VARCHAR2(10);
+  l_ableit  VARCHAR2(10);
+  l_anzahl  PLS_INTEGER;
 BEGIN
   l_version := ordx.ordx_info.version;
   l_teil    := ordx.ordx_info.teilstufe;
@@ -203,9 +228,18 @@ BEGIN
   END IF;
   DBMS_OUTPUT.PUT_LINE('  ORDX jetzt: ' || l_version || ' (Teilstufe ' || l_teil || ', Java '
                        || NVL(l_engine, '-') || ')');
-  IF l_version <> '0.5.1' OR l_teil <> '5b' OR NVL(l_engine, '-') <> l_version THEN
-    RAISE_APPLICATION_ERROR(-20195, 'Erwartet ORDX 0.5.1, Teilstufe 5b, Java = PL/SQL - bekommen '
+  IF l_version <> '0.5.2' OR l_teil <> '5c' OR NVL(l_engine, '-') <> l_version THEN
+    RAISE_APPLICATION_ERROR(-20195, 'Erwartet ORDX 0.5.2, Teilstufe 5c, Java = PL/SQL - bekommen '
                             || l_version || ' / ' || l_teil || ' / ' || NVL(l_engine, '-'));
+  END IF;
+  -- dynamisch: der Block soll auch dann laufen, wenn die Pakete fehlen
+  EXECUTE IMMEDIATE 'BEGIN :l := ord_demo.ka_laden.stand; :a := ord_demo.ka_ableiten.stand; END;'
+    USING OUT l_laden, OUT l_ableit;
+  EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM ord_demo.ka_ableitung' INTO l_anzahl;
+  DBMS_OUTPUT.PUT_LINE('  KA_LADEN Stand ' || l_laden || ', KA_ABLEITEN Stand ' || l_ableit || ', ' ||
+                       l_anzahl || ' Ableitungen');
+  IF NVL(l_laden, '-') <> '5c' OR NVL(l_ableit, '-') <> '5c' THEN
+    RAISE_APPLICATION_ERROR(-20196, 'Erwartet KA_LADEN und KA_ABLEITEN mit Stand 5c.');
   END IF;
   -- Eine Analyse als Probe gehoert zu ORD_DEMO (Aufruferrechte, siehe oben):
   -- der Selbsttest und ORD_Studio (Umgebungscheck, C3Check) laufen so.
@@ -216,9 +250,11 @@ END;
 SELECT COUNT(*) AS medien_nachher FROM ord_demo.ka_medium;
 
 PROMPT
-PROMPT Stufe 5b eingespielt: ORDX 0.5.1 mit Bildwerkstatt, Wasserzeichen und Thumbnails. Das Archiv ist unveraendert.
-PROMPT Naechster Schritt als ORD_DEMO:  @install/selbsttest.sql  (Teil 98 neu; der erste
-PROMPT Lauf dauert, bis die OJVM den neuen Java-Code uebersetzt hat)
+PROMPT Stufe 5c eingespielt: ORDX 0.5.2, KA_ABLEITUNG, KA_ABLEITEN und KA_LADEN 5c. Das Archiv ist unveraendert.
+PROMPT Naechste Schritte als ORD_DEMO:
+PROMPT   @install/ableiten.sql    Vorschaubilder und Demo-Ableitungen nachholen
+PROMPT   @install/selbsttest.sql  (Teil 99 neu)
+PROMPT Der erste Lauf dauert laenger, bis die OJVM den neuen Java-Code uebersetzt hat.
 
 SPOOL OFF
 WHENEVER SQLERROR CONTINUE

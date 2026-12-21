@@ -21,7 +21,7 @@ Oracle Multimedia ist seit 19c ohne Support, die Implementierung ist entfernt; i
 | 2 | Medien-Generator Küstenarchiv | erledigt: 42 Bilder, 15 Klänge, 6 Filme, 10 Dokumente, 14 Fehlerfälle (87 Medien, 41 MB); Nachtrag 3b: 20 Prüfbilder in Formatvarianten, Pixel-Prüfsumme; Nachtrag 3c: 22 Prüfdateien für Ton, Film, Dokument, 5 Fehlerfälle, Ton-Prüfsumme (134 Medien, 46 MB) |
 | 3 | ORDX-Kern: Formaterkennung, Eigenschaften | erledigt · 3a: Engine-Fundament und Formaterkennung (Selbsttest 103 OK, 0 Fehler; Manifest-Abgleich 87/87) · 3b erledigt: Bildleser für 12 Formate, Dekoder, Pixel-Prüfsumme, `ORDX_IMAGE` (Selbsttest 92: 124 OK, 0 Fehler, Manifest-Abgleich 107/107; 93: 153/153, 40 Pixel-Prüfsummen gleich) · 3c erledigt: Ton (WAVE, AUFF, AIFF, AIFC), Film (AVI, QuickTime, MP4), Dokument (PDF, Text), `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC`, comments als XML, Engine 0.3.0 (Selbsttest 0 Fehler; Manifest-Abgleich 134/134; 94: 155 OK, 31 Ton- und Pixel-Prüfsummen gleich) |
 | 4 | Laden und Befüllen | erledigt · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 4“ · 4a gebaut: ORDX 0.4.0 mit `import`, `importFrom`, `export`, Zugriff auf die Quelle und relationaler Schnittstelle (`getProperties`, Pakete `ORD_*`), Directory `ORD_DEMO_EXPORT`, Selbsttest Teil 95 ([stufe4a.md](doc/pruefung/stufe4a.md)) – Selbsttest 0 Fehler · 4b gebaut: Lader `KA_LADEN` (92 Medien, Dubletten, relationale Spur `KA_ROH`, Ladeprotokoll), Selbsttest Teil 96 ([stufe4b.md](doc/pruefung/stufe4b.md)) – 92 Medien in 2,2 s geladen, Selbsttest 0 Fehler (Teil 96 29/29) · 4c gebaut: ORDX 0.4.1 mit Struktur-Beobachter (Blöcke und Befunde an ihrer Stelle, für den Struktur-Inspektor von ORD_Studio C3), gleiche Ergebnisse wie 0.4.0, Erneuern ohne Neuinstallation mit `ordx_aktualisieren.sql` ([stufe4c.md](doc/pruefung/stufe4c.md)) – Strukturfälle 14/14, alle 134 Medien mit und ohne Beobachter gleich; in der Datenbank eingespielt, 92 Medien gleich der Engine außerhalb (ORD_Studio `C3Check`) · 4d gebaut: `KA_LADEN` für den Lade-Leitstand von ORD_Studio D – Abbruchwunsch zwischen zwei Medien, ein Lauf zur Zeit, Auswahl als Vorschau, Medien hinzufügen und entfernen, Selbsttest Teil 97 ([stufe4d.md](doc/pruefung/stufe4d.md)) – eingespielt mit `stufe4d_aktualisieren.sql`, Selbsttest 0 Fehler (Teil 96 29/29, Teil 97 22/22) |
-| 5 | Process-Sprache, Thumbnails, Ableitungen | in Arbeit · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 5“ · 5a gebaut: ORDX 0.5.0 mit der Bildwerkstatt – `process`, `processCopy`, die Bildbefehle von `ORD_IMAGE`, Schreiber für alle 12 Bildformate, Selbsttest Teil 98 ([stufe5a.md](doc/pruefung/stufe5a.md)) – außerhalb der Datenbank `WerkstattFaelle` 186/186, Probenlauf 46/46; in der Datenbank eingespielt, Selbsttest 0 Fehler (Teil 98 116 OK; im ersten Lauf behoben: BMP mit RLE und der BMP-Leser von Java 8 in der OJVM) · 5b gebaut: ORDX 0.5.1 mit `applyWatermark` (Text in Hershey-Strichschrift und Bild, alle sechs Formen), `ORD_IMAGE.thumbnail` und dem Paket `ORDX_SI` für die SQL/MM-Thumbnails ([stufe5b.md](doc/pruefung/stufe5b.md)) – außerhalb der Datenbank `WerkstattFaelle` 230/230, Probenlauf 60/60 · 5c Ableitungsbaum im Küstenarchiv: offen |
+| 5 | Process-Sprache, Thumbnails, Ableitungen | in Arbeit · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 5“ · 5a gebaut: ORDX 0.5.0 mit der Bildwerkstatt – `process`, `processCopy`, die Bildbefehle von `ORD_IMAGE`, Schreiber für alle 12 Bildformate, Selbsttest Teil 98 ([stufe5a.md](doc/pruefung/stufe5a.md)) – außerhalb der Datenbank `WerkstattFaelle` 186/186, Probenlauf 46/46; in der Datenbank eingespielt, Selbsttest 0 Fehler (Teil 98 116 OK; im ersten Lauf behoben: BMP mit RLE und der BMP-Leser von Java 8 in der OJVM) · 5b gebaut: ORDX 0.5.1 mit `applyWatermark` (Text in Hershey-Strichschrift und Bild, alle sechs Formen), `ORD_IMAGE.thumbnail` und dem Paket `ORDX_SI` für die SQL/MM-Thumbnails ([stufe5b.md](doc/pruefung/stufe5b.md)) – außerhalb der Datenbank `WerkstattFaelle` 230/230, Probenlauf 60/60; in der Datenbank eingespielt, Selbsttest 0 Fehler (777 Tests, Teil 98 155 OK) · 5c gebaut: Ableitungsbaum im Küstenarchiv – `KA_ABLEITUNG`, Sicht `KA_ABLEITUNGSBAUM`, Paket `KA_ABLEITEN`, Vorschaubilder und 12 Demo-Ableitungen, Selbsttest Teil 99, ORDX 0.5.2 ([stufe5c.md](doc/pruefung/stufe5c.md)) – außerhalb der Datenbank Rezeptlauf 12 Rezepte und 52 Vorschaubilder ohne Fehler; noch nicht eingespielt |
 | 6 | SQL/MM Still Image, Ähnlichkeitssuche | offen |
 | 7 | Metadaten, GPS, Volltext | offen |
 | 8 | Migrationsspur SecureFiles + JSON | offen |
@@ -46,7 +46,7 @@ Abgefragt werden: Bestätigung (`JA`), Passwort für ORD_DEMO (verdeckt, steht i
 
 Die Java-Engine kommt als Skript `install/20_ordx/21_ordx_java.sql` mit; es wird beim Build von `java/ORDX_Engine` erzeugt und ist eingecheckt – zum Installieren ist kein Build nötig.
 
-**2. Archiv laden** – als ORD_DEMO (ab Stufe 4b): lädt die 92 Medien aus `media/manifest.json` (73 Archivmedien, 19 Fehlerfälle) über das Paket `KA_LADEN` in die Tabellen, mit Dubletten, relationaler Spur `KA_ROH` und Ladeprotokoll. Ein erneuter Lauf ersetzt die Medien gleicher Kennung; die Installation (Schritt 1) leert das Archiv wieder.
+**2. Archiv laden** – als ORD_DEMO (ab Stufe 4b): lädt die 92 Medien aus `media/manifest.json` (73 Archivmedien, 19 Fehlerfälle) über das Paket `KA_LADEN` in die Tabellen, mit Dubletten, relationaler Spur `KA_ROH` und Ladeprotokoll, ab 5c auch mit Vorschaubildern und Demo-Ableitungen (Rezepte aus `media/ableitungen.json`, vom Prüflauf der Engine). Ein erneuter Lauf ersetzt die Medien gleicher Kennung; die Installation (Schritt 1) leert das Archiv wieder.
 
 ```
 sqlplus ord_demo@pdborcl
@@ -55,7 +55,7 @@ sqlplus ord_demo@pdborcl
 
 Teilmengen oder die volle Prüfung direkt: `EXEC ka_laden.laden('F%')`, `EXEC ka_laden.laden(p_tiefe => 'voll')`. Ergebnis je Medium in `KA_MEDIUM` (`status`, `meldung`), Schritte in `KA_LADEPROTOKOLL`, Übersicht in den Sichten `KA_LADESTAND`, `KA_DUBLETTEN`, `KA_ROH_VERGLEICH`.
 
-**3. Selbsttest** – als ORD_DEMO (rollt am Ende alles zurück; ab 5a prüft Teil 98 die Bildwerkstatt mit den Sollwerten aus `media/bearbeitung.json`, die der Prüflauf der Engine schreibt – vorher also in NetBeans `ORDX_Engine` mit Run (F6) laufen lassen; Teil 92 gleicht alle Medien mit `media/manifest.json` ab, Teil 93 prüft `ORDX_IMAGE` und dekodiert alle Bilder, Teil 94 prüft `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC` und dekodiert alle Töne und Filme, Teil 95 prüft `import`, `export`, den Zugriff auf die Quelle und die relationale Schnittstelle auf allen Medien – die Medien müssen also mit dem aktuellen Generator erzeugt sein; Teil 95 schreibt kurz nach `export/` und räumt danach auf; Teil 96 prüft das geladene Archiv gegen das Manifest und meldet ohne geladenes Archiv nur eine INFO-Zeile; ab 4d prüft Teil 97 die neuen Teile von `KA_LADEN` – er lädt und entfernt dabei zwei Medien und räumt seine Läufe wieder ab, während des Selbsttests darf also kein Ladelauf laufen):
+**3. Selbsttest** – als ORD_DEMO (rollt am Ende alles zurück; ab 5a prüft Teil 98 die Bildwerkstatt mit den Sollwerten aus `media/bearbeitung.json`, die der Prüflauf der Engine schreibt – vorher also in NetBeans `ORDX_Engine` mit Run (F6) laufen lassen; Teil 92 gleicht alle Medien mit `media/manifest.json` ab, Teil 93 prüft `ORDX_IMAGE` und dekodiert alle Bilder, Teil 94 prüft `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC` und dekodiert alle Töne und Filme, Teil 95 prüft `import`, `export`, den Zugriff auf die Quelle und die relationale Schnittstelle auf allen Medien – die Medien müssen also mit dem aktuellen Generator erzeugt sein; Teil 95 schreibt kurz nach `export/` und räumt danach auf; Teil 96 prüft das geladene Archiv gegen das Manifest und meldet ohne geladenes Archiv nur eine INFO-Zeile; ab 4d prüft Teil 97 die neuen Teile von `KA_LADEN` – er lädt und entfernt dabei zwei Medien und räumt seine Läufe wieder ab, während des Selbsttests darf also kein Ladelauf laufen; ab 5c prüft Teil 99 den Ableitungsbaum gegen `media/ableitungen.json`, lädt dabei B41 und B06 neu und räumt ebenso auf):
 
 ```
 sqlplus ord_demo@pdborcl
@@ -69,18 +69,18 @@ sqlplus sys@pdborcl as sysdba
 @install/ordx_aktualisieren.sql
 ```
 
-**KA_LADEN auf 4d bringen** – als ORD_DEMO, ab Stufe 4d (für den Lade-Leitstand von ORD_Studio): rüstet die Spalten nach, ersetzt die Sicht `KA_MEDIUM_UEBERSICHT` und das Paket `KA_LADEN`; das Archiv bleibt geladen. Läuft mehrfach ohne Schaden. Protokoll `doc/pruefung/stufe4d_aktualisieren.txt`.
-
-```
-sqlplus ord_demo@pdborcl
-@install/stufe4d_aktualisieren.sql
-```
-
-**Stufe 5 einspielen** – als SYS, ab Stufe 5a: ersetzt die ORDX-Skripte 20–29 (Java-Quellen und Pakete; seit 5b ORDX 0.5.1 mit Bildwerkstatt, Wasserzeichen und Thumbnails, dazu das Paket `ORDX_SI`) und übersetzt ORDX und ORD_DEMO neu; das geladene Archiv bleibt, `laden.sql` muss nicht erneut laufen. Vorher alle Verbindungen von ORD_DEMO trennen. Protokoll `doc/pruefung/stufe5_aktualisieren.txt`.
+**Stufe 5 einspielen** – als SYS, ab Stufe 5a: ersetzt die ORDX-Skripte 20–29 (Java-Quellen und Pakete; seit 5b mit Bildwerkstatt, Wasserzeichen, Thumbnails und dem Paket `ORDX_SI`), legt ab 5c in ORD_DEMO den Ableitungsbaum an (`KA_ABLEITUNG`, `KA_ABLEITEN`, `KA_LADEN` 5c; auch die Spalten aus dem Nachtrag 4d, falls sie fehlen) und übersetzt ORDX und ORD_DEMO neu; das geladene Archiv bleibt, `laden.sql` muss nicht erneut laufen. Vorher alle Verbindungen von ORD_DEMO trennen. Protokoll `doc/pruefung/stufe5_aktualisieren.txt`.
 
 ```
 sqlplus sys@pdborcl as sysdba
 @install/stufe5_aktualisieren.sql
+```
+
+**Ableitungen nachholen** – als ORD_DEMO, ab Stufe 5c, für ein Archiv, das vorher geladen wurde: rechnet Vorschaubilder und Demo-Ableitungen und zeigt den Baum. Protokoll `doc/pruefung/stufe5c_ableiten.txt`.
+
+```
+sqlplus ord_demo@pdborcl
+@install/ableiten.sql
 ```
 
 Danach aus ORD_Studio (Modul Laden, Strg+L) oder hier: `EXEC ka_laden.abbrechen` (bricht jeden laufenden Lauf vor dem nächsten Medium ab), `SELECT ka_laden.auswahl('F1%') FROM dual`.
@@ -92,12 +92,13 @@ Danach aus ORD_Studio (Modul Laden, Strg+L) oder hier: `EXEC ka_laden.abbrechen`
 ```
 install/
   install.sql, laden.sql, selbsttest.sql, deinstall.sql   Einstiegspunkte
-  ordx_aktualisieren.sql (SYS), stufe4d_aktualisieren.sql (ORD_DEMO),
-  stufe5_aktualisieren.sql (SYS)                           Nachträge ohne Neuinstallation
+  ordx_aktualisieren.sql, stufe5_aktualisieren.sql (SYS)   Nachträge ohne Neuinstallation
+  ableiten.sql (ORD_DEMO)                                  Ableitungen für ein geladenes Archiv
   00_pruefung/    Stufe 0 – nur lesende Prüfskripte
   10_fundament/   Vorabprüfung, Aufräumen, Tablespace, Benutzer, Directory
   20_ordx/        Code-Schema ORDX: Java-Engine (21, erzeugt), PL/SQL-API, Rechte
-  30_ord_demo/    Daten-Schema ORD_DEMO: Sequenzen, Tabellen, Trigger, Sichten, Lader KA_LADEN
+  30_ord_demo/    Daten-Schema ORD_DEMO: Sequenzen, Tabellen, Trigger, Sichten,
+                  Lader KA_LADEN, Ableitungen KA_ABLEITEN
   90_pruefung/    Installationsprüfung und Selbsttest
 java/
   ORDX_Engine/      NetBeans-Projekt: Java-Engine (com.dan.ordx), Prueflauf, SQL-Export
@@ -105,7 +106,7 @@ tools/
   MedienGenerator/  NetBeans-Projekt: erzeugt media/ und media/manifest.json
 doc/              Konzept, Kompatibilitätsmatrix
 doc/pruefung/     Ergebnisse und Protokolle der Läufe (lokal/: Oracle-Quelltexte, nicht eingecheckt)
-media/            Medien (erzeugt, nicht eingecheckt); ab 5a auch bearbeitung.json (Sollwerte der Werkstatt, vom Prüflauf)
+media/            Medien (erzeugt, nicht eingecheckt); ab 5a auch bearbeitung.json (Sollwerte der Werkstatt), ab 5c ableitungen.json (Rezepte und Sollwerte), beide vom Prüflauf
 export/           Ziel von export (Directory ORD_DEMO_EXPORT, ab Stufe 4; Inhalt nicht eingecheckt)
 ```
 
@@ -116,7 +117,7 @@ export/           Ziel von export (Directory ORD_DEMO_EXPORT, ab Stufe 4; Inhalt
 
 ## ORDX-Engine (ab Stufe 3)
 
-`java/ORDX_Engine` in NetBeans öffnen. **Clean and Build** (Umschalt+F11) übersetzt die Engine und schreibt `install/20_ordx/21_ordx_java.sql` neu; **Run** (F6) startet den Prüflauf gegen `media/manifest.json` (Protokoll `doc/pruefung/stufe3_prueflauf.txt`) und ab 5a den Probenlauf der Bildwerkstatt (`media/bearbeitung.json`, Protokoll `doc/pruefung/stufe5_proben.txt`). Details: [java/ORDX_Engine/README.md](java/ORDX_Engine/README.md)
+`java/ORDX_Engine` in NetBeans öffnen. **Clean and Build** (Umschalt+F11) übersetzt die Engine und schreibt `install/20_ordx/21_ordx_java.sql` neu; **Run** (F6) startet den Prüflauf gegen `media/manifest.json` (Protokoll `doc/pruefung/stufe3_prueflauf.txt`) und ab 5a den Probenlauf der Bildwerkstatt (`media/bearbeitung.json`, Protokoll `doc/pruefung/stufe5_proben.txt`), ab 5c den Rezeptlauf der Ableitungen (`media/ableitungen.json`, Protokoll `doc/pruefung/stufe5_rezepte.txt`). Details: [java/ORDX_Engine/README.md](java/ORDX_Engine/README.md)
 
 Beispiele als ORD_DEMO:
 
@@ -210,6 +211,19 @@ BEGIN
   DBMS_LOB.FREETEMPORARY(l_tn);
 END;
 /
+
+-- ab Stufe 5c: Ableitungen im Archiv
+DECLARE
+  l_id NUMBER;
+BEGIN
+  l_id := ka_ableiten.ableiten('B05', 'maxScale=400 400 fileFormat=PNGF', 'Klein als PNG');
+  l_id := ka_ableiten.wasserzeichen_text('B05', 'Dahmeshöved', 'position=topleft' || CHR(10) || 'text_color=white',
+                                         p_eltern => l_id);
+  DBMS_OUTPUT.PUT_LINE('neu gerechnet: ' || ka_ableiten.erneuern);   -- alles, was veraltet ist
+END;
+/
+SELECT LPAD(' ', 2 * ebene) || bezeichnung AS baum, rechenweg, format, breite, hoehe, aktuell
+  FROM ka_ableitungsbaum WHERE kennung = 'B05' ORDER BY folge;
 
 -- ab Stufe 4b: das geladene Archiv
 SELECT kennung, art, status, format, breite, hoehe, dublette_von, meldung

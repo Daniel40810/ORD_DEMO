@@ -1,6 +1,6 @@
 # ORD_DEMO – Konzept
 
-Stand: 21.12.2026 (Stufe 4 abgeschlossen, Nachträge 4c und 4d für ORD_Studio C3 und D)
+Stand: 21.12.2026 (Stufe 5b abgeschlossen; 5c Ableitungsbaum gebaut, noch nicht eingespielt)
 
 ## Ziel
 
@@ -336,6 +336,34 @@ Festlegungen beim Bau:
 - **Leerer Text** ist ein Aufruffehler (ORDX-0609, ORA-20707).
 - **Rechte:** `ORDSYS.ORD_STR_LIST` bekommen ORDX und ORD_DEMO ausdrücklich (EXECUTE), unabhängig von PUBLIC.
 
+#### Stufe 5c – Ableitungsbaum im Küstenarchiv, ORDX 0.5.2 (21.12.2026)
+
+Zum Plan 5c zwölf Entscheidungen, alle wie empfohlen („1–12 A“, mit den vorgeschlagenen Demo-Ableitungen):
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | ORDX 0.5.2, `KA_LADEN` mit Stand 5c und ein kleiner Studio-Nachtrag 0.9.1 zusammen – der Lade-Leitstand verglich den Stand fest mit „4d“ und hätte mit „5c“ keine Läufe mehr gestartet |
+| 2 | Ablage | Vorschau und Standbild bleiben in `KA_BILD.VORSCHAU` und `KA_VIDEO.STANDBILD`; `KA_ABLEITUNG` hält dazu nur Herkunft und Befehl |
+| 3 | Vorschau | alle lesbaren Bilder (45) und Filme (7, aus dem Standbild); kleine Bilder werden nicht vergrößert |
+| 4 | Baum | Fremdschlüssel (`ELTERN_ID`, `MEDIUM_ID`) auf dieselbe Tabelle: Kinder bleiben beim selben Medium; Löschen nimmt den Teilbaum mit |
+| 5 | Herkunft | kanonischer Befehl oder Wasserzeichen, Hinweise, ORDX-Version, Dauer, SHA-256 von Ergebnis, Eltern und Wasserzeichenbild; die Sicht zeigt `AKTUELL` |
+| 6 | Neu laden | Vorschau und Demo entstehen neu, eigene Ableitungen bleiben und gelten bei geändertem Original als veraltet; `ka_ableiten.erneuern` |
+| 7 | `KA_ABLEITEN` | eigenes Paket: ableiten, Wasserzeichen (Text, Bild), Vorschau, Demo, erneuern, entfernen, nachholen; Fehler ORA-20810 … 20817 |
+| 8 | Zeitpunkt | VORSCHAU je Medium in seiner Transaktion, ABLEITEN nach dem letzten Medium (ein Wasserzeichenbild kann ein späteres Medium sein); Fehler dort sind Warnungen |
+| 9 | Rezepte | eine Datei im Engine-Projekt (`rezepte/demo_ableitungen.json`); der Rezeptlauf rechnet daraus Sollwerte nach `media/ableitungen.json`, die `KA_ABLEITEN` und Teil 99 lesen |
+| 10 | Nachrüsten | `stufe5_aktualisieren.sql` erweitert; `ableiten.sql` füllt das vorhandene Archiv, ohne neu zu laden |
+| 11 | Gesammeltes | eine ID je hinzugefügtem Medium, breitere Kennungsspalte, NULL in `ordx_fehler` und bei den comments-Methoden |
+| 12 | Prüfung | neuer Teil 99; Teile 96 und 97 angepasst |
+
+Festlegungen beim Bau:
+
+- **Zeilen bleiben:** Vorschau, Standbild und Demo werden in ihrer Zeile neu gerechnet, statt gelöscht und neu angelegt – sonst nähme das Löschen eigene Ableitungen mit, die darunter hängen. Beim Neuladen gelten Vorschau und Standbild bis zum Schritt VORSCHAU als leer; was leer bleibt und keine Kinder hat, verschwindet.
+- **`IF` statt `COALESCE`** bei der ID eines hinzugefügten Mediums: sicher ohne zweiten Zugriff auf die Sequenz; Teil 97 zählt nach.
+- **Transparenz** erkennt der Lader am Hinweis ORDX-0612 der Werkstatt (nicht am Inhaltsformat): dann rechnet er die Vorschau noch einmal als PNG.
+- **`nachholen`** schreibt keinen Ladelauf: `KA_LADESTAND` und Teil 96 zeigen weiter den Lauf, der das Medium geladen hat; Dauer und Zeitpunkt stehen in `KA_ABLEITUNG`.
+- **`31a_ka_ableitung.sql`** ist wiederholbar und dient Installation und Nachrüsten; es bringt auch die Spalten aus 4d mit. `stufe4d_aktualisieren.sql` ist damit abgelöst.
+- **Rezeptlauf** rechnet auch alle 52 Vorschaubilder; Teil 99 vergleicht sie als Datei (SHA-256), weil der JPEG-Schreiber der OJVM byte-gleich schreibt.
+
 ## Architektur
 
 ```
@@ -428,6 +456,9 @@ KA_SAMMLUNG 1 ──< KA_MEDIUM >── 0..1 KA_ORT
 | Sichten `KA_DUBLETTEN`, `KA_ROH_VERGLEICH`, `KA_LADESTAND` (4b) | Dubletten mit Original, Objekt- gegen relationale Spur, letzter Lauf je Medium |
 | Paket `KA_LADEN` (4b) | Lader: Manifest → Archiv; ab 4d mit `stand`, `auswahl`, `anzahl`, `abbrechen`, `hinzufuegen`, `entfernen` |
 | Spalten ab 4d | `KA_MEDIUM.herkunft`; `KA_LADELAUF.quelle`, `geplant`, `abbruch_am`, `sitzung` |
+| `KA_ABLEITUNG` (5c) | Ableitungen als Baum je Medium: Eltern, Art, Herkunft, Befehl oder Wasserzeichen, Prüfsummen, Bild (`ORDImage`) |
+| Sicht `KA_ABLEITUNGSBAUM` (5c) | Original und Ableitungen in Baumfolge, mit Rechenweg, Kenndaten und `AKTUELL` |
+| Paket `KA_ABLEITEN` (5c) | rechnet Ableitungen mit der Bildwerkstatt von ORDX |
 
 Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 
@@ -435,7 +466,6 @@ Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 
 | Tabelle | Inhalt | Stufe |
 |---|---|:---:|
-| `KA_ABLEITUNG` | Herkunft und Process-Befehl jeder Variante | 5 |
 | `KA_METADATEN` | EXIF, IPTC, XMP als `XMLType` | 7 |
 | `KA_MODERN` | SecureFile-BLOB + `JSON` (Migrationsspur) | 8 |
 
@@ -468,5 +498,6 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Nachtrag 4c (ORDX 0.4.1, Struktur-Beobachter, [stufe4c.md](pruefung/stufe4c.md)): am 21.12.2026 mit `@install/ordx_aktualisieren.sql` eingespielt; ORD_Studio `C3Check` 15/0.
 - Nachtrag 4d (KA_LADEN für den Lade-Leitstand, [stufe4d.md](pruefung/stufe4d.md)): am 21.12.2026 mit `@install/stufe4d_aktualisieren.sql` eingespielt (zweiter Lauf; der erste scheiterte an ORA-00937 in der Zählung, ohne etwas zu ändern); Selbsttest 0 Fehler, Teil 96 29/29, Teil 97 22/22. ORD_Studio `DCheck` 34/0 (Läufe aus dem Studio, Abbruchwunsch, ein Lauf zur Zeit mit ORA-20805). Schönheitsfehler für den nächsten Nachtrag: die Kennungsspalte der DBMS_OUTPUT-Zeilen von `KA_LADEN` ist für `M<id>` zu schmal.
 - Stufe 5a (ORDX 0.5.0, Bildwerkstatt, [stufe5a.md](pruefung/stufe5a.md)): außerhalb der Datenbank fertig geprüft; am 21.12.2026 eingespielt, Teil 98 im ersten Lauf 115 OK, 1 Fehler (W11: BMP mit RLE, das der BMP-Leser von Java 8 in der OJVM anders liest – der Schreiber ist angepasst, `WerkstattFaelle` liest jedes BMP mit RLE zusätzlich wie JDK 8). Im zweiten Lauf Selbsttest 0 Fehler, Teil 98 116 OK.
-- Stufe 5b (ORDX 0.5.1, Wasserzeichen und Thumbnails, Paket `ORDX_SI`, [stufe5b.md](pruefung/stufe5b.md)): außerhalb der Datenbank fertig geprüft (`WerkstattFaelle` 230/230, Probenlauf 60/60); einspielen mit `@install/stufe5_aktualisieren.sql`. Danach 5c, dann ORD_Studio Stufe F. Danach 5b und 5c, dann ORD_Studio Stufe F (Werkstatt).
+- Stufe 5b (ORDX 0.5.1, Wasserzeichen und Thumbnails, Paket `ORDX_SI`, [stufe5b.md](pruefung/stufe5b.md)): abgeschlossen – außerhalb der Datenbank `WerkstattFaelle` 230/230 und Probenlauf 60/60, am 21.12.2026 eingespielt, Selbsttest im ersten Lauf 777 Tests, 0 Fehler (Teil 98 155 OK, 1 INFO). Danach 5c.
+- Stufe 5c (Ableitungsbaum, ORDX 0.5.2, `KA_ABLEITEN`, `KA_LADEN` 5c, [stufe5c.md](pruefung/stufe5c.md)): gebaut; Engine und Rezeptlauf außerhalb der Datenbank geprüft, PL/SQL nur gegengelesen. Einspielen mit `@install/stufe5_aktualisieren.sql`, dann `@install/ableiten.sql` und der Selbsttest (Teil 99). Danach ist Stufe 5 fertig und ORD_Studio Stufe F (Werkstatt) an der Reihe.
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).

@@ -3,7 +3,8 @@
 Stand 21.12.2026. Plan: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 5“ (Entscheidungen 10 und 11) und „Stufe 5b“ (Entscheidungen 1–12, alle Variante A, mit den Festlegungen beim Bau).
 
 > **Gebaut und außerhalb der Datenbank geprüft:** ORDX 0.5.1 mit Wasserzeichen (Text und Bild) und Thumbnails, `WerkstattFaelle` **230/230** ([stufe5_werkstattfaelle.txt](stufe5_werkstattfaelle.txt)), Probenlauf **60/60** (46 Proben aus 5a, 14 neue; [stufe5_proben.txt](stufe5_proben.txt)), Prüflauf 134/134, `BildFaelle` 36/36, `ErkennungsFaelle` 43/43, `MedienFaelle` 33/33, `StrukturFaelle` 14/14. `21_ordx_java.sql` neu erzeugt (93 Quellen, vorher 90).
-> **In der Datenbank:** noch nicht eingespielt – `@install/stufe5_aktualisieren.sql` als SYS, danach Selbsttest (Teil 98 erweitert) als ORD_DEMO.
+> **In der Datenbank (21.12.2026), erster Lauf ohne Fehler:** `@install/stufe5_aktualisieren.sql` als SYS um 13:58 – von 0.5.0/5a auf „ORDX jetzt: 0.5.1 (Teilstufe 5b, Java 0.5.1)“, 93 Java-Quellen gültig, ORDX und ORD_DEMO ohne ungültige Objekte, 92 Medien vorher und nachher ([stufe5_aktualisieren.txt](stufe5_aktualisieren.txt)). Selbsttest ([stufe5b_selbsttest.txt](stufe5b_selbsttest.txt)): Teile 91–98 mit 777 Tests, 770 OK, **0 FEHLER**, 7 INFO; **Teil 98: 156 Tests, 155 OK, 0 Fehler, 1 INFO (76,4 s)** – alle 60 Proben gleich den Sollwerten von außerhalb, alle Formen von Wasserzeichen und Thumbnails, `SI_THUMBNAIL_FORMATS` 12 von 15.
+> **Laufzeit:** die Proben brauchten 61,6 s, davon 42 s für W07 (GIF, 15,3 s) und W11 (BMP mit Palette, 26,8 s). Das ist wie in 5a der erste Lauf nach dem Einspielen, bevor die OJVM die Fehlerdiffusion übersetzt hat (5a: erster Lauf 61,6 s, zweiter 28,4 s). Wasserzeichen 59–485 ms je Bild, Thumbnails 18–129 ms.
 
 ## Was 5b liefert
 

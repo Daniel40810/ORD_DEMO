@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 31: Tabellen des Kuestenarchivs (Stand 4d)
+-- ORD_DEMO - Stufe 1 / 31: Tabellen des Kuestenarchivs (Stand 5c)
 --
 -- KA_SAMMLUNG       Themen: Leuchttuerme, Robben, Hafen ...
 -- KA_ORT            Fundorte mit Punktgeometrie (SRID 8307), Kuerzel (ab 4b)
@@ -14,6 +14,8 @@
 -- KA_LADELAUF       ein Satz je Lauf von KA_LADEN (ab 4b; ab 4d mit Quelle,
 --                   geplanter Zahl, Abbruchwunsch und Sitzung)
 -- KA_LADEPROTOKOLL  ein Satz je Medium und Schritt (ab 4b)
+-- KA_ABLEITUNG      Ableitungsbaum (ab 5c): eigenes Skript 31a, das sich
+--                   wiederholen laesst
 --
 -- Art-Kopplung: Jede Detailtabelle hat eine feste Spalte ART und einen
 -- Fremdschluessel (MEDIUM_ID, ART) auf KA_MEDIUM. Ein Bild-Datensatz kann
@@ -141,7 +143,7 @@ LOB (stillimage.content_SI.localData)  STORE AS SECUREFILE ka_bild_still_lob    
 
 COMMENT ON TABLE  ka_bild            IS 'Kuestenarchiv: Bilder (ORDSYS.ORDImage)';
 COMMENT ON COLUMN ka_bild.bild       IS 'Original';
-COMMENT ON COLUMN ka_bild.vorschau   IS 'Thumbnail (ab Stufe 5)';
+COMMENT ON COLUMN ka_bild.vorschau   IS 'Vorschaubild, hoechstens 160 Pixel Kante (ab 5c, Herkunft in KA_ABLEITUNG)';
 COMMENT ON COLUMN ka_bild.stillimage IS 'SQL/MM Still Image mit Farb- und Texturmerkmalen (ab Stufe 6)';
 
 -- ------------------------------------------------------------------ KA_AUDIO
@@ -285,7 +287,8 @@ CREATE TABLE ka_ladeprotokoll (
   CONSTRAINT ka_ladeprotokoll_lauf_fk    FOREIGN KEY (lauf_id) REFERENCES ka_ladelauf (lauf_id)
     ON DELETE CASCADE,
   CONSTRAINT ka_ladeprotokoll_schritt_ck CHECK (schritt IN ('STAMMDATEN', 'KOPF', 'LADEN', 'PRUEFSUMME',
-                                                            'ANALYSE', 'VOLL', 'STANDBILD', 'ROH', 'SPEICHERN')),
+                                                            'ANALYSE', 'VOLL', 'STANDBILD', 'VORSCHAU', 'ROH',
+                                                            'SPEICHERN', 'ABLEITEN')),
   CONSTRAINT ka_ladeprotokoll_status_ck  CHECK (status IN ('OK', 'WARNUNG', 'FEHLER'))
 );
 
@@ -293,7 +296,7 @@ CREATE INDEX ka_ladeprotokoll_lauf_ix    ON ka_ladeprotokoll (lauf_id);
 CREATE INDEX ka_ladeprotokoll_kennung_ix ON ka_ladeprotokoll (kennung, lauf_id);
 
 COMMENT ON TABLE  ka_ladeprotokoll         IS 'Kuestenarchiv: Schritte von KA_LADEN je Medium (ab 4b)';
-COMMENT ON COLUMN ka_ladeprotokoll.schritt IS 'STAMMDATEN, KOPF, LADEN, PRUEFSUMME, ANALYSE, VOLL, STANDBILD, ROH, SPEICHERN';
+COMMENT ON COLUMN ka_ladeprotokoll.schritt IS 'STAMMDATEN, KOPF, LADEN, PRUEFSUMME, ANALYSE, VOLL, STANDBILD, VORSCHAU (ab 5c), ROH, SPEICHERN, ABLEITEN (ab 5c)';
 COMMENT ON COLUMN ka_ladeprotokoll.code    IS 'ORA-207xx, ORA-22288, ORDX-nnnn, DUBLETTE oder MANIFEST';
 COMMENT ON COLUMN ka_ladeprotokoll.medium_id IS 'ohne Fremdschluessel: das Protokoll bleibt, auch wenn das Medium geloescht wird';
 

@@ -5,7 +5,7 @@
 -- Build). Nicht von Hand aendern - die Quellen liegen in
 -- java/ORDX_Engine/src/com/dan/ordx.
 --
--- Engine 0.5.1: 93 Quellen, 18002 Zeilen.
+-- Engine 0.5.2: 93 Quellen, 18003 Zeilen.
 -- Jede Quelle wird per EXECUTE IMMEDIATE angelegt und uebersetzt; die
 -- Reihenfolge folgt den Abhaengigkeiten. Reine Annotationszeilen (49)
 -- entfallen, weil SQL*Plus eine Zeile mit @ am Anfang als Skriptaufruf liest.
@@ -936,12 +936,13 @@ public final class Version {
      * Engine-Version; Stufe 3 (3a, 3b, 3c) war 0.3.0, Stufe 4 (4a, 4b) 0.4.0,
      * 4c mit dem Beobachter fuer ORD_Studio C3 0.4.1, Stufe 5 mit der
      * Bildwerkstatt (process, Schreiber) ist 0.5.0, 5b mit Wasserzeichen und
-     * Thumbnails 0.5.1 (die bisherigen Ergebnisse bleiben gleich).
+     * Thumbnails 0.5.1, 5c mit den Ableitungen im Kuestenarchiv 0.5.2 (die
+     * bisherigen Ergebnisse bleiben jeweils gleich).
      */
-    public static final String ENGINE = "0.5.1";
+    public static final String ENGINE = "0.5.2";
 
     /** Ausbaustufe laut Stufenplan (doc/KONZEPT.md). */
-    public static final String TEILSTUFE = "5b";
+    public static final String TEILSTUFE = "5c";
 
     private Version() {
     }

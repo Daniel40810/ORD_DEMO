@@ -1,6 +1,6 @@
 # ORDX_Engine
 
-Java-Engine von ORDX, dem Ersatz für die Logik von Oracle Multimedia (ORDSYS) auf Oracle 21c. Sie erkennt Medien am Inhalt und liest ihre Eigenschaften – Bild, Ton, Film und Dokument – und bearbeitet Bilder nach Oracles Process-Sprache, mit Wasserzeichen und Thumbnails (Engine 0.5.1, Teilstufe 5b). In der Datenbank läuft sie in der OJVM (Schema ORDX). Außerhalb läuft sie als gewöhnliches JAR – so auch in ORD_Studio (`lib/ORDX_Engine.jar`), dessen Struktur-Inspektor sich über einen Beobachter zeigen lässt, wie die Engine eine Datei liest.
+Java-Engine von ORDX, dem Ersatz für die Logik von Oracle Multimedia (ORDSYS) auf Oracle 21c. Sie erkennt Medien am Inhalt und liest ihre Eigenschaften – Bild, Ton, Film und Dokument – und bearbeitet Bilder nach Oracles Process-Sprache, mit Wasserzeichen und Thumbnails (Engine 0.5.2, Teilstufe 5c). In der Datenbank läuft sie in der OJVM (Schema ORDX). Außerhalb läuft sie als gewöhnliches JAR – so auch in ORD_Studio (`lib/ORDX_Engine.jar`), dessen Struktur-Inspektor sich über einen Beobachter zeigen lässt, wie die Engine eine Datei liest.
 
 NetBeans-Projekt (Ant), Java-8-kompatibel (`--release 8`), ohne fremde Bibliotheken.
 
@@ -9,7 +9,7 @@ NetBeans-Projekt (Ant), Java-8-kompatibel (`--release 8`), ohne fremde Bibliothe
 | Aktion | NetBeans | Wirkung |
 |---|---|---|
 | Clean and Build | Umschalt+F11 | übersetzt die Engine und schreibt `install/20_ordx/21_ordx_java.sql` neu |
-| Run | F6 | Prüflauf: alle Medien aus `media/manifest.json` gegen ORDX, Protokoll `doc/pruefung/stufe3_prueflauf.txt`; danach (ab 5a) der Probenlauf der Bildwerkstatt: schreibt die Sollwerte `media/bearbeitung.json` für Teil 98 des Selbsttests, Protokoll `doc/pruefung/stufe5_proben.txt` |
+| Run | F6 | Prüflauf: alle Medien aus `media/manifest.json` gegen ORDX, Protokoll `doc/pruefung/stufe3_prueflauf.txt`; danach (ab 5a) der Probenlauf der Bildwerkstatt: schreibt die Sollwerte `media/bearbeitung.json` für Teil 98 des Selbsttests, Protokoll `doc/pruefung/stufe5_proben.txt`; danach (ab 5c) der Rezeptlauf: rechnet die Demo-Ableitungen aus `rezepte/demo_ableitungen.json` und alle Vorschaubilder und schreibt `media/ableitungen.json` für `KA_ABLEITEN` und Teil 99, Protokoll `doc/pruefung/stufe5_rezepte.txt` |
 | Run File auf `test/.../ErkennungsFaelle.java` | Umschalt+F6 | Grenzfälle der Erkennung, die das Archiv nicht abdeckt |
 | Run File auf `test/.../BildFaelle.java` | Umschalt+F6 | Grenzfälle der Bildleser (ab 3b): Endmarken, Prüfsummen, abgeschnittene Daten, Hinweise |
 | Run File auf `test/.../MedienFaelle.java` | Umschalt+F6 | Grenzfälle der Ton-, Film- und Dokumentleser (ab 3c): seltene Kodierungen, MP4 nur mit Ton, PDF-Sonderfälle, Sprachangaben |
@@ -53,7 +53,9 @@ src/com/dan/ordx/
   xml/        MediumXml (comments als XML, Namensraum urn:ordx:medium:1)
   json/       JsonSchreiber (reines ASCII)
   db/         OrdxDb, LobQuelle, BlobSenke - nur in der OJVM, einzige Klassen mit oracle.sql
-  werkzeug/   Prueflauf, Probenlauf (ab 5a), SqlExport, JsonLeser - nicht in der Datenbank
+  werkzeug/   Prueflauf, Probenlauf (ab 5a), Rezeptlauf (ab 5c), SqlExport, JsonLeser - nicht in der
+              Datenbank
+rezepte/          demo_ableitungen.json (ab 5c): Rezepte der Demo-Ableitungen des Archivs
 stub/oracle/sql/  BLOB, BFILE, CLOB: Kompilier-Platzhalter, nicht im JAR, nicht in der DB
 test/             ErkennungsFaelle, BildFaelle, MedienFaelle, StrukturFaelle, WerkstattFaelle (ohne JUnit)
 ```

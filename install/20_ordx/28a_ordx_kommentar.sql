@@ -13,6 +13,8 @@
 --   aus einer Tabelle wird beschrieben wie bei Oracle - das braucht die
 --                     Zeilensperre (SELECT ... FOR UPDATE), sonst ORA-22920
 --   lesende Methoden  liefern bei NULL den Wert NULL (Laenge: 0)
+-- Fehlt eine noetige Angabe (Menge, Position, Text, neue Laenge), ist das ein
+-- Aufruffehler (ORA-20707, ab 5c; vorher kamen die Fehler von DBMS_LOB durch).
 -- Ausnahme: set_properties ersetzt einen CLOB aus einer Tabelle durch einen
 -- temporaeren (xml_uebernehmen) - wie bei allen anderen Attributen wird das
 -- Ergebnis erst mit UPDATE gespeichert, und es braucht keine Sperre.
@@ -61,6 +63,14 @@ END ordx_kommentar;
 
 CREATE OR REPLACE PACKAGE BODY ordx_kommentar AS
 
+  -- noetige Angabe fehlt: ORA-20707
+  PROCEDURE pflicht(p_fehlt BOOLEAN, p_methode VARCHAR2, p_angabe VARCHAR2) IS
+  BEGIN
+    IF p_fehlt THEN
+      ordx_fehler.aufruf(p_methode || ': ' || p_angabe || ' ist NULL');
+    END IF;
+  END pflicht;
+
   -- NULL: temporaeren CLOB anlegen; sonst bleibt der Locator
   PROCEDURE bereit(p_lob IN OUT NOCOPY CLOB) IS
   BEGIN
@@ -96,6 +106,8 @@ CREATE OR REPLACE PACKAGE BODY ordx_kommentar AS
 
   PROCEDURE append_to_comments(p_lob IN OUT NOCOPY CLOB, p_amount BINARY_INTEGER, p_buffer VARCHAR2) IS
   BEGIN
+    pflicht(p_amount IS NULL, 'append_to_comments', 'amount');
+    pflicht(p_buffer IS NULL, 'append_to_comments', 'buffer');
     bereit(p_lob);
     DBMS_LOB.WRITEAPPEND(p_lob, p_amount, p_buffer);
   END append_to_comments;
@@ -103,6 +115,9 @@ CREATE OR REPLACE PACKAGE BODY ordx_kommentar AS
   PROCEDURE write_to_comments(p_lob IN OUT NOCOPY CLOB, p_offset INTEGER,
                               p_amount BINARY_INTEGER, p_buffer VARCHAR2) IS
   BEGIN
+    pflicht(p_offset IS NULL, 'write_to_comments', 'offset');
+    pflicht(p_amount IS NULL, 'write_to_comments', 'amount');
+    pflicht(p_buffer IS NULL, 'write_to_comments', 'buffer');
     bereit(p_lob);
     DBMS_LOB.WRITE(p_lob, p_amount, p_offset, p_buffer);
   END write_to_comments;
@@ -115,6 +130,8 @@ CREATE OR REPLACE PACKAGE BODY ordx_kommentar AS
     IF p_lob IS NULL THEN
       RETURN NULL;
     END IF;
+    pflicht(p_offset IS NULL, 'read_from_comments', 'offset');
+    pflicht(p_amount IS NULL, 'read_from_comments', 'amount');
     DBMS_LOB.READ(p_lob, l_menge, p_offset, l_puffer);
     RETURN l_puffer;
   EXCEPTION
@@ -134,6 +151,7 @@ CREATE OR REPLACE PACKAGE BODY ordx_kommentar AS
 
   PROCEDURE trim_comments(p_lob IN OUT NOCOPY CLOB, p_newlen INTEGER) IS
   BEGIN
+    pflicht(p_newlen IS NULL, 'trim_comments', 'newlen');
     bereit(p_lob);
     DBMS_LOB.TRIM(p_lob, p_newlen);
   END trim_comments;
@@ -141,6 +159,8 @@ CREATE OR REPLACE PACKAGE BODY ordx_kommentar AS
   PROCEDURE erase_from_comments(p_lob IN OUT NOCOPY CLOB, p_amount IN OUT NOCOPY INTEGER,
                                 p_offset INTEGER DEFAULT 1) IS
   BEGIN
+    pflicht(p_amount IS NULL, 'erase_from_comments', 'amount');
+    pflicht(p_offset IS NULL, 'erase_from_comments', 'offset');
     bereit(p_lob);
     DBMS_LOB.ERASE(p_lob, p_amount, p_offset);
   END erase_from_comments;
@@ -165,6 +185,9 @@ CREATE OR REPLACE PACKAGE BODY ordx_kommentar AS
     IF l_datei IS NULL THEN
       ordx_fehler.aufruf('load_comments_from_file: BFILE ist NULL');
     END IF;
+    pflicht(p_amount IS NULL, 'load_comments_from_file', 'amount');
+    pflicht(p_from_loc IS NULL, 'load_comments_from_file', 'from_loc');
+    pflicht(p_to_loc IS NULL, 'load_comments_from_file', 'to_loc');
     bereit(p_lob);
     IF DBMS_LOB.FILEISOPEN(l_datei) = 0 THEN
       DBMS_LOB.FILEOPEN(l_datei, DBMS_LOB.FILE_READONLY);
@@ -190,6 +213,9 @@ CREATE OR REPLACE PACKAGE BODY ordx_kommentar AS
     IF p_lob IS NULL THEN
       ordx_fehler.aufruf('copy_comments_out: comments ist NULL');
     END IF;
+    pflicht(p_amount IS NULL, 'copy_comments_out', 'amount');
+    pflicht(p_from_loc IS NULL, 'copy_comments_out', 'from_loc');
+    pflicht(p_to_loc IS NULL, 'copy_comments_out', 'to_loc');
     IF p_dest IS NULL THEN
       DBMS_LOB.CREATETEMPORARY(p_dest, TRUE, DBMS_LOB.SESSION);
     END IF;

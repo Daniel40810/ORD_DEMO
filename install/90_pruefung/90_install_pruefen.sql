@@ -111,23 +111,30 @@ BEGIN
      AND table_name LIKE 'KA\_%' ESCAPE '\';
 
   IF l_ungueltig > 0 THEN
+    FOR f IN (SELECT owner, name, type, line, position, text
+                FROM dba_errors
+               WHERE owner IN ('ORDX', 'ORD_DEMO') AND attribute = 'ERROR'
+               ORDER BY owner, name, type, sequence) LOOP
+      DBMS_OUTPUT.PUT_LINE('  ' || f.owner || '.' || f.name || ' ' || f.type || ' ' || f.line || '/' ||
+                           f.position || ': ' || SUBSTR(f.text, 1, 200));
+    END LOOP;
     RAISE_APPLICATION_ERROR(-20190, l_ungueltig || ' ungueltige Objekte in ORDX/ORD_DEMO.');
   END IF;
   IF l_basic > 0 THEN
     RAISE_APPLICATION_ERROR(-20191, l_basic || ' Medien-LOBs sind keine SecureFiles.');
   END IF;
-  IF l_tabellen <> 10 THEN
-    RAISE_APPLICATION_ERROR(-20192, 'Erwartet 10 KA_-Tabellen, gefunden ' || l_tabellen || '.');
+  IF l_tabellen <> 11 THEN
+    RAISE_APPLICATION_ERROR(-20192, 'Erwartet 11 KA_-Tabellen, gefunden ' || l_tabellen || '.');
   END IF;
 
   SELECT COUNT(*) INTO l_paket
     FROM dba_objects
    WHERE owner = 'ORD_DEMO'
-     AND object_name = 'KA_LADEN'
+     AND object_name IN ('KA_LADEN', 'KA_ABLEITEN')
      AND object_type IN ('PACKAGE', 'PACKAGE BODY')
      AND status = 'VALID';
-  IF l_paket <> 2 THEN
-    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_LADEN fehlt oder ist ungueltig.');
+  IF l_paket <> 4 THEN
+    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_LADEN oder KA_ABLEITEN fehlt oder ist ungueltig.');
   END IF;
 
   SELECT COUNT(*) INTO l_quellen
@@ -156,8 +163,8 @@ BEGIN
   END IF;
   -- KA_LADEN mit dem Stand des Pakets (ab 4d; Definer-Rechte, auch fuer SYS)
   EXECUTE IMMEDIATE 'BEGIN :s := ord_demo.ka_laden.stand; END;' USING OUT l_stand;
-  IF l_stand IS NULL OR l_stand <> '4d' THEN
-    RAISE_APPLICATION_ERROR(-20198, 'KA_LADEN hat Stand ' || NVL(l_stand, '?') || ', erwartet 4d.');
+  IF l_stand IS NULL OR l_stand <> '5c' THEN
+    RAISE_APPLICATION_ERROR(-20198, 'KA_LADEN hat Stand ' || NVL(l_stand, '?') || ', erwartet 5c.');
   END IF;
   EXECUTE IMMEDIATE 'BEGIN :p := ordx.ordx_info.version; :j := ordx.ordx_info.engine_version; END;'
     USING OUT l_plsql, OUT l_java;
@@ -166,7 +173,7 @@ BEGIN
                             NVL(l_java, '(nicht erreichbar)') || '.');
   END IF;
 
-  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 10 Tabellen, Paket KA_LADEN ' || l_stand || ', alle Objekte gueltig, ' ||
+  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 11 Tabellen, KA_LADEN und KA_ABLEITEN ' || l_stand || ', alle Objekte gueltig, ' ||
                        'alle Medien-LOBs als SecureFile, beide Directories, ' || l_quellen || ' Java-Quellen, ' ||
                        'Engine ' || l_java || '.');
 END;

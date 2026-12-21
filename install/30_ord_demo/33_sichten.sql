@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 33: Sichten (Stand 4d)
+-- ORD_DEMO - Stufe 1 / 33: Sichten (Stand 5c)
 --
 -- KA_MEDIUM_UEBERSICHT  flache Liste aller Medien ohne LOBs - die Kenndaten
 --                       werden direkt aus den Attributen der ORDSYS-Objekte
@@ -14,6 +14,8 @@
 --                       Spur (KA_ROH); ABWEICHUNG nennt die Unterschiede
 -- KA_LADESTAND          ab 4b: je Medium der letzte Ladelauf mit Schritten,
 --                       Warnungen und Dauer - Grundlage der Ladeansicht
+-- KA_ABLEITUNGSBAUM     ab 5c: Original und Ableitungen als Baum, mit Kenndaten
+--                       und der Angabe, ob eine Ableitung noch aktuell ist
 -- ===========================================================================
 
 PROMPT
@@ -179,5 +181,95 @@ SELECT m.medium_id,
 
 COMMENT ON TABLE ka_ladestand IS
   'Kuestenarchiv: je Medium der letzte Ladelauf (Schritte, Warnungen, Dauer), ab 4b';
+
+-- ------------------------------------------------------- KA_ABLEITUNGSBAUM
+-- Je Medium mit Ableitungen das Original (EBENE 0) und darunter der Baum.
+-- FOLGE sortiert ihn so, dass Kinder direkt unter ihren Eltern stehen:
+--   SELECT LPAD(' ', 2 * ebene) || bezeichnung, format, breite, hoehe, aktuell
+--     FROM ka_ableitungsbaum WHERE kennung = 'B01' ORDER BY folge
+-- AKTUELL ist JA, wenn der Inhalt da ist und aus genau dem gerechnet wurde,
+-- was heute in den Eltern (und im Wasserzeichenbild) steht - auch die Eltern
+-- muessen aktuell sein. Sonst NEIN: ka_ableiten.erneuern rechnet neu.
+CREATE OR REPLACE VIEW ka_ableitungsbaum AS
+WITH baum (medium_id, ableitung_id, ebene, pfad, aktuell, inhalt_sha) AS (
+  SELECT m.medium_id,
+         0,
+         0,
+         CAST(m.kennung AS VARCHAR2(4000)),
+         CAST('JA' AS VARCHAR2(4)),
+         m.pruefsumme
+    FROM ka_medium m
+   WHERE m.medium_id IN (SELECT x.medium_id FROM ka_ableitung x)
+  UNION ALL
+  SELECT a.medium_id,
+         a.ableitung_id,
+         b.ebene + 1,
+         SUBSTRB(b.pfad, 1, 3700) || ' > ' || a.bezeichnung,
+         CASE WHEN b.aktuell = 'JA'
+               AND a.pruefsumme IS NOT NULL
+               AND a.eltern_pruefsumme = b.inhalt_sha
+               AND (a.wz_pruefsumme IS NULL OR a.wz_pruefsumme = w.pruefsumme)
+              THEN 'JA' ELSE 'NEIN' END,
+         a.pruefsumme
+    FROM baum b
+    JOIN ka_ableitung a   ON a.medium_id = b.medium_id
+                         AND NVL(a.eltern_id, 0) = b.ableitung_id
+    LEFT JOIN ka_medium w ON w.medium_id = a.wz_medium_id
+)
+SEARCH DEPTH FIRST BY medium_id, ableitung_id SET folge
+SELECT b.folge,
+       b.ebene,
+       b.medium_id,
+       m.kennung,
+       NULLIF(b.ableitung_id, 0)                          AS ableitung_id,
+       a.eltern_id,
+       NVL(a.art, 'ORIGINAL')                             AS art,
+       NVL(a.bezeichnung, m.titel)                        AS bezeichnung,
+       a.herkunft,
+       a.rezept,
+       CASE WHEN a.wz_text IS NOT NULL       THEN 'Wasserzeichen "' || a.wz_text || '"'
+            WHEN a.wz_pruefsumme IS NOT NULL THEN 'Wasserzeichen ' || NVL(w.kennung, '(Bild geloescht)')
+            WHEN a.art = 'STANDBILD'         THEN 'Bild 1 des Films'
+            ELSE a.befehl END                             AS rechenweg,
+       a.wz_eigenschaften,
+       CASE a.ablage WHEN 'KA_ABLEITUNG'       THEN a.bild.fileFormat
+                     WHEN 'KA_BILD.VORSCHAU'   THEN k.vorschau.fileFormat
+                     WHEN 'KA_VIDEO.STANDBILD' THEN v.standbild.fileFormat
+                     ELSE COALESCE(k.bild.fileFormat, v.video.format) END       AS format,
+       CASE a.ablage WHEN 'KA_ABLEITUNG'       THEN a.bild.contentFormat
+                     WHEN 'KA_BILD.VORSCHAU'   THEN k.vorschau.contentFormat
+                     WHEN 'KA_VIDEO.STANDBILD' THEN v.standbild.contentFormat
+                     ELSE k.bild.contentFormat END                              AS inhaltsformat,
+       CASE a.ablage WHEN 'KA_ABLEITUNG'       THEN a.bild.width
+                     WHEN 'KA_BILD.VORSCHAU'   THEN k.vorschau.width
+                     WHEN 'KA_VIDEO.STANDBILD' THEN v.standbild.width
+                     ELSE COALESCE(k.bild.width, v.video.width) END             AS breite,
+       CASE a.ablage WHEN 'KA_ABLEITUNG'       THEN a.bild.height
+                     WHEN 'KA_BILD.VORSCHAU'   THEN k.vorschau.height
+                     WHEN 'KA_VIDEO.STANDBILD' THEN v.standbild.height
+                     ELSE COALESCE(k.bild.height, v.video.height) END           AS hoehe,
+       CASE a.ablage WHEN 'KA_ABLEITUNG'       THEN DBMS_LOB.GETLENGTH(a.bild.source.localData)
+                     WHEN 'KA_BILD.VORSCHAU'   THEN DBMS_LOB.GETLENGTH(k.vorschau.source.localData)
+                     WHEN 'KA_VIDEO.STANDBILD' THEN DBMS_LOB.GETLENGTH(v.standbild.source.localData)
+                     ELSE COALESCE(DBMS_LOB.GETLENGTH(k.bild.source.localData),
+                                   DBMS_LOB.GETLENGTH(v.video.source.localData)) END AS bytes,
+       b.aktuell,
+       b.inhalt_sha                                       AS pruefsumme,
+       a.hinweise,
+       a.wz_logging,
+       a.ablage,
+       a.ordx_version,
+       a.dauer_ms,
+       a.gerechnet_am,
+       b.pfad
+  FROM baum b
+  JOIN ka_medium m         ON m.medium_id    = b.medium_id
+  LEFT JOIN ka_ableitung a ON a.ableitung_id = b.ableitung_id
+  LEFT JOIN ka_medium w    ON w.medium_id    = a.wz_medium_id
+  LEFT JOIN ka_bild k      ON k.medium_id    = b.medium_id
+  LEFT JOIN ka_video v     ON v.medium_id    = b.medium_id;
+
+COMMENT ON TABLE ka_ableitungsbaum IS
+  'Kuestenarchiv: Original und Ableitungen als Baum (ORDER BY folge), mit Rechenweg, Kenndaten und AKTUELL, ab 5c';
 
 ALTER SESSION SET CURRENT_SCHEMA = SYS;

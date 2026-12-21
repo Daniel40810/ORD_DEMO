@@ -3,19 +3,20 @@
 -- (als ORD_DEMO)
 --
 -- SCHEMA     neue Spalten (HERKUNFT, QUELLE, GEPLANT, ABBRUCH_AM, SITZUNG),
---            ka_laden.stand = 4d, Medien des Manifests mit HERKUNFT MANIFEST
+--            ka_laden.stand = 5c, Medien des Manifests mit HERKUNFT MANIFEST
 -- AUSWAHL    anzahl und auswahl gegen das Manifest (alle, F0%, nichts)
 -- HINZU      eine Kopie von B01 als hinzugefuegtes Bild: Kennung M<id>,
 --            HERKUNFT, Art aus ORDX, ANALYSIERT, Dublette von B01, Quelle
 --            ohne Typ mit Dateiname, Attribute wie B01, KA_ROH, eigener Lauf
---            (Quelle HINZUGEFUEGT, geplant 1, Schritte); ein Text als
+--            (Quelle HINZUGEFUEGT, geplant 1, Schritte); genau eine ID aus
+--            KA_MEDIUM_SEQ je Medium (ab 5c); ein Text als
 --            Dokument; Fehler: Sammlung unbekannt (ORA-20802, kein Lauf),
 --            kein Inhalt (ORA-20807), Tiefe (ORA-20800)
 -- LAUF       abbrechen ohne laufenden Lauf aendert nichts; abbrechen setzt
 --            ABBRUCH_AM; ein LAEUFT ohne lebende Sitzung (und einer der
 --            eigenen Sitzung) wird beim naechsten Lauf ABGEBROCHEN
 -- ENTFERNEN  Medium des Manifests: ORA-20806, bleibt; hinzugefuegtes:
---            weg mit Detailzeile und KA_ROH; zweimal: ORA-20809
+--            weg mit Detailzeile, KA_ROH und Ableitungen; zweimal: ORA-20809
 -- AUFRAEUMEN alles, was der Teil anlegt, ist danach wieder weg (Medien,
 --            Laeufe, Protokoll) - Zaehlung vorher = nachher
 --
@@ -48,6 +49,7 @@ DECLARE
   l_n        NUMBER;
   l_n2       NUMBER;
   l_n3       NUMBER;
+  l_seq      NUMBER;
 
   -- Zaehlung vorher
   v_medien   NUMBER;
@@ -178,11 +180,11 @@ BEGIN
       FROM user_objects
      WHERE object_name = 'KA_LADEN' AND object_type IN ('PACKAGE', 'PACKAGE BODY') AND status = 'VALID';
     l_text := ka_laden.stand;
-    melde('SCHEMA', 'Spalten und KA_LADEN (Stand 4d)', l_n = 5 AND l_n2 = 2 AND gleich(l_text, '4d'),
+    melde('SCHEMA', 'Spalten aus 4d, KA_LADEN mit Stand 5c', l_n = 5 AND l_n2 = 2 AND gleich(l_text, '5c'),
           l_n || ' von 5 Spalten, Paket gueltig ' || l_n2 || '/2, Stand ' || l_text);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('SCHEMA', 'Spalten und KA_LADEN (Stand 4d)', FALSE, SQLERRM);
+      melde('SCHEMA', 'Spalten aus 4d, KA_LADEN mit Stand 5c', FALSE, SQLERRM);
   END;
 
   BEGIN
@@ -287,10 +289,14 @@ BEGIN
       FOR q IN (SELECT b.bild.source.localData AS d FROM ka_bild b WHERE b.medium_id = b_id) LOOP
         DBMS_LOB.COPY(l_blob, q.d, l_n);
       END LOOP;
+      -- NOCACHE: LAST_NUMBER ist die naechste Nummer
+      SELECT last_number INTO l_seq FROM user_sequences WHERE sequence_name = 'KA_MEDIUM_SEQ';
       k_bild := ka_laden.hinzufuegen(l_blob, 'C:\irgendwo\' || c_bild, 'Selbsttest 97: Kopie von B01',
                                      b_samml, b_ort, DATE '2026-12-21', 'Selbsttest, Kopie',
                                      'angelegt und entfernt von Teil 97');
       DBMS_LOB.FREETEMPORARY(l_blob);
+      SELECT last_number - l_seq INTO l_n FROM user_sequences WHERE sequence_name = 'KA_MEDIUM_SEQ';
+      melde('HINZU', 'genau eine ID aus KA_MEDIUM_SEQ', l_n = 1, l_n || ' Nummern verbraucht');
 
       SELECT k.medium_id, k.art, k.status, k.herkunft, k.dublette_von, k.meldung, k.pruefsumme
         INTO l_id, l_art, l_st, l_her, l_dub, l_meld, l_sha
@@ -327,7 +333,7 @@ BEGIN
       melde('HINZU', 'eigener Lauf: HINZUGEFUEGT, geplant 1, FERTIG',
             gleich(l_lauf.status, 'FERTIG') AND ja(l_lauf.geplant = 1) AND ja(l_lauf.anzahl = 1)
             AND ja(l_lauf.dubletten = 1) AND l_lauf.sitzung IS NOT NULL
-            AND gleich(l_sch, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,ROH,SPEICHERN'),
+            AND gleich(l_sch, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,ROH,SPEICHERN'),
             'Lauf ' || l_lauf.lauf_id || ' ' || l_lauf.status || ', Filter ' || l_lauf.filter || ', geplant ' ||
             l_lauf.geplant || ', Schritte ' || l_sch);
     EXCEPTION
@@ -413,7 +419,8 @@ BEGIN
       ka_laden.entfernen(LOWER(k_bild));
       SELECT (SELECT COUNT(*) FROM ka_medium WHERE medium_id = l_n) +
              (SELECT COUNT(*) FROM ka_bild WHERE medium_id = l_n) +
-             (SELECT COUNT(*) FROM ka_roh WHERE medium_id = l_n)
+             (SELECT COUNT(*) FROM ka_roh WHERE medium_id = l_n) +
+             (SELECT COUNT(*) FROM ka_ableitung WHERE medium_id = l_n)
         INTO l_n2 FROM dual;
       melde('ENTFERNEN', 'hinzugefuegtes Medium: weg mit Detail und KA_ROH', l_n2 = 0,
             k_bild || ' entfernt, ' || l_n2 || ' Zeilen uebrig');

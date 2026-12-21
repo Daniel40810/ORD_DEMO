@@ -1,5 +1,5 @@
 
-ORD_DEMO - Stufe 5 einspielen (Stand 5b, ORDX 0.5.1)
+ORD_DEMO - Stufe 5 einspielen (Stand 5c, ORDX 0.5.2)
 =====================================================
 
 Vorher
@@ -12,12 +12,12 @@ ZEITPUNKT
 -------------------
 PDBORCL
 SYS
-21.12.2026 13:58:19
+21.12.2026 14:51:23
 
 
 1 Zeile wurde ausgewählt.
 
-ORDX bisher: 0.5.0 (Teilstufe 5a)
+ORDX bisher: 0.5.1 (Teilstufe 5b)
 keine offene Sitzung von ORD_DEMO
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
@@ -432,7 +432,7 @@ PL/SQL-Prozedur erfolgreich abgeschlossen.
 Session wurde geändert.
 
 
-=== Pakete 22-29 (Stand 5b: ORDX_ENGINE, ORDX_FORMAT, ORDX_IMAGE neu, ORDX_SI dazu) ===
+=== Pakete 22-29 (seit 5b neu: ORDX_FEHLER und ORDX_KOMMENTAR mit NULL-Angaben) ===
 
 === 22 ORDX: Paket ORDX_ENGINE ===
 
@@ -649,6 +649,168 @@ Benutzerzugriff (Grant) wurde erteilt.
 Session wurde geändert.
 
 
+=== ORD_DEMO: Ableitungsbaum (5c) ===
+
+=== 31a ORD_DEMO: Tabelle KA_ABLEITUNG ===
+
+Session wurde geändert.
+
+KA_ABLEITUNG_SEQ angelegt
+KA_ABLEITUNG angelegt
+KA_LADEPROTOKOLL: Schritte VORSCHAU und ABLEITEN erlaubt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 32 ORD_DEMO: Trigger ===
+
+Session wurde geändert.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33 ORD_DEMO: Sichten ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 33a ORD_DEMO: Paket KA_ABLEITEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 34 ORD_DEMO: Paket KA_LADEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+Session wurde geändert.
+
+
 === Java-Klassen nachloesen, PL/SQL neu uebersetzen ===
 93 Java-Quellen, alle Klassen gueltig (erwartet 93).
 ORDX und ORD_DEMO: alle Objekte gueltig.
@@ -660,7 +822,8 @@ Session wurde geändert.
 
 
 === Nachher ===
-ORDX jetzt: 0.5.1 (Teilstufe 5b, Java 0.5.1)
+ORDX jetzt: 0.5.2 (Teilstufe 5c, Java 0.5.2)
+KA_LADEN Stand 5c, KA_ABLEITEN Stand 5c, 0 Ableitungen
 Probe einer Analyse: als ORD_DEMO (Selbsttest oder ORD_Studio C3Check)
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
@@ -673,6 +836,8 @@ MEDIEN_NACHHER
 1 Zeile wurde ausgewählt.
 
 
-Stufe 5b eingespielt: ORDX 0.5.1 mit Bildwerkstatt, Wasserzeichen und Thumbnails. Das Archiv ist unveraendert.
-Naechster Schritt als ORD_DEMO:  @install/selbsttest.sql  (Teil 98 neu; der erste
-Lauf dauert, bis die OJVM den neuen Java-Code uebersetzt hat)
+Stufe 5c eingespielt: ORDX 0.5.2, KA_ABLEITUNG, KA_ABLEITEN und KA_LADEN 5c. Das Archiv ist unveraendert.
+Naechste Schritte als ORD_DEMO:
+@install/ableiten.sql    Vorschaubilder und Demo-Ableitungen nachholen
+@install/selbsttest.sql  (Teil 99 neu)
+Der erste Lauf dauert laenger, bis die OJVM den neuen Java-Code uebersetzt hat.

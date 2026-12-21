@@ -36,7 +36,9 @@ import java.util.TreeMap;
  * verglichen (OK, WARNUNG, FEHLER), sobald die Teilstufe dafuer erreicht ist.
  *
  * Ab 5a laeuft danach der Probenlauf der Bildwerkstatt (Sollwerte nach
- * media/bearbeitung.json, Protokoll doc/pruefung/stufe5_proben.txt).
+ * media/bearbeitung.json, Protokoll doc/pruefung/stufe5_proben.txt), ab 5c
+ * der Rezeptlauf (Ableitungen des Archivs: Rezepte und Sollwerte nach
+ * media/ableitungen.json, Protokoll doc/pruefung/stufe5_rezepte.txt).
  *
  * Aufruf: in NetBeans F6 (Hauptklasse des Projekts) oder
  * java -cp ORDX_Engine.jar com.dan.ordx.werkzeug.Prueflauf [Repo-Verzeichnis]
@@ -82,7 +84,10 @@ public final class Prueflauf {
         // ab 5a: Proben der Bildwerkstatt, Sollwerte fuer den Selbsttest Teil 98
         System.out.println();
         boolean proben = new Probenlauf().laufen(repo);
-        System.exit(ok && proben ? 0 : 1);
+        // ab 5c: Demo-Ableitungen und Vorschaubilder, Rezepte fuer KA_ABLEITEN und Sollwerte fuer Teil 99
+        System.out.println();
+        boolean rezepte = new Rezeptlauf().laufen(repo);
+        System.exit(ok && proben && rezepte ? 0 : 1);
     }
 
     /** Sucht aufwaerts das Verzeichnis mit media/manifest.json. */

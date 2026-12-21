@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 32: Trigger (Stand 4b)
+-- ORD_DEMO - Stufe 1 / 32: Trigger (Stand 5c)
 --
 -- IDs aus Sequenzen, Aenderungszeitpunkt; ab 4b vergibt ka_medium_biu die
 -- Kennung M<medium_id>, wenn keine angegeben ist (Testzeilen, spaeter
@@ -46,6 +46,16 @@ BEGIN
     :NEW.geaendert_am := SYSDATE;
   END IF;
 END ka_medium_biu;
+/
+
+CREATE OR REPLACE TRIGGER ka_ableitung_bi
+  BEFORE INSERT ON ka_ableitung
+  FOR EACH ROW
+BEGIN
+  IF :NEW.ableitung_id IS NULL THEN
+    :NEW.ableitung_id := ka_ableitung_seq.NEXTVAL;
+  END IF;
+END ka_ableitung_bi;
 /
 
 ALTER SESSION SET CURRENT_SCHEMA = SYS;

@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 4b / 34: Paket KA_LADEN (Kuestenarchiv laden), Stand 4d
+-- ORD_DEMO - Stufe 4b / 34: Paket KA_LADEN (Kuestenarchiv laden), Stand 5c
 --
 -- Laedt die Medien aus media/manifest.json (ohne die Pruefvarianten) ueber
 -- ORDX in das Archiv. Aufruf als ORD_DEMO, ueblich ueber @install/laden.sql:
@@ -19,6 +19,11 @@
 -- zweiter Lauf startet nicht, solange die Sitzung eines LAEUFT-Laufs lebt
 -- (ORA-20805), und ein LAEUFT ohne lebende Sitzung wird ABGEBROCHEN.
 --
+-- Ab 5c legt der Lader Ableitungen an (Paket KA_ABLEITEN, Tabelle
+-- KA_ABLEITUNG): je Bild und Film ein Vorschaubild und nach dem letzten
+-- Medium die Demo-Ableitungen der Medien dieses Laufs. Geht dabei etwas
+-- nicht, ist das eine Warnung - das Medium bleibt ANALYSIERT.
+--
 -- Schritte je Medium (KA_LADEPROTOKOLL), Endstand in KA_MEDIUM:
 --   KOPF        Sammlung und Ort aus dem Manifest; ein Medium gleicher Kennung
 --               wird ersetzt, seine medium_id bleibt
@@ -32,12 +37,19 @@
 --               -> ANALYSIERT (Warnungen in meldung) oder FEHLER (ORA-207xx)
 --   VOLL        nur mit p_tiefe => 'voll': ordx_*.pruefen (dekodiert)
 --   STANDBILD   Filme: Bild 1 ueber ordx_video.einzelbild als ORDImage
+--   VORSCHAU    ab 5c, Bilder und Filme mit Standbild: Vorschaubild mit
+--               hoechstens 160 Pixel Kante (KA_BILD.VORSCHAU, bei Filmen in
+--               KA_ABLEITUNG)
 --   ROH         relationale Spur: get_properties(BLOB) mit XML -> KA_ROH;
 --               Vergleich mit der Objektspur (Warnung bei Abweichung)
 --   SPEICHERN   Status, Meldung, Pruefsumme, Dublette in den Kopfsatz, Commit.
 --               Alles je Medium ist eine Transaktion; bricht sie ab, wird
 --               zurueckgerollt und der Kopfsatz mit FEHLER (ohne Inhalt)
 --               gesichert
+-- Nach dem letzten Medium (nur laden, nicht hinzufuegen):
+--   ABLEITEN    ab 5c, je Medium dieses Laufs mit Rezepten: seine Demo-
+--               Ableitungen (media/ableitungen.json). Erst am Ende, weil ein
+--               Wasserzeichenbild ein spaeteres Medium sein kann
 -- Der Inhalt liegt nie in einem temporaeren LOB (Muster von Oracle Multimedia:
 -- EMPTY_BLOB, FOR UPDATE, laden, set_properties, UPDATE); KA_LADEN gibt keinen
 -- LOB eines Objekts von Hand frei. Der erste Lauf mit temporaeren LOBs brach
@@ -68,7 +80,7 @@ CREATE OR REPLACE PACKAGE ka_laden AUTHID DEFINER AS
 
   -- ------------------------------------------------------------- ab 4d
 
-  -- Stand des Pakets: '4d'
+  -- Stand des Pakets: '5c' (vorher '4d'; aeltere Pakete kennen stand nicht)
   FUNCTION stand RETURN VARCHAR2;
 
   -- Kennungen, die laden(p_filter) laden wuerde, kommagetrennt in
@@ -98,7 +110,8 @@ CREATE OR REPLACE PACKAGE ka_laden AUTHID DEFINER AS
                        p_beschreibung VARCHAR2 DEFAULT NULL,
                        p_tiefe        VARCHAR2 DEFAULT 'struktur') RETURN VARCHAR2;
 
-  -- Entfernt ein hinzugefuegtes Medium mit Inhalt und relationaler Spur
+  -- Entfernt ein hinzugefuegtes Medium mit Inhalt, relationaler Spur und
+  -- seinen Ableitungen
   -- (Medien des Manifests: ORA-20806 - ein Lauf laedt sie neu)
   PROCEDURE entfernen(p_kennung VARCHAR2);
 
@@ -124,6 +137,12 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
   -- als IN-Parameter an medium: eine Zuweisung kopierte einen temporaeren LOB)
   g_quelle     VARCHAR2(12) := 'MANIFEST';
   g_neue_id    NUMBER;
+  -- ab 5c: in diesem Lauf analysierte Medien (Kennung -> medium_id) fuer
+  -- ABLEITEN, Zahl der Vorschaubilder und Demo-Ableitungen
+  TYPE t_fertig IS TABLE OF NUMBER INDEX BY VARCHAR2(20);
+  g_fertig     t_fertig;
+  g_vorschau   PLS_INTEGER := 0;
+  g_abgeleitet PLS_INTEGER := 0;
 
   -- Medien des Manifests ohne Pruefvarianten, in der Reihenfolge der Datei
   CURSOR c_medien(p_manifest CLOB, p_filter VARCHAR2) IS
@@ -390,7 +409,8 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
   PROCEDURE ausgabe(p_kennung VARCHAR2, p_art VARCHAR2, p_status VARCHAR2, p_format VARCHAR2,
                     p_bytes NUMBER, p_t0 TIMESTAMP, p_meldung VARCHAR2) IS
   BEGIN
-    DBMS_OUTPUT.PUT_LINE(RPAD(NVL(p_kennung, '-'), 5) || RPAD(NVL(p_art, '-'), 9) ||
+    -- Kennung mit 9 Stellen: M<medium_id> braucht mehr Platz als B01
+    DBMS_OUTPUT.PUT_LINE(RPAD(NVL(p_kennung, '-'), 9) || RPAD(NVL(p_art, '-'), 9) ||
                          RPAD(NVL(p_status, '-'), 11) || RPAD(NVL(p_format, '-'), 6) ||
                          LPAD(NVL(TO_CHAR(p_bytes), '-'), 9) || LPAD(ms_seit(p_t0), 7) || ' ms  ' ||
                          SUBSTR(lesbar(p_meldung), 1, 150));
@@ -573,6 +593,10 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
                 l_aufgenommen, p.datei, l_schlagworte, l_sha, p_dublette,
                 p_status, l_m, g_quelle);
       ELSE
+        -- Vorschau und Standbild behalten ihre Zeile in KA_ABLEITUNG (eigene
+        -- Ableitungen koennen daran haengen), gelten bis zum Schritt VORSCHAU
+        -- aber als leer
+        ka_ableiten.lader_leeren(l_id);
         DELETE FROM ka_roh      WHERE medium_id = l_id;
         DELETE FROM ka_bild     WHERE medium_id = l_id;
         DELETE FROM ka_audio    WHERE medium_id = l_id;
@@ -605,6 +629,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       l_meldung  := kurz(p_meldung, 4000);
       BEGIN
         kopf_schreiben('FEHLER', l_meldung, NULL);
+        ka_ableiten.lader_aufraeumen(l_id);
         COMMIT;
       EXCEPTION
         WHEN OTHERS THEN
@@ -640,7 +665,13 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
         l_neu := FALSE;
       EXCEPTION
         WHEN NO_DATA_FOUND THEN
-          l_id := NVL(g_neue_id, ka_medium_seq.NEXTVAL);
+          -- IF statt NVL: NVL wertet beide Seiten aus und zoege auch beim
+          -- Hinzufuegen eine zweite ID
+          IF g_neue_id IS NOT NULL THEN
+            l_id := g_neue_id;
+          ELSE
+            l_id := ka_medium_seq.NEXTVAL;
+          END IF;
       END;
       schritt(p.kennung, l_id, 'KOPF', 'OK', NULL,
               CASE WHEN g_quelle = 'HINZUGEFUEGT' THEN 'hinzugefuegt'
@@ -894,6 +925,25 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       END;
     END IF;
 
+    -- ============================================================ VORSCHAU
+    -- ab 5c: rechnet KA_ABLEITEN aus dem Original bzw. dem Standbild, in der
+    -- Transaktion dieses Mediums. Ohne Standbild (schon gewarnt) entfaellt es
+    IF l_geladen AND l_status = 'ANALYSIERT'
+       AND (p.art = 'BILD' OR (p.art = 'VIDEO' AND l_standbild IS NOT NULL)) THEN
+      l_t0 := SYSTIMESTAMP;
+      BEGIN
+        ka_ableiten.vorschau_anlegen(l_id, l_sha, l_text);
+        g_vorschau := g_vorschau + 1;
+        schritt(p.kennung, l_id, 'VORSCHAU', 'OK', NULL, l_text, l_t0);
+      EXCEPTION
+        WHEN OTHERS THEN
+          l_meldung := SQLERRM;
+          l_c       := code_von(SQLCODE, l_meldung);
+          dazu(l_warn, 'keine Vorschau: ' || l_meldung);
+          schritt(p.kennung, l_id, 'VORSCHAU', 'WARNUNG', l_c, l_meldung, l_t0);
+      END;
+    END IF;
+
     -- Kenndaten der Objektspur (fuer ROH und die Ausgabe)
     IF l_geladen THEN
       l_mime := CASE p.art WHEN 'BILD'  THEN l_bild.mimeType  WHEN 'AUDIO' THEN l_audio.mimeType
@@ -1013,6 +1063,9 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       IF SQL%ROWCOUNT = 0 THEN
         RAISE_APPLICATION_ERROR(-20804, 'KA_LADEN: Kopfsatz ' || p.kennung || ' fehlt');
       END IF;
+      IF NOT l_neu THEN
+        ka_ableiten.lader_aufraeumen(l_id);
+      END IF;
       COMMIT;
       schritt(p.kennung, l_id, 'SPEICHERN', 'OK', NULL,
               'Status ' || l_status ||
@@ -1027,6 +1080,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     END;
 
     IF l_status = 'ANALYSIERT' THEN
+      g_fertig(p.kennung) := l_id;
       g_analysiert := g_analysiert + 1;
       IF l_warn IS NOT NULL THEN
         g_warnung := g_warnung + 1;
@@ -1047,6 +1101,62 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       g_fehler := g_fehler + 1;
       ausgabe(p.kennung, p.art, 'FEHLER', NULL, NULL, l_tm, l_meldung);
   END medium;
+
+  -- ------------------------------------------------------------ ABLEITEN
+  -- ab 5c: Demo-Ableitungen der Medien, die dieser Lauf analysiert hat, in der
+  -- Reihenfolge der Rezepte. Fehler sind Warnungen im Protokoll. p_abbruch:
+  -- Text, wenn zwischen zwei Medien ein Abbruchwunsch kam, sonst NULL.
+
+  PROCEDURE demo_ableiten(p_abbruch OUT VARCHAR2) IS
+    l_t0      TIMESTAMP := SYSTIMESTAMP;
+    l_tm      TIMESTAMP;
+    l_rest    VARCHAR2(4000);
+    l_kennung VARCHAR2(20);
+    l_pos     PLS_INTEGER;
+    l_n       NUMBER;
+    l_text    VARCHAR2(4000);
+    l_fehler  VARCHAR2(4000);
+    l_c       VARCHAR2(40);
+  BEGIN
+    IF g_fertig.COUNT = 0 THEN
+      RETURN;
+    END IF;
+    BEGIN
+      l_rest := ka_ableiten.demo_medien;
+    EXCEPTION
+      WHEN OTHERS THEN
+        l_fehler := SQLERRM;
+        l_c      := code_von(SQLCODE, l_fehler);
+        schritt(NULL, NULL, 'ABLEITEN', 'WARNUNG', l_c, l_fehler, l_t0);
+        DBMS_OUTPUT.PUT_LINE('KA_LADEN: ohne Demo-Ableitungen - ' || SUBSTR(l_fehler, 1, 200));
+        RETURN;
+    END;
+    WHILE l_rest IS NOT NULL LOOP
+      l_pos     := INSTR(l_rest || ',', ',');
+      l_kennung := SUBSTR(l_rest, 1, l_pos - 1);
+      l_rest    := SUBSTR(l_rest, l_pos + 1);
+      IF g_fertig.EXISTS(l_kennung) THEN
+        IF abbruch_gewuenscht THEN
+          p_abbruch := 'vom Benutzer abgebrochen bei den Demo-Ableitungen vor ' || l_kennung ||
+                       ' (alle Medien sind geladen)';
+          EXIT;
+        END IF;
+        l_tm := SYSTIMESTAMP;
+        ka_ableiten.demo(l_kennung, l_n, l_text, l_fehler);
+        g_abgeleitet := g_abgeleitet + l_n;
+        IF l_fehler IS NULL THEN
+          schritt(l_kennung, g_fertig(l_kennung), 'ABLEITEN', 'OK', NULL, l_n || ' Demo-Ableitungen: ' || l_text,
+                  l_tm);
+        ELSE
+          schritt(l_kennung, g_fertig(l_kennung), 'ABLEITEN', 'WARNUNG',
+                  REGEXP_SUBSTR(l_fehler, 'ORA-[0-9]+'),
+                  l_n || ' Demo-Ableitungen; nicht: ' || l_fehler, l_tm);
+          DBMS_OUTPUT.PUT_LINE('KA_LADEN: ' || l_kennung || ' Demo-Ableitungen unvollstaendig - ' ||
+                               SUBSTR(l_fehler, 1, 200));
+        END IF;
+      END IF;
+    END LOOP;
+  END demo_ableiten;
 
   -- ------------------------------------------------------------ oeffentlich
 
@@ -1071,11 +1181,14 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     g_22288      := 0;
     g_quelle     := 'MANIFEST';
     g_neue_id    := NULL;
+    g_fertig.DELETE;
+    g_vorschau   := 0;
+    g_abgeleitet := 0;
     lauf_beginnen(p_filter);
 
     DBMS_OUTPUT.PUT_LINE('KA_LADEN: Lauf ' || g_lauf || ', Filter ' || NVL(p_filter, '(alle)') ||
                          ', Tiefe ' || LOWER(g_tiefe));
-    DBMS_OUTPUT.PUT_LINE(RPAD('ID', 5) || RPAD('ART', 9) || RPAD('STATUS', 11) || RPAD('FORMAT', 6) ||
+    DBMS_OUTPUT.PUT_LINE(RPAD('ID', 9) || RPAD('ART', 9) || RPAD('STATUS', 11) || RPAD('FORMAT', 6) ||
                          LPAD('BYTE', 9) || LPAD('ZEIT', 10) || '  MELDUNG');
     BEGIN
       manifest_laden;
@@ -1093,6 +1206,9 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
         END IF;
         medium(l_medien(i));
       END LOOP;
+      IF l_abbruch IS NULL THEN
+        demo_ableiten(l_abbruch);
+      END IF;
     EXCEPTION
       WHEN OTHERS THEN
         l_text := SQLERRM;
@@ -1129,6 +1245,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
                          '   Dubletten: ' || g_dubletten ||
                          CASE WHEN g_22288 > 0 THEN '   ORA-22288: ' || g_22288 END ||
                          '   Dauer: ' || TO_CHAR(ms_seit(l_t0) / 1000, 'FM99990D0') || ' s');
+    DBMS_OUTPUT.PUT_LINE('Vorschaubilder: ' || g_vorschau || '   Demo-Ableitungen: ' || g_abgeleitet);
   END laden;
 
   FUNCTION letzter_lauf RETURN NUMBER IS
@@ -1140,7 +1257,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
 
   FUNCTION stand RETURN VARCHAR2 IS
   BEGIN
-    RETURN '4d';
+    RETURN '5c';
   END stand;
 
   FUNCTION auswahl(p_filter VARCHAR2 DEFAULT NULL) RETURN VARCHAR2 IS
@@ -1240,6 +1357,9 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     g_fehler     := 0;
     g_dubletten  := 0;
     g_22288      := 0;
+    g_fertig.DELETE;
+    g_vorschau   := 0;
+    g_abgeleitet := 0;
     g_quelle     := 'HINZUGEFUEGT';
     l_id         := ka_medium_seq.NEXTVAL;
     g_neue_id    := l_id;
@@ -1297,7 +1417,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       RAISE_APPLICATION_ERROR(-20806, 'KA_LADEN: ' || UPPER(p_kennung) || ' stammt aus dem Manifest -' ||
                                       ' entfernen geht nur bei hinzugefuegten Medien, ein Lauf laedt es neu');
     END IF;
-    -- Detailzeilen und KA_ROH haengen mit ON DELETE CASCADE am Kopfsatz,
+    -- Detailzeilen, KA_ROH und Ableitungen haengen mit ON DELETE CASCADE am Kopfsatz,
     -- Dubletten dieses Mediums verlieren ihren Verweis (ON DELETE SET NULL)
     DELETE FROM ka_medium WHERE medium_id = l_id;
     COMMIT;

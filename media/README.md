@@ -7,6 +7,8 @@ Die Medien werden **nicht eingecheckt**: Der Medien-Generator (`tools/MedienGene
 ```
 media/
   manifest.json  Sammlungen, Orte und je Medium die Sollwerte (Format, Maße, Bytes, SHA-256, Pixel- und Ton-SHA-256 …)
+  bearbeitung.json  ab 5a: Proben und Sollwerte der Bildwerkstatt (vom Prüflauf der Engine)
+  ableitungen.json  ab 5c: Rezepte der Demo-Ableitungen, Sollwerte aller Ableitungen (vom Prüflauf der Engine)
   bilder/        JPEG (EXIF/GPS, XMP), PNG (XMP), GIF, BMP, TIFF, PBM/PGM/PPM/PNM, TGA, Sun Raster
   audio/         WAV (PCM 8/16 Bit, RIFF-INFO), AU (PCM, µ-law), AIFF
   video/         AVI (Motion-JPEG, unkomprimiert, mit Ton), QuickTime (MOV)

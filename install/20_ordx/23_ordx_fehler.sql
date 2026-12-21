@@ -40,10 +40,11 @@ CREATE OR REPLACE PACKAGE ordx_fehler AUTHID DEFINER AS
   PRAGMA EXCEPTION_INIT(e_aufruf,             -20707);
   PRAGMA EXCEPTION_INIT(e_engine,             -20709);
 
-  -- Status eines Ergebnis-JSON: OK, WARNUNG oder FEHLER
+  -- Status eines Ergebnis-JSON: OK, WARNUNG oder FEHLER; NULL bei NULL (ab 5c)
   FUNCTION status(p_ergebnis VARCHAR2) RETURN VARCHAR2;
 
-  -- Loest bei Status FEHLER die passende Ausnahme aus; sonst nichts
+  -- Loest bei Status FEHLER die passende Ausnahme aus; sonst nichts. Ein
+  -- fehlendes Ergebnis (NULL) ist ein Aufruffehler (ORA-20707, ab 5c)
   PROCEDURE pruefen(p_ergebnis VARCHAR2);
 
   -- Loest einen Aufruffehler (ORA-20707) aus
@@ -60,13 +61,20 @@ CREATE OR REPLACE PACKAGE BODY ordx_fehler AS
 
   FUNCTION status(p_ergebnis VARCHAR2) RETURN VARCHAR2 IS
   BEGIN
+    IF p_ergebnis IS NULL THEN
+      RETURN NULL;
+    END IF;
     RETURN JSON_OBJECT_T.parse(p_ergebnis).get_string('status');
   END status;
 
   PROCEDURE pruefen(p_ergebnis VARCHAR2) IS
-    l_json   JSON_OBJECT_T := JSON_OBJECT_T.parse(p_ergebnis);
+    l_json   JSON_OBJECT_T;
     l_nummer PLS_INTEGER;
   BEGIN
+    IF p_ergebnis IS NULL THEN
+      RAISE_APPLICATION_ERROR(c_aufruf, 'ORDX: pruefen: kein Ergebnis (NULL)');
+    END IF;
+    l_json := JSON_OBJECT_T.parse(p_ergebnis);
     IF l_json.get_string('status') = 'FEHLER' THEN
       l_nummer := NVL(l_json.get_number('fehlernummer'), 20709);
       IF l_nummer NOT BETWEEN 20701 AND 20709 THEN

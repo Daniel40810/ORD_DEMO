@@ -5,8 +5,9 @@
 --   sqlplus ord_demo@pdborcl
 --   @install/selbsttest.sql
 --
--- Arbeitet in einer Transaktion und rollt am Ende alles zurueck (Teil 97
--- schreibt ueber KA_LADEN fest und raeumt selbst wieder auf).
+-- Arbeitet in einer Transaktion und rollt am Ende alles zurueck (die Teile 97
+-- und 99 schreiben ueber KA_LADEN und KA_ABLEITEN fest und raeumen selbst
+-- wieder auf).
 -- Teile: 91 Fundament (Stufe 1), 92 ORDX-Kern mit Manifest-Abgleich (Stufe 3a-3c),
 -- 93 Bilder: ORDX_IMAGE und volle Pruefung mit Pixel-Pruefsumme (Stufe 3b),
 -- 94 Ton, Film, Dokument: ORDX_AUDIO, ORDX_VIDEO, ORDX_DOC, comments als XML,
@@ -23,8 +24,11 @@
 -- 98 Bildwerkstatt: Process-Sprache, Proben aus media/bearbeitung.json (vom
 -- Prueflauf der Engine), process/processCopy, applyWatermark, ORD_IMAGE und
 -- die Thumbnails in ORDX_SI (Stufe 5a/5b; nur lesend; der erste Lauf nach dem
--- Einspielen dauert, siehe Teil 98).
--- Protokoll: doc/pruefung/stufe5b_selbsttest.txt
+-- Einspielen dauert, siehe Teil 98),
+-- 99 Ableitungsbaum: Vorschaubilder und Demo-Ableitungen gegen die Sollwerte
+-- aus media/ableitungen.json, eigene Ableitungen, erneuern, entfernen (Stufe
+-- 5c; legt ein Medium und Ableitungen an und entfernt sie wieder).
+-- Protokoll: doc/pruefung/stufe5c_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -37,7 +41,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe5b_selbsttest.txt
+SPOOL doc/pruefung/stufe5c_selbsttest.txt
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
 @install/90_pruefung/92_selbsttest_stufe3.sql
@@ -47,5 +51,6 @@ SPOOL doc/pruefung/stufe5b_selbsttest.txt
 @install/90_pruefung/96_selbsttest_stufe4b.sql
 @install/90_pruefung/97_selbsttest_stufe4d.sql
 @install/90_pruefung/98_selbsttest_stufe5.sql
+@install/90_pruefung/99_selbsttest_stufe5c.sql
 
 SPOOL OFF

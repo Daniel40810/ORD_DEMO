@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 5 / 98: Selbsttest Bildwerkstatt (als ORD_DEMO, Stand 5b)
+-- ORD_DEMO - Stufe 5 / 98: Selbsttest Bildwerkstatt (als ORD_DEMO, Stand 5c)
 --
 -- Prueft die Process-Sprache von ORDX (ab 5a) und die Wasserzeichen und
 -- Thumbnails (ab 5b): Befehle, die Proben aus media/bearbeitung.json
