@@ -1,0 +1,531 @@
+
+ORD_DEMO - Inventar Stufe 6
+===========================
+
+CONTAINER    BENUTZER     ZEITPUNKT
+------------ ------------ -------------------
+PDBORCL      SYS          21.12.2026 17:12:31
+
+1 Zeile wurde ausgewählt.
+
+
+=== A1 Attribute der SI-Typen ===
+
+TYP                   NR ATTRIBUT                   DATENTYP
+-------------------- --- -------------------------- ----------------------------------------
+SI_AVERAGECOLOR        1 SI_AVERAGECOLORSPEC        ORDSYS.SI_COLOR
+
+SI_COLOR               1 REDVALUE                   INTEGER
+                       2 GREENVALUE                 INTEGER
+                       3 BLUEVALUE                  INTEGER
+
+SI_COLORHISTOGRAM      1 SI_COLORSLIST              ORDSYS.COLORSLIST
+                       2 SI_FREQUENCIESLIST         ORDSYS.COLORFREQUENCIESLIST
+
+SI_FEATURELIST         1 AVGCLRFTR_SI               ORDSYS.SI_AVERAGECOLOR
+                       2 AVGCLRFTRWGHT_SI           DOUBLE PRECISION
+                       3 CLRHSTGRFTR_SI             ORDSYS.SI_COLORHISTOGRAM
+                       4 CLRHSTGRFTRWGHT_SI         DOUBLE PRECISION
+                       5 PSTNLCLRFTR_SI             ORDSYS.SI_POSITIONALCOLOR
+                       6 PSTNLCLRFTRWGHT_SI         DOUBLE PRECISION
+                       7 TEXTUREFTR_SI              ORDSYS.SI_TEXTURE
+                       8 TEXTUREFTRWGHT_SI          DOUBLE PRECISION
+
+SI_POSITIONALCOLOR     1 SI_COLORPOSITIONS          ORDSYS.COLORPOSITIONS
+
+SI_STILLIMAGE          1 CONTENT_SI                 ORDSYS.ORDSOURCE
+                       2 CONTENTLENGTH_SI           INTEGER
+                       3 FORMAT_SI                  VARCHAR2(4000)
+                       4 HEIGHT_SI                  INTEGER
+                       5 WIDTH_SI                   INTEGER
+                       6 MIMETYPE_ORA               VARCHAR2(4000)
+                       7 CONTENTFORMAT_ORA          VARCHAR2(4000)
+                       8 COMPRESSIONFORMAT_ORA      VARCHAR2(4000)
+                       9 RETAINFEATURES_SI          INTEGER
+                      10 AVERAGECOLORSPEC_ORA       ORDSYS.SI_COLOR
+                      11 COLORSLIST_ORA             ORDSYS.COLORSLIST
+                      12 FREQUENCIESLIST_ORA        ORDSYS.COLORFREQUENCIESLIST
+                      13 COLORPOSITIONS_ORA         ORDSYS.COLORPOSITIONS
+                      14 TEXTUREENCODING_ORA        ORDSYS.TEXTUREENCODING
+
+SI_TEXTURE             1 SI_TEXTUREENCODING         ORDSYS.TEXTUREENCODING
+
+
+30 Zeilen ausgewählt.
+
+
+=== A2 Sammeltypen ===
+
+SAMMELTYP                ART              GRENZE ELEMENT
+------------------------ ---------------- ------ ----------------------------------------
+COLORFREQUENCIESLIST     VARYING ARRAY       100 DOUBLE PRECISION
+COLORPOSITIONS           VARYING ARRAY         9 ORDSYS.SI_COLOR
+COLORSLIST               VARYING ARRAY       100 ORDSYS.SI_COLOR
+TEXTUREENCODING          VARYING ARRAY         5 DOUBLE PRECISION
+
+4 Zeilen ausgewählt.
+
+
+=== A3 Methoden und Konstruktoren der SI-Typen (DBA_METHOD_PARAMS) ===
+Konstruktor = Name wie der Typ; nur die von Oracle geschriebenen stehen hier
+
+TYP                   NR MODUS         SIGNATUR
+-------------------- --- ------------- --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SI_AVERAGECOLOR        1 MEMBER IN OUT SI_AVERAGECOLOR(SOURCEIMAGE IN ORDSYS.SI_STILLIMAGE) RETURN ORDSYS.SI_AVERAGECOLOR
+                       2 MEMBER IN OUT SI_AVERAGECOLOR(SI_AVERAGECOLORSPEC IN ORDSYS.SI_COLOR) RETURN ORDSYS.SI_AVERAGECOLOR
+                       3 MEMBER IN     SI_SCORE(IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN DOUBLE PRECISION
+
+SI_COLOR               1 MEMBER IN OUT SI_RGBCOLOR(REDVALUE IN INTEGER, GREENVALUE IN INTEGER, BLUEVALUE IN INTEGER)
+
+SI_COLORHISTOGRAM      1 MEMBER IN OUT SI_COLORHISTOGRAM(SOURCEIMAGE IN ORDSYS.SI_STILLIMAGE) RETURN ORDSYS.SI_COLORHISTOGRAM
+                       2 MEMBER IN OUT SI_COLORHISTOGRAM(FIRSTCOLOR IN ORDSYS.SI_COLOR, FREQUENCY IN DOUBLE PRECISION) RETURN ORDSYS.SI_COLORHISTOGRAM
+                       3 MEMBER IN OUT SI_COLORHISTOGRAM(SI_COLORSLIST IN ORDSYS.COLORSLIST, SI_FREQUENCIESLIST IN ORDSYS.COLORFREQUENCIESLIST) RETURN ORDSYS.SI_COLORHISTOGRAM
+                       4 MEMBER IN OUT SI_APPEND(COLOR IN ORDSYS.SI_COLOR, FREQUENCY IN DOUBLE PRECISION)
+                       5 MEMBER IN     SI_SCORE(IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN DOUBLE PRECISION
+
+SI_FEATURELIST         1 MEMBER IN OUT SI_FEATURELIST(AVGCLRFTR_SI IN ORDSYS.SI_AVERAGECOLOR, AVGCLRFTRWGHT_SI IN DOUBLE PRECISION, CLRHSTGRFTR_SI IN ORDSYS.SI_COLORHISTOGRAM, CLRHSTGRFTRWGHT_SI IN DOUBLE
+                                       PRECISION, PSTNLCLRFTR_SI IN ORDSYS.SI_POSITIONALCOLOR, PSTNLCLRFTRWGHT_SI IN DOUBLE PRECISION, TEXTUREFTR_SI IN ORDSYS.SI_TEXTURE, TEXTUREFTRWGHT_SI IN DOUBLE PRECISION)
+                                       RETURN ORDSYS.SI_FEATURELIST
+
+                       2 MEMBER IN OUT SI_SETFEATURE(AVERAGECOLORFEATURE IN ORDSYS.SI_AVERAGECOLOR, AVERAGECOLORFEATUREWEIGHT IN DOUBLE PRECISION)
+                       3 MEMBER IN OUT SI_SETFEATURE(COLORHISTOGRAMFEATURE IN ORDSYS.SI_COLORHISTOGRAM, COLORHISTOGRAMFEATUREWEIGHT IN DOUBLE PRECISION)
+                       4 MEMBER IN OUT SI_SETFEATURE(POSITIONALCOLORFEATURE IN ORDSYS.SI_POSITIONALCOLOR, POSITIONALCOLORFEATUREWEIGHT IN DOUBLE PRECISION)
+                       5 MEMBER IN OUT SI_SETFEATURE(TEXTUREFEATURE IN ORDSYS.SI_TEXTURE, TEXTUREFEATUREWEIGHT IN DOUBLE PRECISION)
+                       6 MEMBER IN     SI_SCORE(IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN DOUBLE PRECISION
+                       7 MEMBER IN     SI_AVGCLRFTR() RETURN ORDSYS.SI_AVERAGECOLOR
+                       8 MEMBER IN     SI_AVGCLRFTRWGHT() RETURN DOUBLE PRECISION
+                       9 MEMBER IN     SI_CLRHSTGRFTR() RETURN ORDSYS.SI_COLORHISTOGRAM
+                      10 MEMBER IN     SI_CLRHSTGRFTRWGHT() RETURN DOUBLE PRECISION
+                      11 MEMBER IN     SI_PSTNLCLRFTR() RETURN ORDSYS.SI_POSITIONALCOLOR
+                      12 MEMBER IN     SI_PSTNLCLRFTRWGHT() RETURN DOUBLE PRECISION
+                      13 MEMBER IN     SI_TEXTUREFTR() RETURN ORDSYS.SI_TEXTURE
+                      14 MEMBER IN     SI_TEXTUREFTRWGHT() RETURN DOUBLE PRECISION
+
+SI_POSITIONALCOLOR     1 MEMBER IN OUT SI_POSITIONALCOLOR(SOURCEIMAGE IN ORDSYS.SI_STILLIMAGE) RETURN ORDSYS.SI_POSITIONALCOLOR
+                       2 MEMBER IN     SI_SCORE(IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN DOUBLE PRECISION
+
+SI_STILLIMAGE          1 MEMBER IN OUT SI_STILLIMAGE(CONTENT IN BLOB) RETURN ORDSYS.SI_STILLIMAGE
+                       2 MEMBER IN OUT SI_STILLIMAGE(CONTENT IN BLOB, EXPLICITFORMAT IN VARCHAR2) RETURN ORDSYS.SI_STILLIMAGE
+                       3 MEMBER IN OUT SI_STILLIMAGE(CONTENT IN BLOB, EXPLICITFORMAT IN VARCHAR2, HEIGHT IN INTEGER, WIDTH IN INTEGER) RETURN ORDSYS.SI_STILLIMAGE
+                       4 MEMBER IN     SI_HEIGHT() RETURN INTEGER
+                       5 MEMBER IN     SI_WIDTH() RETURN INTEGER
+                       6 MEMBER IN     SI_FORMAT() RETURN VARCHAR2
+                       7 MEMBER IN     SI_CONTENT() RETURN BLOB
+                       8 MEMBER IN     SI_CONTENTLENGTH() RETURN INTEGER
+                       9 MEMBER IN     SI_RETAINFEATURES() RETURN PL/SQL BOOLEAN
+                      10 MEMBER IN OUT SI_SETCONTENT(CONTENT IN BLOB)
+                      11 MEMBER IN OUT SI_CHANGEFORMAT(TARGETFORMAT IN VARCHAR2)
+                      12 MEMBER IN     SI_THUMBNAIL() RETURN ORDSYS.SI_STILLIMAGE
+                      13 MEMBER IN     SI_THUMBNAIL(HEIGHT IN INTEGER, WIDTH IN INTEGER) RETURN ORDSYS.SI_STILLIMAGE
+                      14 MEMBER IN OUT SI_INITFEATURES()
+                      15 MEMBER IN OUT SI_CLEARFEATURES()
+
+SI_TEXTURE             1 MEMBER IN OUT SI_TEXTURE(SOURCEIMAGE IN ORDSYS.SI_STILLIMAGE) RETURN ORDSYS.SI_TEXTURE
+                       2 MEMBER IN     SI_SCORE(IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN DOUBLE PRECISION
+
+
+42 Zeilen ausgewählt.
+
+
+=== A4 Funktionen und Prozeduren SI_... (DBA_ARGUMENTS) ===
+
+ART              SIGNATUR
+---------------- --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+FUNKTION         ORA_SI_MKSTILLIMAGE(CONTENT IN BLOB, EXPLICITFORMAT IN VARCHAR2, HEIGHT IN NUMBER, WIDTH IN NUMBER) RETURN ORDSYS.SI_STILLIMAGE
+FUNKTION         SI_ARRAYCLRHSTGR(COLORS IN ORDSYS.COLORSLIST, FREQUENCIES IN ORDSYS.COLORFREQUENCIESLIST) RETURN ORDSYS.SI_COLORHISTOGRAM
+FUNKTION         SI_FINDAVGCLR(SOURCEIMAGE IN ORDSYS.SI_STILLIMAGE) RETURN ORDSYS.SI_AVERAGECOLOR
+FUNKTION         SI_FINDCLRHSTGR(SOURCEIMAGE IN ORDSYS.SI_STILLIMAGE) RETURN ORDSYS.SI_COLORHISTOGRAM
+FUNKTION         SI_FINDPSTNLCLR(SOURCEIMAGE IN ORDSYS.SI_STILLIMAGE) RETURN ORDSYS.SI_POSITIONALCOLOR
+FUNKTION         SI_FINDTEXTURE(SOURCEIMAGE IN ORDSYS.SI_STILLIMAGE) RETURN ORDSYS.SI_TEXTURE
+FUNKTION         SI_GETAVGCLRFTR(FEATURELIST IN ORDSYS.SI_FEATURELIST) RETURN ORDSYS.SI_AVERAGECOLOR
+FUNKTION         SI_GETAVGCLRFTRW(FEATURELIST IN ORDSYS.SI_FEATURELIST) RETURN FLOAT
+FUNKTION         SI_GETCLRHSTGRFTR(FEATURELIST IN ORDSYS.SI_FEATURELIST) RETURN ORDSYS.SI_COLORHISTOGRAM
+FUNKTION         SI_GETCLRHSTGRFTRW(FEATURELIST IN ORDSYS.SI_FEATURELIST) RETURN FLOAT
+FUNKTION         SI_GETCONTENT(IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN BLOB
+FUNKTION         SI_GETCONTENTLNGTH(IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN NUMBER
+FUNKTION         SI_GETFORMAT(IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN VARCHAR2
+FUNKTION         SI_GETHEIGHT(IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN NUMBER
+FUNKTION         SI_GETPSTNLCLRFTR(FEATURELIST IN ORDSYS.SI_FEATURELIST) RETURN ORDSYS.SI_POSITIONALCOLOR
+FUNKTION         SI_GETPSTNLCLRFTRW(FEATURELIST IN ORDSYS.SI_FEATURELIST) RETURN FLOAT
+FUNKTION         SI_GETSIZEDTHMBNL(IMAGE IN ORDSYS.SI_STILLIMAGE, HEIGHT IN NUMBER, WIDTH IN NUMBER) RETURN ORDSYS.SI_STILLIMAGE
+FUNKTION         SI_GETTEXTUREFTR(FEATURELIST IN ORDSYS.SI_FEATURELIST) RETURN ORDSYS.SI_TEXTURE
+FUNKTION         SI_GETTEXTUREFTRW(FEATURELIST IN ORDSYS.SI_FEATURELIST) RETURN FLOAT
+FUNKTION         SI_GETTHMBNL(IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN ORDSYS.SI_STILLIMAGE
+FUNKTION         SI_GETWIDTH(IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN NUMBER
+FUNKTION         SI_MKAVGCLR(AVGCLR IN ORDSYS.SI_COLOR) RETURN ORDSYS.SI_AVERAGECOLOR
+FUNKTION         SI_MKCLRHSTGR(FIRSTCOLOR IN ORDSYS.SI_COLOR, FREQUENCY IN FLOAT) RETURN ORDSYS.SI_COLORHISTOGRAM
+FUNKTION         SI_MKFTRLIST(AVERAGECOLORFEATURE IN ORDSYS.SI_AVERAGECOLOR, AVERAGECOLORFEATUREWGHT IN FLOAT, COLORHISTOGRAMFEATURE IN ORDSYS.SI_COLORHISTOGRAM, COLORHISTOGRAMFEATUREWGHT
+                 IN FLOAT, POSITIONALCOLORFEATURE IN ORDSYS.SI_POSITIONALCOLOR, POSITIONALCOLORFEATUREWGHT IN FLOAT, TEXTUREFEATURE IN ORDSYS.SI_TEXTURE, TEXTUREFEATUREWGHT IN FLOAT)
+                 RETURN ORDSYS.SI_FEATURELIST
+
+FUNKTION         SI_MKRGBCLR(REDVALUE IN NUMBER, GREENVALUE IN NUMBER, BLUEVALUE IN NUMBER) RETURN ORDSYS.SI_COLOR
+FUNKTION         SI_MKSTILLIMAGE1(CONTENT IN BLOB) RETURN ORDSYS.SI_STILLIMAGE
+FUNKTION         SI_MKSTILLIMAGE2(CONTENT IN BLOB, EXPLICITFORMAT IN VARCHAR2) RETURN ORDSYS.SI_STILLIMAGE
+FUNKTION         SI_SCOREBYAVGCLR(FEATURE IN ORDSYS.SI_AVERAGECOLOR, IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN FLOAT
+FUNKTION         SI_SCOREBYCLRHSTGR(FEATURE IN ORDSYS.SI_COLORHISTOGRAM, IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN FLOAT
+FUNKTION         SI_SCOREBYFTRLIST(FEATURELIST IN ORDSYS.SI_FEATURELIST, IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN FLOAT
+FUNKTION         SI_SCOREBYPSTNLCLR(FEATURE IN ORDSYS.SI_POSITIONALCOLOR, IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN FLOAT
+FUNKTION         SI_SCOREBYTEXTURE(FEATURE IN ORDSYS.SI_TEXTURE, IMAGE IN ORDSYS.SI_STILLIMAGE) RETURN FLOAT
+PROZEDUR         SI_APPENDCLRHSTGR(FEATURE IN/OUT ORDSYS.SI_COLORHISTOGRAM, COLOR IN ORDSYS.SI_COLOR, FREQUENCY IN FLOAT)
+PROZEDUR         SI_CHGCONTENT(IMAGE IN/OUT ORDSYS.SI_STILLIMAGE, CONTENT IN BLOB)
+PROZEDUR         SI_CONVERTFORMAT(IMAGE IN/OUT ORDSYS.SI_STILLIMAGE, TARGETFORMAT IN VARCHAR2)
+PROZEDUR         SI_SETAVGCLRFTR(FEATURELIST IN/OUT ORDSYS.SI_FEATURELIST, AVERAGECOLORFEATURE IN ORDSYS.SI_AVERAGECOLOR, AVERAGECOLORFEATUREWGHT IN FLOAT)
+PROZEDUR         SI_SETCLRHSTGRFTR(FEATURELIST IN/OUT ORDSYS.SI_FEATURELIST, COLORHISTOGRAMFEATURE IN ORDSYS.SI_COLORHISTOGRAM, COLORHISTOGRAMFEATUREWGHT IN FLOAT)
+PROZEDUR         SI_SETPSTNLCLRFTR(FEATURELIST IN/OUT ORDSYS.SI_FEATURELIST, POSITIONALCOLORFEATURE IN ORDSYS.SI_POSITIONALCOLOR, POSITIONALCOLORFEATUREWGHT IN FLOAT)
+PROZEDUR         SI_SETTEXTUREFTR(FEATURELIST IN/OUT ORDSYS.SI_FEATURELIST, TEXTUREFEATURE IN ORDSYS.SI_TEXTURE, TEXTUREFEATUREWGHT IN FLOAT)
+
+39 Zeilen ausgewählt.
+
+
+=== B1 Objekte in COLOR_ADMIN ===
+
+ART              OBJEKT                                   STATUS
+---------------- ---------------------------------------- --------
+PACKAGE          CA_HEX_UTIL                              VALID
+SEQUENCE         CA_COLOR_SEQ                             VALID
+SEQUENCE         CA_GEOM_COLOR_SEQ                        VALID
+SEQUENCE         CA_PALETTE_SEQ                           VALID
+SEQUENCE         CA_TAG_SEQ                               VALID
+TABLE            CA_COLOR                                 VALID
+TABLE            CA_COLOR_TAG                             VALID
+TABLE            CA_GEOM_COLOR                            VALID
+TABLE            CA_PALETTE                               VALID
+TABLE            CA_PALETTE_COLOR                         VALID
+TABLE            CA_TAG                                   VALID
+VIEW             CA_COLORS_V                              VALID
+VIEW             CA_COLOR_TAG_V                           VALID
+VIEW             CA_PALETTE_V                             VALID
+
+14 Zeilen ausgewählt.
+
+
+=== B2 Spalten der Tabellen und Sichten ===
+
+TABELLE                         NR SPALTE                         DATENTYP                                 PFLICHT
+------------------------------ --- ------------------------------ ---------------------------------------- -------
+CA_COLOR                         1 COLOR_ID                       NUMBER                                   ja
+                                 2 COLOR_NAME                     VARCHAR2(100)
+                                 3 R                              NUMBER(3,0)                              ja
+                                 4 G                              NUMBER(3,0)                              ja
+                                 5 B                              NUMBER(3,0)                              ja
+                                 6 ALPHA                          NUMBER(3,0)                              ja
+                                 7 HUE                            NUMBER(5,4)
+                                 8 SATURATION                     NUMBER(5,4)
+                                 9 BRIGHTNESS                     NUMBER(5,4)
+                                10 CREATED_AT                     DATE
+
+CA_COLORS_V                      1 COLOR_ID                       NUMBER                                   ja
+                                 2 COLOR_NAME                     VARCHAR2(100)
+                                 3 R                              NUMBER(3,0)                              ja
+                                 4 G                              NUMBER(3,0)                              ja
+                                 5 B                              NUMBER(3,0)                              ja
+                                 6 ALPHA                          NUMBER(3,0)                              ja
+                                 7 HEX_RGB                        VARCHAR2(4000)
+                                 8 HEX_VALUE                      VARCHAR2(4000)
+                                 9 HUE                            NUMBER(5,4)
+                                10 SATURATION                     NUMBER(5,4)
+                                11 BRIGHTNESS                     NUMBER(5,4)
+
+CA_COLOR_TAG                     1 COLOR_ID                       NUMBER                                   ja
+                                 2 TAG_ID                         NUMBER                                   ja
+
+CA_COLOR_TAG_V                   1 COLOR_ID                       NUMBER                                   ja
+                                 2 COLOR_NAME                     VARCHAR2(100)
+                                 3 R                              NUMBER(3,0)                              ja
+                                 4 G                              NUMBER(3,0)                              ja
+                                 5 B                              NUMBER(3,0)                              ja
+                                 6 ALPHA                          NUMBER(3,0)                              ja
+                                 7 HEX_RGB                        VARCHAR2(4000)
+                                 8 HEX_VALUE                      VARCHAR2(4000)
+                                 9 HUE                            NUMBER(5,4)
+                                10 SATURATION                     NUMBER(5,4)
+                                11 BRIGHTNESS                     NUMBER(5,4)
+                                12 TAGS                           VARCHAR2(4000)
+
+CA_GEOM_COLOR                    1 GEOM_COLOR_ID                  NUMBER                                   ja
+                                 2 LAYER_NAME                     VARCHAR2(200)                            ja
+                                 3 FEATURE_ID                     VARCHAR2(200)                            ja
+                                 4 COLOR_ID                       NUMBER                                   ja
+                                 5 VALID_FROM                     DATE
+                                 6 VALID_TO                       DATE
+
+CA_PALETTE                       1 PALETTE_ID                     NUMBER                                   ja
+                                 2 PALETTE_NAME                   VARCHAR2(100)                            ja
+                                 3 DESCRIPTION                    VARCHAR2(500)
+                                 4 CREATED_AT                     DATE
+
+CA_PALETTE_COLOR                 1 PALETTE_ID                     NUMBER                                   ja
+                                 2 COLOR_ID                       NUMBER                                   ja
+                                 3 SORT_ORDER                     NUMBER
+
+CA_PALETTE_V                     1 PALETTE_ID                     NUMBER                                   ja
+                                 2 PALETTE_NAME                   VARCHAR2(100)                            ja
+                                 3 DESCRIPTION                    VARCHAR2(500)
+                                 4 COLOR_ID                       NUMBER                                   ja
+                                 5 COLOR_NAME                     VARCHAR2(100)
+                                 6 HEX_VALUE                      VARCHAR2(4000)
+                                 7 R                              NUMBER(3,0)                              ja
+                                 8 G                              NUMBER(3,0)                              ja
+                                 9 B                              NUMBER(3,0)                              ja
+                                10 ALPHA                          NUMBER(3,0)                              ja
+                                11 SORT_ORDER                     NUMBER
+
+CA_TAG                           1 TAG_ID                         NUMBER                                   ja
+                                 2 TAG_NAME                       VARCHAR2(100)                            ja
+                                 3 DESCRIPTION                    VARCHAR2(500)
+
+
+62 Zeilen ausgewählt.
+
+
+=== B3 Oeffentliche Synonyme auf COLOR_ADMIN ===
+SELECT s.synonym_name AS synonym, s.table_owner || '.' || s.table_name AS ziel
+                         *
+FEHLER in Zeile 1:
+ORA-00923: Schlüsselwort FROM nicht an erwarteter Stelle gefunden
+
+
+
+=== B4 Rechte an COLOR_ADMIN ===
+
+OBJEKT                                   EMPFAENGER           RECHTE
+---------------------------------------- -------------------- --------------------------------------------------------------------------------
+CA_COLOR                                 ATOMDATA             REFERENCES, SELECT
+CA_COLOR                                 ATOMMODEL            SELECT
+CA_COLOR                                 PUBLIC               SELECT
+CA_COLORS_V                              PUBLIC               SELECT
+CA_COLOR_TAG                             PUBLIC               SELECT
+CA_COLOR_TAG_V                           PUBLIC               SELECT
+CA_GEOM_COLOR                            PUBLIC               SELECT
+CA_HEX_UTIL                              PUBLIC               EXECUTE
+CA_PALETTE                               PUBLIC               SELECT
+CA_PALETTE_COLOR                         PUBLIC               SELECT
+CA_PALETTE_V                             PUBLIC               SELECT
+CA_TAG                                   PUBLIC               SELECT
+
+12 Zeilen ausgewählt.
+
+
+=== B5 Aufrufe der Pakete von COLOR_ADMIN ===
+
+PAKET                    SIGNATUR
+------------------------ --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CA_HEX_UTIL              INT_TO_HEX2(P_VAL IN NUMBER) RETURN VARCHAR2
+                         RGB_TO_HEX(P_R IN NUMBER, P_G IN NUMBER, P_B IN NUMBER) RETURN VARCHAR2
+                         RGBA_TO_HEX(P_R IN NUMBER, P_G IN NUMBER, P_B IN NUMBER, P_A IN NUMBER) RETURN VARCHAR2
+
+
+3 Zeilen ausgewählt.
+
+
+=== B6 Zeilenzahlen und je zwei Beispielzeilen (als XML, gekuerzt) ===
+CA_COLOR                        266 Zeilen
+    <ROWSET><ROW><COLOR_ID>244</COLOR_ID><COLOR_NAME>AliceBlue</COLOR_NAME><R>240</R><G>248</G><B>255</B><ALPHA>255</ALPHA><HUE>,5778</HUE><SATURATION>,0588</SATURATION><BRIGHTNESS>1</BRIGHTNESS><CREATED_AT>04.07.26</CRE
+ATED_AT></ROW><ROW><COLOR_ID>245</COLOR_ID><COLOR_NAME>AntiqueWhite</COLOR_NAME><R>250</R><G>235</G><B>215</B><ALPHA>255</ALPHA><HUE>,0952</HUE><SATURATION>,14</SATURATION><BRIGHTNESS>,9804</BRIGHTNESS><CREATED_AT>04.07.
+26</CREATED_AT></ROW></ROWSET>
+
+CA_COLOR_TAG                    749 Zeilen
+    <ROWSET><ROW><COLOR_ID>415</COLOR_ID><TAG_ID>27</TAG_ID></ROW><ROW><COLOR_ID>415</COLOR_ID><TAG_ID>30</TAG_ID></ROW></ROWSET>
+
+CA_GEOM_COLOR                   29 Zeilen
+    <ROWSET><ROW><GEOM_COLOR_ID>1</GEOM_COLOR_ID><LAYER_NAME>JUPITER_MOONS</LAYER_NAME><FEATURE_ID>Io</FEATURE_ID><COLOR_ID>363</COLOR_ID><VALID_FROM>06.09.26</VALID_FROM></ROW><ROW><GEOM_COLOR_ID>2</GEOM_COLOR_ID><LAYER
+_NAME>JUPITER_MOONS</LAYER_NAME><FEATURE_ID>Europa</FEATURE_ID><COLOR_ID>367</COLOR_ID><VALID_FROM>06.09.26</VALID_FROM></ROW></ROWSET>
+
+CA_PALETTE                      12 Zeilen
+    <ROWSET><ROW><PALETTE_ID>10</PALETTE_ID><PALETTE_NAME>CSS_Named</PALETTE_NAME><DESCRIPTION>Alle 140 offiziellen CSS Named Colors</DESCRIPTION><CREATED_AT>04.07.26</CREATED_AT></ROW><ROW><PALETTE_ID>11</PALETTE_ID><PA
+LETTE_NAME>Heatmap_Classic</PALETTE_NAME><DESCRIPTION>Klassische Temperatur-Heatmap Blau-Rot</DESCRIPTION><CREATED_AT>04.07.26</CREATED_AT></ROW></ROWSET>
+
+CA_PALETTE_COLOR                236 Zeilen
+    <ROWSET><ROW><PALETTE_ID>10</PALETTE_ID><COLOR_ID>244</COLOR_ID><SORT_ORDER>0</SORT_ORDER></ROW><ROW><PALETTE_ID>10</PALETTE_ID><COLOR_ID>245</COLOR_ID><SORT_ORDER>1</SORT_ORDER></ROW></ROWSET>
+
+CA_TAG                          19 Zeilen
+    <ROWSET><ROW><TAG_ID>24</TAG_ID><TAG_NAME>blue</TAG_NAME><DESCRIPTION>Blautöne</DESCRIPTION></ROW><ROW><TAG_ID>25</TAG_ID><TAG_NAME>cold</TAG_NAME><DESCRIPTION>Kühle Farbtöne</DESCRIPTION></ROW></ROWSET>
+
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Anmeldung als ORD_DEMO (Passwort) ===
+Connect durchgeführt.
+
+CONTAINER    BENUTZER
+------------ ------------
+PDBORCL      ORD_DEMO
+
+1 Zeile wurde ausgewählt.
+
+
+=== C1 Objekttabellen als Vorlage (INSERT nennt die Attribute, ruft keinen Konstruktor) ===
+
+Tabelle wurde erstellt.
+
+
+Tabelle wurde erstellt.
+
+
+Tabelle wurde erstellt.
+
+
+Tabelle wurde erstellt.
+
+
+Tabelle wurde erstellt.
+
+
+Tabelle wurde erstellt.
+
+
+--- Durchschnittsfarbe
+
+1 Zeile wurde erstellt.
+
+--- Histogramm
+
+1 Zeile wurde erstellt.
+
+--- Farbe nach Position
+
+1 Zeile wurde erstellt.
+
+--- Textur
+
+1 Zeile wurde erstellt.
+
+--- Merkmalsliste
+
+1 Zeile wurde erstellt.
+
+
+Transaktion mit COMMIT abgeschlossen.
+
+
+=== C2 Funktion mit SI-Typen als Parameter ===
+
+Funktion wurde erstellt.
+
+Keine Fehler.
+
+=== C3 Proben ===
+BEREICH    PROBE                                               STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SAMMLUNG   SI_Color(10, 20, 30)                                OK     10/20/30
+SAMMLUNG   colorsList: 100 Farben, Grenze                      OK     100 von 100
+SAMMLUNG   colorFrequenciesList: Nachkommastellen              OK     12,3456789 ,3333333333333333333333333333333333333333, Grenze 100
+SAMMLUNG   colorPositions: neun Farben                         OK     9 von 9
+SAMMLUNG   textureEncoding: fuenf Werte                        OK     5 von 5, l(1) = 1,25
+NAMEN      SI_AverageColor(SI_AverageColorSpec => ...)         WIRFT  User-Defined Exception
+NAMEN      SI_ColorHistogram(SI_ColorsList => , SI_Freq...)    WIRFT  User-Defined Exception
+NAMEN      SI_PositionalColor(SI_ColorPositions => ...)        OK     1 Feld
+NAMEN      SI_Texture(SI_TextureEncoding => ...)               OK     5 Werte
+NAMEN      SI_FeatureList(AvgClrFtr_SI => , ...)               WIRFT  User-Defined Exception
+REIHE      SI_AverageColor(Farbe)                              WIRFT  User-Defined Exception
+REIHE      SI_ColorHistogram(Liste, Anteile)                   WIRFT  User-Defined Exception
+REIHE      SI_PositionalColor(Felder)                          OK     1 Feld
+REIHE      SI_Texture(Werte)                                   OK     5 Werte
+REIHE      SI_FeatureList(acht Angaben)                        WIRFT  User-Defined Exception
+VORLAGE    SI_AverageColor                                     OK     rot 10
+VORLAGE    SI_ColorHistogram                                   OK     2 Farben, 75
+VORLAGE    SI_PositionalColor                                  OK     rot 10
+VORLAGE    SI_Texture                                          OK     5 Werte
+VORLAGE    SI_FeatureList mit zwei Merkmalen                   OK     ,5 / ,25 / Textur NULL
+DECLARE
+*
+FEHLER in Zeile 1:
+ORA-00600: Interner Fehlercode, Argumente: [kope2_readstr232], [1], [], [], [], [], [], [], [], [], [], []
+
+
+
+=== D SI_... mit leeren Angaben: laeuft oder wirft? ===
+ORA_SI_MKSTILLIMAGE       wirft   SQLCODE 1 User-Defined Exception
+SI_APPENDCLRHSTGR         laeuft
+SI_ARRAYCLRHSTGR          wirft   SQLCODE 1 User-Defined Exception
+SI_CHGCONTENT             wirft   SQLCODE 1 User-Defined Exception
+SI_CONVERTFORMAT          wirft   SQLCODE 1 User-Defined Exception
+SI_FINDAVGCLR             wirft   SQLCODE 1 User-Defined Exception
+SI_FINDCLRHSTGR           wirft   SQLCODE 1 User-Defined Exception
+SI_FINDPSTNLCLR           wirft   SQLCODE 1 User-Defined Exception
+SI_FINDTEXTURE            wirft   SQLCODE 1 User-Defined Exception
+SI_GETAVGCLRFTR           laeuft
+SI_GETAVGCLRFTRW          laeuft
+SI_GETCLRHSTGRFTR         laeuft
+SI_GETCLRHSTGRFTRW        laeuft
+SI_GETCONTENT             laeuft
+SI_GETCONTENTLNGTH        laeuft
+SI_GETFORMAT              laeuft
+SI_GETHEIGHT              laeuft
+SI_GETPSTNLCLRFTR         laeuft
+SI_GETPSTNLCLRFTRW        laeuft
+SI_GETSIZEDTHMBNL         laeuft
+SI_GETTEXTUREFTR          laeuft
+SI_GETTEXTUREFTRW         laeuft
+SI_GETTHMBNL              laeuft
+SI_GETWIDTH               laeuft
+SI_MKAVGCLR               wirft   SQLCODE 1 User-Defined Exception
+SI_MKCLRHSTGR             wirft   SQLCODE 1 User-Defined Exception
+SI_MKFTRLIST              wirft   SQLCODE 1 User-Defined Exception
+SI_MKRGBCLR               wirft   SQLCODE 1 User-Defined Exception
+SI_MKSTILLIMAGE1          wirft   SQLCODE 1 User-Defined Exception
+SI_MKSTILLIMAGE2          wirft   SQLCODE 1 User-Defined Exception
+SI_SCOREBYAVGCLR          laeuft
+SI_SCOREBYCLRHSTGR        laeuft
+SI_SCOREBYFTRLIST         laeuft
+SI_SCOREBYPSTNLCLR        laeuft
+SI_SCOREBYTEXTURE         laeuft
+SI_SETAVGCLRFTR           laeuft
+SI_SETCLRHSTGRFTR         laeuft
+SI_SETPSTNLCLRFTR         laeuft
+SI_SETTEXTUREFTR          laeuft
+Aufrufe: 39   laeuft: 25   wirft: 14
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== E Was ORD_DEMO von COLOR_ADMIN lesen darf (ueber die Synonyme) ===
+CA_COLOR                        lesbar, 266 Zeilen
+CA_COLORS_V                     lesbar, 266 Zeilen
+CA_COLOR_TAG                    lesbar, 749 Zeilen
+CA_COLOR_TAG_V                  lesbar, 266 Zeilen
+CA_GEOM_COLOR                   lesbar, 29 Zeilen
+CA_PALETTE                      lesbar, 12 Zeilen
+CA_PALETTE_COLOR                lesbar, 236 Zeilen
+CA_PALETTE_V                    lesbar, 236 Zeilen
+CA_TAG                          lesbar, 19 Zeilen
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Aufraeumen ===
+
+Transaktion mit ROLLBACK rückgängig gemacht.
+
+
+Funktion wurde gelöscht.
+
+
+Tabelle wurde gelöscht.
+
+
+Tabelle wurde gelöscht.
+
+
+Tabelle wurde gelöscht.
+
+
+Tabelle wurde gelöscht.
+
+
+Tabelle wurde gelöscht.
+
+
+Tabelle wurde gelöscht.
+
+
+     RESTE
+----------
+         0
+
+1 Zeile wurde ausgewählt.
+
+
+=== Inventar Stufe 6 fertig ===
+Protokoll: doc/pruefung/stufe6_inventar.txt

@@ -364,6 +364,36 @@ Festlegungen beim Bau:
 - **`31a_ka_ableitung.sql`** ist wiederholbar und dient Installation und Nachrüsten; es bringt auch die Spalten aus 4d mit. `stufe4d_aktualisieren.sql` ist damit abgelöst.
 - **Rezeptlauf** rechnet auch alle 52 Vorschaubilder; Teil 99 vergleicht sie als Datei (SHA-256), weil der JPEG-Schreiber der OJVM byte-gleich schreibt.
 
+### Stufe 6 – SQL/MM Still Image (21.12.2026)
+
+Vorher ein Inventar (`install/00_pruefung/43_inventar_stufe6.sql`). Zum Plan zwölf Entscheidungen, alle wie empfohlen („1–12 A“):
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | Inventar, **6a** ORDX 0.6.0 (Merkmale, Scores, `ORDX_SI`), **6b** Küstenarchiv (Merkmale speichern, Ähnlichkeitssuche, Paletten, Studio-Nachtrag 0.11.1); je eigener Lauf |
+| 2 | Umfang von `ORDX_SI` | alle 32 Funktionen und 7 Prozeduren von ORDSYS, dazu die Methoden der SI-Typen |
+| 3 | Stichprobe | jedes Bild zuerst auf höchstens 100 Pixel Kante mitteln |
+| 4 | Farbraum | RGB, ganzzahlig – die Typen kennen nichts anderes |
+| 5 | Histogramm | 100 feste Farbfelder (4 × 5 × 5); Score als Farbtransport (Earth Mover's Distance) |
+| 6 | Position und Textur | häufigste Farbe in 3 × 3 Feldern; fünf Texturwerte: Grobheit, Kontrast, Gerichtetheit, Hauptrichtung, Kantendichte |
+| 7 | Inhalt von `stillimage` | nur Merkmale und Kenndaten, keine Kopie des Bildes |
+| 8 | Filme | neue Spalte `KA_VIDEO.STILLIMAGE`, gerechnet aus dem Standbild |
+| 9 | Ablage | Tabelle `KA_MERKMAL` (Prüfsumme, Version, Dauer, aktuell), Ladeschritt MERKMALE, `merkmale.sql` zum Nachholen ohne Neuladen |
+| 10 | Suche | Paket `KA_AEHNLICH`, in SQL benutzbar: nach Medium, fremdem Bild oder Farbe, vier Gewichte; Ergebnis mit Gesamt- und Einzelscores, immer frisch gerechnet |
+| 11 | COLOR_ADMIN | nur lesend und freiwillig: nächste benannte Farbe und beste Palette je Bild; ORD_DEMO läuft auch ohne |
+| 12 | Grenzen | nur die vier Merkmale des Standards; dass sie das Motiv nicht erkennen, steht offen in der Doku (Motiv über Sammlung und Schlagworte) |
+
+#### Stufe 6a – Merkmale, Scores, ORDX_SI, ORDX 0.6.0 (21.12.2026)
+
+Festlegungen beim Bau:
+
+- **Vorlagen:** Drei der SI-Typen lassen sich auf 21c mit keinem Konstruktor mehr anlegen. ORDX hält je Typ eine Zeile in einer Objekttabelle (`ORDX_VORLAGE_…`) und setzt in der Kopie die Attribute.
+- **Textform** zwischen PL/SQL und Java: `farbe|histogramm|positionen|textur`, Zahlen mit Punkt und höchstens vier Stellen. Dieselben Zahlen stehen in den Objekten, ein Hin- und Rückweg verliert nichts.
+- **Ganzzahlig:** Merkmale und Scores rechnen in Zehntausendsteln, der Rest läuft mit `strictfp`. Teil 100 vergleicht mit der OJVM ohne Toleranz.
+- **Namen:** Oracles Namen mit Unterstrichen, damit der Selbsttest den Umfang gegen das Dictionary abgleichen kann (`REPLACE(name, '_')`).
+- **NULL-Regeln** nach dem Handbuch und dem Verhalten der verbliebenen ORDSYS-Funktionen; eigene Meldungen nur, wo Oracle eine Ausnahme vorsieht (ORA-20707).
+- **Gespeicherte Merkmale** gelten auch ohne Inhalt (Erweiterung gegenüber Oracle, nötig für Entscheidung 7).
+
 ## Architektur
 
 ```
@@ -469,7 +499,7 @@ Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 | `KA_METADATEN` | EXIF, IPTC, XMP als `XMLType` | 7 |
 | `KA_MODERN` | SecureFile-BLOB + `JSON` (Migrationsspur) | 8 |
 
-Offen für Stufe 6: Ob `stillimage` eine Kopie des Bildinhalts trägt oder nur die Merkmale.
+`KA_BILD.STILLIMAGE` bekommt in 6b nur Merkmale und Kenndaten, keine Kopie des Bildes (Stufe 6, Entscheidung 7).
 
 ## Stufenplan
 
@@ -491,7 +521,6 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 ## Offene Punkte
 
 - Stufe 1 ist abgeschlossen (24/24). Ein einmaliger ORA-22288 beim Lesen des Medienordners ließ sich nicht wiederholen – beim Laden in Stufe 4 im Blick behalten. In den Rauchtests der Stufe 3a trat er nicht mehr auf.
-- Stufe 6: Inhalt von `stillimage` – Kopie des Bildes oder nur Merkmale?
 - Erledigt in 3c: Zeichensatz der Metadaten je Format (RIFF-INFO, AU-Anmerkung, AIFF-Textblöcke, QuickTime-Benutzerdaten in Mac Roman), AIFF-Füllbytes, Datenlänge abgeschnittener WAV (F08) und AVI ohne Index (F10). Erledigt in 3b: Zeilenauffüllung bei Sun-Raster-RLE, EOI-Prüfung bei JPEG (F02).
 - Stufe 7: `sprache` aus dem Text (8 Dokumente ohne Sprachangabe), XML-Schema für comments registrieren (Namensraum `urn:ordx:medium:1`), Abgleich mit den XML-Schemata von ORDSYS.
 - Stufe 4 abgeschlossen: 4a (ORDX 0.4.0, [stufe4a.md](pruefung/stufe4a.md)), 4b (Küstenarchiv mit 92 Medien geladen, Teil 96 29/29, [stufe4b.md](pruefung/stufe4b.md)). Als Nächstes der Stufenplan für ORD_Studio.
@@ -500,4 +529,5 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 5a (ORDX 0.5.0, Bildwerkstatt, [stufe5a.md](pruefung/stufe5a.md)): außerhalb der Datenbank fertig geprüft; am 21.12.2026 eingespielt, Teil 98 im ersten Lauf 115 OK, 1 Fehler (W11: BMP mit RLE, das der BMP-Leser von Java 8 in der OJVM anders liest – der Schreiber ist angepasst, `WerkstattFaelle` liest jedes BMP mit RLE zusätzlich wie JDK 8). Im zweiten Lauf Selbsttest 0 Fehler, Teil 98 116 OK.
 - Stufe 5b (ORDX 0.5.1, Wasserzeichen und Thumbnails, Paket `ORDX_SI`, [stufe5b.md](pruefung/stufe5b.md)): abgeschlossen – außerhalb der Datenbank `WerkstattFaelle` 230/230 und Probenlauf 60/60, am 21.12.2026 eingespielt, Selbsttest im ersten Lauf 777 Tests, 0 Fehler (Teil 98 155 OK, 1 INFO). Danach 5c.
 - Stufe 5c (Ableitungsbaum, ORDX 0.5.2, `KA_ABLEITEN`, `KA_LADEN` 5c, [stufe5c.md](pruefung/stufe5c.md)): abgeschlossen – am 21.12.2026 im ersten Lauf eingespielt, 52 Vorschaubilder und 12 Demo-Ableitungen ohne Fehler, Selbsttest 823 Tests, 0 Fehler (Teil 99 45/45). Damit ist Stufe 5 fertig; als Nächstes ORD_Studio Stufe F (Werkstatt), danach Stufe 6 (Still Image).
+- Stufe 6a (ORDX 0.6.0, Merkmale, Scores, `ORDX_SI`, [stufe6a.md](pruefung/stufe6a.md)): gebaut und außerhalb der Datenbank geprüft; Lauf in PDBORCL steht aus. Danach 6b.
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).

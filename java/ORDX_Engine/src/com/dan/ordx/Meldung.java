@@ -5,7 +5,7 @@ package com.dan.ordx;
  *
  * Nummernkreise: 01xx Erkennung und Endung - 02xx Bild - 03xx Ton -
  * 04xx Film - 05xx Dokument und Text - 06xx Bildwerkstatt (ab 0.5.0) -
- * 09xx Quelle und Engine.
+ * 07xx Merkmale und Aehnlichkeit (ab 0.6.0) - 09xx Quelle und Engine.
  * Bedeutung und Pruefaelle: doc/pruefung/stufe3b.md (02xx), stufe3c.md (03xx-05xx).
  * Die Fehlergruppe bestimmt die Oracle-Fehlernummer, mit der PL/SQL bei
  * FEHLER abbricht (ORA-20701 ... ORA-20709, siehe Paket ORDX_FEHLER).
@@ -167,6 +167,10 @@ public enum Meldung {
             "Zeichen ohne Glyphe durch ? ersetzt: %s"),
     WASSERZEICHEN_ABGESCHNITTEN(618, Stufe.OK, Gruppe.KEINE,
             "Wasserzeichenbild abgeschnitten: %s"),
+
+    // ------------------------------------------------ Merkmale (ab 0.6.0)
+    MERKMAL_UNGUELTIG(701, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Merkmal ungueltig: %s"),
 
     // ------------------------------------------------------ Quelle/Engine
     QUELLE_FEHLT(901, Stufe.FEHLER, Gruppe.QUELLE,

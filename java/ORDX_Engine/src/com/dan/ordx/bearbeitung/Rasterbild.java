@@ -55,6 +55,21 @@ public final class Rasterbild {
         return hoehe;
     }
 
+    /** Format der Quelle oder null. */
+    public Format format() {
+        return format;
+    }
+
+    /** Inhaltsformat der Quelle (Kennung wie in ORDImage) oder null. */
+    public String inhalt() {
+        return inhalt;
+    }
+
+    /** Kompressionsformat der Quelle oder null. */
+    public String kompression() {
+        return kompression;
+    }
+
     /** Pixel als ARGB, Zeilen von oben (das Feld selbst, nicht kopiert). */
     public int[] argb() {
         return argb;

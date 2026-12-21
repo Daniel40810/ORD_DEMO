@@ -2,7 +2,7 @@
 -- ORD_DEMO - Installation (Stand: Stufe 4b - Lader KA_LADEN, Ladeprotokoll;
 -- KA_LADEN fuer den Lade-Leitstand seit 4d; ORDX 0.5 mit der Bildwerkstatt
 -- seit Stufe 5a, Wasserzeichen und Thumbnails seit 5b, Ableitungsbaum mit
--- KA_ABLEITEN seit 5c: 0.5.2)
+-- KA_ABLEITEN seit 5c: 0.5.2; SQL/MM Still Image mit ORDX_SI seit 6a: 0.6.0)
 --
 -- Aufruf als SYS AS SYSDBA direkt in der PDB, aus dem Repo-Verzeichnis:
 --   sqlplus sys@pdborcl as sysdba
@@ -22,8 +22,8 @@
 --
 -- Nur die Engine erneuern (ohne Neuinstallation, das Archiv bleibt geladen):
 --   @install/ordx_aktualisieren.sql  (ebenfalls als SYS in der PDB)
--- Stufe 5 (mit dem Nachtrag 4d) auf einer vorhandenen Installation (als SYS in der PDB):
---   @install/stufe5_aktualisieren.sql
+-- Stufe 6 (mit 4d und Stufe 5) auf einer vorhandenen Installation (als SYS in der PDB):
+--   @install/stufe6_aktualisieren.sql
 --
 -- Alle Unterskripte werden relativ zum Repo-Verzeichnis aufgerufen
 -- (@install/...); SQL*Plus muss deshalb dort gestartet werden. Fehlt ein
@@ -40,7 +40,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT ORD_DEMO - Installation Stufe 5c (Fundament + ORDX 0.5.2 + KA_LADEN und KA_ABLEITEN 5c)
+PROMPT ORD_DEMO - Installation Stufe 6a (Fundament + ORDX 0.6.0 + KA_LADEN und KA_ABLEITEN 5c)
 PROMPT ===========================================
 PROMPT Vorhandene Benutzer ORD_DEMO und ORDX, die oeffentlichen Synonyme auf ORDX,
 PROMPT die Directories ORD_DEMO_MEDIEN und ORD_DEMO_EXPORT und der Tablespace
@@ -58,7 +58,7 @@ WHENEVER OSERROR EXIT FAILURE ROLLBACK
 SPOOL doc/pruefung/stufe4b_install.txt
 
 PROMPT
-PROMPT Start: Installation Stufe 5c
+PROMPT Start: Installation Stufe 6a
 SELECT SYS_CONTEXT('USERENV', 'CON_NAME') AS container,
        TO_CHAR(SYSDATE, 'DD.MM.YYYY HH24:MI:SS') AS zeitpunkt,
        '&ord_medien' AS medienordner,
@@ -79,6 +79,7 @@ SET DEFINE OFF
 @install/20_ordx/22_ordx_engine.sql
 @install/20_ordx/23_ordx_fehler.sql
 @install/20_ordx/24_ordx_intern.sql
+@install/20_ordx/24a_ordx_vorlage.sql
 @install/20_ordx/25_ordx_source.sql
 @install/20_ordx/26_ordx_format.sql
 @install/20_ordx/27_ordx_formate.sql
@@ -102,7 +103,7 @@ ALTER SESSION SET CURRENT_SCHEMA = SYS;
 @install/90_pruefung/90_install_pruefen.sql
 
 PROMPT
-PROMPT Installation Stufe 5c abgeschlossen.
+PROMPT Installation Stufe 6a abgeschlossen.
 PROMPT Naechste Schritte als ORD_DEMO:  @install/laden.sql  und dann  @install/selbsttest.sql
 
 SPOOL OFF

@@ -42,6 +42,14 @@ public final class Werkstatt {
     }
 
     /**
+     * Liest das erste Einzelbild als Raster (ab 0.6.0, fuer die Merkmale): dieselben
+     * Leser, Grenzen und Fehler wie beim Bearbeiten.
+     */
+    public static Rasterbild lesen(Quelle q, String name) throws Bearbeitungsfehler {
+        return Rasterleser.lesen(q, name, 0);
+    }
+
+    /**
      * @param q      Quelle (ein Bild in einem Format, das ORDX liest)
      * @param name   Dateiname fuer die Endungspruefung oder null
      * @param befehl Befehl der Process-Sprache (null oder leer: unveraendert neu schreiben)

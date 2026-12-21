@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 26: Paket ORDX_FORMAT (Stand 5b)
+-- ORD_DEMO - Stufe 3 / 26: Paket ORDX_FORMAT (Stand 6a)
 --
 -- Formaterkennung und Pruefung fuer BLOB, BFILE und ORDSource. Liefert das
 -- Ergebnis als JSON (reines ASCII, hoechstens 32000 Zeichen) und wirft nie;
@@ -45,6 +45,17 @@
 -- bringen wasserzeichen und wasserzeichen_bild einen Text oder ein Bild auf
 -- das Bild (applyWatermark). Alle werfen nicht, die oeffentliche API mit
 -- Ausnahmen ist ORDX_IMAGE.
+--
+-- Merkmale (ab 6a): merkmale misst die vier Merkmale von SQL/MM Still Image,
+-- aehnlichkeit vergleicht zwei davon (0 = gleich, 100 = voellig verschieden).
+-- Die Merkmale stehen als Text im JSON und gehen so auch in den Vergleich:
+--   farbe        RRGGBB, Mittel ueber das ganze Bild
+--   histogramm   RRGGBB:Prozent ..., hoechstens 100 Farben, zusammen 100, der
+--                groesste Anteil zuerst
+--   positionen   RRGGBB ..., haeufigste Farbe in 3 x 3 Feldern, zeilenweise
+--   textur       Grobheit Kontrast Gerichtetheit (0-100) Richtung (Grad, 0 bis
+--                unter 180) Kanten (Prozent)
+-- Regeln: doc/pruefung/stufe6a.md. Die Typen dazu fuehrt ORDX_SI.
 --
 -- AUTHID CURRENT_USER: Dateien oeffnet dieses Paket mit den Rechten des
 -- Aufrufers, bevor die Engine sie liest.
@@ -128,6 +139,19 @@ CREATE OR REPLACE PACKAGE ordx_format AUTHID CURRENT_USER AS
   -- Eintraege einer ORD_STR_LIST ("name=wert") als Text, je Eintrag eine Zeile
   -- (fuer p_eigenschaften); NULL bleibt NULL
   FUNCTION eigenschaften(p_liste ORDSYS.ORD_STR_LIST) RETURN VARCHAR2;
+
+  -- Merkmale eines Bildes (ab 6a) als JSON: farbe, histogramm, positionen, textur
+  -- (siehe Kopf), dazu format, mime, bytes, breite, hoehe, inhaltsformat,
+  -- kompression und dauer_ms; wirft nicht
+  FUNCTION merkmale(p_quelle ORDSYS.ORDSource) RETURN VARCHAR2;
+  FUNCTION merkmale(p_inhalt BLOB, p_name VARCHAR2 DEFAULT NULL) RETURN VARCHAR2;
+  FUNCTION merkmale(p_datei BFILE, p_name VARCHAR2 DEFAULT NULL) RETURN VARCHAR2;
+
+  -- Vergleicht zwei Merkmale (ab 6a), jeweils "farbe|histogramm|positionen|textur";
+  -- jeder Teil darf leer sein. Ergebnis "Farbe;Histogramm;Position;Textur", je 0 bis
+  -- 100 mit Punkt, leer = nicht vergleichbar. Bei einem Fehler das JSON mit dem
+  -- Befund (beginnt mit {); wirft nicht
+  FUNCTION aehnlichkeit(p_gesucht VARCHAR2, p_bild VARCHAR2) RETURN VARCHAR2;
 
   -- Ergebnis des letzten Aufrufs in dieser Sitzung (auch nach ORDX_IMAGE.set_properties)
   FUNCTION letztes_ergebnis RETURN VARCHAR2;
@@ -849,6 +873,88 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
     END IF;
     RETURN l_json;
   END wasserzeichen_bild;
+
+  -- -------------------------------------- Merkmale, Aehnlichkeit (ab 6a)
+
+  FUNCTION merkmale(p_inhalt BLOB, p_name VARCHAR2 DEFAULT NULL) RETURN VARCHAR2 IS
+    l_json VARCHAR2(32767);
+    l_leer BLOB;
+  BEGIN
+    BEGIN
+      IF p_inhalt IS NULL THEN
+        l_json := ordx_engine.fehler_json('merkmale: BLOB ist NULL');
+      ELSIF DBMS_LOB.GETLENGTH(p_inhalt) = 0 THEN
+        -- leerer Locator: wie bei analysieren ein leerer temporaerer BLOB (ORDX-0101)
+        l_leer := neu_blob;
+        l_json := ordx_engine.merkmale_blob(l_leer, p_name);
+        frei(l_leer);
+      ELSE
+        l_json := ordx_engine.merkmale_blob(p_inhalt, p_name);
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        frei(l_leer);
+        l_json := ordx_engine.fehler_json('merkmale: ' || SQLERRM);
+    END;
+    RETURN merken(l_json);
+  END merkmale;
+
+  FUNCTION merkmale(p_datei BFILE, p_name VARCHAR2 DEFAULT NULL) RETURN VARCHAR2 IS
+    l_datei BFILE := p_datei;
+    l_dir   VARCHAR2(128);
+    l_name  VARCHAR2(4000);
+    l_offen BOOLEAN := FALSE;
+    l_json  VARCHAR2(32767);
+  BEGIN
+    IF l_datei IS NULL THEN
+      RETURN merken(ordx_engine.fehler_json('merkmale: BFILE ist NULL'));
+    END IF;
+    DBMS_LOB.FILEGETNAME(l_datei, l_dir, l_name);
+    -- mit den Rechten des Aufrufers oeffnen; Fehler (Recht, fehlt) werden zum Befund
+    BEGIN
+      IF DBMS_LOB.FILEISOPEN(l_datei) = 0 THEN
+        DBMS_LOB.FILEOPEN(l_datei, DBMS_LOB.FILE_READONLY);
+        l_offen := TRUE;
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        RETURN merken(ordx_engine.fehler_json(l_dir || '/' || l_name || ': ' || SQLERRM));
+    END;
+    BEGIN
+      l_json := ordx_engine.merkmale_bfile(l_datei, NVL(p_name, l_name));
+    EXCEPTION
+      WHEN OTHERS THEN
+        l_json := ordx_engine.fehler_json('merkmale: ' || SQLERRM);
+    END;
+    IF l_offen THEN
+      DBMS_LOB.FILECLOSE(l_datei);
+    END IF;
+    RETURN merken(l_json);
+  END merkmale;
+
+  FUNCTION merkmale(p_quelle ORDSYS.ORDSource) RETURN VARCHAR2 IS
+    l_art VARCHAR2(10) := ordx_source.quellart(p_quelle);
+  BEGIN
+    CASE l_art
+      WHEN 'LOCAL' THEN
+        RETURN merkmale(p_quelle.localData, p_quelle.srcName);
+      WHEN 'FILE' THEN
+        RETURN merkmale(ordx_source.get_bfile(p_quelle), p_quelle.srcName);
+      WHEN 'HTTP' THEN
+        RETURN merken(ordx_engine.fehler_json('HTTP-Quellen liest ORDX nicht ('
+               || ordx_source.get_source_information(p_quelle) || ')'));
+      ELSE
+        RETURN merken(ordx_engine.fehler_json('Quelle ohne Inhalt (weder localData noch Datei)'));
+    END CASE;
+  END merkmale;
+
+  FUNCTION aehnlichkeit(p_gesucht VARCHAR2, p_bild VARCHAR2) RETURN VARCHAR2 IS
+  BEGIN
+    RETURN ordx_engine.aehnlichkeit(p_gesucht, p_bild);
+  EXCEPTION
+    WHEN OTHERS THEN
+      RETURN ordx_engine.fehler_json('aehnlichkeit: ' || SQLERRM);
+  END aehnlichkeit;
 
   FUNCTION letztes_ergebnis RETURN VARCHAR2 IS
   BEGIN

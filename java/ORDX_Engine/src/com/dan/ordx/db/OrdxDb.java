@@ -6,10 +6,13 @@ import com.dan.ordx.Meldung;
 import com.dan.ordx.Optionen;
 import com.dan.ordx.Ordx;
 import com.dan.ordx.Version;
+import com.dan.ordx.bearbeitung.Bearbeitungsfehler;
 import com.dan.ordx.bearbeitung.Werkstatt;
 import com.dan.ordx.bearbeitung.Werkstueck;
 import com.dan.ordx.film.FilmLeser;
 import com.dan.ordx.json.JsonSchreiber;
+import com.dan.ordx.merkmal.Aehnlichkeit;
+import com.dan.ordx.merkmal.Merkmalsrechner;
 import com.dan.ordx.quelle.PufferQuelle;
 import com.dan.ordx.quelle.Pruefsumme;
 import com.dan.ordx.quelle.Quelle;
@@ -381,6 +384,67 @@ public final class OrdxDb {
     /** Prueft einen Befehl ohne Bild: JSON mit befehl (kanonisch) und zielformat oder dem Befund. */
     public static String befehlPruefen(String befehl) {
         return json(Werkstatt.pruefen(befehl));
+    }
+
+    // ------------------------------------- Merkmale, Aehnlichkeit (ab 0.6.0)
+
+    /**
+     * Die vier Merkmale von SQL/MM Still Image (Durchschnittsfarbe, Histogramm,
+     * Farbe nach Position, Textur) als JSON: farbe, histogramm, positionen und
+     * textur in der Textform von Merkmale, dazu format, mime, bytes, breite,
+     * hoehe, inhaltsformat, kompression, dauer_ms - oder ein Befund mit Status
+     * FEHLER.
+     */
+    public static String merkmaleBlob(BLOB inhalt, String name) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return json(Merkmalsrechner.ergebnis(new PufferQuelle(new LobQuelle(inhalt)), name));
+        } catch (IOException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie merkmaleBlob fuer ein BFILE (PL/SQL hat es in der Regel schon geoeffnet). */
+    public static String merkmaleBfile(BFILE datei, String name) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return json(Merkmalsrechner.ergebnis(new PufferQuelle(new LobQuelle(datei)), n));
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            schliessen(datei, selbstGeoeffnet);
+        }
+    }
+
+    /**
+     * Vergleicht zwei Merkmale in Textform (gesucht, Bild): vier Werte 0 bis 100
+     * mit Semikolon dazwischen, Farbe;Histogramm;Position;Textur, leer = nicht
+     * vergleichbar. Kein JSON, weil eine Suche das je Bild einmal ruft; nur ein
+     * Fehler kommt als JSON (beginnt mit einer geschweiften Klammer).
+     */
+    public static String aehnlichkeit(String gesucht, String bild) {
+        try {
+            return Aehnlichkeit.text(gesucht, bild);
+        } catch (Bearbeitungsfehler f) {
+            Ergebnis e = new Ergebnis();
+            e.befund(f.befund());
+            return json(e);
+        } catch (RuntimeException e) {
+            return intern(e);
+        }
     }
 
     private static String werkstueck(Werkstueck w, BLOB[] ziel) throws SQLException {

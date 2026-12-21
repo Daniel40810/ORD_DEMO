@@ -10,7 +10,7 @@
 -- (0.4.0 -> 0.4.1): Sie liefern dieselben Ergebnisse (JSON, comments), die
 -- Pakete 22-29 und ihre Aufrufschnittstellen bleiben gleich. Aendert sich die
 -- erste oder zweite Stelle, gehoert die volle Installation (install.sql) dazu
--- - oder ein Nachtrag wie install/stufe5_aktualisieren.sql (0.4.1 -> 0.5.0).
+-- - oder ein Nachtrag wie install/stufe6_aktualisieren.sql (0.5.2 -> 0.6.0).
 --
 -- Aufruf als SYS AS SYSDBA direkt in der PDB, aus dem Repo-Verzeichnis:
 --   sqlplus sys@pdborcl as sysdba
@@ -140,7 +140,7 @@ BEGIN
     END LOOP;
     RAISE_APPLICATION_ERROR(-20193, l_ungueltig || ' ungueltige Java-Objekte in ORDX.');
   END IF;
-  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (0.4.1: 70, 0.5.0: 90, ab 0.5.1: 93).');
+  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (0.4.1: 70, 0.5.0: 90, ab 0.5.1: 93, 0.6.0: 98).');
 
   DBMS_UTILITY.COMPILE_SCHEMA(schema => 'ORDX', compile_all => FALSE);
   DBMS_UTILITY.COMPILE_SCHEMA(schema => 'ORD_DEMO', compile_all => FALSE);

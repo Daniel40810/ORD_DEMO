@@ -1,19 +1,19 @@
-ORDX Rezeptlauf (Ableitungen des Archivs) - Engine 0.5.2, Teilstufe 5c
-Lauf 21.12.2026 14:47:45 - Java 21.0.8
+ORDX Rezeptlauf (Ableitungen des Archivs) - Engine 0.6.0, Teilstufe 6a
+Lauf 21.12.2026 18:01:34 - Java 21.0.8
 
 ID   Q    Eltern     Bezeichnung                     Format Masse     Inhalt              Byte     ms
-R01  B01  Original   Webfassung                      JFIF   640x360   24BITRGB           15119     24
+R01  B01  Original   Webfassung                      JFIF   640x360   24BITRGB           15119     22
 R02  B01  R01        Webfassung mit Schriftzug       JFIF   640x360   24BITRGB           16937      8
 R03  B01  R02        Kleines GIF                     GIFF   320x180   8BITLUTRGB         21596     24
-R04  B01  Original   Graustufen                      JFIF   1280x720  8BITGRAYSCALE      35776     21
+R04  B01  Original   Graustufen                      JFIF   1280x720  8BITGRAYSCALE      35776     20
 R05  B01  R04        Graustufen mit mehr Kontrast    JFIF   1280x720  8BITGRAYSCALE      38625     15
-R06  B17  Original   Ausschnitt                      JFIF   1000x620  24BITRGB           79016     46
-R07  B17  R06        Ausschnitt, geschärft           JFIF   1000x620  24BITRGB          102096     29
-R08  B23  Original   Mit Möwe als Wasserzeichen      JFIF   1280x720  24BITRGB           67187     30
+R06  B17  Original   Ausschnitt                      JFIF   1000x620  24BITRGB           79016     45
+R07  B17  R06        Ausschnitt, geschärft           JFIF   1000x620  24BITRGB          102096     28
+R08  B23  Original   Mit Möwe als Wasserzeichen      JFIF   1280x720  24BITRGB           67187     31
 R09  B06  Original   Sturmnacht, aufgehellt          JFIF   800x600   24BITRGB           32301     12
-R10  B24  Original   Palettenbild                    PNGF   480x270   8BITLUTRGB         45608     51
-R11  B37  Original   Schwarzweiß als TIFF            TIFF   1024x768  1BITMONOCHROME     74212     19
-R12  V01  STANDBILD  Titelbild                       JFIF   640x360   24BITRGB           15652     11
+R10  B24  Original   Palettenbild                    PNGF   480x270   8BITLUTRGB         45608     50
+R11  B37  Original   Schwarzweiß als TIFF            TIFF   1024x768  1BITMONOCHROME     74212     22
+R12  V01  STANDBILD  Titelbild                       JFIF   640x360   24BITRGB           15652      8
 
 Q    aus        Quelle    Format Masse     Inhalt            Byte  Befehl
 B01  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          2203  fileFormat=JFIF maxScale=160 160
@@ -69,5 +69,5 @@ F10  STANDBILD  320x240   JFIF   160x120   24BITRGB          2423  fileFormat=JF
 F13  ORIGINAL   160x120   JFIF   160x120   24BITRGB          3535  fileFormat=JFIF
 F14  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          2203  fileFormat=JFIF maxScale=160 160
 
-Rezepte 12  Vorschaubilder 52  Fehler 0  Zeit 937 ms
+Rezepte 12  Vorschaubilder 52  Fehler 0  Zeit 933 ms
 -> Rezeptlauf bestanden, Rezepte und Sollwerte in media/ableitungen.json

@@ -10,8 +10,8 @@
 --
 -- ORD_DEMO bekommt EXECUTE auf die oeffentliche API (ORDX_INFO, ORDX_FEHLER,
 -- ORDX_SOURCE, ORDX_FORMAT, ab 3b ORDX_IMAGE, ab 3c ORDX_AUDIO, ORDX_VIDEO,
--- ORDX_DOC, ab 5b ORDX_SI) und SELECT auf ORDX_FORMATE. ORDX_ENGINE, ORDX_INTERN und
--- ORDX_KOMMENTAR bleiben intern.
+-- ORDX_DOC, ab 5b ORDX_SI) und SELECT auf ORDX_FORMATE. ORDX_ENGINE, ORDX_INTERN,
+-- ORDX_VORLAGE (ab 6a) und ORDX_KOMMENTAR bleiben intern.
 -- ===========================================================================
 
 PROMPT

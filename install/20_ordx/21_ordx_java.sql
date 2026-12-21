@@ -5,7 +5,7 @@
 -- Build). Nicht von Hand aendern - die Quellen liegen in
 -- java/ORDX_Engine/src/com/dan/ordx.
 --
--- Engine 0.5.2: 93 Quellen, 18003 Zeilen.
+-- Engine 0.6.0: 98 Quellen, 19200 Zeilen.
 -- Jede Quelle wird per EXECUTE IMMEDIATE angelegt und uebersetzt; die
 -- Reihenfolge folgt den Abhaengigkeiten. Reine Annotationszeilen (49)
 -- entfallen, weil SQL*Plus eine Zeile mit @ am Anfang als Skriptaufruf liest.
@@ -14,7 +14,7 @@
 -- ===========================================================================
 
 PROMPT
-PROMPT === 21 ORDX: Java-Quellen der Engine (93) ===
+PROMPT === 21 ORDX: Java-Quellen der Engine (98) ===
 SET DEFINE OFF
 SET SQLBLANKLINES ON
 ALTER SESSION SET CURRENT_SCHEMA = ORDX;
@@ -552,7 +552,7 @@ package com.dan.ordx;
  *
  * Nummernkreise: 01xx Erkennung und Endung - 02xx Bild - 03xx Ton -
  * 04xx Film - 05xx Dokument und Text - 06xx Bildwerkstatt (ab 0.5.0) -
- * 09xx Quelle und Engine.
+ * 07xx Merkmale und Aehnlichkeit (ab 0.6.0) - 09xx Quelle und Engine.
  * Bedeutung und Pruefaelle: doc/pruefung/stufe3b.md (02xx), stufe3c.md (03xx-05xx).
  * Die Fehlergruppe bestimmt die Oracle-Fehlernummer, mit der PL/SQL bei
  * FEHLER abbricht (ORA-20701 ... ORA-20709, siehe Paket ORDX_FEHLER).
@@ -714,6 +714,10 @@ public enum Meldung {
             "Zeichen ohne Glyphe durch ? ersetzt: %s"),
     WASSERZEICHEN_ABGESCHNITTEN(618, Stufe.OK, Gruppe.KEINE,
             "Wasserzeichenbild abgeschnitten: %s"),
+
+    // ------------------------------------------------ Merkmale (ab 0.6.0)
+    MERKMAL_UNGUELTIG(701, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Merkmal ungueltig: %s"),
 
     // ------------------------------------------------------ Quelle/Engine
     QUELLE_FEHLT(901, Stufe.FEHLER, Gruppe.QUELLE,
@@ -936,13 +940,14 @@ public final class Version {
      * Engine-Version; Stufe 3 (3a, 3b, 3c) war 0.3.0, Stufe 4 (4a, 4b) 0.4.0,
      * 4c mit dem Beobachter fuer ORD_Studio C3 0.4.1, Stufe 5 mit der
      * Bildwerkstatt (process, Schreiber) ist 0.5.0, 5b mit Wasserzeichen und
-     * Thumbnails 0.5.1, 5c mit den Ableitungen im Kuestenarchiv 0.5.2 (die
-     * bisherigen Ergebnisse bleiben jeweils gleich).
+     * Thumbnails 0.5.1, 5c mit den Ableitungen im Kuestenarchiv 0.5.2,
+     * Stufe 6 mit den Merkmalen und der Aehnlichkeit (SQL/MM Still Image) ist
+     * 0.6.0 (die bisherigen Ergebnisse bleiben jeweils gleich).
      */
-    public static final String ENGINE = "0.5.2";
+    public static final String ENGINE = "0.6.0";
 
     /** Ausbaustufe laut Stufenplan (doc/KONZEPT.md). */
-    public static final String TEILSTUFE = "5c";
+    public static final String TEILSTUFE = "6a";
 
     private Version() {
     }
@@ -1323,6 +1328,21 @@ public final class Rasterbild {
 
     public int hoehe() {
         return hoehe;
+    }
+
+    /** Format der Quelle oder null. */
+    public Format format() {
+        return format;
+    }
+
+    /** Inhaltsformat der Quelle (Kennung wie in ORDImage) oder null. */
+    public String inhalt() {
+        return inhalt;
+    }
+
+    /** Kompressionsformat der Quelle oder null. */
+    public String kompression() {
+        return kompression;
     }
 
     /** Pixel als ARGB, Zeilen von oben (das Feld selbst, nicht kopiert). */
@@ -3082,6 +3102,847 @@ public final class Werkstueck {
 EXCEPTION
   WHEN OTHERS THEN
     DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/Werkstueck: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/merkmal/Farbtransport
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/merkmal/Farbtransport" AS
+package com.dan.ordx.merkmal;
+
+/**
+ * Abstand zweier Farbhistogramme als Transport (Earth Mover's Distance): wie
+ * viel Farbe muss wie weit verschoben werden, damit aus dem einen das andere
+ * wird? Ueber die ganze Menge gemittelt, also 0 bis 100 wie der Farbabstand.
+ *
+ * Hat die gesuchte Verteilung weniger als 100 Prozent (etwa nur "30 Prozent
+ * Blau"), ist der Rest offen: gesucht wird die guenstigste Teilmenge.
+ *
+ * Genaue Loesung mit ganzen Zahlen (kuerzeste Wege mit Potentialen), damit
+ * jede JVM auf denselben Wert kommt.
+ */
+final class Farbtransport {
+
+    private static final long WEIT = Long.MAX_VALUE / 4;
+
+    private Farbtransport() {
+    }
+
+    /**
+     * @param menge  gesuchte Mengen, zusammen hoechstens so viel wie angebot
+     * @param angebot vorhandene Mengen
+     * @param kosten je Paar (gesucht, vorhanden), ab 0
+     * @return Summe aus Menge mal Kosten der guenstigsten Verschiebung
+     */
+    static long kosten(long[] menge, long[] angebot, int[][] kosten) {
+        int n = menge.length;
+        int m = angebot.length;
+        long[] offen = menge.clone();
+        long[] frei = angebot.clone();
+        long[][] fluss = new long[n][m];
+        long[] pz = new long[n];
+        long[] ps = new long[m];
+        long summe = 0;
+        long[] dz = new long[n];
+        long[] ds = new long[m];
+        boolean[] fz = new boolean[n];
+        boolean[] fs = new boolean[m];
+        int[] vonSpalte = new int[n];
+        int[] vonZeile = new int[m];
+        while (true) {
+            // Dijkstra von allen Zeilen mit offener Menge
+            boolean rest = false;
+            for (int i = 0; i < n; i++) {
+                fz[i] = false;
+                vonSpalte[i] = -1;
+                dz[i] = offen[i] > 0 ? -pz[i] : WEIT;
+                rest |= offen[i] > 0;
+            }
+            if (!rest) {
+                return summe;
+            }
+            for (int j = 0; j < m; j++) {
+                fs[j] = false;
+                vonZeile[j] = -1;
+                ds[j] = WEIT;
+            }
+            int ziel = -1;
+            long zielweg = WEIT;
+            while (true) {
+                int b = -1;
+                long d = WEIT;
+                for (int i = 0; i < n; i++) {
+                    if (!fz[i] && dz[i] < d) {
+                        d = dz[i];
+                        b = i;
+                    }
+                }
+                for (int j = 0; j < m; j++) {
+                    if (!fs[j] && ds[j] < d) {
+                        d = ds[j];
+                        b = n + j;
+                    }
+                }
+                if (b < 0) {
+                    break;
+                }
+                if (b < n) {
+                    fz[b] = true;
+                    for (int j = 0; j < m; j++) {
+                        long x = d + kosten[b][j] + pz[b] - ps[j];
+                        if (!fs[j] && x < ds[j]) {
+                            ds[j] = x;
+                            vonZeile[j] = b;
+                        }
+                    }
+                } else {
+                    int j = b - n;
+                    fs[j] = true;
+                    if (frei[j] > 0 && d + ps[j] < zielweg) {
+                        zielweg = d + ps[j];
+                        ziel = j;
+                    }
+                    for (int i = 0; i < n; i++) {
+                        long x = d - kosten[i][j] + ps[j] - pz[i];
+                        if (fluss[i][j] > 0 && !fz[i] && x < dz[i]) {
+                            dz[i] = x;
+                            vonSpalte[i] = j;
+                        }
+                    }
+                }
+            }
+            for (int i = 0; i < n; i++) {
+                pz[i] += dz[i] < WEIT ? dz[i] : 0;
+            }
+            for (int j = 0; j < m; j++) {
+                ps[j] += ds[j] < WEIT ? ds[j] : 0;
+            }
+            // Engstelle auf dem Weg zurueck, dann verschieben
+            long d = frei[ziel];
+            int j = ziel;
+            while (true) {
+                int i = vonZeile[j];
+                if (vonSpalte[i] < 0) {
+                    d = Math.min(d, offen[i]);
+                    break;
+                }
+                d = Math.min(d, fluss[i][vonSpalte[i]]);
+                j = vonSpalte[i];
+            }
+            frei[ziel] -= d;
+            j = ziel;
+            while (true) {
+                int i = vonZeile[j];
+                fluss[i][j] += d;
+                summe += d * kosten[i][j];
+                if (vonSpalte[i] < 0) {
+                    offen[i] -= d;
+                    break;
+                }
+                j = vonSpalte[i];
+                fluss[i][j] -= d;
+                summe -= d * kosten[i][j];
+            }
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/merkmal/Farbtransport: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/merkmal/Merkmale  (nutzt Befund, Meldung, Bearbeitungsfehler)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/merkmal/Merkmale" AS
+package com.dan.ordx.merkmal;
+
+import com.dan.ordx.Befund;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.bearbeitung.Bearbeitungsfehler;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Die vier Merkmale eines Bildes nach SQL/MM Still Image (ab 0.6.0), so wie
+ * sie in SI_StillImage stehen: Durchschnittsfarbe, Farbhistogramm, Farbe nach
+ * Position, Textur. Jedes darf fehlen (null).
+ *
+ * Alle Zahlen sind ganz: Farben als 0xRRGGBB, Anteile und Texturwerte in
+ * Zehntausendsteln (100 Prozent = 1000000). So steht in den Objekten der
+ * Datenbank genau das, womit gerechnet wird, und die OJVM kommt auf dieselben
+ * Werte wie jede andere JVM.
+ *
+ * Als Text (text(), lesen()) gehen die Merkmale zwischen PL/SQL und Java hin
+ * und her: vier Teile mit | dazwischen, leer = fehlt,
+ *   RRGGBB | RRGGBB:12.3456 RRGGBB:... | RRGGBB ... (hoechstens neun) |
+ *   Grobheit Kontrast Gerichtetheit Richtung Kanten
+ */
+public final class Merkmale {
+
+    /** Ganze Zahl fuer 1 Prozent bzw. 1 Punkt. */
+    public static final int EINHEIT = 10000;
+    /** 100 Prozent. */
+    public static final int GANZ = 100 * EINHEIT;
+    /** Hoechstens so viele Farben im Histogramm (SI_MaxHistogramLength). */
+    public static final int MAX_FARBEN = 100;
+    /** Felder der Farbe nach Position (SI_NumberSections). */
+    public static final int FELDER = 9;
+    /** Texturwerte (SI_MaxTextureLength). */
+    public static final int TEXTURWERTE = 5;
+
+    static final int GROBHEIT = 0;
+    static final int KONTRAST = 1;
+    static final int GERICHTET = 2;
+    /** Richtung der Linien in Grad, 0 = waagerecht, 90 = senkrecht, gegen den Uhrzeiger, unter 180. */
+    static final int RICHTUNG = 3;
+    static final int KANTEN = 4;
+
+    /** Durchschnittsfarbe 0xRRGGBB, -1 = fehlt. */
+    int farbe = -1;
+    /** Farben des Histogramms, der groesste Anteil zuerst; null = fehlt. */
+    int[] farben;
+    /** Anteile dazu in Zehntausendstel Prozent. */
+    int[] anteile;
+    /** Haeufigste Farbe je Feld, zeilenweise von oben links; null = fehlt. */
+    int[] positionen;
+    /** Texturwerte in Zehntausendsteln; null = fehlt. */
+    int[] textur;
+
+    Merkmale() {
+    }
+
+    public boolean mitFarbe() {
+        return farbe >= 0;
+    }
+
+    public boolean mitHistogramm() {
+        return farben != null;
+    }
+
+    public boolean mitPositionen() {
+        return positionen != null;
+    }
+
+    public boolean mitTextur() {
+        return textur != null;
+    }
+
+    /** Durchschnittsfarbe 0xRRGGBB oder -1. */
+    public int farbe() {
+        return farbe;
+    }
+
+    public int[] farben() {
+        return farben == null ? null : farben.clone();
+    }
+
+    /** Anteile in Zehntausendstel Prozent (1000000 = 100 Prozent). */
+    public int[] anteile() {
+        return anteile == null ? null : anteile.clone();
+    }
+
+    public int[] positionen() {
+        return positionen == null ? null : positionen.clone();
+    }
+
+    /** Grobheit, Kontrast, Gerichtetheit, Richtung, Kanten in Zehntausendsteln. */
+    public int[] textur() {
+        return textur == null ? null : textur.clone();
+    }
+
+    // ---------------------------------------------------------------- Text
+
+    /** Die vier Teile mit | dazwischen. */
+    public String text() {
+        return farbtext() + "|" + histogrammtext() + "|" + positionstext() + "|" + texturtext();
+    }
+
+    public String farbtext() {
+        return farbe < 0 ? "" : hex(farbe);
+    }
+
+    public String histogrammtext() {
+        if (farben == null) {
+            return "";
+        }
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < farben.length; i++) {
+            b.append(i > 0 ? " " : "").append(hex(farben[i])).append(':').append(zahl(anteile[i]));
+        }
+        return b.toString();
+    }
+
+    public String positionstext() {
+        if (positionen == null) {
+            return "";
+        }
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < positionen.length; i++) {
+            b.append(i > 0 ? " " : "").append(hex(positionen[i]));
+        }
+        return b.toString();
+    }
+
+    public String texturtext() {
+        if (textur == null) {
+            return "";
+        }
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < textur.length; i++) {
+            b.append(i > 0 ? " " : "").append(zahl(textur[i]));
+        }
+        return b.toString();
+    }
+
+    /** Liest die Form von text(); mit ORDX-0701, wenn etwas nicht stimmt. */
+    public static Merkmale lesen(String text) throws Bearbeitungsfehler {
+        Merkmale m = new Merkmale();
+        if (text == null) {
+            return m;
+        }
+        List<String> teile = teile(text, '|');
+        if (teile.size() != 4) {
+            throw fehler("vier Teile mit | erwartet, " + teile.size() + " gefunden");
+        }
+        String f = teile.get(0).trim();
+        if (!f.isEmpty()) {
+            m.farbe = farbe(f);
+        }
+        List<String> h = worte(teile.get(1));
+        if (!h.isEmpty()) {
+            if (h.size() > MAX_FARBEN) {
+                throw fehler("Histogramm mit " + h.size() + " Farben (hoechstens " + MAX_FARBEN + ")");
+            }
+            m.farben = new int[h.size()];
+            m.anteile = new int[h.size()];
+            for (int i = 0; i < h.size(); i++) {
+                int k = h.get(i).indexOf(':');
+                if (k < 0) {
+                    throw fehler("Farbe:Anteil erwartet, nicht " + h.get(i));
+                }
+                m.farben[i] = farbe(h.get(i).substring(0, k));
+                m.anteile[i] = zahl(h.get(i).substring(k + 1));
+            }
+        }
+        List<String> p = worte(teile.get(2));
+        if (!p.isEmpty()) {
+            if (p.size() > FELDER) {
+                throw fehler(p.size() + " Positionsfarben (hoechstens " + FELDER + ")");
+            }
+            m.positionen = new int[p.size()];
+            for (int i = 0; i < p.size(); i++) {
+                m.positionen[i] = farbe(p.get(i));
+            }
+        }
+        List<String> t = worte(teile.get(3));
+        if (!t.isEmpty()) {
+            if (t.size() != TEXTURWERTE) {
+                throw fehler(t.size() + " Texturwerte (" + TEXTURWERTE + " erwartet)");
+            }
+            m.textur = new int[TEXTURWERTE];
+            for (int i = 0; i < TEXTURWERTE; i++) {
+                m.textur[i] = zahl(t.get(i));
+            }
+            if (m.textur[RICHTUNG] >= 180 * EINHEIT) {
+                m.textur[RICHTUNG] = m.textur[RICHTUNG] % (180 * EINHEIT);
+            }
+        }
+        return m;
+    }
+
+    private static Bearbeitungsfehler fehler(String text) {
+        return new Bearbeitungsfehler(new Befund(Meldung.MERKMAL_UNGUELTIG, text));
+    }
+
+    private static List<String> teile(String s, char trenner) {
+        List<String> l = new ArrayList<String>();
+        int von = 0;
+        for (int i = 0; i <= s.length(); i++) {
+            if (i == s.length() || s.charAt(i) == trenner) {
+                l.add(s.substring(von, i));
+                von = i + 1;
+            }
+        }
+        return l;
+    }
+
+    private static List<String> worte(String s) {
+        List<String> l = new ArrayList<String>();
+        for (String w : teile(s, ' ')) {
+            if (!w.isEmpty()) {
+                l.add(w);
+            }
+        }
+        return l;
+    }
+
+    private static int farbe(String s) throws Bearbeitungsfehler {
+        if (s.length() == 6) {
+            int f = 0;
+            for (int i = 0; i < 6; i++) {
+                int z = Character.digit(s.charAt(i), 16);
+                if (z < 0) {
+                    f = -1;
+                    break;
+                }
+                f = f << 4 | z;
+            }
+            if (f >= 0) {
+                return f;
+            }
+        }
+        throw fehler("Farbe als sechs Hexziffern erwartet, nicht " + s);
+    }
+
+    /** Dezimalzahl ab 0 mit Punkt, auf vier Stellen gerundet. */
+    private static int zahl(String s) throws Bearbeitungsfehler {
+        long g = 0;
+        int stellen = -1;
+        boolean ziffer = false;
+        boolean auf = false;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '.' && stellen < 0) {
+                stellen = 0;
+            } else if (c >= '0' && c <= '9') {
+                ziffer = true;
+                if (stellen < 4) {
+                    g = 10 * g + (c - '0');
+                    if (stellen >= 0) {
+                        stellen++;
+                    }
+                } else if (stellen == 4) {
+                    auf = c >= '5';
+                    stellen++;
+                }
+                if (g > 1000000000L) {
+                    throw fehler("Zahl zu gross: " + s);
+                }
+            } else {
+                throw fehler("Zahl ab 0 erwartet, nicht " + s);
+            }
+        }
+        if (!ziffer) {
+            throw fehler("Zahl ab 0 erwartet, nicht " + s);
+        }
+        for (int i = Math.max(0, stellen); i < 4; i++) {
+            g *= 10;
+        }
+        g += auf ? 1 : 0;
+        if (g > 1000 * (long) EINHEIT) {
+            throw fehler("Zahl zu gross: " + s);
+        }
+        return (int) g;
+    }
+
+    /** Zehntausendstel als Dezimalzahl mit Punkt, ohne Nullen am Ende. */
+    static String zahl(long v) {
+        String s = String.valueOf(v / EINHEIT);
+        int rest = (int) (v % EINHEIT);
+        if (rest == 0) {
+            return s;
+        }
+        String n = String.valueOf(EINHEIT + rest).substring(1);
+        int e = 4;
+        while (n.charAt(e - 1) == '0') {
+            e--;
+        }
+        return s + "." + n.substring(0, e);
+    }
+
+    static String hex(int rgb) {
+        String s = Integer.toHexString(0x1000000 | rgb & 0xFFFFFF);
+        return s.substring(1).toUpperCase(java.util.Locale.ROOT);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/merkmal/Merkmale: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/merkmal/Aehnlichkeit  (nutzt Bearbeitungsfehler, Merkmale, Farbtransport)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/merkmal/Aehnlichkeit" AS
+package com.dan.ordx.merkmal;
+
+import com.dan.ordx.bearbeitung.Bearbeitungsfehler;
+
+/**
+ * Vergleicht ein gesuchtes Merkmal mit einem Bild - Ersatz fuer SI_Score und
+ * die Funktionen SI_ScoreBy... (ab 0.6.0). Wie bei Oracle: 0 = gleich, 100 =
+ * voellig verschieden; die Merkmalsliste ist das mit den Gewichten gewogene
+ * Mittel. Die Werte selbst sind eigene (siehe Merkmalsrechner), nicht die von
+ * Oracle.
+ *
+ * - Farbe: Abstand im RGB-Wuerfel, Schwarz zu Weiss = 100.
+ * - Histogramm: Farbtransport (wie viel Farbe muesste wie weit verschoben
+ *   werden). Ein Histogramm mit weniger als 100 Prozent laesst den Rest offen,
+ *   eines mit mehr wird auf 100 Prozent verkleinert.
+ * - Position: mittlerer Farbabstand der Felder.
+ * - Textur: Mittel der fuenf Unterschiede; die Richtung zaehlt nur so weit,
+ *   wie beide Bilder gerichtet sind.
+ *
+ * Ergebnisse in Zehntausendsteln (1000000 = 100), -1 = nicht vergleichbar
+ * (ein Merkmal fehlt).
+ */
+public final strictfp class Aehnlichkeit {
+
+    /** Laenge der Raumdiagonale des RGB-Wuerfels, zum Quadrat. */
+    private static final double DIAGONALE2 = 3.0 * 255 * 255;
+
+    private Aehnlichkeit() {
+    }
+
+    /** Abstand zweier Farben 0xRRGGBB: 0 bis 1000000. */
+    public static int farbabstand(int a, int b) {
+        int r = (a >> 16 & 0xFF) - (b >> 16 & 0xFF);
+        int g = (a >> 8 & 0xFF) - (b >> 8 & 0xFF);
+        int d = (a & 0xFF) - (b & 0xFF);
+        return (int) Math.floor(Math.sqrt((r * r + g * g + d * d) / DIAGONALE2) * Merkmale.GANZ + 0.5);
+    }
+
+    public static int farbe(Merkmale gesucht, Merkmale bild) {
+        return gesucht.farbe < 0 || bild.farbe < 0 ? -1 : farbabstand(gesucht.farbe, bild.farbe);
+    }
+
+    public static int histogramm(Merkmale gesucht, Merkmale bild) {
+        if (gesucht.farben == null || bild.farben == null) {
+            return -1;
+        }
+        long[] menge = hoechstensGanz(gesucht.anteile);
+        long[] angebot = hoechstensGanz(bild.anteile);
+        long m = summe(menge);
+        long a = summe(angebot);
+        if (m == 0 || a == 0) {
+            return -1;
+        }
+        if (a < m) {
+            // auch das Bild ist nur ein Teil (selbst gebautes Histogramm): beide auf dieselbe Menge
+            for (int i = 0; i < menge.length; i++) {
+                menge[i] *= a;
+            }
+            for (int j = 0; j < angebot.length; j++) {
+                angebot[j] *= m;
+            }
+            m *= a;
+        }
+        int[][] k = new int[menge.length][angebot.length];
+        for (int i = 0; i < menge.length; i++) {
+            for (int j = 0; j < angebot.length; j++) {
+                k[i][j] = farbabstand(gesucht.farben[i], bild.farben[j]);
+            }
+        }
+        return (int) teilen(Farbtransport.kosten(menge, angebot, k), m);
+    }
+
+    public static int positionen(Merkmale gesucht, Merkmale bild) {
+        if (gesucht.positionen == null || bild.positionen == null) {
+            return -1;
+        }
+        int n = Math.min(gesucht.positionen.length, bild.positionen.length);
+        long s = 0;
+        for (int i = 0; i < n; i++) {
+            s += farbabstand(gesucht.positionen[i], bild.positionen[i]);
+        }
+        return n == 0 ? -1 : (int) teilen(s, n);
+    }
+
+    public static int textur(Merkmale gesucht, Merkmale bild) {
+        int[] a = gesucht.textur;
+        int[] b = bild.textur;
+        if (a == null || b == null) {
+            return -1;
+        }
+        long s = unterschied(a, b, Merkmale.GROBHEIT) + unterschied(a, b, Merkmale.KONTRAST)
+                + unterschied(a, b, Merkmale.GERICHTET) + unterschied(a, b, Merkmale.KANTEN);
+        // Richtung: 90 Grad Unterschied = 100, gewogen mit der kleineren Gerichtetheit
+        long d = Math.abs((long) a[Merkmale.RICHTUNG] - b[Merkmale.RICHTUNG]);
+        d = Math.min(d, 180L * Merkmale.EINHEIT - d);
+        long g = Math.min(Merkmale.GANZ, Math.min(a[Merkmale.GERICHTET], b[Merkmale.GERICHTET]));
+        s += teilen(d * g, 90L * Merkmale.EINHEIT);
+        return (int) Math.min(Merkmale.GANZ, teilen(s, Merkmale.TEXTURWERTE));
+    }
+
+    private static long unterschied(int[] a, int[] b, int i) {
+        return Math.min(Merkmale.GANZ, Math.abs((long) a[i] - b[i]));
+    }
+
+    /**
+     * Gewogenes Mittel wie SI_FeatureList.SI_Score: Merkmale ohne Wert (-1) oder
+     * ohne Gewicht zaehlen nicht.
+     *
+     * @param scores   Farbe, Histogramm, Position, Textur
+     * @param gewichte dazu, ab 0 (null = alle gleich)
+     * @return 0 bis 1000000 oder -1, wenn nichts zaehlt
+     */
+    public static int zusammen(int[] scores, double[] gewichte) {
+        double s = 0;
+        double g = 0;
+        for (int i = 0; i < scores.length; i++) {
+            double w = gewichte == null ? 1.0 : gewichte[i];
+            if (scores[i] >= 0 && w > 0) {
+                s += w * scores[i];
+                g += w;
+            }
+        }
+        return g > 0 ? (int) Math.floor(s / g + 0.5) : -1;
+    }
+
+    /** Alle vier Werte: Farbe, Histogramm, Position, Textur. */
+    public static int[] alle(Merkmale gesucht, Merkmale bild) {
+        return new int[] {farbe(gesucht, bild), histogramm(gesucht, bild), positionen(gesucht, bild),
+            textur(gesucht, bild)};
+    }
+
+    /**
+     * Fuer PL/SQL: zwei Merkmale in Textform, vier Werte mit Semikolon
+     * dazwischen (Farbe;Histogramm;Position;Textur), leer = nicht vergleichbar.
+     */
+    public static String text(String gesucht, String bild) throws Bearbeitungsfehler {
+        int[] s = alle(Merkmale.lesen(gesucht), Merkmale.lesen(bild));
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length; i++) {
+            b.append(i > 0 ? ";" : "").append(s[i] < 0 ? "" : Merkmale.zahl(s[i]));
+        }
+        return b.toString();
+    }
+
+    // -------------------------------------------------------------- Hilfen
+
+    /** Mengen, bei mehr als 100 Prozent auf 100 Prozent verkleinert (Summe dann genau 100). */
+    private static long[] hoechstensGanz(int[] anteile) {
+        long[] m = new long[anteile.length];
+        long s = 0;
+        for (int i = 0; i < m.length; i++) {
+            m[i] = anteile[i];
+            s += m[i];
+        }
+        if (s > Merkmale.GANZ) {
+            long rest = Merkmale.GANZ;
+            long bisher = 0;
+            long vergeben = 0;
+            for (int i = 0; i < m.length; i++) {
+                bisher += anteile[i];
+                long bis = bisher * Merkmale.GANZ / s;
+                m[i] = bis - vergeben;
+                vergeben = bis;
+                rest -= m[i];
+            }
+            m[m.length - 1] += rest;
+        }
+        return m;
+    }
+
+    private static long summe(long[] m) {
+        long s = 0;
+        for (long x : m) {
+            s += x;
+        }
+        return s;
+    }
+
+    /** Kaufmaennisch gerundet, beide ab 0. */
+    private static long teilen(long a, long b) {
+        return a / b + (a % b * 2 >= b ? 1 : 0);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/merkmal/Aehnlichkeit: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/merkmal/Stichprobe  (nutzt Rasterbild)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/merkmal/Stichprobe" AS
+package com.dan.ordx.merkmal;
+
+import com.dan.ordx.bearbeitung.Rasterbild;
+
+/**
+ * Das Bild, an dem die Merkmale gemessen werden: hoechstens 100 Pixel lange
+ * Kante, jeder Punkt das Mittel seiner Flaeche im Original (kleinere Bilder
+ * bleiben, wie sie sind). So hat dasselbe Bild in anderer Groesse fast
+ * dieselben Merkmale, und die Rechnung dauert bei jedem Bild gleich lang.
+ *
+ * Gemittelt wird genau (Flaechenanteile als ganze Zahlen), gewichtet mit dem
+ * Alphawert: Durchsichtiges zaehlt nicht. Ist alles durchsichtig, gilt das
+ * Bild ohne Alphakanal.
+ */
+final class Stichprobe {
+
+    /** Laengste Kante (SQL/MM nennt nur "n samples"). */
+    static final int KANTE = 100;
+
+    final int breite;
+    final int hoehe;
+    /** Farbe je Punkt, 0xRRGGBB. */
+    final int[] rgb;
+    /** Deckung je Punkt, 0 (zaehlt nicht) bis 255. */
+    final int[] deckung;
+    /** Mittlere Farbe ueber das ganze Bild. */
+    final int mittel;
+
+    Stichprobe(Rasterbild r) {
+        int w = r.breite();
+        int h = r.hoehe();
+        int m = Math.max(w, h);
+        breite = m <= KANTE ? w : Math.max(1, (int) ((2L * w * KANTE + m) / (2L * m)));
+        hoehe = m <= KANTE ? h : Math.max(1, (int) ((2L * h * KANTE + m) / (2L * m)));
+        int n = breite * hoehe;
+        long[][] s = summen(r, false);
+        long alles = 0;
+        for (int i = 0; i < n; i++) {
+            alles += s[0][i];
+        }
+        if (alles == 0) {
+            s = summen(r, true);
+            alles = 0;
+            for (int i = 0; i < n; i++) {
+                alles += s[0][i];
+            }
+        }
+        rgb = new int[n];
+        deckung = new int[n];
+        long flaeche = m <= KANTE ? 1 : (long) w * h;
+        // drei Farbsummen ueber das ganze Bild; durch flaeche gekuerzt, damit nichts ueberlaeuft
+        double[] g = new double[3];
+        for (int i = 0; i < n; i++) {
+            long a = s[0][i];
+            if (a > 0) {
+                int f = 0;
+                for (int k = 1; k <= 3; k++) {
+                    f = f << 8 | (int) ((2 * s[k][i] + a) / (2 * a));
+                    g[k - 1] += (double) s[k][i];
+                }
+                rgb[i] = f;
+                deckung[i] = (int) ((2 * a + flaeche) / (2 * flaeche));
+            }
+        }
+        int f = 0;
+        for (int k = 0; k < 3; k++) {
+            f = f << 8 | (int) Math.min(255, Math.floor(g[k] / (double) alles + 0.5));
+        }
+        mittel = f;
+    }
+
+    /** Je Punkt die Summen von Alpha, Alpha * R, Alpha * G, Alpha * B ueber seine Flaeche. */
+    private long[][] summen(Rasterbild r, boolean ohneAlpha) {
+        int w = r.breite();
+        int h = r.hoehe();
+        int[] px = r.argb();
+        long[][] s = new long[4][breite * hoehe];
+        boolean gleich = w == breite && h == hoehe;
+        long[][] z = new long[4][breite];
+        for (int y = 0; y < h; y++) {
+            for (int k = 0; k < 4; k++) {
+                java.util.Arrays.fill(z[k], 0L);
+            }
+            int zeile = y * w;
+            if (gleich) {
+                for (int x = 0; x < w; x++) {
+                    punkt(z, x, px[zeile + x], 1, ohneAlpha);
+                }
+                for (int k = 0; k < 4; k++) {
+                    System.arraycopy(z[k], 0, s[k], y * breite, breite);
+                }
+                continue;
+            }
+            // Original-Pixel x deckt [x * breite, (x + 1) * breite), Punkt t deckt [t * w, (t + 1) * w)
+            int t = 0;
+            long ende = w;
+            long von = 0;
+            for (int x = 0; x < w; x++) {
+                long bis = von + breite;
+                if (bis <= ende) {
+                    punkt(z, t, px[zeile + x], breite, ohneAlpha);
+                } else {
+                    int links = (int) (ende - von);
+                    if (links > 0) {
+                        punkt(z, t, px[zeile + x], links, ohneAlpha);
+                    }
+                    t++;
+                    ende += w;
+                    punkt(z, t, px[zeile + x], breite - links, ohneAlpha);
+                }
+                von = bis;
+            }
+            long oben = (long) y * hoehe;
+            long unten = oben + hoehe;
+            int zy = (int) (oben / h);
+            while (oben < unten) {
+                long grenze = Math.min(unten, (long) (zy + 1) * h);
+                long anteil = grenze - oben;
+                int o = zy * breite;
+                for (int k = 0; k < 4; k++) {
+                    long[] sk = s[k];
+                    long[] zk = z[k];
+                    for (int x = 0; x < breite; x++) {
+                        sk[o + x] += anteil * zk[x];
+                    }
+                }
+                oben = grenze;
+                zy++;
+            }
+        }
+        return s;
+    }
+
+    private static void punkt(long[][] z, int t, int p, int anteil, boolean ohneAlpha) {
+        long a = (long) (ohneAlpha ? 255 : p >>> 24) * anteil;
+        if (a != 0) {
+            z[0][t] += a;
+            z[1][t] += a * (p >> 16 & 0xFF);
+            z[2][t] += a * (p >> 8 & 0xFF);
+            z[3][t] += a * (p & 0xFF);
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/merkmal/Stichprobe: ' || SQLERRM);
 END;
 /
 
@@ -18791,7 +19652,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/bearbeitung/Werkstatt  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, ByteQuelle, Quelle, Ausgabebild, BildSchreiber, Schreiboptionen, Werkstueck, Befehl, Rasterbild, Rasterleser, Bearbeitungsfehler, Wasserzeichen, Bildoperationen, Inhaltsziel, Farbreduktion)
+PROMPT   com/dan/ordx/bearbeitung/Werkstatt  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, ByteQuelle, Quelle, Ausgabebild, BildSchreiber, Schreiboptionen, Rasterbild, Bearbeitungsfehler, Rasterleser, Werkstueck, Befehl, Wasserzeichen, Bildoperationen, Inhaltsziel, Farbreduktion)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -18842,6 +19703,14 @@ import java.util.List;
 public final class Werkstatt {
 
     private Werkstatt() {
+    }
+
+    /**
+     * Liest das erste Einzelbild als Raster (ab 0.6.0, fuer die Merkmale): dieselben
+     * Leser, Grenzen und Fehler wie beim Bearbeiten.
+     */
+    public static Rasterbild lesen(Quelle q, String name) throws Bearbeitungsfehler {
+        return Rasterleser.lesen(q, name, 0);
     }
 
     /**
@@ -19121,6 +19990,365 @@ EXCEPTION
 END;
 /
 
+PROMPT   com/dan/ordx/merkmal/Merkmalsrechner  (nutzt Befund, Ergebnis, Meldung, Bearbeitungsfehler, Rasterbild, Werkstatt, Quelle, Merkmale, Stichprobe)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/merkmal/Merkmalsrechner" AS
+package com.dan.ordx.merkmal;
+
+import com.dan.ordx.Befund;
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.bearbeitung.Bearbeitungsfehler;
+import com.dan.ordx.bearbeitung.Rasterbild;
+import com.dan.ordx.bearbeitung.Werkstatt;
+import com.dan.ordx.quelle.Quelle;
+import java.io.IOException;
+
+/**
+ * Berechnet die vier Merkmale von SQL/MM Still Image (ab 0.6.0) - Ersatz fuer
+ * SI_AverageColor, SI_ColorHistogram, SI_PositionalColor und SI_Texture. Wie
+ * Oracle gerechnet hat, ist mit der Bibliothek oraordim verschwunden; die
+ * Regeln hier sind eigene, nach der Beschreibung im Handbuch (Grundlagen:
+ * Plan Stufe 6, Entscheidungen 3 bis 6, doc/pruefung/stufe6a.md).
+ *
+ * Gemessen wird an der Stichprobe (hoechstens 100 Pixel Kante):
+ * - Durchschnittsfarbe: Mittel je Kanal ueber das ganze Bild.
+ * - Histogramm: 100 feste Felder im RGB-Wuerfel (4 x 5 x 5); je belegtem Feld
+ *   die mittlere Farbe seiner Punkte und ihr Anteil, der groesste zuerst;
+ *   zusammen genau 100 Prozent.
+ * - Farbe nach Position: 3 x 3 Felder, je Feld die haeufigste Farbe (das
+ *   vollste der 100 Farbfelder, davon die mittlere Farbe).
+ * - Textur (nach Tamura, Mori, Yamawaki 1978, auf der Helligkeit):
+ *   Grobheit, Kontrast, Gerichtetheit 0 bis 100, Richtung der Linien 0 bis
+ *   unter 180 Grad, Anteil der Kantenpunkte 0 bis 100.
+ *
+ * Gerechnet wird ganzzahlig, wo es geht; sonst nur mit den Grundrechenarten,
+ * sqrt und StrictMath (strictfp) - die Ergebnisse sind in jeder JVM gleich.
+ */
+public final strictfp class Merkmalsrechner {
+
+    /** Fensterweiten der Grobheit: 2, 4, 8, 16 Punkte. */
+    private static final int STUFEN = 4;
+    /** Unterschied der Fenstermittel, ab dem eine Struktur zaehlt (Tausendstel Helligkeit). */
+    private static final int SICHTBAR = 1000;
+    /** Betrag des Gradienten, ab dem ein Punkt Kante ist (Tausendstel Helligkeit). */
+    private static final int KANTE = 12000;
+
+    private Merkmalsrechner() {
+    }
+
+    /**
+     * Merkmale eines Bildes als Ergebnis fuer JSON: format, mime, bytes, breite,
+     * hoehe, inhaltsformat, kompression, farbe, histogramm, positionen, textur
+     * (Textform wie in Merkmale) und dauer_ms. Wirft nie; ein unlesbares Bild
+     * ergibt den Befund der Werkstatt.
+     */
+    public static Ergebnis ergebnis(Quelle q, String name) {
+        long t0 = System.nanoTime();
+        Ergebnis e = new Ergebnis();
+        try {
+            Rasterbild r = Werkstatt.lesen(q, name);
+            Merkmale m = rechnen(r);
+            e.format(r.format());
+            e.bytes(q.laenge());
+            e.wert("breite", (long) r.breite());
+            e.wert("hoehe", (long) r.hoehe());
+            e.wert("inhaltsformat", r.inhalt());
+            e.wert("kompression", r.kompression());
+            e.wert("farbe", m.farbtext());
+            e.wert("histogramm", m.histogrammtext());
+            e.wert("positionen", m.positionstext());
+            e.wert("textur", m.texturtext());
+            e.wert("dauer_ms", (System.nanoTime() - t0) / 1000000L);
+        } catch (Bearbeitungsfehler f) {
+            e.befund(f.befund());
+        } catch (OutOfMemoryError f) {
+            e.befund(new Befund(Meldung.ZU_GROSS, "Speicher der Java-Sitzung reicht nicht"));
+        } catch (IOException | RuntimeException f) {
+            String t = f.getMessage();
+            e.befund(new Befund(Meldung.INTERN, f.getClass().getSimpleName() + (t == null ? "" : ": " + t)));
+        }
+        return e;
+    }
+
+    /** Die vier Merkmale eines Rasters. */
+    public static Merkmale rechnen(Rasterbild r) {
+        Stichprobe s = new Stichprobe(r);
+        Merkmale m = new Merkmale();
+        m.farbe = s.mittel;
+        histogramm(s, m);
+        m.positionen = positionen(s);
+        m.textur = textur(s);
+        return m;
+    }
+
+    /** Eines der 100 Felder im RGB-Wuerfel: 4 Stufen Rot, je 5 Gruen und Blau. */
+    static int feld(int rgb) {
+        return ((rgb >> 16 & 0xFF) * 4 >> 8) * 25 + ((rgb >> 8 & 0xFF) * 5 >> 8) * 5 + ((rgb & 0xFF) * 5 >> 8);
+    }
+
+    /** Summen je Farbfeld (Gewicht, R, G, B) ueber einen Ausschnitt der Stichprobe. */
+    private static long[][] felder(Stichprobe s, int x0, int y0, int x1, int y1) {
+        long[][] f = new long[Merkmale.MAX_FARBEN][4];
+        for (int y = y0; y < y1; y++) {
+            for (int x = x0; x < x1; x++) {
+                int i = y * s.breite + x;
+                int g = s.deckung[i];
+                if (g > 0) {
+                    int p = s.rgb[i];
+                    long[] z = f[feld(p)];
+                    z[0] += g;
+                    z[1] += (long) g * (p >> 16 & 0xFF);
+                    z[2] += (long) g * (p >> 8 & 0xFF);
+                    z[3] += (long) g * (p & 0xFF);
+                }
+            }
+        }
+        return f;
+    }
+
+    private static int mittel(long[] z) {
+        int f = 0;
+        for (int k = 1; k <= 3; k++) {
+            f = f << 8 | (int) ((2 * z[k] + z[0]) / (2 * z[0]));
+        }
+        return f;
+    }
+
+    private static void histogramm(Stichprobe s, Merkmale m) {
+        long[][] f = felder(s, 0, 0, s.breite, s.hoehe);
+        long summe = 0;
+        for (long[] z : f) {
+            summe += z[0];
+        }
+        // Anteile in Zehntausendstel Prozent; der Rest geht an die groessten Reste, Summe genau 100 Prozent
+        long[] anteil = new long[f.length];
+        long[] rest = new long[f.length];
+        long offen = Merkmale.GANZ;
+        for (int i = 0; i < f.length; i++) {
+            anteil[i] = f[i][0] * Merkmale.GANZ / summe;
+            rest[i] = f[i][0] * Merkmale.GANZ % summe;
+            offen -= anteil[i];
+        }
+        while (offen > 0) {
+            int b = 0;
+            for (int i = 1; i < f.length; i++) {
+                if (rest[i] > rest[b]) {
+                    b = i;
+                }
+            }
+            anteil[b]++;
+            rest[b] = -1;
+            offen--;
+        }
+        int n = 0;
+        for (long a : anteil) {
+            n += a > 0 ? 1 : 0;
+        }
+        m.farben = new int[n];
+        m.anteile = new int[n];
+        for (int k = 0; k < n; k++) {
+            int b = -1;
+            for (int i = 0; i < f.length; i++) {
+                if (anteil[i] > 0 && (b < 0 || anteil[i] > anteil[b])) {
+                    b = i;
+                }
+            }
+            m.farben[k] = mittel(f[b]);
+            m.anteile[k] = (int) anteil[b];
+            anteil[b] = 0;
+        }
+    }
+
+    private static int[] positionen(Stichprobe s) {
+        int[] p = new int[Merkmale.FELDER];
+        for (int i = 0; i < p.length; i++) {
+            int x0 = i % 3 * s.breite / 3;
+            int y0 = i / 3 * s.hoehe / 3;
+            long[][] f = felder(s, x0, y0, Math.max(x0 + 1, (i % 3 + 1) * s.breite / 3),
+                    Math.max(y0 + 1, (i / 3 + 1) * s.hoehe / 3));
+            int b = 0;
+            for (int k = 1; k < f.length; k++) {
+                if (f[k][0] > f[b][0]) {
+                    b = k;
+                }
+            }
+            // ganz durchsichtiges Feld: die Durchschnittsfarbe
+            p[i] = f[b][0] == 0 ? s.mittel : mittel(f[b]);
+        }
+        return p;
+    }
+
+    // -------------------------------------------------------------- Textur
+
+    private static int[] textur(Stichprobe s) {
+        int w = s.breite;
+        int h = s.hoehe;
+        // Helligkeit in Tausendsteln; wo nichts deckt, die mittlere
+        int grund = hell(s.mittel);
+        int[] y = new int[w * h];
+        for (int i = 0; i < y.length; i++) {
+            y[i] = s.deckung[i] > 0 ? hell(s.rgb[i]) : grund;
+        }
+        int[] t = new int[Merkmale.TEXTURWERTE];
+        t[Merkmale.GROBHEIT] = grobheit(y, w, h);
+        t[Merkmale.KONTRAST] = kontrast(y, s.deckung);
+        kanten(y, s.deckung, w, h, t);
+        return t;
+    }
+
+    private static int hell(int rgb) {
+        return 299 * (rgb >> 16 & 0xFF) + 587 * (rgb >> 8 & 0xFF) + 114 * (rgb & 0xFF);
+    }
+
+    /**
+     * Je Punkt die groesste Fensterweite (2 bis 16), bei der sich benachbarte
+     * Fenster fast am staerksten (ab 90 Prozent) unterscheiden. Mittel ueber die Punkte mit sichtbarem
+     * Unterschied, 16 = 100; ein Bild ganz ohne Struktur hat 100. Glatte
+     * Flaechen zaehlen nicht mit (wie viel davon da ist, sagt der Anteil der
+     * Kantenpunkte).
+     */
+    private static int grobheit(int[] y, int w, int h) {
+        long[] s = new long[(w + 1) * (h + 1)];
+        for (int j = 0; j < h; j++) {
+            for (int i = 0; i < w; i++) {
+                s[(j + 1) * (w + 1) + i + 1] = s[j * (w + 1) + i + 1] + s[(j + 1) * (w + 1) + i]
+                        - s[j * (w + 1) + i] + y[j * w + i];
+            }
+        }
+        long summe = 0;
+        long n = 0;
+        long[] e = new long[STUFEN + 1];
+        for (int j = 0; j < h; j++) {
+            for (int i = 0; i < w; i++) {
+                long bester = 0;
+                int stufen = 0;
+                for (int k = 1; k <= STUFEN; k++) {
+                    int a = 1 << k - 1;     // halbe Fensterweite
+                    if (i < 2 * a || j < 2 * a || i + 2 * a > w || j + 2 * a > h) {
+                        break;
+                    }
+                    long quer = Math.abs(fenster(s, w, i, j - a, 2 * a) - fenster(s, w, i - 2 * a, j - a, 2 * a));
+                    long hoch = Math.abs(fenster(s, w, i - a, j, 2 * a) - fenster(s, w, i - a, j - 2 * a, 2 * a));
+                    // auf das groesste Fenster (16 x 16) hochgerechnet, damit ganzzahlig verglichen wird
+                    e[k] = Math.max(quer, hoch) << 2 * (STUFEN - k);
+                    bester = Math.max(bester, e[k]);
+                    stufen = k;
+                }
+                if (bester >= (long) SICHTBAR << 2 * STUFEN) {
+                    while (10 * e[stufen] < 9 * bester) {
+                        stufen--;
+                    }
+                    summe += 1L << stufen;
+                    n++;
+                }
+            }
+        }
+        if (n == 0) {
+            return Merkmale.GANZ;
+        }
+        return (int) ((2 * summe * Merkmale.GANZ + n * (1L << STUFEN)) / (2 * n * (1L << STUFEN)));
+    }
+
+    /** Summe der Helligkeit im Quadrat ab (x, y) mit der Kante a. */
+    private static long fenster(long[] s, int w, int x, int y, int a) {
+        int z = w + 1;
+        return s[(y + a) * z + x + a] - s[y * z + x + a] - s[(y + a) * z + x] + s[y * z + x];
+    }
+
+    /**
+     * Kontrast nach Tamura: Standardabweichung durch die vierte Wurzel der
+     * Woelbung; halb Schwarz, halb Weiss ergibt 100.
+     */
+    private static int kontrast(int[] y, int[] deckung) {
+        double n = 0;
+        double summe = 0;
+        for (int i = 0; i < y.length; i++) {
+            n += deckung[i];
+            summe += (double) deckung[i] * y[i];
+        }
+        double mittel = summe / n;
+        double m2 = 0;
+        double m4 = 0;
+        for (int i = 0; i < y.length; i++) {
+            double d = (y[i] - mittel) / 1000.0;
+            double q = d * d;
+            m2 += deckung[i] * q;
+            m4 += deckung[i] * (q * q);
+        }
+        m2 /= n;
+        m4 /= n;
+        if (m2 < 1e-6) {
+            return 0;
+        }
+        double woelbung = m4 / (m2 * m2);
+        return rund(Math.sqrt(m2) / Math.sqrt(Math.sqrt(woelbung)) / 1.275, 100);
+    }
+
+    /** Gerichtetheit, Richtung und Kantenanteil aus den Gradienten (Prewitt). */
+    private static void kanten(int[] y, int[] deckung, int w, int h, int[] t) {
+        double c = 0;
+        double s = 0;
+        long kanten = 0;
+        long punkte = 0;
+        for (int j = 1; j < h - 1; j++) {
+            for (int i = 1; i < w - 1; i++) {
+                int p = j * w + i;
+                if (!gedeckt(deckung, p, w)) {
+                    continue;
+                }
+                punkte++;
+                long gx = (long) y[p - w + 1] + y[p + 1] + y[p + w + 1] - y[p - w - 1] - y[p - 1] - y[p + w - 1];
+                long gy = (long) y[p + w - 1] + y[p + w] + y[p + w + 1] - y[p - w - 1] - y[p - w] - y[p - w + 1];
+                if (Math.abs(gx) + Math.abs(gy) < 2L * KANTE) {
+                    continue;
+                }
+                kanten++;
+                double q = (double) (gx * gx + gy * gy);
+                c += (gx * gx - gy * gy) / q;
+                s += 2.0 * gx * gy / q;
+            }
+        }
+        if (kanten == 0) {
+            return;
+        }
+        t[Merkmale.GERICHTET] = rund(Math.sqrt(c * c + s * s) / kanten * 100.0, 100);
+        // Winkel des Gradienten (y nach unten) -> Richtung der Linie (y nach oben)
+        double grad = 90.0 - StrictMath.atan2(s, c) * 90.0 / 3.141592653589793;
+        int r = rund(grad < 0 ? grad + 180.0 : grad, 180);
+        t[Merkmale.RICHTUNG] = r >= 180 * Merkmale.EINHEIT ? r - 180 * Merkmale.EINHEIT : r;
+        t[Merkmale.KANTEN] = (int) ((2 * kanten * Merkmale.GANZ + punkte) / (2 * punkte));
+    }
+
+    private static boolean gedeckt(int[] deckung, int p, int w) {
+        for (int j = -w; j <= w; j += w) {
+            if (deckung[p + j - 1] == 0 || deckung[p + j] == 0 || deckung[p + j + 1] == 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static int rund(double d, int hoechstens) {
+        return (int) Math.min((long) hoechstens * Merkmale.EINHEIT, (long) Math.floor(d * Merkmale.EINHEIT + 0.5));
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/merkmal/Merkmalsrechner: ' || SQLERRM);
+END;
+/
+
 PROMPT   com/dan/ordx/xml/MediumXml  (nutzt Befund, Ergebnis, Metadatum, Version)
 DECLARE
   l_ddl CLOB;
@@ -19289,7 +20517,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, Werkstatt, Werkstueck, FilmLeser, JsonSchreiber, PufferQuelle, Pruefsumme, Quelle, MediumXml, BlobSenke, LobQuelle)
+PROMPT   com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, Bearbeitungsfehler, Werkstatt, Werkstueck, FilmLeser, JsonSchreiber, Aehnlichkeit, Merkmalsrechner, PufferQuelle, Pruefsumme, Quelle, MediumXml, BlobSenke, LobQuelle)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -19307,10 +20535,13 @@ import com.dan.ordx.Meldung;
 import com.dan.ordx.Optionen;
 import com.dan.ordx.Ordx;
 import com.dan.ordx.Version;
+import com.dan.ordx.bearbeitung.Bearbeitungsfehler;
 import com.dan.ordx.bearbeitung.Werkstatt;
 import com.dan.ordx.bearbeitung.Werkstueck;
 import com.dan.ordx.film.FilmLeser;
 import com.dan.ordx.json.JsonSchreiber;
+import com.dan.ordx.merkmal.Aehnlichkeit;
+import com.dan.ordx.merkmal.Merkmalsrechner;
 import com.dan.ordx.quelle.PufferQuelle;
 import com.dan.ordx.quelle.Pruefsumme;
 import com.dan.ordx.quelle.Quelle;
@@ -19684,6 +20915,67 @@ public final class OrdxDb {
         return json(Werkstatt.pruefen(befehl));
     }
 
+    // ------------------------------------- Merkmale, Aehnlichkeit (ab 0.6.0)
+
+    /**
+     * Die vier Merkmale von SQL/MM Still Image (Durchschnittsfarbe, Histogramm,
+     * Farbe nach Position, Textur) als JSON: farbe, histogramm, positionen und
+     * textur in der Textform von Merkmale, dazu format, mime, bytes, breite,
+     * hoehe, inhaltsformat, kompression, dauer_ms - oder ein Befund mit Status
+     * FEHLER.
+     */
+    public static String merkmaleBlob(BLOB inhalt, String name) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return json(Merkmalsrechner.ergebnis(new PufferQuelle(new LobQuelle(inhalt)), name));
+        } catch (IOException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie merkmaleBlob fuer ein BFILE (PL/SQL hat es in der Regel schon geoeffnet). */
+    public static String merkmaleBfile(BFILE datei, String name) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return json(Merkmalsrechner.ergebnis(new PufferQuelle(new LobQuelle(datei)), n));
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            schliessen(datei, selbstGeoeffnet);
+        }
+    }
+
+    /**
+     * Vergleicht zwei Merkmale in Textform (gesucht, Bild): vier Werte 0 bis 100
+     * mit Semikolon dazwischen, Farbe;Histogramm;Position;Textur, leer = nicht
+     * vergleichbar. Kein JSON, weil eine Suche das je Bild einmal ruft; nur ein
+     * Fehler kommt als JSON (beginnt mit einer geschweiften Klammer).
+     */
+    public static String aehnlichkeit(String gesucht, String bild) {
+        try {
+            return Aehnlichkeit.text(gesucht, bild);
+        } catch (Bearbeitungsfehler f) {
+            Ergebnis e = new Ergebnis();
+            e.befund(f.befund());
+            return json(e);
+        } catch (RuntimeException e) {
+            return intern(e);
+        }
+    }
+
     private static String werkstueck(Werkstueck w, BLOB[] ziel) throws SQLException {
         if (w.daten != null && ziel != null && ziel.length > 0 && ziel[0] != null) {
             schreiben(ziel[0], w.daten);
@@ -19728,7 +21020,8 @@ public final class OrdxDb {
     public static String katalog() {
         java.util.List<java.util.Map<String, Object>> l = new java.util.ArrayList<>();
         for (Format f : Format.values()) {
-            java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+~');
+  teil(q'~            java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
             m.put("name", f.name());
             m.put("format", f.kennung());
             m.put("art", f.art().name());
@@ -19815,7 +21108,7 @@ BEGIN
     END LOOP;
     RAISE_APPLICATION_ERROR(-20193, l_ungueltig || ' ungueltige Java-Objekte in ORDX.');
   END IF;
-  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (erwartet 93).');
+  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (erwartet 98).');
 END;
 /
 

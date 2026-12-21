@@ -10,7 +10,7 @@
 -- Nur lesend: gearbeitet wird mit temporaeren LOBs, das Archiv bleibt
 -- unberuehrt.
 --
--- ENGINE    Version 0.5.x, Teilstufe ab 5b, Java = PL/SQL
+-- ENGINE    Version 0.5.x oder 0.6.x, Teilstufe ab 5b, Java = PL/SQL
 -- BEFEHL    gueltige Befehle in kanonischer Form, ungueltige mit ihrem Befund
 -- PROBE     je Probe (Art BEFEHL, TEXT, BILD, THUMBNAIL, SI): bearbeiten bzw.
 --           Wasserzeichen bzw. Thumbnail, Format, Masse, Inhalts- und
@@ -373,14 +373,14 @@ DECLARE
 BEGIN
   -- ============================================================== ENGINE
   BEGIN
-    melde('ENGINE', 'Version 0.5.x, Teilstufe ab 5b, Java = PL/SQL',
-          ja(ordx.ordx_info.version LIKE '0.5.%' AND ordx.ordx_info.teilstufe >= '5b'
+    melde('ENGINE', 'Version 0.5.x/0.6.x, Teilstufe ab 5b, Java = PL/SQL',
+          ja(REGEXP_LIKE(ordx.ordx_info.version, '^0\.[56]\.') AND ordx.ordx_info.teilstufe >= '5b'
              AND ordx.ordx_info.engine_version = ordx.ordx_info.version),
           'PL/SQL ' || ordx.ordx_info.version || ', Java ' || ordx.ordx_info.engine_version ||
           ', Teilstufe ' || ordx.ordx_info.teilstufe);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('ENGINE', 'Version 0.5.x, Teilstufe ab 5b, Java = PL/SQL', FALSE, SQLERRM);
+      melde('ENGINE', 'Version 0.5.x/0.6.x, Teilstufe ab 5b, Java = PL/SQL', FALSE, SQLERRM);
   END;
 
   -- ============================================================== BEFEHL

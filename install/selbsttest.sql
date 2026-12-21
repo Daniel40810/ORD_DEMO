@@ -27,8 +27,11 @@
 -- Einspielen dauert, siehe Teil 98),
 -- 99 Ableitungsbaum: Vorschaubilder und Demo-Ableitungen gegen die Sollwerte
 -- aus media/ableitungen.json, eigene Ableitungen, erneuern, entfernen (Stufe
--- 5c; legt ein Medium und Ableitungen an und entfernt sie wieder).
--- Protokoll: doc/pruefung/stufe5c_selbsttest.txt
+-- 5c; legt ein Medium und Ableitungen an und entfernt sie wieder),
+-- 100 SQL/MM Still Image: Merkmale und Scores des ganzen Archivs gegen die
+-- Sollwerte aus media/merkmale.json, SI_StillImage, ORDX_SI vollstaendig gegen
+-- ORDSYS (Stufe 6a; schreibt kurz in KA_BILD.STILLIMAGE und rollt zurueck).
+-- Protokoll: doc/pruefung/stufe6a_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -41,7 +44,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe5c_selbsttest.txt
+SPOOL doc/pruefung/stufe6a_selbsttest.txt
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
 @install/90_pruefung/92_selbsttest_stufe3.sql
@@ -52,5 +55,6 @@ SPOOL doc/pruefung/stufe5c_selbsttest.txt
 @install/90_pruefung/97_selbsttest_stufe4d.sql
 @install/90_pruefung/98_selbsttest_stufe5.sql
 @install/90_pruefung/99_selbsttest_stufe5c.sql
+@install/90_pruefung/100_selbsttest_stufe6a.sql
 
 SPOOL OFF

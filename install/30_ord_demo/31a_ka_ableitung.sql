@@ -22,7 +22,7 @@
 -- haengen. Loeschen nimmt den Teilbaum mit (ON DELETE CASCADE).
 --
 -- Das Skript laesst sich wiederholen (install.sql und
--- stufe5_aktualisieren.sql benutzen es beide): Was schon da ist, bleibt.
+-- stufe6_aktualisieren.sql benutzen es beide): Was schon da ist, bleibt.
 -- Es ruestet auch die Spalten aus dem Nachtrag 4d nach (HERKUNFT, QUELLE,
 -- GEPLANT, ABBRUCH_AM, SITZUNG), falls die Datenbank ihn nicht hat.
 -- ===========================================================================

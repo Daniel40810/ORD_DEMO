@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 22: Paket ORDX_ENGINE (Aufrufspezifikationen der Java-Engine, Stand 5b)
+-- ORD_DEMO - Stufe 3 / 22: Paket ORDX_ENGINE (Aufrufspezifikationen der Java-Engine, Stand 6a)
 --
 -- Duenne Schicht ueber com.dan.ordx.db.OrdxDb. Nur fuer die ORDX-Pakete
 -- gedacht, nicht fuer Anwendungen (kein Recht an ORD_DEMO); die oeffentliche
@@ -18,6 +18,8 @@
 -- aus Filmen. Ab 5a bearbeitet die Bildwerkstatt Bilder nach einem Befehl
 -- der Process-Sprache (ORDImage.process) und schreibt das Ergebnis in einen
 -- temporaeren BLOB; ab 5b auch mit einem Wasserzeichen (applyWatermark).
+-- Ab 6a rechnet Java die vier Merkmale von SQL/MM Still Image und vergleicht
+-- sie (SI_Score).
 -- ===========================================================================
 
 PROMPT
@@ -75,6 +77,15 @@ CREATE OR REPLACE PACKAGE ordx_engine AUTHID CURRENT_USER AS
                                    p_ziel IN OUT BLOB) RETURN VARCHAR2;
   FUNCTION wasserzeichen_bild_bfile(p_datei BFILE, p_name VARCHAR2, p_bild BLOB, p_eigenschaften VARCHAR2,
                                     p_ziel IN OUT BLOB) RETURN VARCHAR2;
+
+  -- Merkmale (ab 6a): JSON mit farbe, histogramm, positionen, textur (Textform der
+  -- Engine, siehe ORDX_FORMAT.merkmale), format, mime, bytes, breite, hoehe,
+  -- inhaltsformat, kompression, dauer_ms - oder einem Befund
+  FUNCTION merkmale_blob(p_inhalt BLOB, p_name VARCHAR2) RETURN VARCHAR2;
+  FUNCTION merkmale_bfile(p_datei BFILE, p_name VARCHAR2) RETURN VARCHAR2;
+  -- zwei Merkmale in Textform vergleichen: "Farbe;Histogramm;Position;Textur", je 0
+  -- bis 100, leer = nicht vergleichbar; ein Fehler kommt als JSON (beginnt mit {)
+  FUNCTION aehnlichkeit(p_gesucht VARCHAR2, p_bild VARCHAR2) RETURN VARCHAR2;
 
   -- Ergebnis-JSON mit Status FEHLER fuer eine fehlende oder unlesbare Quelle
   FUNCTION fehler_json(p_text VARCHAR2) RETURN VARCHAR2;
@@ -147,6 +158,15 @@ CREATE OR REPLACE PACKAGE BODY ordx_engine AS
                                     p_ziel IN OUT BLOB) RETURN VARCHAR2
     AS LANGUAGE JAVA
     NAME 'com.dan.ordx.db.OrdxDb.wasserzeichenBildBfile(oracle.sql.BFILE, java.lang.String, oracle.sql.BLOB, java.lang.String, oracle.sql.BLOB[]) return java.lang.String';
+
+  FUNCTION merkmale_blob(p_inhalt BLOB, p_name VARCHAR2) RETURN VARCHAR2 AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.merkmaleBlob(oracle.sql.BLOB, java.lang.String) return java.lang.String';
+
+  FUNCTION merkmale_bfile(p_datei BFILE, p_name VARCHAR2) RETURN VARCHAR2 AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.merkmaleBfile(oracle.sql.BFILE, java.lang.String) return java.lang.String';
+
+  FUNCTION aehnlichkeit(p_gesucht VARCHAR2, p_bild VARCHAR2) RETURN VARCHAR2 AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.aehnlichkeit(java.lang.String, java.lang.String) return java.lang.String';
 
   FUNCTION fehler_json(p_text VARCHAR2) RETURN VARCHAR2 AS LANGUAGE JAVA
     NAME 'com.dan.ordx.db.OrdxDb.fehlerJson(java.lang.String) return java.lang.String';
