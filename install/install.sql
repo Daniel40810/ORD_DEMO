@@ -1,6 +1,7 @@
 -- ===========================================================================
 -- ORD_DEMO - Installation (Stand: Stufe 4b - Lader KA_LADEN, Ladeprotokoll;
--- ORDX 0.4.1 seit Stufe 4c; KA_LADEN fuer den Lade-Leitstand seit 4d)
+-- KA_LADEN fuer den Lade-Leitstand seit 4d; ORDX 0.5 mit der Bildwerkstatt
+-- seit Stufe 5a, Wasserzeichen und Thumbnails seit 5b: 0.5.1)
 --
 -- Aufruf als SYS AS SYSDBA direkt in der PDB, aus dem Repo-Verzeichnis:
 --   sqlplus sys@pdborcl as sysdba
@@ -22,6 +23,8 @@
 --   @install/ordx_aktualisieren.sql  (ebenfalls als SYS in der PDB)
 -- Nachtrag 4d auf einer vorhandenen Installation (als ORD_DEMO):
 --   @install/stufe4d_aktualisieren.sql
+-- Stufe 5 auf einer vorhandenen Installation (als SYS in der PDB):
+--   @install/stufe5_aktualisieren.sql
 --
 -- Alle Unterskripte werden relativ zum Repo-Verzeichnis aufgerufen
 -- (@install/...); SQL*Plus muss deshalb dort gestartet werden. Fehlt ein
@@ -38,7 +41,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT ORD_DEMO - Installation Stufe 4b-4d (Fundament + ORDX 0.4.1 + Lader KA_LADEN 4d)
+PROMPT ORD_DEMO - Installation Stufe 4b-5b (Fundament + ORDX 0.5.1 + Lader KA_LADEN 4d)
 PROMPT ===========================================
 PROMPT Vorhandene Benutzer ORD_DEMO und ORDX, die oeffentlichen Synonyme auf ORDX,
 PROMPT die Directories ORD_DEMO_MEDIEN und ORD_DEMO_EXPORT und der Tablespace
@@ -85,6 +88,7 @@ SET DEFINE OFF
 @install/20_ordx/28b_ordx_audio.sql
 @install/20_ordx/28c_ordx_video.sql
 @install/20_ordx/28d_ordx_doc.sql
+@install/20_ordx/28e_ordx_si.sql
 @install/20_ordx/29_ordx_rechte.sql
 @install/30_ord_demo/30_sequenzen.sql
 @install/30_ord_demo/31_tabellen.sql

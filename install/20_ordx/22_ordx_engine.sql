@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 22: Paket ORDX_ENGINE (Aufrufspezifikationen der Java-Engine, Stand 3c)
+-- ORD_DEMO - Stufe 3 / 22: Paket ORDX_ENGINE (Aufrufspezifikationen der Java-Engine, Stand 5b)
 --
 -- Duenne Schicht ueber com.dan.ordx.db.OrdxDb. Nur fuer die ORDX-Pakete
 -- gedacht, nicht fuer Anwendungen (kein Recht an ORD_DEMO); die oeffentliche
@@ -15,7 +15,9 @@
 -- die Pixel-Pruefsumme ab Stufe 3b und die Ton-Pruefsumme ab 3c: Java liefert
 -- Pixel und Abtastwerte in temporaeren BLOBs. Ab 3c schreibt Java ausserdem
 -- das XML fuer comments in einen temporaeren CLOB und entnimmt Einzelbilder
--- aus Filmen.
+-- aus Filmen. Ab 5a bearbeitet die Bildwerkstatt Bilder nach einem Befehl
+-- der Process-Sprache (ORDImage.process) und schreibt das Ergebnis in einen
+-- temporaeren BLOB; ab 5b auch mit einem Wasserzeichen (applyWatermark).
 -- ===========================================================================
 
 PROMPT
@@ -50,6 +52,29 @@ CREATE OR REPLACE PACKAGE ordx_engine AUTHID CURRENT_USER AS
   -- nennt format, mime, bytes, breite, hoehe, einzelbild, einzelbilder.
   FUNCTION einzelbild_blob(p_inhalt BLOB, p_name VARCHAR2, p_nr VARCHAR2, p_ziel IN OUT BLOB) RETURN VARCHAR2;
   FUNCTION einzelbild_bfile(p_datei BFILE, p_name VARCHAR2, p_nr VARCHAR2, p_ziel IN OUT BLOB) RETURN VARCHAR2;
+
+  -- Bildwerkstatt (ab 5a): Bild nach p_befehl (Process-Sprache von Oracle) bearbeiten,
+  -- Ergebnis nach p_ziel (temporaerer BLOB). Das JSON ist die Analyse des Ergebnisses
+  -- (format, inhaltsformat, kompression, breite, hoehe, bytes ...) mit befehl
+  -- (kanonisch), dauer_ms und Hinweisen (ORDX-0611 ... 0614); bei FEHLER bleibt
+  -- p_ziel unberuehrt.
+  FUNCTION bearbeiten_blob(p_inhalt BLOB, p_name VARCHAR2, p_befehl VARCHAR2, p_ziel IN OUT BLOB) RETURN VARCHAR2;
+  FUNCTION bearbeiten_bfile(p_datei BFILE, p_name VARCHAR2, p_befehl VARCHAR2, p_ziel IN OUT BLOB) RETURN VARCHAR2;
+  -- Befehl ohne Bild pruefen: JSON mit befehl (kanonisch) und zielformat oder Befund
+  FUNCTION befehl_pruefen(p_befehl VARCHAR2) RETURN VARCHAR2;
+
+  -- Wasserzeichen (ab 5b): Text oder Bild (immer als BLOB) auf das Bild, Ergebnis
+  -- nach p_ziel wie bei bearbeiten_*. p_eigenschaften: die Eintraege der
+  -- ORD_STR_LIST, mit CHR(10) verbunden. Das JSON hat zusaetzlich wasserzeichen
+  -- (wirksame Eigenschaften), schrift (bei Text) und logging.
+  FUNCTION wasserzeichen_text_blob(p_inhalt BLOB, p_name VARCHAR2, p_text VARCHAR2, p_eigenschaften VARCHAR2,
+                                   p_ziel IN OUT BLOB) RETURN VARCHAR2;
+  FUNCTION wasserzeichen_text_bfile(p_datei BFILE, p_name VARCHAR2, p_text VARCHAR2, p_eigenschaften VARCHAR2,
+                                    p_ziel IN OUT BLOB) RETURN VARCHAR2;
+  FUNCTION wasserzeichen_bild_blob(p_inhalt BLOB, p_name VARCHAR2, p_bild BLOB, p_eigenschaften VARCHAR2,
+                                   p_ziel IN OUT BLOB) RETURN VARCHAR2;
+  FUNCTION wasserzeichen_bild_bfile(p_datei BFILE, p_name VARCHAR2, p_bild BLOB, p_eigenschaften VARCHAR2,
+                                    p_ziel IN OUT BLOB) RETURN VARCHAR2;
 
   -- Ergebnis-JSON mit Status FEHLER fuer eine fehlende oder unlesbare Quelle
   FUNCTION fehler_json(p_text VARCHAR2) RETURN VARCHAR2;
@@ -91,6 +116,37 @@ CREATE OR REPLACE PACKAGE BODY ordx_engine AS
   FUNCTION einzelbild_bfile(p_datei BFILE, p_name VARCHAR2, p_nr VARCHAR2, p_ziel IN OUT BLOB) RETURN VARCHAR2
     AS LANGUAGE JAVA
     NAME 'com.dan.ordx.db.OrdxDb.einzelbildBfile(oracle.sql.BFILE, java.lang.String, java.lang.String, oracle.sql.BLOB[]) return java.lang.String';
+
+  FUNCTION bearbeiten_blob(p_inhalt BLOB, p_name VARCHAR2, p_befehl VARCHAR2, p_ziel IN OUT BLOB) RETURN VARCHAR2
+    AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.bearbeitenBlob(oracle.sql.BLOB, java.lang.String, java.lang.String, oracle.sql.BLOB[]) return java.lang.String';
+
+  FUNCTION bearbeiten_bfile(p_datei BFILE, p_name VARCHAR2, p_befehl VARCHAR2, p_ziel IN OUT BLOB) RETURN VARCHAR2
+    AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.bearbeitenBfile(oracle.sql.BFILE, java.lang.String, java.lang.String, oracle.sql.BLOB[]) return java.lang.String';
+
+  FUNCTION befehl_pruefen(p_befehl VARCHAR2) RETURN VARCHAR2 AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.befehlPruefen(java.lang.String) return java.lang.String';
+
+  FUNCTION wasserzeichen_text_blob(p_inhalt BLOB, p_name VARCHAR2, p_text VARCHAR2, p_eigenschaften VARCHAR2,
+                                   p_ziel IN OUT BLOB) RETURN VARCHAR2
+    AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.wasserzeichenTextBlob(oracle.sql.BLOB, java.lang.String, java.lang.String, java.lang.String, oracle.sql.BLOB[]) return java.lang.String';
+
+  FUNCTION wasserzeichen_text_bfile(p_datei BFILE, p_name VARCHAR2, p_text VARCHAR2, p_eigenschaften VARCHAR2,
+                                    p_ziel IN OUT BLOB) RETURN VARCHAR2
+    AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.wasserzeichenTextBfile(oracle.sql.BFILE, java.lang.String, java.lang.String, java.lang.String, oracle.sql.BLOB[]) return java.lang.String';
+
+  FUNCTION wasserzeichen_bild_blob(p_inhalt BLOB, p_name VARCHAR2, p_bild BLOB, p_eigenschaften VARCHAR2,
+                                   p_ziel IN OUT BLOB) RETURN VARCHAR2
+    AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.wasserzeichenBildBlob(oracle.sql.BLOB, java.lang.String, oracle.sql.BLOB, java.lang.String, oracle.sql.BLOB[]) return java.lang.String';
+
+  FUNCTION wasserzeichen_bild_bfile(p_datei BFILE, p_name VARCHAR2, p_bild BLOB, p_eigenschaften VARCHAR2,
+                                    p_ziel IN OUT BLOB) RETURN VARCHAR2
+    AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.wasserzeichenBildBfile(oracle.sql.BFILE, java.lang.String, oracle.sql.BLOB, java.lang.String, oracle.sql.BLOB[]) return java.lang.String';
 
   FUNCTION fehler_json(p_text VARCHAR2) RETURN VARCHAR2 AS LANGUAGE JAVA
     NAME 'com.dan.ordx.db.OrdxDb.fehlerJson(java.lang.String) return java.lang.String';

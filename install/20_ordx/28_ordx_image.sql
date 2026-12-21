@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 28: Paket ORDX_IMAGE (Stand 4a)
+-- ORD_DEMO - Stufe 3 / 28: Paket ORDX_IMAGE (Stand 5b)
 --
 -- Ersatz fuer die Methoden von ORDSYS.ORDImage, die auf 21c nur noch werfen
 -- (Stufe 0c). Das Objekt bleibt ein ORDSYS.ORDImage - Spalten und Attribute
@@ -7,8 +7,12 @@
 -- ordx_image.m(bild, ...), Namen wie bei Oracle (setProperties ->
 -- set_properties). Ab 4a: import, importFrom, export, die *Source-Methoden,
 -- copy und die relationale Schnittstelle (statische Methoden und Paket
--- ORD_IMAGE: getProperties, importFrom, export). process mit Stufe 5,
--- Metadaten (getMetadata, putMetadata) mit Stufe 7.
+-- ORD_IMAGE: getProperties, importFrom, export). Ab 5a die Bildwerkstatt:
+-- process, processCopy (Methoden und statisch) und aus ORD_IMAGE convert,
+-- crop, flip, grayscale, mirror, page, process, processCopy, rotate, scale.
+-- Ab 5b applyWatermark (Text und Bild, Methoden und statisch) und
+-- ORD_IMAGE.thumbnail; die SQL/MM-Thumbnails stehen in ORDX_SI. Metadaten
+-- (getMetadata, putMetadata) mit Stufe 7.
 --
 -- set_properties liest das Bild (ORDX-Engine, tiefe=struktur, art=BILD) und
 -- setzt height, width, contentLength, fileFormat, contentFormat,
@@ -147,6 +151,145 @@ CREATE OR REPLACE PACKAGE ordx_image AUTHID CURRENT_USER AS
                                   p_cmd       VARCHAR2,
                                   p_arguments VARCHAR2,
                                   p_result    OUT RAW) RETURN RAW;
+
+  -- ====================================================== Bildwerkstatt (ab 5a)
+  -- Befehle in der Process-Sprache von Oracle Multimedia ('name=wert', z. B.
+  -- 'fileFormat=PNGF maxScale=160 160'), gelesen von der ORDX-Engine (doc/KONZEPT.md,
+  -- Stufe 5). Fehler werfen ORA-20701 ... ORA-20709 mit dem Befund (ungueltiger
+  -- Befehl ORDX-0601 ... 0604 und ORA-20707, nicht unterstuetzt ORDX-0605 ... 0607
+  -- und ORA-20706, unlesbare Quelle wie set_properties). Die Attribute des
+  -- Ergebnisses stammen aus seiner Analyse durch ORDX. Metadaten der Quelle
+  -- uebernimmt Stufe 5 nicht (Hinweis ORDX-0611 in ordx_format.letztes_ergebnis).
+  --
+  -- localData des Ziels: ein temporaerer LOB oder ein LOB der Tabelle mit
+  -- Zeilensperre wird beschrieben; ohne Sperre oder als EMPTY_BLOB() in einer
+  -- Variablen wird er durch einen temporaeren LOB ersetzt (dann mit UPDATE
+  -- speichern) - wie write/trim in ORDX_SOURCE.
+
+  -- ORDImage.process: das lokale Bild selbst bearbeiten (Daten nicht lokal:
+  -- ORA-20707 wie DATA_NOT_LOCAL, dann process_copy verwenden)
+  PROCEDURE process(p_bild IN OUT NOCOPY ORDSYS.ORDImage, p_command VARCHAR2);
+  -- ORDImage.processCopy: Quelle lokal oder Datei, Ergebnis lokal nach p_dest
+  -- (p_dest NULL: neues Bild; local = 1, die Quellangaben von p_dest bleiben)
+  PROCEDURE process_copy(p_bild ORDSYS.ORDImage, p_command VARCHAR2, p_dest IN OUT NOCOPY ORDSYS.ORDImage);
+
+  -- Befehl ohne Bild pruefen: kanonische Form, z. B. fuer KA_ABLEITUNG; wirft
+  -- bei einem ungueltigen Befehl wie process
+  FUNCTION befehl(p_command VARCHAR2) RETURN VARCHAR2;
+
+  -- statische Methoden von ORDImage und ORD_IMAGE.process/processCopy (Ziel-LOBs
+  -- wie in der relationalen Schnittstelle: NULL -> temporaer, sonst geleert)
+  PROCEDURE process(p_image_blob IN OUT NOCOPY BLOB, p_command VARCHAR2);
+  -- mit Angaben zur Quelle: was nicht NULL ist, muss zum Inhalt passen (sonst ORA-20707)
+  PROCEDURE process(p_image_blob         IN OUT NOCOPY BLOB,
+                    p_command            VARCHAR2,
+                    p_width              INTEGER,
+                    p_height             INTEGER,
+                    p_file_format        VARCHAR2,
+                    p_content_format     VARCHAR2,
+                    p_compression_format VARCHAR2);
+  PROCEDURE process_copy(p_image_blob BLOB, p_command VARCHAR2, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE process_copy(p_image_bfile BFILE, p_command VARCHAR2, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE process_copy(p_image_blob         BLOB,
+                         p_command            VARCHAR2,
+                         p_dest               IN OUT NOCOPY BLOB,
+                         p_width              INTEGER,
+                         p_height             INTEGER,
+                         p_file_format        VARCHAR2,
+                         p_content_format     VARCHAR2,
+                         p_compression_format VARCHAR2);
+  PROCEDURE process_copy(p_image_bfile        BFILE,
+                         p_command            VARCHAR2,
+                         p_dest               IN OUT NOCOPY BLOB,
+                         p_width              INTEGER,
+                         p_height             INTEGER,
+                         p_file_format        VARCHAR2,
+                         p_content_format     VARCHAR2,
+                         p_compression_format VARCHAR2);
+
+  -- Paket ORD_IMAGE: je an Ort und Stelle (BLOB), BFILE -> p_dest, BLOB -> p_dest.
+  -- Sie werden zu Befehlen: convert = fileFormat, crop = cut, flip, mirror,
+  -- grayscale = contentFormat=8bitgray, page, rotate, scale(Breite, Hoehe) =
+  -- maxScale (Seitenverhaeltnis bleibt), scale(Faktor) = scale.
+  PROCEDURE convert(p_image_blob IN OUT NOCOPY BLOB, p_file_format VARCHAR2);
+  PROCEDURE convert(p_image_bfile BFILE, p_file_format VARCHAR2, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE convert(p_image_blob BLOB, p_file_format VARCHAR2, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE crop(p_image_blob IN OUT NOCOPY BLOB, p_origin_x NUMBER, p_origin_y NUMBER,
+                 p_width NUMBER, p_height NUMBER);
+  PROCEDURE crop(p_image_bfile BFILE, p_origin_x NUMBER, p_origin_y NUMBER,
+                 p_width NUMBER, p_height NUMBER, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE crop(p_image_blob BLOB, p_origin_x NUMBER, p_origin_y NUMBER,
+                 p_width NUMBER, p_height NUMBER, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE flip(p_image_blob IN OUT NOCOPY BLOB);
+  PROCEDURE flip(p_image_bfile BFILE, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE flip(p_image_blob BLOB, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE grayscale(p_image_blob IN OUT NOCOPY BLOB);
+  PROCEDURE grayscale(p_image_bfile BFILE, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE grayscale(p_image_blob BLOB, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE mirror(p_image_blob IN OUT NOCOPY BLOB);
+  PROCEDURE mirror(p_image_bfile BFILE, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE mirror(p_image_blob BLOB, p_dest IN OUT NOCOPY BLOB);
+  -- page: Seite eines TIFF, ab 0
+  PROCEDURE page(p_image_blob IN OUT NOCOPY BLOB, p_page_number NUMBER);
+  PROCEDURE page(p_image_bfile BFILE, p_page_number NUMBER, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE page(p_image_blob BLOB, p_page_number NUMBER, p_dest IN OUT NOCOPY BLOB);
+  -- rotate: Winkel in Grad, positiv im Uhrzeigersinn
+  PROCEDURE rotate(p_image_blob IN OUT NOCOPY BLOB, p_angle NUMBER);
+  PROCEDURE rotate(p_image_bfile BFILE, p_angle NUMBER, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE rotate(p_image_blob BLOB, p_angle NUMBER, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE scale(p_image_blob IN OUT NOCOPY BLOB, p_width NUMBER, p_height NUMBER);
+  PROCEDURE scale(p_image_bfile BFILE, p_width NUMBER, p_height NUMBER, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE scale(p_image_blob BLOB, p_width NUMBER, p_height NUMBER, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE scale(p_image_blob IN OUT NOCOPY BLOB, p_scale_factor NUMBER);
+  PROCEDURE scale(p_image_bfile BFILE, p_scale_factor NUMBER, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE scale(p_image_blob BLOB, p_scale_factor NUMBER, p_dest IN OUT NOCOPY BLOB);
+
+  -- applyWatermark (ab 5b): Text oder Bild auf das Bild, Ergebnis nach p_dest im
+  -- Format, Inhalts- und Kompressionsformat der Quelle. ORDImage-Ziel wie bei
+  -- process_copy (NULL wird ein neues lokales Bild), BLOB-Ziel wie bei den
+  -- statischen Methoden (NULL -> temporaer, sonst geleert). Quelle und
+  -- Wasserzeichenbild duerfen lokal oder eine Datei sein. p_logging: was
+  -- auffiel, englisch wie bei Oracle (z. B. "WARNING: text is too long and
+  -- truncated."), NULL ohne Auffaelligkeit. Eigenschaften "name=wert" nach
+  -- Oracles Tabelle D-2: font_name, font_style, font_size, text_color,
+  -- text_color_red/green/blue, position, position_x/position_y, transparency,
+  -- width, height (doc/KONZEPT.md, Stufe 5); ungueltige werden ignoriert.
+  PROCEDURE apply_watermark(p_bild                 ORDSYS.ORDImage,
+                            p_added_text           VARCHAR2,
+                            p_dest                 IN OUT NOCOPY ORDSYS.ORDImage,
+                            p_logging              OUT VARCHAR2,
+                            p_watermark_properties ORDSYS.ORD_STR_LIST DEFAULT NULL);
+  PROCEDURE apply_watermark(p_bild                 ORDSYS.ORDImage,
+                            p_added_image          ORDSYS.ORDImage,
+                            p_dest                 IN OUT NOCOPY ORDSYS.ORDImage,
+                            p_logging              OUT VARCHAR2,
+                            p_watermark_properties ORDSYS.ORD_STR_LIST DEFAULT NULL);
+  PROCEDURE apply_watermark(p_image_blob           BLOB,
+                            p_added_text           VARCHAR2,
+                            p_dest                 IN OUT NOCOPY BLOB,
+                            p_logging              OUT VARCHAR2,
+                            p_watermark_properties ORDSYS.ORD_STR_LIST DEFAULT NULL);
+  PROCEDURE apply_watermark(p_image_blob           BLOB,
+                            p_added_image          BLOB,
+                            p_dest                 IN OUT NOCOPY BLOB,
+                            p_logging              OUT VARCHAR2,
+                            p_watermark_properties ORDSYS.ORD_STR_LIST DEFAULT NULL);
+  PROCEDURE apply_watermark(p_image_bfile          BFILE,
+                            p_added_text           VARCHAR2,
+                            p_dest                 IN OUT NOCOPY BLOB,
+                            p_logging              OUT VARCHAR2,
+                            p_watermark_properties ORDSYS.ORD_STR_LIST DEFAULT NULL);
+  PROCEDURE apply_watermark(p_image_bfile          BFILE,
+                            p_added_image          BFILE,
+                            p_dest                 IN OUT NOCOPY BLOB,
+                            p_logging              OUT VARCHAR2,
+                            p_watermark_properties ORDSYS.ORD_STR_LIST DEFAULT NULL);
+
+  -- ORD_IMAGE.thumbnail (ab 5b): hoechstens 80 x 80 mit Seitenverhaeltnis
+  -- (maxScale=80 80, vergroessert auch kleine Bilder), Format der Quelle
+  PROCEDURE thumbnail(p_image_blob IN OUT NOCOPY BLOB);
+  PROCEDURE thumbnail(p_image_bfile BFILE, p_dest IN OUT NOCOPY BLOB);
+  PROCEDURE thumbnail(p_image_blob BLOB, p_dest IN OUT NOCOPY BLOB);
 
   -- ---------------------------------- relationale Schnittstelle (ab 4a)
   -- Statische Methoden von ORDImage und Paket ORDSYS.ORD_IMAGE auf BLOB und BFILE,
@@ -801,6 +944,559 @@ CREATE OR REPLACE PACKAGE BODY ordx_image AS
     xml_setzen(p_attributes, l_json);
     rel_werte(l_json, p_mime_type, p_width, p_height, p_file_format, p_content_format, p_compression_format, p_content_length);
   END get_properties;
+
+  -- ====================================================== Bildwerkstatt (ab 5a)
+
+  PROCEDURE blob_frei(p_lob IN OUT NOCOPY BLOB) IS
+  BEGIN
+    IF p_lob IS NOT NULL AND DBMS_LOB.ISTEMPORARY(p_lob) = 1 THEN
+      DBMS_LOB.FREETEMPORARY(p_lob);
+    END IF;
+    p_lob := NULL;
+  END blob_frei;
+
+  -- localData bekommt den Inhalt von p_neu: in den LOB, wenn er beschreibbar ist
+  -- (temporaer oder Tabelle mit Sperre); sonst wird p_neu selbst eingesetzt
+  -- (ORA-22920 ohne Sperre, ORA-22275 EMPTY_BLOB in einer Variablen ...)
+  PROCEDURE inhalt_setzen(p_lob IN OUT NOCOPY BLOB, p_neu IN OUT NOCOPY BLOB) IS
+  BEGIN
+    IF p_lob IS NULL THEN
+      p_lob := p_neu;
+      p_neu := NULL;
+      RETURN;
+    END IF;
+    BEGIN
+      DBMS_LOB.TRIM(p_lob, 0);
+      DBMS_LOB.COPY(p_lob, p_neu, DBMS_LOB.GETLENGTH(p_neu), 1, 1);
+      blob_frei(p_neu);
+    EXCEPTION
+      WHEN OTHERS THEN
+        IF SQLCODE IN (-22920, -22275, -22292, -22990) THEN
+          p_lob := p_neu;
+          p_neu := NULL;
+        ELSE
+          blob_frei(p_neu);
+          RAISE;
+        END IF;
+    END;
+  END inhalt_setzen;
+
+  -- relationaler Ziel-LOB (Regel aus 4a): NULL -> der temporaere Ergebnis-LOB
+  -- selbst, sonst geleert und beschrieben (ein LOB der Tabelle braucht die Sperre)
+  PROCEDURE ziel_setzen(p_dest IN OUT NOCOPY BLOB, p_neu IN OUT NOCOPY BLOB) IS
+  BEGIN
+    IF p_dest IS NULL THEN
+      p_dest := p_neu;
+      p_neu := NULL;
+      RETURN;
+    END IF;
+    BEGIN
+      DBMS_LOB.TRIM(p_dest, 0);
+      DBMS_LOB.COPY(p_dest, p_neu, DBMS_LOB.GETLENGTH(p_neu), 1, 1);
+    EXCEPTION
+      WHEN OTHERS THEN
+        blob_frei(p_neu);
+        RAISE;
+    END;
+    blob_frei(p_neu);
+  END ziel_setzen;
+
+  -- Angaben zur Quelle (statische process/processCopy): was nicht NULL ist, muss passen
+  PROCEDURE angaben_pruefen(p_json               VARCHAR2,
+                            p_width              INTEGER,
+                            p_height             INTEGER,
+                            p_file_format        VARCHAR2,
+                            p_content_format     VARCHAR2,
+                            p_compression_format VARCHAR2,
+                            p_methode            VARCHAR2) IS
+    l_obj JSON_OBJECT_T;
+
+    PROCEDURE vergleich(p_name VARCHAR2, p_soll VARCHAR2, p_ist VARCHAR2) IS
+    BEGIN
+      IF p_soll IS NOT NULL AND UPPER(p_soll) <> NVL(UPPER(p_ist), '-') THEN
+        ordx_fehler.aufruf(p_methode || ': Angabe ' || p_name || ' = ' || p_soll ||
+                           ' passt nicht zum Inhalt (' || NVL(p_ist, 'unbekannt') || ')');
+      END IF;
+    END vergleich;
+  BEGIN
+    IF COALESCE(TO_CHAR(p_width), TO_CHAR(p_height), p_file_format, p_content_format,
+                p_compression_format) IS NULL THEN
+      RETURN;
+    END IF;
+    ordx_fehler.pruefen(p_json);
+    l_obj := JSON_OBJECT_T.parse(p_json);
+    vergleich('width', TO_CHAR(p_width), TO_CHAR(l_obj.get_number('breite')));
+    vergleich('height', TO_CHAR(p_height), TO_CHAR(l_obj.get_number('hoehe')));
+    vergleich('fileFormat', p_file_format, l_obj.get_string('format'));
+    vergleich('contentFormat', p_content_format, l_obj.get_string('inhaltsformat'));
+    vergleich('compressionFormat', p_compression_format, l_obj.get_string('kompression'));
+  END angaben_pruefen;
+
+  FUNCTION befehl(p_command VARCHAR2) RETURN VARCHAR2 IS
+    l_json VARCHAR2(32767) := ordx_format.befehl_pruefen(p_command);
+  BEGIN
+    ordx_fehler.pruefen(l_json);
+    RETURN JSON_OBJECT_T.parse(l_json).get_string('befehl');
+  END befehl;
+
+  PROCEDURE process(p_bild IN OUT NOCOPY ORDSYS.ORDImage, p_command VARCHAR2) IS
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    pflicht(p_bild, 'process');
+    IF ordx_source.quellart(p_bild.source) <> 'LOCAL' THEN
+      ordx_fehler.aufruf('process: das Bild ist nicht lokal (wie DATA_NOT_LOCAL) - process_copy liest auch Dateien');
+    END IF;
+    l_json := ordx_format.bearbeiten(p_bild.source, p_command, l_neu);
+    ordx_fehler.pruefen(l_json);
+    inhalt_setzen(p_bild.source.localData, l_neu);
+    uebernehmen(p_bild, l_json);
+    ordx_source.set_update_time(p_bild.source);
+  END process;
+
+  PROCEDURE process_copy(p_bild ORDSYS.ORDImage, p_command VARCHAR2, p_dest IN OUT NOCOPY ORDSYS.ORDImage) IS
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    pflicht(p_bild, 'process_copy');
+    l_json := ordx_format.bearbeiten(p_bild.source, p_command, l_neu);
+    ordx_fehler.pruefen(l_json);
+    IF p_dest IS NULL OR p_dest.source IS NULL THEN
+      -- source, height, width, contentLength, fileFormat, contentFormat, compressionFormat, mimeType
+      p_dest := ORDSYS.ORDImage(ORDSYS.ORDSource(NULL, NULL, NULL, NULL, SYSDATE, 1),
+                                NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+    END IF;
+    inhalt_setzen(p_dest.source.localData, l_neu);
+    p_dest.source.local := 1;
+    uebernehmen(p_dest, l_json);
+    ordx_source.set_update_time(p_dest.source);
+  END process_copy;
+
+  -- ------------------------------------------- relational (statisch, ORD_IMAGE)
+
+  -- an Ort und Stelle: Ergebnis zurueck in p_blob
+  PROCEDURE rel_ort(p_blob IN OUT NOCOPY BLOB, p_befehl VARCHAR2, p_methode VARCHAR2) IS
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    IF p_blob IS NULL THEN
+      ordx_fehler.aufruf(p_methode || ': BLOB ist NULL');
+    END IF;
+    l_json := ordx_format.bearbeiten(p_blob, NULL, p_befehl, l_neu);
+    ordx_fehler.pruefen(l_json);
+    ziel_setzen(p_blob, l_neu);
+  END rel_ort;
+
+  PROCEDURE rel_kopie(p_blob BLOB, p_befehl VARCHAR2, p_dest IN OUT NOCOPY BLOB, p_methode VARCHAR2) IS
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    IF p_blob IS NULL THEN
+      ordx_fehler.aufruf(p_methode || ': BLOB ist NULL');
+    END IF;
+    l_json := ordx_format.bearbeiten(p_blob, NULL, p_befehl, l_neu);
+    ordx_fehler.pruefen(l_json);
+    ziel_setzen(p_dest, l_neu);
+  END rel_kopie;
+
+  PROCEDURE rel_kopie(p_datei BFILE, p_befehl VARCHAR2, p_dest IN OUT NOCOPY BLOB, p_methode VARCHAR2) IS
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    IF p_datei IS NULL THEN
+      ordx_fehler.aufruf(p_methode || ': BFILE ist NULL');
+    END IF;
+    l_json := ordx_format.bearbeiten(p_datei, NULL, p_befehl, l_neu);
+    ordx_fehler.pruefen(l_json);
+    ziel_setzen(p_dest, l_neu);
+  END rel_kopie;
+
+  -- Zahl fuer einen Befehl: ganz und nicht negativ, sonst ORA-20707
+  FUNCTION ganz(p_wert NUMBER, p_name VARCHAR2, p_methode VARCHAR2) RETURN VARCHAR2 IS
+  BEGIN
+    IF p_wert IS NULL OR p_wert <> TRUNC(p_wert) OR p_wert < 0 THEN
+      ordx_fehler.aufruf(p_methode || ': ' || p_name || ' = ' || NVL(TO_CHAR(p_wert), 'NULL') ||
+                         ' (ganze Zahl ab 0 erwartet)');
+    END IF;
+    RETURN TO_CHAR(p_wert);
+  END ganz;
+
+  -- Gleitkommazahl fuer einen Befehl, mit Punkt und hoechstens 6 Nachkommastellen
+  FUNCTION zahl(p_wert NUMBER, p_name VARCHAR2, p_methode VARCHAR2) RETURN VARCHAR2 IS
+  BEGIN
+    IF p_wert IS NULL THEN
+      ordx_fehler.aufruf(p_methode || ': ' || p_name || ' ist NULL');
+    END IF;
+    RETURN TO_CHAR(ROUND(p_wert, 6), 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''');
+  END zahl;
+
+  -- Dateiformat fuer convert: nur Buchstaben (kein zweiter Operator im Befehl)
+  FUNCTION format_wert(p_format VARCHAR2, p_methode VARCHAR2) RETURN VARCHAR2 IS
+  BEGIN
+    IF p_format IS NULL OR NOT REGEXP_LIKE(p_format, '^[A-Za-z]{3,4}$') THEN
+      ordx_fehler.aufruf(p_methode || ': Dateiformat ' || NVL(p_format, 'NULL') || ' ist ungueltig');
+    END IF;
+    RETURN p_format;
+  END format_wert;
+
+  PROCEDURE process(p_image_blob IN OUT NOCOPY BLOB, p_command VARCHAR2) IS
+  BEGIN
+    rel_ort(p_image_blob, p_command, 'process');
+  END process;
+
+  PROCEDURE process(p_image_blob         IN OUT NOCOPY BLOB,
+                    p_command            VARCHAR2,
+                    p_width              INTEGER,
+                    p_height             INTEGER,
+                    p_file_format        VARCHAR2,
+                    p_content_format     VARCHAR2,
+                    p_compression_format VARCHAR2) IS
+  BEGIN
+    IF COALESCE(TO_CHAR(p_width), TO_CHAR(p_height), p_file_format, p_content_format,
+                p_compression_format) IS NOT NULL THEN
+      angaben_pruefen(rel_blob(p_image_blob, 'process'), p_width, p_height, p_file_format,
+                      p_content_format, p_compression_format, 'process');
+    END IF;
+    rel_ort(p_image_blob, p_command, 'process');
+  END process;
+
+  PROCEDURE process_copy(p_image_blob BLOB, p_command VARCHAR2, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_blob, p_command, p_dest, 'process_copy');
+  END process_copy;
+
+  PROCEDURE process_copy(p_image_bfile BFILE, p_command VARCHAR2, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_bfile, p_command, p_dest, 'process_copy');
+  END process_copy;
+
+  PROCEDURE process_copy(p_image_blob         BLOB,
+                         p_command            VARCHAR2,
+                         p_dest               IN OUT NOCOPY BLOB,
+                         p_width              INTEGER,
+                         p_height             INTEGER,
+                         p_file_format        VARCHAR2,
+                         p_content_format     VARCHAR2,
+                         p_compression_format VARCHAR2) IS
+  BEGIN
+    IF COALESCE(TO_CHAR(p_width), TO_CHAR(p_height), p_file_format, p_content_format,
+                p_compression_format) IS NOT NULL THEN
+      angaben_pruefen(rel_blob(p_image_blob, 'process_copy'), p_width, p_height, p_file_format,
+                      p_content_format, p_compression_format, 'process_copy');
+    END IF;
+    rel_kopie(p_image_blob, p_command, p_dest, 'process_copy');
+  END process_copy;
+
+  PROCEDURE process_copy(p_image_bfile        BFILE,
+                         p_command            VARCHAR2,
+                         p_dest               IN OUT NOCOPY BLOB,
+                         p_width              INTEGER,
+                         p_height             INTEGER,
+                         p_file_format        VARCHAR2,
+                         p_content_format     VARCHAR2,
+                         p_compression_format VARCHAR2) IS
+  BEGIN
+    IF COALESCE(TO_CHAR(p_width), TO_CHAR(p_height), p_file_format, p_content_format,
+                p_compression_format) IS NOT NULL THEN
+      angaben_pruefen(rel_bfile(p_image_bfile, 'process_copy'), p_width, p_height, p_file_format,
+                      p_content_format, p_compression_format, 'process_copy');
+    END IF;
+    rel_kopie(p_image_bfile, p_command, p_dest, 'process_copy');
+  END process_copy;
+
+  -- ------------------------------------------------------------- ORD_IMAGE
+
+  PROCEDURE convert(p_image_blob IN OUT NOCOPY BLOB, p_file_format VARCHAR2) IS
+  BEGIN
+    rel_ort(p_image_blob, 'fileFormat=' || format_wert(p_file_format, 'convert'), 'convert');
+  END convert;
+
+  PROCEDURE convert(p_image_bfile BFILE, p_file_format VARCHAR2, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_bfile, 'fileFormat=' || format_wert(p_file_format, 'convert'), p_dest, 'convert');
+  END convert;
+
+  PROCEDURE convert(p_image_blob BLOB, p_file_format VARCHAR2, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_blob, 'fileFormat=' || format_wert(p_file_format, 'convert'), p_dest, 'convert');
+  END convert;
+
+  FUNCTION cut_befehl(p_x NUMBER, p_y NUMBER, p_w NUMBER, p_h NUMBER) RETURN VARCHAR2 IS
+  BEGIN
+    RETURN 'cut=' || ganz(p_x, 'originX', 'crop') || ' ' || ganz(p_y, 'originY', 'crop') || ' ' ||
+           ganz(p_w, 'width', 'crop') || ' ' || ganz(p_h, 'height', 'crop');
+  END cut_befehl;
+
+  PROCEDURE crop(p_image_blob IN OUT NOCOPY BLOB, p_origin_x NUMBER, p_origin_y NUMBER,
+                 p_width NUMBER, p_height NUMBER) IS
+  BEGIN
+    rel_ort(p_image_blob, cut_befehl(p_origin_x, p_origin_y, p_width, p_height), 'crop');
+  END crop;
+
+  PROCEDURE crop(p_image_bfile BFILE, p_origin_x NUMBER, p_origin_y NUMBER,
+                 p_width NUMBER, p_height NUMBER, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_bfile, cut_befehl(p_origin_x, p_origin_y, p_width, p_height), p_dest, 'crop');
+  END crop;
+
+  PROCEDURE crop(p_image_blob BLOB, p_origin_x NUMBER, p_origin_y NUMBER,
+                 p_width NUMBER, p_height NUMBER, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_blob, cut_befehl(p_origin_x, p_origin_y, p_width, p_height), p_dest, 'crop');
+  END crop;
+
+  PROCEDURE flip(p_image_blob IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_ort(p_image_blob, 'flip', 'flip');
+  END flip;
+
+  PROCEDURE flip(p_image_bfile BFILE, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_bfile, 'flip', p_dest, 'flip');
+  END flip;
+
+  PROCEDURE flip(p_image_blob BLOB, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_blob, 'flip', p_dest, 'flip');
+  END flip;
+
+  PROCEDURE grayscale(p_image_blob IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_ort(p_image_blob, 'contentFormat=8bitgray', 'grayscale');
+  END grayscale;
+
+  PROCEDURE grayscale(p_image_bfile BFILE, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_bfile, 'contentFormat=8bitgray', p_dest, 'grayscale');
+  END grayscale;
+
+  PROCEDURE grayscale(p_image_blob BLOB, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_blob, 'contentFormat=8bitgray', p_dest, 'grayscale');
+  END grayscale;
+
+  PROCEDURE mirror(p_image_blob IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_ort(p_image_blob, 'mirror', 'mirror');
+  END mirror;
+
+  PROCEDURE mirror(p_image_bfile BFILE, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_bfile, 'mirror', p_dest, 'mirror');
+  END mirror;
+
+  PROCEDURE mirror(p_image_blob BLOB, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_blob, 'mirror', p_dest, 'mirror');
+  END mirror;
+
+  PROCEDURE page(p_image_blob IN OUT NOCOPY BLOB, p_page_number NUMBER) IS
+  BEGIN
+    rel_ort(p_image_blob, 'page=' || ganz(p_page_number, 'pageNumber', 'page'), 'page');
+  END page;
+
+  PROCEDURE page(p_image_bfile BFILE, p_page_number NUMBER, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_bfile, 'page=' || ganz(p_page_number, 'pageNumber', 'page'), p_dest, 'page');
+  END page;
+
+  PROCEDURE page(p_image_blob BLOB, p_page_number NUMBER, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_blob, 'page=' || ganz(p_page_number, 'pageNumber', 'page'), p_dest, 'page');
+  END page;
+
+  PROCEDURE rotate(p_image_blob IN OUT NOCOPY BLOB, p_angle NUMBER) IS
+  BEGIN
+    rel_ort(p_image_blob, 'rotate=' || zahl(p_angle, 'angle', 'rotate'), 'rotate');
+  END rotate;
+
+  PROCEDURE rotate(p_image_bfile BFILE, p_angle NUMBER, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_bfile, 'rotate=' || zahl(p_angle, 'angle', 'rotate'), p_dest, 'rotate');
+  END rotate;
+
+  PROCEDURE rotate(p_image_blob BLOB, p_angle NUMBER, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_blob, 'rotate=' || zahl(p_angle, 'angle', 'rotate'), p_dest, 'rotate');
+  END rotate;
+
+  FUNCTION max_befehl(p_w NUMBER, p_h NUMBER) RETURN VARCHAR2 IS
+  BEGIN
+    RETURN 'maxScale=' || ganz(p_w, 'width', 'scale') || ' ' || ganz(p_h, 'height', 'scale');
+  END max_befehl;
+
+  PROCEDURE scale(p_image_blob IN OUT NOCOPY BLOB, p_width NUMBER, p_height NUMBER) IS
+  BEGIN
+    rel_ort(p_image_blob, max_befehl(p_width, p_height), 'scale');
+  END scale;
+
+  PROCEDURE scale(p_image_bfile BFILE, p_width NUMBER, p_height NUMBER, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_bfile, max_befehl(p_width, p_height), p_dest, 'scale');
+  END scale;
+
+  PROCEDURE scale(p_image_blob BLOB, p_width NUMBER, p_height NUMBER, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_blob, max_befehl(p_width, p_height), p_dest, 'scale');
+  END scale;
+
+  PROCEDURE scale(p_image_blob IN OUT NOCOPY BLOB, p_scale_factor NUMBER) IS
+  BEGIN
+    rel_ort(p_image_blob, 'scale=' || zahl(p_scale_factor, 'scaleFactor', 'scale'), 'scale');
+  END scale;
+
+  PROCEDURE scale(p_image_bfile BFILE, p_scale_factor NUMBER, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_bfile, 'scale=' || zahl(p_scale_factor, 'scaleFactor', 'scale'), p_dest, 'scale');
+  END scale;
+
+  PROCEDURE scale(p_image_blob BLOB, p_scale_factor NUMBER, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_blob, 'scale=' || zahl(p_scale_factor, 'scaleFactor', 'scale'), p_dest, 'scale');
+  END scale;
+
+  -- ---------------------------------------------------- Wasserzeichen (ab 5b)
+
+  -- Ergebnis in ein ORDImage (Regel von process_copy)
+  PROCEDURE bild_setzen(p_dest IN OUT NOCOPY ORDSYS.ORDImage, p_neu IN OUT NOCOPY BLOB, p_json VARCHAR2) IS
+  BEGIN
+    IF p_dest IS NULL OR p_dest.source IS NULL THEN
+      -- source, height, width, contentLength, fileFormat, contentFormat, compressionFormat, mimeType
+      p_dest := ORDSYS.ORDImage(ORDSYS.ORDSource(NULL, NULL, NULL, NULL, SYSDATE, 1),
+                                NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+    END IF;
+    inhalt_setzen(p_dest.source.localData, p_neu);
+    p_dest.source.local := 1;
+    uebernehmen(p_dest, p_json);
+    ordx_source.set_update_time(p_dest.source);
+  END bild_setzen;
+
+  FUNCTION logtext(p_json VARCHAR2) RETURN VARCHAR2 IS
+  BEGIN
+    RETURN JSON_OBJECT_T.parse(p_json).get_string('logging');
+  END logtext;
+
+  PROCEDURE apply_watermark(p_bild                 ORDSYS.ORDImage,
+                            p_added_text           VARCHAR2,
+                            p_dest                 IN OUT NOCOPY ORDSYS.ORDImage,
+                            p_logging              OUT VARCHAR2,
+                            p_watermark_properties ORDSYS.ORD_STR_LIST DEFAULT NULL) IS
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    pflicht(p_bild, 'apply_watermark');
+    l_json := ordx_format.wasserzeichen(p_bild.source, p_added_text,
+                                        ordx_format.eigenschaften(p_watermark_properties), l_neu);
+    ordx_fehler.pruefen(l_json);
+    bild_setzen(p_dest, l_neu, l_json);
+    p_logging := logtext(l_json);
+  END apply_watermark;
+
+  PROCEDURE apply_watermark(p_bild                 ORDSYS.ORDImage,
+                            p_added_image          ORDSYS.ORDImage,
+                            p_dest                 IN OUT NOCOPY ORDSYS.ORDImage,
+                            p_logging              OUT VARCHAR2,
+                            p_watermark_properties ORDSYS.ORD_STR_LIST DEFAULT NULL) IS
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    pflicht(p_bild, 'apply_watermark');
+    pflicht(p_added_image, 'apply_watermark (Wasserzeichenbild)');
+    l_json := ordx_format.wasserzeichen_bild(p_bild.source, p_added_image.source,
+                                             ordx_format.eigenschaften(p_watermark_properties), l_neu);
+    ordx_fehler.pruefen(l_json);
+    bild_setzen(p_dest, l_neu, l_json);
+    p_logging := logtext(l_json);
+  END apply_watermark;
+
+  PROCEDURE apply_watermark(p_image_blob           BLOB,
+                            p_added_text           VARCHAR2,
+                            p_dest                 IN OUT NOCOPY BLOB,
+                            p_logging              OUT VARCHAR2,
+                            p_watermark_properties ORDSYS.ORD_STR_LIST DEFAULT NULL) IS
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    IF p_image_blob IS NULL THEN
+      ordx_fehler.aufruf('apply_watermark: BLOB ist NULL');
+    END IF;
+    l_json := ordx_format.wasserzeichen(p_image_blob, NULL, p_added_text,
+                                        ordx_format.eigenschaften(p_watermark_properties), l_neu);
+    ordx_fehler.pruefen(l_json);
+    ziel_setzen(p_dest, l_neu);
+    p_logging := logtext(l_json);
+  END apply_watermark;
+
+  PROCEDURE apply_watermark(p_image_blob           BLOB,
+                            p_added_image          BLOB,
+                            p_dest                 IN OUT NOCOPY BLOB,
+                            p_logging              OUT VARCHAR2,
+                            p_watermark_properties ORDSYS.ORD_STR_LIST DEFAULT NULL) IS
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    IF p_image_blob IS NULL OR p_added_image IS NULL THEN
+      ordx_fehler.aufruf('apply_watermark: BLOB ist NULL');
+    END IF;
+    l_json := ordx_format.wasserzeichen_bild(p_image_blob, NULL, p_added_image,
+                                             ordx_format.eigenschaften(p_watermark_properties), l_neu);
+    ordx_fehler.pruefen(l_json);
+    ziel_setzen(p_dest, l_neu);
+    p_logging := logtext(l_json);
+  END apply_watermark;
+
+  PROCEDURE apply_watermark(p_image_bfile          BFILE,
+                            p_added_text           VARCHAR2,
+                            p_dest                 IN OUT NOCOPY BLOB,
+                            p_logging              OUT VARCHAR2,
+                            p_watermark_properties ORDSYS.ORD_STR_LIST DEFAULT NULL) IS
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    IF p_image_bfile IS NULL THEN
+      ordx_fehler.aufruf('apply_watermark: BFILE ist NULL');
+    END IF;
+    l_json := ordx_format.wasserzeichen(p_image_bfile, NULL, p_added_text,
+                                        ordx_format.eigenschaften(p_watermark_properties), l_neu);
+    ordx_fehler.pruefen(l_json);
+    ziel_setzen(p_dest, l_neu);
+    p_logging := logtext(l_json);
+  END apply_watermark;
+
+  PROCEDURE apply_watermark(p_image_bfile          BFILE,
+                            p_added_image          BFILE,
+                            p_dest                 IN OUT NOCOPY BLOB,
+                            p_logging              OUT VARCHAR2,
+                            p_watermark_properties ORDSYS.ORD_STR_LIST DEFAULT NULL) IS
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    IF p_image_bfile IS NULL OR p_added_image IS NULL THEN
+      ordx_fehler.aufruf('apply_watermark: BFILE ist NULL');
+    END IF;
+    l_json := ordx_format.wasserzeichen_bild(p_image_bfile, NULL, p_added_image,
+                                             ordx_format.eigenschaften(p_watermark_properties), l_neu);
+    ordx_fehler.pruefen(l_json);
+    ziel_setzen(p_dest, l_neu);
+    p_logging := logtext(l_json);
+  END apply_watermark;
+
+  -- ------------------------------------------------------- thumbnail (ab 5b)
+
+  PROCEDURE thumbnail(p_image_blob IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_ort(p_image_blob, 'maxScale=80 80', 'thumbnail');
+  END thumbnail;
+
+  PROCEDURE thumbnail(p_image_bfile BFILE, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_bfile, 'maxScale=80 80', p_dest, 'thumbnail');
+  END thumbnail;
+
+  PROCEDURE thumbnail(p_image_blob BLOB, p_dest IN OUT NOCOPY BLOB) IS
+  BEGIN
+    rel_kopie(p_image_blob, 'maxScale=80 80', p_dest, 'thumbnail');
+  END thumbnail;
 
 END ordx_image;
 /

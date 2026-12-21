@@ -155,9 +155,17 @@ final class Bildkontext {
 
     // ---------------------------------------------------------------- Pixel
 
-    /** Pixel-Pruefsumme gewuenscht: VOLL, mit Senke, verlustfreies Format. */
+    /**
+     * Pixel gewuenscht: VOLL, mit Senke, verlustfreies Format - oder (ab 0.5.0)
+     * eine Senke der Bildwerkstatt, die auch JPEG-Pixel nimmt.
+     */
     boolean pixelGewuenscht() {
-        return voll && senke != null && format != Format.JFIF;
+        return voll && senke != null && (format != Format.JFIF || senke.auchVerlustbehaftet());
+    }
+
+    /** Seite, deren Pixel in die Senke gehen (ab 0.5.0, TIFF); 0 = erste. */
+    int seite() {
+        return senke == null ? 0 : senke.seite();
     }
 
     void pixelBeginn() throws IOException {

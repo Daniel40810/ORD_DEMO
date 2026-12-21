@@ -85,7 +85,7 @@ public final class BildFaelle {
                 "inhaltsformat=8BITGRAYSCALE");
         fall("TIFF: Verzeichniskette im Kreis", tiff(true, false, false), "a.tif", "struktur", "FEHLER", "ORDX-0206");
         fall("TIFF: Streifen hinter dem Ende", tiff(false, true, false), "a.tif", "struktur", "FEHLER", "ORDX-0204");
-        fall("TIFF mit Kacheln (voll: Warnung)", tiff(false, false, true), "a.tif", "voll", "WARNUNG", "ORDX-0207");
+        fall("TIFF mit Kacheln (voll: dekodiert ab 0.5.0)", tiff(false, false, true), "a.tif", "voll", "OK", null);
 
         // ------------------------------------------------------- TGA, Sun
         fall("TGA roh abgeschnitten", tga(false, 40), "a.tga", "struktur", "FEHLER", "ORDX-0204");

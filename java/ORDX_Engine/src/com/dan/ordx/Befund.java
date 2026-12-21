@@ -11,6 +11,16 @@ public final class Befund {
         this.text = meldung.text(werte);
     }
 
+    private Befund(Meldung meldung, String text, boolean roh) {
+        this.meldung = meldung;
+        this.text = text;
+    }
+
+    /** Befund mit fertigem Text (etwa ein Befund mit vorangestelltem Zusammenhang). */
+    public static Befund mitText(Meldung meldung, String text) {
+        return new Befund(meldung, text, true);
+    }
+
     public Meldung meldung() {
         return meldung;
     }

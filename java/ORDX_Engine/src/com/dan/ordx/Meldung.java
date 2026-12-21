@@ -4,7 +4,8 @@ package com.dan.ordx;
  * Feste Befund-Codes der Engine (ORDX-nnnn).
  *
  * Nummernkreise: 01xx Erkennung und Endung - 02xx Bild - 03xx Ton -
- * 04xx Film - 05xx Dokument und Text - 09xx Quelle und Engine.
+ * 04xx Film - 05xx Dokument und Text - 06xx Bildwerkstatt (ab 0.5.0) -
+ * 09xx Quelle und Engine.
  * Bedeutung und Pruefaelle: doc/pruefung/stufe3b.md (02xx), stufe3c.md (03xx-05xx).
  * Die Fehlergruppe bestimmt die Oracle-Fehlernummer, mit der PL/SQL bei
  * FEHLER abbricht (ORA-20701 ... ORA-20709, siehe Paket ORDX_FEHLER).
@@ -129,6 +130,43 @@ public enum Meldung {
             "Kopfangabe weicht ab: %s"),
     DOKUMENT_METADATEN(511, Stufe.WARNUNG, Gruppe.KEINE,
             "Metadaten fehlerhaft: %s"),
+
+    // ----------------------------------------- Bildwerkstatt (ab 0.5.0)
+    BEFEHL_UNGUELTIG(601, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Befehl ungueltig: %s"),
+    OPERATOR_UNBEKANNT(602, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Operator %s gibt es nicht"),
+    WERT_UNGUELTIG(603, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Wert fuer %s ungueltig: %s"),
+    OPERATOREN_WIDERSPRUCH(604, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Operatoren passen nicht zusammen: %s"),
+    ZIEL_NICHT_UNTERSTUETZT(605, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "Nicht unterstuetzt: %s"),
+    QUELLE_NICHT_BEARBEITBAR(606, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "Quelle nicht bearbeitbar: %s"),
+    ZU_GROSS(607, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "Bild zu gross: %s"),
+    SEITE_FEHLT(608, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Seite %d gibt es nicht (0 bis %d)"),
+    WASSERZEICHEN_FEHLT(609, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Wasserzeichen fehlt: %s"),
+    METADATEN_NICHT_UEBERNOMMEN(611, Stufe.OK, Gruppe.KEINE,
+            "Metadaten der Quelle nicht uebernommen (%s)"),
+    TRANSPARENZ_REDUZIERT(612, Stufe.OK, Gruppe.KEINE,
+            "Transparenz: %s"),
+    NICHT_ERSTES_EINZELBILD(613, Stufe.OK, Gruppe.KEINE,
+            "Quelle hat %d Einzelbilder bzw. Seiten, bearbeitet wurde Nummer %d (ab 0)"),
+    INHALT_ANGEPASST(614, Stufe.OK, Gruppe.KEINE,
+            "Inhaltsformat %s als %s geschrieben"),
+    // Wasserzeichen (ab 0.5.1): Hinweise, die auch im logging von Oracle stehen
+    WASSERZEICHEN_EIGENSCHAFT(615, Stufe.OK, Gruppe.KEINE,
+            "Wasserzeichen-Eigenschaft ignoriert: %s"),
+    TEXT_GEKUERZT(616, Stufe.OK, Gruppe.KEINE,
+            "Wasserzeichentext gekuerzt: %s"),
+    ZEICHEN_ERSETZT(617, Stufe.OK, Gruppe.KEINE,
+            "Zeichen ohne Glyphe durch ? ersetzt: %s"),
+    WASSERZEICHEN_ABGESCHNITTEN(618, Stufe.OK, Gruppe.KEINE,
+            "Wasserzeichenbild abgeschnitten: %s"),
 
     // ------------------------------------------------------ Quelle/Engine
     QUELLE_FEHLT(901, Stufe.FEHLER, Gruppe.QUELLE,

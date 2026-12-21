@@ -19,8 +19,12 @@
 -- Teillaeufe, abgebrochene Laeufe und hinzugefuegte Medien nicht),
 -- 97 KA_LADEN fuer den Lade-Leitstand: auswahl, abbrechen, hinzufuegen,
 -- entfernen, ein Lauf zur Zeit (Stufe 4d; legt ein Bild und einen Text an
--- und entfernt sie wieder - waehrenddessen darf kein Lauf laufen).
--- Protokoll: doc/pruefung/stufe4d_selbsttest.txt
+-- und entfernt sie wieder - waehrenddessen darf kein Lauf laufen),
+-- 98 Bildwerkstatt: Process-Sprache, Proben aus media/bearbeitung.json (vom
+-- Prueflauf der Engine), process/processCopy, applyWatermark, ORD_IMAGE und
+-- die Thumbnails in ORDX_SI (Stufe 5a/5b; nur lesend; der erste Lauf nach dem
+-- Einspielen dauert, siehe Teil 98).
+-- Protokoll: doc/pruefung/stufe5b_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -33,7 +37,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe4d_selbsttest.txt
+SPOOL doc/pruefung/stufe5b_selbsttest.txt
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
 @install/90_pruefung/92_selbsttest_stufe3.sql
@@ -42,5 +46,6 @@ SPOOL doc/pruefung/stufe4d_selbsttest.txt
 @install/90_pruefung/95_selbsttest_stufe4a.sql
 @install/90_pruefung/96_selbsttest_stufe4b.sql
 @install/90_pruefung/97_selbsttest_stufe4d.sql
+@install/90_pruefung/98_selbsttest_stufe5.sql
 
 SPOOL OFF

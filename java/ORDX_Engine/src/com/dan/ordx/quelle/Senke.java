@@ -22,4 +22,18 @@ public abstract class Senke {
 
     /** SHA-256 als 64 Hexziffern; null, wenn sie ausserhalb von Java entsteht (BlobSenke). */
     public abstract String sha256() throws IOException;
+
+    /**
+     * Ab 0.5.0 (Bildwerkstatt): true, wenn auch verlustbehaftete Formate (JPEG)
+     * ihre Pixel liefern sollen. Fuer Pruefsummen nicht: die gibt es nur bei
+     * verlustfreien Formaten.
+     */
+    public boolean auchVerlustbehaftet() {
+        return false;
+    }
+
+    /** Ab 0.5.0: Seite eines mehrseitigen Bildes (TIFF), deren Pixel kommen sollen; 0 = erste. */
+    public int seite() {
+        return 0;
+    }
 }

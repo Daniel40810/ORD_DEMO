@@ -35,6 +35,9 @@ import java.util.TreeMap;
  * Bei Fehlerfaellen wird zusaetzlich der Status mit der Erwartung
  * verglichen (OK, WARNUNG, FEHLER), sobald die Teilstufe dafuer erreicht ist.
  *
+ * Ab 5a laeuft danach der Probenlauf der Bildwerkstatt (Sollwerte nach
+ * media/bearbeitung.json, Protokoll doc/pruefung/stufe5_proben.txt).
+ *
  * Aufruf: in NetBeans F6 (Hauptklasse des Projekts) oder
  * java -cp ORDX_Engine.jar com.dan.ordx.werkzeug.Prueflauf [Repo-Verzeichnis]
  * Protokoll: doc/pruefung/stufe3_prueflauf.txt
@@ -76,7 +79,10 @@ public final class Prueflauf {
         File repo = repo(args.length > 0 ? new File(args[0]) : new File(System.getProperty("user.dir")));
         Prueflauf p = new Prueflauf();
         boolean ok = p.laufen(repo);
-        System.exit(ok ? 0 : 1);
+        // ab 5a: Proben der Bildwerkstatt, Sollwerte fuer den Selbsttest Teil 98
+        System.out.println();
+        boolean proben = new Probenlauf().laufen(repo);
+        System.exit(ok && proben ? 0 : 1);
     }
 
     /** Sucht aufwaerts das Verzeichnis mit media/manifest.json. */

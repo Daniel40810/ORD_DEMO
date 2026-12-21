@@ -6,6 +6,8 @@ import com.dan.ordx.Meldung;
 import com.dan.ordx.Optionen;
 import com.dan.ordx.Ordx;
 import com.dan.ordx.Version;
+import com.dan.ordx.bearbeitung.Werkstatt;
+import com.dan.ordx.bearbeitung.Werkstueck;
 import com.dan.ordx.film.FilmLeser;
 import com.dan.ordx.json.JsonSchreiber;
 import com.dan.ordx.quelle.PufferQuelle;
@@ -219,6 +221,173 @@ public final class OrdxDb {
             schreiben(ziel[0], b.daten);
         }
         return json(b.ergebnis);
+    }
+
+    // -------------------------------------------- Bildwerkstatt (ab 0.5.0)
+
+    /**
+     * Bearbeitet ein Bild nach einem Befehl der Process-Sprache (ORDImage.
+     * process/processCopy) und schreibt das Ergebnis nach ziel[0] (einen
+     * temporaeren BLOB; PL/SQL kopiert es, wohin es gehoert). Das JSON ist die
+     * Analyse des Ergebnisses mit befehl (kanonisch), dauer_ms und den
+     * Hinweisen der Bearbeitung - oder ein Befund mit Status FEHLER; dann
+     * bleibt ziel[0] unberuehrt.
+     */
+    public static String bearbeitenBlob(BLOB inhalt, String name, String befehl, BLOB[] ziel) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return werkstueck(Werkstatt.bearbeiten(new PufferQuelle(new LobQuelle(inhalt)), name, befehl), ziel);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie bearbeitenBlob fuer ein BFILE (PL/SQL hat es in der Regel schon geoeffnet). */
+    public static String bearbeitenBfile(BFILE datei, String name, String befehl, BLOB[] ziel) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return werkstueck(Werkstatt.bearbeiten(new PufferQuelle(new LobQuelle(datei)), n, befehl), ziel);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            if (selbstGeoeffnet) {
+                try {
+                    datei.closeFile();
+                } catch (SQLException e) {
+                    // best effort
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------- Wasserzeichen (ab 0.5.1)
+
+    /**
+     * Text-Wasserzeichen (applyWatermark mit added_text). eigenschaften: die
+     * Eintraege der ORD_STR_LIST, je einer pro Zeile (PL/SQL fuegt sie mit
+     * CHR(10) zusammen). Das JSON enthaelt wasserzeichen (wirksame
+     * Eigenschaften), schrift und logging; Ergebnis wie bearbeitenBlob.
+     */
+    public static String wasserzeichenTextBlob(BLOB inhalt, String name, String text, String eigenschaften,
+                                               BLOB[] ziel) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return werkstueck(Werkstatt.wasserzeichenText(new PufferQuelle(new LobQuelle(inhalt)), name, text,
+                    eigenschaften), ziel);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie wasserzeichenTextBlob fuer ein BFILE. */
+    public static String wasserzeichenTextBfile(BFILE datei, String name, String text, String eigenschaften,
+                                                BLOB[] ziel) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return werkstueck(Werkstatt.wasserzeichenText(new PufferQuelle(new LobQuelle(datei)), n, text,
+                    eigenschaften), ziel);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            schliessen(datei, selbstGeoeffnet);
+        }
+    }
+
+    /**
+     * Bild-Wasserzeichen (applyWatermark mit added_image): das Wasserzeichen
+     * kommt immer als BLOB (PL/SQL laedt ein BFILE vorher in einen temporaeren
+     * BLOB).
+     */
+    public static String wasserzeichenBildBlob(BLOB inhalt, String name, BLOB bild, String eigenschaften,
+                                               BLOB[] ziel) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        if (bild == null) {
+            return fehlt("Wasserzeichenbild ist NULL");
+        }
+        try {
+            return werkstueck(Werkstatt.wasserzeichenBild(new PufferQuelle(new LobQuelle(inhalt)), name,
+                    new PufferQuelle(new LobQuelle(bild)), null, eigenschaften), ziel);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie wasserzeichenBildBlob fuer eine Quelle im BFILE. */
+    public static String wasserzeichenBildBfile(BFILE datei, String name, BLOB bild, String eigenschaften,
+                                                BLOB[] ziel) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        if (bild == null) {
+            return fehlt("Wasserzeichenbild ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return werkstueck(Werkstatt.wasserzeichenBild(new PufferQuelle(new LobQuelle(datei)), n,
+                    new PufferQuelle(new LobQuelle(bild)), null, eigenschaften), ziel);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            schliessen(datei, selbstGeoeffnet);
+        }
+    }
+
+    private static void schliessen(BFILE datei, boolean selbstGeoeffnet) {
+        if (selbstGeoeffnet) {
+            try {
+                datei.closeFile();
+            } catch (SQLException e) {
+                // best effort
+            }
+        }
+    }
+
+    /** Prueft einen Befehl ohne Bild: JSON mit befehl (kanonisch) und zielformat oder dem Befund. */
+    public static String befehlPruefen(String befehl) {
+        return json(Werkstatt.pruefen(befehl));
+    }
+
+    private static String werkstueck(Werkstueck w, BLOB[] ziel) throws SQLException {
+        if (w.daten != null && ziel != null && ziel.length > 0 && ziel[0] != null) {
+            schreiben(ziel[0], w.daten);
+        }
+        return json(w.ergebnis);
     }
 
     // --------------------------------------------------------- Pruefsummen

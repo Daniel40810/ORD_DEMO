@@ -103,7 +103,9 @@ final class TiffLeser {
         if (k.voll && k.dekodierbar()) {
             k.imDekoder = true;
             for (TiffVerzeichnis.Seite s : seiten) {
-                TiffDekoder.seite(k, l, s, s == erste && k.pixelGewuenscht());
+                // Pixel der gewuenschten Seite: fuer die Pruefsumme die erste, fuer
+                // die Bildwerkstatt (ab 0.5.0) die mit page=n gewaehlte
+                TiffDekoder.seite(k, l, s, s.nummer - 1 == k.seite() && k.pixelGewuenscht());
             }
             k.imDekoder = false;
         }

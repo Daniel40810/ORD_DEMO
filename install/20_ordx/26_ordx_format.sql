@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 26: Paket ORDX_FORMAT (Stand 3c)
+-- ORD_DEMO - Stufe 3 / 26: Paket ORDX_FORMAT (Stand 5b)
 --
 -- Formaterkennung und Pruefung fuer BLOB, BFILE und ORDSource. Liefert das
 -- Ergebnis als JSON (reines ASCII, hoechstens 32000 Zeichen) und wirft nie;
@@ -39,12 +39,23 @@
 --                         nicht die Java-Engine: siehe ORDX_INTERN)
 --   art=BILD|AUDIO|VIDEO|DOKUMENT   erwartete Art (DOKUMENT nimmt alles)
 --
+-- Bildwerkstatt (ab 5a): bearbeiten fuehrt einen Befehl der Process-Sprache
+-- aus (siehe ORDX_IMAGE.process) und liefert das Ergebnis in einem
+-- temporaeren BLOB; befehl_pruefen prueft einen Befehl ohne Bild. Ab 5b
+-- bringen wasserzeichen und wasserzeichen_bild einen Text oder ein Bild auf
+-- das Bild (applyWatermark). Alle werfen nicht, die oeffentliche API mit
+-- Ausnahmen ist ORDX_IMAGE.
+--
 -- AUTHID CURRENT_USER: Dateien oeffnet dieses Paket mit den Rechten des
 -- Aufrufers, bevor die Engine sie liest.
 -- ===========================================================================
 
 PROMPT
 PROMPT === 26 ORDX: Paket ORDX_FORMAT ===
+
+-- ab 5b: Liste der Wasserzeichen-Eigenschaften (applyWatermark) fuer ORDX und ORD_DEMO
+GRANT EXECUTE ON ordsys.ord_str_list TO ordx;
+GRANT EXECUTE ON ordsys.ord_str_list TO ord_demo;
 
 ALTER SESSION SET CURRENT_SCHEMA = ORDX;
 
@@ -79,6 +90,44 @@ CREATE OR REPLACE PACKAGE ordx_format AUTHID CURRENT_USER AS
   -- Bilder als BMP. Liefert das JSON (format, mime, bytes, breite, hoehe,
   -- einzelbild, einzelbilder) und wirft nicht; bei FEHLER bleibt p_ziel NULL.
   FUNCTION einzelbild(p_quelle ORDSYS.ORDSource, p_nr NUMBER, p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+
+  -- Bildwerkstatt (ab 5a): Bild nach p_befehl bearbeiten. p_ziel bekommt das
+  -- Ergebnis als neuen temporaeren BLOB (Dauer: Sitzung). Liefert das JSON - die
+  -- Analyse des Ergebnisses (format, inhaltsformat, kompression, breite, hoehe,
+  -- bytes ...) mit befehl (kanonisch), dauer_ms und den Hinweisen ORDX-0611 bis
+  -- 0614 - und wirft nicht; bei FEHLER bleibt p_ziel NULL.
+  FUNCTION bearbeiten(p_quelle ORDSYS.ORDSource, p_befehl VARCHAR2, p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+  FUNCTION bearbeiten(p_inhalt BLOB, p_name VARCHAR2, p_befehl VARCHAR2, p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+  FUNCTION bearbeiten(p_datei BFILE, p_name VARCHAR2, p_befehl VARCHAR2, p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+
+  -- Befehl ohne Bild pruefen (ab 5a): JSON mit befehl (kanonisch) und zielformat,
+  -- bei einem Fehler mit dem Befund (ORDX-0601 ... 0605); wirft nicht
+  FUNCTION befehl_pruefen(p_befehl VARCHAR2) RETURN VARCHAR2;
+
+  -- Wasserzeichen (ab 5b, applyWatermark): Text bzw. Bild auf das Bild, Ergebnis
+  -- wie bei bearbeiten als neuer temporaerer BLOB in p_ziel (Format, Inhalts- und
+  -- Kompressionsformat der Quelle). p_eigenschaften: "name=wert" je Zeile (siehe
+  -- eigenschaften). Das JSON hat zusaetzlich wasserzeichen (wirksame
+  -- Eigenschaften), schrift (bei Text) und logging (englisch wie bei Oracle, leer
+  -- ohne Auffaelligkeit); Hinweise ORDX-0615 ... 0618. Wirft nicht.
+  FUNCTION wasserzeichen(p_quelle ORDSYS.ORDSource, p_text VARCHAR2, p_eigenschaften VARCHAR2,
+                         p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+  FUNCTION wasserzeichen(p_inhalt BLOB, p_name VARCHAR2, p_text VARCHAR2, p_eigenschaften VARCHAR2,
+                         p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+  FUNCTION wasserzeichen(p_datei BFILE, p_name VARCHAR2, p_text VARCHAR2, p_eigenschaften VARCHAR2,
+                         p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+  FUNCTION wasserzeichen_bild(p_quelle ORDSYS.ORDSource, p_bild ORDSYS.ORDSource, p_eigenschaften VARCHAR2,
+                              p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+  FUNCTION wasserzeichen_bild(p_inhalt BLOB, p_name VARCHAR2, p_bild BLOB, p_eigenschaften VARCHAR2,
+                              p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+  FUNCTION wasserzeichen_bild(p_datei BFILE, p_name VARCHAR2, p_bild BLOB, p_eigenschaften VARCHAR2,
+                              p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+  FUNCTION wasserzeichen_bild(p_datei BFILE, p_name VARCHAR2, p_bild BFILE, p_eigenschaften VARCHAR2,
+                              p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+
+  -- Eintraege einer ORD_STR_LIST ("name=wert") als Text, je Eintrag eine Zeile
+  -- (fuer p_eigenschaften); NULL bleibt NULL
+  FUNCTION eigenschaften(p_liste ORDSYS.ORD_STR_LIST) RETURN VARCHAR2;
 
   -- Ergebnis des letzten Aufrufs in dieser Sitzung (auch nach ORDX_IMAGE.set_properties)
   FUNCTION letztes_ergebnis RETURN VARCHAR2;
@@ -419,6 +468,387 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
     END IF;
     RETURN merken(l_json);
   END einzelbild;
+
+  -- ------------------------------------------------- Bildwerkstatt (ab 5a)
+
+  FUNCTION bearbeiten(p_inhalt BLOB, p_name VARCHAR2, p_befehl VARCHAR2, p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_json VARCHAR2(32767);
+    l_leer BLOB;
+  BEGIN
+    p_ziel := neu_blob;
+    BEGIN
+      IF p_inhalt IS NULL THEN
+        l_json := ordx_engine.fehler_json('bearbeiten: BLOB ist NULL');
+      ELSIF DBMS_LOB.GETLENGTH(p_inhalt) = 0 THEN
+        -- leerer Locator: wie bei analysieren ein leerer temporaerer BLOB (ORDX-0101)
+        l_leer := neu_blob;
+        l_json := ordx_engine.bearbeiten_blob(l_leer, p_name, p_befehl, p_ziel);
+        frei(l_leer);
+      ELSE
+        l_json := ordx_engine.bearbeiten_blob(p_inhalt, p_name, p_befehl, p_ziel);
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        frei(l_leer);
+        l_json := ordx_engine.fehler_json('bearbeiten: ' || SQLERRM);
+    END;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei(p_ziel);
+    END IF;
+    RETURN merken(l_json);
+  END bearbeiten;
+
+  FUNCTION bearbeiten(p_datei BFILE, p_name VARCHAR2, p_befehl VARCHAR2, p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_datei BFILE := p_datei;
+    l_dir   VARCHAR2(128);
+    l_name  VARCHAR2(4000);
+    l_offen BOOLEAN := FALSE;
+    l_json  VARCHAR2(32767);
+  BEGIN
+    p_ziel := NULL;
+    IF l_datei IS NULL THEN
+      RETURN merken(ordx_engine.fehler_json('bearbeiten: BFILE ist NULL'));
+    END IF;
+    DBMS_LOB.FILEGETNAME(l_datei, l_dir, l_name);
+    -- mit den Rechten des Aufrufers oeffnen; Fehler (Recht, fehlt) werden zum Befund
+    BEGIN
+      IF DBMS_LOB.FILEISOPEN(l_datei) = 0 THEN
+        DBMS_LOB.FILEOPEN(l_datei, DBMS_LOB.FILE_READONLY);
+        l_offen := TRUE;
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        RETURN merken(ordx_engine.fehler_json(l_dir || '/' || l_name || ': ' || SQLERRM));
+    END;
+    p_ziel := neu_blob;
+    BEGIN
+      l_json := ordx_engine.bearbeiten_bfile(l_datei, NVL(p_name, l_name), p_befehl, p_ziel);
+    EXCEPTION
+      WHEN OTHERS THEN
+        l_json := ordx_engine.fehler_json('bearbeiten: ' || SQLERRM);
+    END;
+    IF l_offen THEN
+      DBMS_LOB.FILECLOSE(l_datei);
+    END IF;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei(p_ziel);
+    END IF;
+    RETURN merken(l_json);
+  END bearbeiten;
+
+  FUNCTION bearbeiten(p_quelle ORDSYS.ORDSource, p_befehl VARCHAR2, p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_art VARCHAR2(10) := ordx_source.quellart(p_quelle);
+  BEGIN
+    CASE l_art
+      WHEN 'LOCAL' THEN
+        RETURN bearbeiten(p_quelle.localData, p_quelle.srcName, p_befehl, p_ziel);
+      WHEN 'FILE' THEN
+        RETURN bearbeiten(ordx_source.get_bfile(p_quelle), p_quelle.srcName, p_befehl, p_ziel);
+      WHEN 'HTTP' THEN
+        p_ziel := NULL;
+        RETURN merken(ordx_engine.fehler_json('HTTP-Quellen liest ORDX nicht ('
+               || ordx_source.get_source_information(p_quelle) || ')'));
+      ELSE
+        p_ziel := NULL;
+        RETURN merken(ordx_engine.fehler_json('Quelle ohne Inhalt (weder localData noch Datei)'));
+    END CASE;
+  END bearbeiten;
+
+  FUNCTION befehl_pruefen(p_befehl VARCHAR2) RETURN VARCHAR2 IS
+  BEGIN
+    RETURN ordx_engine.befehl_pruefen(p_befehl);
+  EXCEPTION
+    WHEN OTHERS THEN
+      RETURN ordx_engine.fehler_json('befehl_pruefen: ' || SQLERRM);
+  END befehl_pruefen;
+
+  -- ------------------------------------------------- Wasserzeichen (ab 5b)
+
+  FUNCTION eigenschaften(p_liste ORDSYS.ORD_STR_LIST) RETURN VARCHAR2 IS
+    l_text VARCHAR2(32767);
+    l_i    PLS_INTEGER;
+  BEGIN
+    IF p_liste IS NULL THEN
+      RETURN NULL;
+    END IF;
+    l_i := p_liste.FIRST;
+    WHILE l_i IS NOT NULL LOOP
+      IF p_liste(l_i) IS NOT NULL THEN
+        l_text := SUBSTR(l_text || CASE WHEN l_text IS NOT NULL THEN CHR(10) END
+                         || REPLACE(REPLACE(p_liste(l_i), CHR(13), ' '), CHR(10), ' '), 1, 32000);
+      END IF;
+      l_i := p_liste.NEXT(l_i);
+    END LOOP;
+    RETURN l_text;
+  END eigenschaften;
+
+  -- Datei als temporaerer BLOB (fuer ein Wasserzeichenbild aus einem BFILE); wirft
+  FUNCTION datei_laden(p_datei BFILE) RETURN BLOB IS
+    l_datei BFILE := p_datei;
+    l_lob   BLOB := neu_blob;
+    l_ziel  INTEGER := 1;
+    l_quell INTEGER := 1;
+    l_offen BOOLEAN := FALSE;
+  BEGIN
+    IF DBMS_LOB.FILEISOPEN(l_datei) = 0 THEN
+      DBMS_LOB.FILEOPEN(l_datei, DBMS_LOB.FILE_READONLY);
+      l_offen := TRUE;
+    END IF;
+    IF DBMS_LOB.GETLENGTH(l_datei) > 0 THEN
+      DBMS_LOB.LOADBLOBFROMFILE(l_lob, l_datei, DBMS_LOB.LOBMAXSIZE, l_ziel, l_quell);
+    END IF;
+    IF l_offen THEN
+      DBMS_LOB.FILECLOSE(l_datei);
+    END IF;
+    RETURN l_lob;
+  EXCEPTION
+    WHEN OTHERS THEN
+      IF l_offen THEN
+        DBMS_LOB.FILECLOSE(l_datei);
+      END IF;
+      frei(l_lob);
+      RAISE;
+  END datei_laden;
+
+  FUNCTION wasserzeichen(p_inhalt BLOB, p_name VARCHAR2, p_text VARCHAR2, p_eigenschaften VARCHAR2,
+                         p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_json VARCHAR2(32767);
+    l_leer BLOB;
+  BEGIN
+    p_ziel := neu_blob;
+    BEGIN
+      IF p_inhalt IS NULL THEN
+        l_json := ordx_engine.fehler_json('wasserzeichen: BLOB ist NULL');
+      ELSIF DBMS_LOB.GETLENGTH(p_inhalt) = 0 THEN
+        l_leer := neu_blob;
+        l_json := ordx_engine.wasserzeichen_text_blob(l_leer, p_name, p_text, p_eigenschaften, p_ziel);
+        frei(l_leer);
+      ELSE
+        l_json := ordx_engine.wasserzeichen_text_blob(p_inhalt, p_name, p_text, p_eigenschaften, p_ziel);
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        frei(l_leer);
+        l_json := ordx_engine.fehler_json('wasserzeichen: ' || SQLERRM);
+    END;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei(p_ziel);
+    END IF;
+    RETURN merken(l_json);
+  END wasserzeichen;
+
+  FUNCTION wasserzeichen(p_datei BFILE, p_name VARCHAR2, p_text VARCHAR2, p_eigenschaften VARCHAR2,
+                         p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_datei BFILE := p_datei;
+    l_dir   VARCHAR2(128);
+    l_name  VARCHAR2(4000);
+    l_offen BOOLEAN := FALSE;
+    l_json  VARCHAR2(32767);
+  BEGIN
+    p_ziel := NULL;
+    IF l_datei IS NULL THEN
+      RETURN merken(ordx_engine.fehler_json('wasserzeichen: BFILE ist NULL'));
+    END IF;
+    DBMS_LOB.FILEGETNAME(l_datei, l_dir, l_name);
+    BEGIN
+      IF DBMS_LOB.FILEISOPEN(l_datei) = 0 THEN
+        DBMS_LOB.FILEOPEN(l_datei, DBMS_LOB.FILE_READONLY);
+        l_offen := TRUE;
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        RETURN merken(ordx_engine.fehler_json(l_dir || '/' || l_name || ': ' || SQLERRM));
+    END;
+    p_ziel := neu_blob;
+    BEGIN
+      l_json := ordx_engine.wasserzeichen_text_bfile(l_datei, NVL(p_name, l_name), p_text, p_eigenschaften, p_ziel);
+    EXCEPTION
+      WHEN OTHERS THEN
+        l_json := ordx_engine.fehler_json('wasserzeichen: ' || SQLERRM);
+    END;
+    IF l_offen THEN
+      DBMS_LOB.FILECLOSE(l_datei);
+    END IF;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei(p_ziel);
+    END IF;
+    RETURN merken(l_json);
+  END wasserzeichen;
+
+  FUNCTION wasserzeichen(p_quelle ORDSYS.ORDSource, p_text VARCHAR2, p_eigenschaften VARCHAR2,
+                         p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_art VARCHAR2(10) := ordx_source.quellart(p_quelle);
+  BEGIN
+    CASE l_art
+      WHEN 'LOCAL' THEN
+        RETURN wasserzeichen(p_quelle.localData, p_quelle.srcName, p_text, p_eigenschaften, p_ziel);
+      WHEN 'FILE' THEN
+        RETURN wasserzeichen(ordx_source.get_bfile(p_quelle), p_quelle.srcName, p_text, p_eigenschaften, p_ziel);
+      WHEN 'HTTP' THEN
+        p_ziel := NULL;
+        RETURN merken(ordx_engine.fehler_json('HTTP-Quellen liest ORDX nicht ('
+               || ordx_source.get_source_information(p_quelle) || ')'));
+      ELSE
+        p_ziel := NULL;
+        RETURN merken(ordx_engine.fehler_json('Quelle ohne Inhalt (weder localData noch Datei)'));
+    END CASE;
+  END wasserzeichen;
+
+  FUNCTION wasserzeichen_bild(p_inhalt BLOB, p_name VARCHAR2, p_bild BLOB, p_eigenschaften VARCHAR2,
+                              p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_json  VARCHAR2(32767);
+    l_leer  BLOB;
+    l_leer2 BLOB;
+    l_q     BLOB := p_inhalt;
+    l_b     BLOB := p_bild;
+  BEGIN
+    p_ziel := neu_blob;
+    BEGIN
+      IF p_inhalt IS NULL THEN
+        l_json := ordx_engine.fehler_json('wasserzeichen_bild: BLOB ist NULL');
+      ELSIF p_bild IS NULL THEN
+        l_json := ordx_engine.fehler_json('wasserzeichen_bild: Wasserzeichenbild ist NULL');
+      ELSE
+        -- leere Locatoren wie bei analysieren durch leere temporaere BLOBs ersetzen (ORDX-0101)
+        IF DBMS_LOB.GETLENGTH(p_inhalt) = 0 THEN
+          l_leer := neu_blob;
+          l_q := l_leer;
+        END IF;
+        IF DBMS_LOB.GETLENGTH(p_bild) = 0 THEN
+          l_leer2 := neu_blob;
+          l_b := l_leer2;
+        END IF;
+        l_json := ordx_engine.wasserzeichen_bild_blob(l_q, p_name, l_b, p_eigenschaften, p_ziel);
+      END IF;
+      frei(l_leer);
+      frei(l_leer2);
+    EXCEPTION
+      WHEN OTHERS THEN
+        frei(l_leer);
+        frei(l_leer2);
+        l_json := ordx_engine.fehler_json('wasserzeichen_bild: ' || SQLERRM);
+    END;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei(p_ziel);
+    END IF;
+    RETURN merken(l_json);
+  END wasserzeichen_bild;
+
+  FUNCTION wasserzeichen_bild(p_datei BFILE, p_name VARCHAR2, p_bild BLOB, p_eigenschaften VARCHAR2,
+                              p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_datei BFILE := p_datei;
+    l_dir   VARCHAR2(128);
+    l_name  VARCHAR2(4000);
+    l_offen BOOLEAN := FALSE;
+    l_json  VARCHAR2(32767);
+    l_leer  BLOB;
+    l_b     BLOB := p_bild;
+  BEGIN
+    p_ziel := NULL;
+    IF l_datei IS NULL THEN
+      RETURN merken(ordx_engine.fehler_json('wasserzeichen_bild: BFILE ist NULL'));
+    END IF;
+    IF p_bild IS NULL THEN
+      RETURN merken(ordx_engine.fehler_json('wasserzeichen_bild: Wasserzeichenbild ist NULL'));
+    END IF;
+    DBMS_LOB.FILEGETNAME(l_datei, l_dir, l_name);
+    BEGIN
+      IF DBMS_LOB.FILEISOPEN(l_datei) = 0 THEN
+        DBMS_LOB.FILEOPEN(l_datei, DBMS_LOB.FILE_READONLY);
+        l_offen := TRUE;
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        RETURN merken(ordx_engine.fehler_json(l_dir || '/' || l_name || ': ' || SQLERRM));
+    END;
+    p_ziel := neu_blob;
+    BEGIN
+      IF DBMS_LOB.GETLENGTH(p_bild) = 0 THEN
+        l_leer := neu_blob;
+        l_b := l_leer;
+      END IF;
+      l_json := ordx_engine.wasserzeichen_bild_bfile(l_datei, NVL(p_name, l_name), l_b, p_eigenschaften, p_ziel);
+      frei(l_leer);
+    EXCEPTION
+      WHEN OTHERS THEN
+        frei(l_leer);
+        l_json := ordx_engine.fehler_json('wasserzeichen_bild: ' || SQLERRM);
+    END;
+    IF l_offen THEN
+      DBMS_LOB.FILECLOSE(l_datei);
+    END IF;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei(p_ziel);
+    END IF;
+    RETURN merken(l_json);
+  END wasserzeichen_bild;
+
+  FUNCTION wasserzeichen_bild(p_datei BFILE, p_name VARCHAR2, p_bild BFILE, p_eigenschaften VARCHAR2,
+                              p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_bild BLOB;
+    l_dir  VARCHAR2(128);
+    l_name VARCHAR2(4000);
+    l_json VARCHAR2(32767);
+  BEGIN
+    p_ziel := NULL;
+    IF p_bild IS NULL THEN
+      RETURN merken(ordx_engine.fehler_json('wasserzeichen_bild: Wasserzeichenbild ist NULL'));
+    END IF;
+    BEGIN
+      l_bild := datei_laden(p_bild);
+    EXCEPTION
+      WHEN OTHERS THEN
+        DBMS_LOB.FILEGETNAME(p_bild, l_dir, l_name);
+        RETURN merken(ordx_engine.fehler_json('Wasserzeichenbild ' || l_dir || '/' || l_name || ': ' || SQLERRM));
+    END;
+    l_json := wasserzeichen_bild(p_datei, p_name, l_bild, p_eigenschaften, p_ziel);
+    frei(l_bild);
+    RETURN l_json;
+  END wasserzeichen_bild;
+
+  FUNCTION wasserzeichen_bild(p_quelle ORDSYS.ORDSource, p_bild ORDSYS.ORDSource, p_eigenschaften VARCHAR2,
+                              p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_art  VARCHAR2(10) := ordx_source.quellart(p_quelle);
+    l_bart VARCHAR2(10) := ordx_source.quellart(p_bild);
+    l_bild BLOB;
+    l_temp BOOLEAN := FALSE;
+    l_json VARCHAR2(32767);
+  BEGIN
+    p_ziel := NULL;
+    IF l_bart = 'LOCAL' THEN
+      l_bild := p_bild.localData;
+    ELSIF l_bart = 'FILE' THEN
+      BEGIN
+        l_bild := datei_laden(ordx_source.get_bfile(p_bild));
+        l_temp := TRUE;
+      EXCEPTION
+        WHEN OTHERS THEN
+          RETURN merken(ordx_engine.fehler_json('Wasserzeichenbild ' || ordx_source.get_source_information(p_bild)
+                 || ': ' || SQLERRM));
+      END;
+    ELSIF l_bart = 'HTTP' THEN
+      RETURN merken(ordx_engine.fehler_json('Wasserzeichenbild: HTTP-Quellen liest ORDX nicht ('
+             || ordx_source.get_source_information(p_bild) || ')'));
+    ELSE
+      RETURN merken(ordx_engine.fehler_json('Wasserzeichenbild: Quelle ohne Inhalt (weder localData noch Datei)'));
+    END IF;
+    CASE l_art
+      WHEN 'LOCAL' THEN
+        l_json := wasserzeichen_bild(p_quelle.localData, p_quelle.srcName, l_bild, p_eigenschaften, p_ziel);
+      WHEN 'FILE' THEN
+        l_json := wasserzeichen_bild(ordx_source.get_bfile(p_quelle), p_quelle.srcName, l_bild, p_eigenschaften,
+                                     p_ziel);
+      WHEN 'HTTP' THEN
+        l_json := merken(ordx_engine.fehler_json('HTTP-Quellen liest ORDX nicht ('
+                  || ordx_source.get_source_information(p_quelle) || ')'));
+      ELSE
+        l_json := merken(ordx_engine.fehler_json('Quelle ohne Inhalt (weder localData noch Datei)'));
+    END CASE;
+    IF l_temp THEN
+      frei(l_bild);
+    END IF;
+    RETURN l_json;
+  END wasserzeichen_bild;
 
   FUNCTION letztes_ergebnis RETURN VARCHAR2 IS
   BEGIN

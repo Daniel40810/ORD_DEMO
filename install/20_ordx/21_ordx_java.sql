@@ -5,16 +5,16 @@
 -- Build). Nicht von Hand aendern - die Quellen liegen in
 -- java/ORDX_Engine/src/com/dan/ordx.
 --
--- Engine 0.4.1: 70 Quellen, 12859 Zeilen.
+-- Engine 0.5.1: 93 Quellen, 18002 Zeilen.
 -- Jede Quelle wird per EXECUTE IMMEDIATE angelegt und uebersetzt; die
--- Reihenfolge folgt den Abhaengigkeiten. Reine Annotationszeilen (40)
+-- Reihenfolge folgt den Abhaengigkeiten. Reine Annotationszeilen (49)
 -- entfallen, weil SQL*Plus eine Zeile mit @ am Anfang als Skriptaufruf liest.
 -- Am Ende bricht ein Pruefblock ab, wenn eine Java-Klasse in ORDX ungueltig ist.
 -- Aufruf aus install.sql als SYS.
 -- ===========================================================================
 
 PROMPT
-PROMPT === 21 ORDX: Java-Quellen der Engine (70) ===
+PROMPT === 21 ORDX: Java-Quellen der Engine (93) ===
 SET DEFINE OFF
 SET SQLBLANKLINES ON
 ALTER SESSION SET CURRENT_SCHEMA = ORDX;
@@ -551,7 +551,8 @@ package com.dan.ordx;
  * Feste Befund-Codes der Engine (ORDX-nnnn).
  *
  * Nummernkreise: 01xx Erkennung und Endung - 02xx Bild - 03xx Ton -
- * 04xx Film - 05xx Dokument und Text - 09xx Quelle und Engine.
+ * 04xx Film - 05xx Dokument und Text - 06xx Bildwerkstatt (ab 0.5.0) -
+ * 09xx Quelle und Engine.
  * Bedeutung und Pruefaelle: doc/pruefung/stufe3b.md (02xx), stufe3c.md (03xx-05xx).
  * Die Fehlergruppe bestimmt die Oracle-Fehlernummer, mit der PL/SQL bei
  * FEHLER abbricht (ORA-20701 ... ORA-20709, siehe Paket ORDX_FEHLER).
@@ -677,6 +678,43 @@ public enum Meldung {
     DOKUMENT_METADATEN(511, Stufe.WARNUNG, Gruppe.KEINE,
             "Metadaten fehlerhaft: %s"),
 
+    // ----------------------------------------- Bildwerkstatt (ab 0.5.0)
+    BEFEHL_UNGUELTIG(601, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Befehl ungueltig: %s"),
+    OPERATOR_UNBEKANNT(602, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Operator %s gibt es nicht"),
+    WERT_UNGUELTIG(603, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Wert fuer %s ungueltig: %s"),
+    OPERATOREN_WIDERSPRUCH(604, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Operatoren passen nicht zusammen: %s"),
+    ZIEL_NICHT_UNTERSTUETZT(605, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "Nicht unterstuetzt: %s"),
+    QUELLE_NICHT_BEARBEITBAR(606, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "Quelle nicht bearbeitbar: %s"),
+    ZU_GROSS(607, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "Bild zu gross: %s"),
+    SEITE_FEHLT(608, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Seite %d gibt es nicht (0 bis %d)"),
+    WASSERZEICHEN_FEHLT(609, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Wasserzeichen fehlt: %s"),
+    METADATEN_NICHT_UEBERNOMMEN(611, Stufe.OK, Gruppe.KEINE,
+            "Metadaten der Quelle nicht uebernommen (%s)"),
+    TRANSPARENZ_REDUZIERT(612, Stufe.OK, Gruppe.KEINE,
+            "Transparenz: %s"),
+    NICHT_ERSTES_EINZELBILD(613, Stufe.OK, Gruppe.KEINE,
+            "Quelle hat %d Einzelbilder bzw. Seiten, bearbeitet wurde Nummer %d (ab 0)"),
+    INHALT_ANGEPASST(614, Stufe.OK, Gruppe.KEINE,
+            "Inhaltsformat %s als %s geschrieben"),
+    // Wasserzeichen (ab 0.5.1): Hinweise, die auch im logging von Oracle stehen
+    WASSERZEICHEN_EIGENSCHAFT(615, Stufe.OK, Gruppe.KEINE,
+            "Wasserzeichen-Eigenschaft ignoriert: %s"),
+    TEXT_GEKUERZT(616, Stufe.OK, Gruppe.KEINE,
+            "Wasserzeichentext gekuerzt: %s"),
+    ZEICHEN_ERSETZT(617, Stufe.OK, Gruppe.KEINE,
+            "Zeichen ohne Glyphe durch ? ersetzt: %s"),
+    WASSERZEICHEN_ABGESCHNITTEN(618, Stufe.OK, Gruppe.KEINE,
+            "Wasserzeichenbild abgeschnitten: %s"),
+
     // ------------------------------------------------------ Quelle/Engine
     QUELLE_FEHLT(901, Stufe.FEHLER, Gruppe.QUELLE,
             "Kein Inhalt: %s"),
@@ -771,6 +809,16 @@ public final class Befund {
     public Befund(Meldung meldung, Object... werte) {
         this.meldung = meldung;
         this.text = meldung.text(werte);
+    }
+
+    private Befund(Meldung meldung, String text, boolean roh) {
+        this.meldung = meldung;
+        this.text = text;
+    }
+
+    /** Befund mit fertigem Text (etwa ein Befund mit vorangestelltem Zusammenhang). */
+    public static Befund mitText(Meldung meldung, String text) {
+        return new Befund(meldung, text, true);
     }
 
     public Meldung meldung() {
@@ -886,12 +934,14 @@ public final class Version {
 
     /**
      * Engine-Version; Stufe 3 (3a, 3b, 3c) war 0.3.0, Stufe 4 (4a, 4b) 0.4.0,
-     * 4c mit dem Beobachter fuer ORD_Studio C3 ist 0.4.1.
+     * 4c mit dem Beobachter fuer ORD_Studio C3 0.4.1, Stufe 5 mit der
+     * Bildwerkstatt (process, Schreiber) ist 0.5.0, 5b mit Wasserzeichen und
+     * Thumbnails 0.5.1 (die bisherigen Ergebnisse bleiben gleich).
      */
-    public static final String ENGINE = "0.4.1";
+    public static final String ENGINE = "0.5.1";
 
     /** Ausbaustufe laut Stufenplan (doc/KONZEPT.md). */
-    public static final String TEILSTUFE = "4c";
+    public static final String TEILSTUFE = "5b";
 
     private Version() {
     }
@@ -902,6 +952,577 @@ public final class Version {
 EXCEPTION
   WHEN OTHERS THEN
     DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/Version: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bearbeitung/Bearbeitungsfehler  (nutzt Befund, Meldung)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/Bearbeitungsfehler" AS
+package com.dan.ordx.bearbeitung;
+
+import com.dan.ordx.Befund;
+import com.dan.ordx.Meldung;
+
+/**
+ * Bricht eine Bearbeitung mit einem Befund ab: ungueltiger Befehl, nicht
+ * unterstuetztes Ziel, unlesbare Quelle (dann mit dem Befund der Analyse).
+ * Die Werkstatt macht daraus ein Ergebnis mit Status FEHLER.
+ */
+public final class Bearbeitungsfehler extends Exception {
+
+    private static final long serialVersionUID = 1L;
+
+    private final Befund befund;
+
+    public Bearbeitungsfehler(Meldung meldung, Object... werte) {
+        this(new Befund(meldung, werte));
+    }
+
+    public Bearbeitungsfehler(Befund befund) {
+        super(befund.code() + ": " + befund.text());
+        this.befund = befund;
+    }
+
+    public Befund befund() {
+        return befund;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/Bearbeitungsfehler: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bearbeitung/HersheyDaten
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/HersheyDaten" AS
+package com.dan.ordx.bearbeitung;
+
+/**
+ * Glyphen der Hershey-Schriften fuer die Wasserzeichen (Stufe 5b): Roman
+ * Simplex (futural, serifenlos) und Roman Complex (timesr, mit Serifen), je die
+ * Zeichen 32 bis 126 in der Kodierung der jhf-Dateien: erstes Zeichenpaar linke
+ * und rechte Grenze, dann Punkte als Paare (Wert = Zeichen - 'R', y nach unten,
+ * Grundlinie bei 9), " R" hebt den Stift. Dazu drei eigene Zeichen (sz, Copyright,
+ * Grad) in derselben Kodierung.
+ *
+ * Quelle: hershey-fonts von Kamal Mostafa (github.com/kamalmostafa/hershey-fonts),
+ * Dateien futural.jhf und timesr.jhf. Pflichtangaben zu den Schriftdaten:
+ *
+ * - The Hershey Fonts were originally created by Dr. A. V. Hershey while
+ *   working at the U. S. National Bureau of Standards.
+ * - The format of the Font data in this distribution was originally created
+ *   by James Hurt, Cognition, Inc., 900 Technology Park Drive, Billerica,
+ *   MA 01821 (mit-eddie!ci-dandelion!hurt).
+ *
+ * Die Daten stehen hier nicht im Format des U.S. NTIS (Bedingung 2 der Lizenz).
+ */
+final class HersheyDaten {
+
+    private HersheyDaten() {
+    }
+
+    /** Roman Simplex (futural), Zeichen 32 bis 126. */
+    static final String[] SIMPLEX = {
+        "JZ",
+        "MWRFRT RRYQZR[SZRY",
+        "JZNFNM RVFVM",
+        "H]SBLb RYBRb RLOZO RKUYU",
+        "H\\PBP_ RTBT_ RYIWGTFPFMGKIKKLMMNOOUQWRXSYUYXWZT[P[MZKX",
+        "F^[FI[ RNFPHPJOLMMKMIKIIJGLFNFPGSHVHYG[F RWTUUTWTYV[X[ZZ[X[VYTWT",
+        "E_\\O\\N[MZMYNXPVUTXRZP[L[JZIYHWHUISJRQNRMSKSIRGPFNGMIMKNNPQUXWZY[[[\\Z\\Y",
+        "MWRHQGRFSGSIRKQL",
+        "KYVBTDRGPKOPOTPYR]T`Vb",
+        "KYNBPDRGTKUPUTTYR]P`Nb",
+        "JZRLRX RMOWU RWOMU",
+        "E_RIR[ RIR[R",
+        "NVSWRXQWRVSWSYQ[",
+        "E_IR[R",
+        "NVRVQWRXSWRV",
+        "G][BIb",
+        "H\\QFNGLJKOKRLWNZQ[S[VZXWYRYOXJVGSFQF",
+        "H\\NJPISFS[",
+        "H\\LKLJMHNGPFTFVGWHXJXLWNUQK[Y[",
+        "H\\MFXFRNUNWOXPYSYUXXVZS[P[MZLYKW",
+        "H\\UFKTZT RUFU[",
+        "H\\WFMFLOMNPMSMVNXPYSYUXXVZS[P[MZLYKW",
+        "H\\XIWGTFRFOGMJLOLTMXOZR[S[VZXXYUYTXQVOSNRNOOMQLT",
+        "H\\YFO[ RKFYF",
+        "H\\PFMGLILKMMONSOVPXRYTYWXYWZT[P[MZLYKWKTLRNPQOUNWMXKXIWGTFPF",
+        "H\\XMWPURRSQSNRLPKMKLLINGQFRFUGWIXMXRWWUZR[P[MZLX",
+        "NVROQPRQSPRO RRVQWRXSWRV",
+        "NVROQPRQSPRO RSWRXQWRVSWSYQ[",
+        "F^ZIJRZ[",
+        "E_IO[O RIU[U",
+        "F^JIZRJ[",
+        "I[LKLJMHNGPFTFVGWHXJXLWNVORQRT RRYQZR[SZRY",
+        "E`WNVLTKQKOLNMMPMSNUPVSVUUVS RQKOMNPNSOUPV RWKVSVUXVZV\\T]Q]O\\L[JYHWGTFQFNGLHJJILHOHRIUJWLYNZQ[T[WZYYZX RXKWSWUXV",
+        "I[RFJ[ RRFZ[ RMTWT",
+        "G\\KFK[ RKFTFWGXHYJYLXNWOTP RKPTPWQXRYTYWXYWZT[K[",
+        "H]ZKYIWGUFQFOGMILKKNKSLVMXOZQ[U[WZYXZV",
+        "G\\KFK[ RKFRFUGWIXKYNYSXVWXUZR[K[",
+        "H[LFL[ RLFYF RLPTP RL[Y[",
+        "HZLFL[ RLFYF RLPTP",
+        "H]ZKYIWGUFQFOGMILKKNKSLVMXOZQ[U[WZYXZVZS RUSZS",
+        "G]KFK[ RYFY[ RKPYP",
+        "NVRFR[",
+        "JZVFVVUYTZR[P[NZMYLVLT",
+        "G\\KFK[ RYFKT RPOY[",
+        "HYLFL[ RL[X[",
+        "F^JFJ[ RJFR[ RZFR[ RZFZ[",
+        "G]KFK[ RKFY[ RYFY[",
+        "G]PFNGLIKKJNJSKVLXNZP[T[VZXXYVZSZNYKXIVGTFPF",
+        "G\\KFK[ RKFTFWGXHYJYMXOWPTQKQ",
+        "G]PFNGLIKKJNJSKVLXNZP[T[VZXXYVZSZNYKXIVGTFPF RSWY]",
+        "G\\KFK[ RKFTFWGXHYJYLXNWOTPKP RRPY[",
+        "H\\YIWGTFPFMGKIKKLMMNOOUQWRXSYUYXWZT[P[MZKX",
+        "JZRFR[ RKFYF",
+        "G]KFKULXNZQ[S[VZXXYUYF",
+        "I[JFR[ RZFR[",
+        "F^HFM[ RRFM[ RRFW[ R\\FW[",
+        "H\\KFY[ RYFK[",
+        "I[JFRPR[ RZFRP",
+        "H\\YFK[ RKFYF RK[Y[",
+        "KYOBOb RPBPb ROBVB RObVb",
+        "KYKFY^",
+        "KYTBTb RUBUb RNBUB RNbUb",
+        "JZRDJR RRDZR",
+        "I[Ib[b",
+        "NVSKQMQORPSORNQO",
+        "I\\XMX[ RXPVNTMQMONMPLSLUMXOZQ[T[VZXX",
+        "H[LFL[ RLPNNPMSMUNWPXSXUWXUZS[P[NZLX",
+        "I[XPVNTMQMONMPLSLUMXOZQ[T[VZXX",
+        "I\\XFX[ RXPVNTMQMONMPLSLUMXOZQ[T[VZXX",
+        "I[LSXSXQWOVNTMQMONMPLSLUMXOZQ[T[VZXX",
+        "MYWFUFSGRJR[ ROMVM",
+        "I\\XMX]W`VaTbQbOa RXPVNTMQMONMPLSLUMXOZQ[T[VZXX",
+        "I\\MFM[ RMQPNRMUMWNXQX[",
+        "NVQFRGSFREQF RRMR[",
+        "MWRFSGTFSERF RSMS^RaPbNb",
+        "IZMFM[ RWMMW RQSX[",
+        "NVRFR[",
+        "CaGMG[ RGQJNLMOMQNRQR[ RRQUNWMZM\\N]Q][",
+        "I\\MMM[ RMQPNRMUMWNXQX[",
+        "I\\QMONMPLSLUMXOZQ[T[VZXXYUYSXPVNTMQM",
+        "H[LMLb RLPNNPMSMUNWPXSXUWXUZS[P[NZLX",
+        "I\\XMXb RXPVNTMQMONMPLSLUMXOZQ[T[VZXX",
+        "KXOMO[ ROSPPRNTMWM",
+        "J[XPWNTMQMNNMPNRPSUTWUXWXXWZT[Q[NZMX",
+        "MYRFRWSZU[W[ ROMVM",
+        "I\\MMMWNZP[S[UZXW RXMX[",
+        "JZLMR[ RXMR[",
+        "G]JMN[ RRMN[ RRMV[ RZMV[",
+        "J[MMX[ RXMM[",
+        "JZLMR[ RXMR[P_NaLbKb",
+        "J[XMM[ RMMXM RM[X[",
+        "KYTBRCQDPFPHQJRKSMSOQQ RRCQEQGRISJTLTNSPORSTTVTXSZR[Q]Q_Ra RQSSUSWRYQZP\\P^Q`RaTb",
+        "NVRBRb",
+        "KYPBRCSDTFTHSJRKQMQOSQ RRCSESGRIQJPLPNQPURQTPVPXQZR[S]S_Ra RSSQUQWRYSZT\\T^S`RaPb",
+        "F^IUISJPLONOPPTSVTXTZS[Q RISJQLPNPPQTTVUXUZT[Q[O",
+        "JZJFJ[K[KFLFL[M[MFNFN[O[OFPFP[Q[QFRFR[S[SFTFT[U[UFVFV[W[WFXFX[Y[YFZFZ["
+    };
+
+    /** Roman Complex (timesr), Zeichen 32 bis 126. */
+    static final String[] COMPLEX = {
+        "JZ",
+        "MWRFQHRTSHRF RRHRN RRYQZR[SZRY",
+        "I[NFMGMM RNGMM RNFOGMM RWFVGVM RWGVM RWFXGVM",
+        "H]SBLb RYBRb RLOZO RKUYU",
+        "H\\PBP_ RTBT_ RXIWJXKYJYIWGTFPFMGKIKKLMMNOOUQWRYT RKKMMONUPWQXRYTYXWZT[P[MZKXKWLVMWLX",
+        "F^[FI[ RNFPHPJOLMMKMIKIIJGLFNFPGSHVHYG[F RWTUUTWTYV[X[ZZ[X[VYTWT",
+        "F_[NZO[P\\O\\N[MZMYNXPVUTXRZP[M[JZIXIUJSPORMSKSIRGPFNGMIMKNNPQUXWZZ[[[\\Z\\Y RM[KZJXJUKSMQ RMKNMVXXZZ[",
+        "NVRFQM RSFQM",
+        "KYVBTDRGPKOPOTPYR]T`Vb RTDRHQKPPPTQYR\\T`",
+        "KYNBPDRGTKUPUTTYR]P`Nb RPDRHSKTPTTSYR\\P`",
+        "JZRLRX RMOWU RWOMU",
+        "E_RIR[ RIR[R",
+        "NVSWRXQWRVSWSYQ[",
+        "E_IR[R",
+        "NVRVQWRXSWRV",
+        "G][BIb",
+        "H\\QFNGLJKOKRLWNZQ[S[VZXWYRYOXJVGSFQF RQFOGNHMJLOLRMWNYOZQ[ RS[UZVYWWXRXOWJVHUGSF",
+        "H\\NJPISFS[ RRGR[ RN[W[",
+        "H\\LJMKLLKKKJLHMGPFTFWGXHYJYLXNUPPRNSLUKXK[ RTFVGWHXJXLWNTPPR RKYLXNXSZVZXYYX RNXS[W[XZYXYV",
+        "H\\LJMKLLKKKJLHMGPFTFWGXIXLWNTOQO RTFVGWIWLVNTO RTOVPXRYTYWXYWZT[P[MZLYKWKVLUMVLW RWQXTXWWYVZT[",
+        "H\\THT[ RUFU[ RUFJUZU RQ[X[",
+        "H\\MFKP RKPMNPMSMVNXPYSYUXXVZS[P[MZLYKWKVLUMVLW RSMUNWPXSXUWXUZS[ RMFWF RMGRGWF",
+        "H\\WIVJWKXJXIWGUFRFOGMILKKOKULXNZQ[S[VZXXYUYTXQVOSNRNOOMQLT RRFPGNIMKLOLUMXOZQ[ RS[UZWXXUXTWQUOSN",
+        "H\\KFKL RKJLHNFPFUIWIXHYF RLHNGPGUI RYFYIXLTQSSRVR[ RXLSQRSQVQ[",
+        "H\\PFMGLILLMNPOTOWNXLXIWGTFPF RPFNGMIMLNNPO RTOVNWLWIVGTF RPOMPLQKSKWLYMZP[T[WZXYYWYSXQWPTO RPONPMQLSLWMYNZP[ RT[VZWYXWXSWQVPTO",
+        "H\\XMWPURRSQSNRLPKMKLLINGQFSFVGXIYLYRXVWXUZR[O[MZLXLWMVNWMX RQSORMPLMLLMIOGQF RSFUGWIXLXRWVVXTZR[",
+        "NVROQPRQSPRO RRVQWRXSWRV",
+        "NVROQPRQSPRO RSWRXQWRVSWSYQ[",
+        "F^ZIJRZ[",
+        "E_IO[O RIU[U",
+        "F^JIZRJ[",
+        "I[MJNKMLLKLJMHNGPFSFVGWHXJXLWNVORQRT RSFUGVHWJWLVNTP RRYQZR[SZRY",
+        "E`WNVLTKQKOLNMMPMSNUPVSVUUVS RQKOMNPNSOUPV RWKVSVUXVZV\\T]Q]O\\L[JYHWGTFQFNGLHJJILHOHRIUJWLYNZQ[T[WZYYZX RXKWSWUXV",
+        "H\\RFK[ RRFY[ RRIX[ RMUVU RI[O[ RU[[[",
+        "G]LFL[ RMFM[ RIFUFXGYHZJZLYNXOUP RUFWGXHYJYLXNWOUP RMPUPXQYRZTZWYYXZU[I[ RUPWQXRYTYWXYWZU[",
+        "G\\XIYLYFXIVGSFQFNGLIKKJNJSKVLXNZQ[S[VZXXYV RQFOGMILKKNKSLVMXOZQ[",
+        "G]LFL[ RMFM[ RIFSFVGXIYKZNZSYVXXVZS[I[ RSFUGWIXKYNYSXVWXUZS[",
+        "G\\LFL[ RMFM[ RSLST RIFYFYLXF RMPSP RI[Y[YUX[",
+        "G[LFL[ RMFM[ RSLST RIFYFYLXF RMPSP RI[P[",
+        "G^XIYLYFXIVGSFQFNGLIKKJNJSKVLXNZQ[S[VZXX RQFOGMILKKNKSLVMXOZQ[ RXSX[ RYSY[ RUS\\S",
+        "F^KFK[ RLFL[ RXFX[ RYFY[ RHFOF RUF\\F RLPXP RH[O[ RU[\\[",
+        "MXRFR[ RSFS[ ROFVF RO[V[",
+        "KZUFUWTZR[P[NZMXMVNUOVNW RTFTWSZR[ RQFXF",
+        "F\\KFK[ RLFL[ RYFLS RQOY[ RPOX[ RHFOF RUF[F RH[O[ RU[[[",
+        "I[NFN[ ROFO[ RKFRF RK[Z[ZUY[",
+        "F_KFK[ RLFRX RKFR[ RYFR[ RYFY[ RZFZ[ RHFLF RYF]F RH[N[ RV[][",
+        "G^LFL[ RMFYY RMHY[ RYFY[ RIFMF RVF\\F RI[O[",
+        "G]QFNGLIKKJOJRKVLXNZQ[S[VZXXYVZRZOYKXIVGSFQF RQFOGMILKKOKRLVMXOZQ[ RS[UZWXXVYRYOXKWIUGSF",
+        "G]LFL[ RMFM[ RIFUFXGYHZJZMYOXPUQMQ RUFWGXHYJYMXOWPUQ RI[P[",
+        "G]QFNGLIKKJOJRKVLXNZQ[S[VZXXYVZRZOYKXIVGSFQF RQFOGMILKKOKRLVMXOZQ[ RS[UZWXXVYRYOXKWIUGSF RNYNXOVQURUTVUXV_W`Y`Z^Z] RUXV\\W^X_Y_Z^",
+        "G]LFL[ RMFM[ RIFUFXGYHZJZLYNXOUPMP RUFWGXHYJYLXNWOUP RI[P[ RRPTQURXYYZZZ[Y RTQUSWZX[Z[[Y[X",
+        "H\\XIYFYLXIVGSFPFMGKIKKLMMNOOUQWRYT RKKMMONUPWQXRYTYXWZT[Q[NZLXKUK[LX",
+        "I\\RFR[ RSFS[ RLFKLKFZFZLYF RO[V[",
+        "F^KFKULXNZQ[S[VZXXYUYF RLFLUMXOZQ[ RHFOF RVF\\F",
+        "H\\KFR[ RLFRX RYFR[ RIFOF RUF[F",
+        "F^JFN[ RKFNV RRFN[ RRFV[ RSFVV RZFV[ RGFNF RWF]F",
+        "H\\KFX[ RLFY[ RYFK[ RIFOF RUF[F RI[O[ RU[[[",
+        "H]KFRQR[ RLFSQS[ RZFSQ RIFOF RVF\\F RO[V[",
+        "H\\XFK[ RYFL[ RLFKLKFYF RK[Y[YUX[",
+        "KYOBOb RPBPb ROBVB RObVb",
+        "KYKFY^",
+        "KYTBTb RUBUb RNBUB RNbUb",
+        "G]JTROZT RJTRPZT",
+        "H\\Hb\\b",
+        "LXPFUL RPFOGUL",
+        "I]NONPMPMONNPMTMVNWOXQXXYZZ[ RWOWXXZZ[[[ RWQVRPSMTLVLXMZP[S[UZWX RPSNTMVMXNZP[",
+        "G\\LFL[ RMFM[ RMPONQMSMVNXPYSYUXXVZS[Q[OZMX RSMUNWPXSXUWXUZS[ RIFMF",
+        "H[WPVQWRXQXPVNTMQMNNLPKSKULXNZQ[S[VZXX RQMONMPLSLUMXOZQ[",
+        "H]WFW[ RXFX[ RWPUNSMQMNNLPKSKULXNZQ[S[UZWX RQMONMPLSLUMXOZQ[ RTFXF RW[[[",
+        "H[LSXSXQWOVNTMQMNNLPKSKULXNZQ[S[VZXX RWSWPVN RQMONMPLSLUMXOZQ[",
+        "KXUGTHUIVHVGUFSFQGPIP[ RSFRGQIQ[ RMMUM RM[T[",
+        "I\\QMONNOMQMSNUOVQWSWUVVUWSWQVOUNSMQM RONNPNTOV RUVVTVPUN RVOWNYMYNWN RNUMVLXLYM[P\\U\\X]Y^ RLYMZP[U[X\\Y^Y_XaUbObLaK_K^L\\O[",
+        "G]LFL[ RMFM[ RMPONRMTMWNXPX[ RTMVNWPW[ RIFMF RI[P[ RT[[[",
+        "MXRFQGRHSGRF RRMR[ RSMS[ ROMSM RO[V[",
+        "MXSFRGSHTGSF RTMT_SaQbObNaN`O_P`Oa RSMS_RaQb RPMTM",
+        "G\\LFL[ RMFM[ RWMMW RRSX[ RQSW[ RIFMF RTMZM RI[P[ RT[Z[",
+        "MXRFR[ RSFS[ ROFSF RO[V[",
+        "BcGMG[ RHMH[ RHPJNMMOMRNSPS[ ROMQNRPR[ RSPUNXMZM]N^P^[ RZM\\N]P][ RDMHM RD[K[ RO[V[ RZ[a[",
+        "G]LML[ RMMM[ RMPONRMTMWNXPX[ RTMVNWPW[ RIMMM RI[P[ RT[[[",
+        "H\\QMNNLPKSKULXNZQ[S[VZXXYUYSXPVNSMQM RQMONMPLSLUMXOZQ[ RS[UZWXXUXSWPUNSM",
+        "G\\LMLb RMMMb RMPONQMSMVNXPYSYUXXVZS[Q[OZMX RSMUNWPXSXUWXUZS[ RIMMM RIbPb",
+        "H\\WMWb RXMXb RWPUNSMQMNNLPKSKULXNZQ[S[UZWX RQMONMPLSLUMXOZQ[ RTb[b",
+        "IZNMN[ ROMO[ ROSPPRNTMWMXNXOWPVOWN RKMOM RK[R[",
+        "J[WOXMXQWOVNTMPMNNMOMQNRPSUUWVXW RMPNQPRUTWUXVXYWZU[Q[OZNYMWM[NY",
+        "KZPFPWQZS[U[WZXX RQFQWRZS[ RMMUM",
+        "G]LMLXMZP[R[UZWX RMMMXNZP[ RWMW[ RXMX[ RIMMM RTMXM RW[[[",
+        "I[LMR[ RMMRY RXMR[ RJMPM RTMZM",
+        "F^JMN[ RKMNX RRMN[ RRMV[ RSMVX RZMV[ RGMNM RWM]M",
+        "H\\LMW[ RMMX[ RXML[ RJMPM RTMZM RJ[P[ RT[Z[",
+        "H[LMR[ RMMRY RXMR[P_NaLbKbJaK`La RJMPM RTMZM",
+        "I[WML[ RXMM[ RMMLQLMXM RL[X[XWW[",
+        "KYTBRCQDPFPHQJRKSMSOQQ RRCQEQGRISJTLTNSPORSTTVTXSZR[Q]Q_Ra RQSSUSWRYQZP\\P^Q`RaTb",
+        "NVRBRb",
+        "KYPBRCSDTFTHSJRKQMQOSQ RRCSESGRIQJPLPNQPURQTPVPXQZR[S]S_Ra RSSQUQWRYSZT\\T^S`RaPb",
+        "F^IUISJPLONOPPTSVTXTZS[Q RISJQLPNPPQTTVUXUZT[Q[O",
+        "JZJFJ[K[KFLFL[M[MFNFN[O[OFPFP[Q[QFRFR[S[SFTFT[U[UFVFV[W[WFXFX[Y[YFZFZ["
+    };
+
+    /** Eigenes Zeichen: scharfes s (Breite wie b). */
+    static final String SZ = "I[L[LLMHOFRFTGUIUKTMRNPN RPNSNVOXQXUWXUZR[P[";
+
+    /** Eigenes Zeichen: Copyright (Kreis mit c). */
+    static final String COPYRIGHT = "E_\\P\\S[UYWWYUZRZOZMYKWIUHSHPHMIKKIMGOFRFUFWGYI[K\\M\\P RVMTLRKPKOLMNMPMROTPURUTTVS";
+
+    /** Eigenes Zeichen: Grad. */
+    static final String GRAD = "MWUITKRLPKOIPGRFTGUI";
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/HersheyDaten: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bearbeitung/Rasterbild  (nutzt Format)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/Rasterbild" AS
+package com.dan.ordx.bearbeitung;
+
+import com.dan.ordx.Format;
+
+/**
+ * Ein Bild in der Bildwerkstatt: ARGB je Pixel (nicht vormultipliziert,
+ * 8 Bit je Kanal, Zeilen von oben) und die Herkunft aus der Quelle (Format,
+ * Inhalts- und Kompressionsformat, Einzelbilder, Metadaten). Die Operationen
+ * liefern neue Rasterbilder mit derselben Herkunft.
+ */
+public final class Rasterbild {
+
+    /**
+     * Hoechstens so viele Pixel hat ein Bild in der Werkstatt, auch jedes
+     * Zwischenergebnis (Plan Stufe 5, Entscheidung 2): 40 Millionen, je
+     * Pixel 4 Byte, also 160 MB je Feld.
+     */
+    public static final long MAX_PIXEL = 40000000L;
+
+    final int breite;
+    final int hoehe;
+    final int[] argb;
+
+    // Herkunft (aus der Analyse der Quelle)
+    Format format;
+    String inhalt;
+    String kompression;
+    int einzelbilder = 1;
+    int seite;
+    String metadaten;
+
+    Rasterbild(int breite, int hoehe, int[] argb) {
+        this.breite = breite;
+        this.hoehe = hoehe;
+        this.argb = argb;
+    }
+
+    /** Neues Raster mit derselben Herkunft. */
+    Rasterbild mit(int w, int h, int[] px) {
+        Rasterbild r = new Rasterbild(w, h, px);
+        r.format = format;
+        r.inhalt = inhalt;
+        r.kompression = kompression;
+        r.einzelbilder = einzelbilder;
+        r.seite = seite;
+        r.metadaten = metadaten;
+        return r;
+    }
+
+    public int breite() {
+        return breite;
+    }
+
+    public int hoehe() {
+        return hoehe;
+    }
+
+    /** Pixel als ARGB, Zeilen von oben (das Feld selbst, nicht kopiert). */
+    public int[] argb() {
+        return argb;
+    }
+
+    /** Gibt es einen Pixel mit Alpha unter 255? */
+    boolean hatAlpha() {
+        for (int p : argb) {
+            if (p >>> 24 != 255) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Gibt es einen Pixel mit Alpha zwischen 1 und 254 (Teiltransparenz)? */
+    boolean hatTeiltransparenz() {
+        for (int p : argb) {
+            int a = p >>> 24;
+            if (a != 0 && a != 255) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Sind alle Pixel grau (R = G = B)? */
+    boolean istGrau() {
+        for (int p : argb) {
+            int r = (p >> 16) & 0xFF;
+            if (r != ((p >> 8) & 0xFF) || r != (p & 0xFF)) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/Rasterbild: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bearbeitung/Strichschrift  (nutzt HersheyDaten)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/Strichschrift" AS
+package com.dan.ordx.bearbeitung;
+
+/**
+ * Strichschrift fuer Text-Wasserzeichen (Stufe 5b, Entscheidung 3): die
+ * Hershey-Schriften aus HersheyDaten, ausgepackt in Zahlen. Die OJVM hat
+ * keine Schriften (Inventar 5a), deshalb zeichnet ORDX Text aus Strichen.
+ *
+ * Eine Glyphe ist ein int[][]: Zeile 0 = {links, rechts} (Grenzen fuer den
+ * Vorschub), jede weitere Zeile ein Strich als x0, y0, x1, y1, ... in
+ * Hershey-Einheiten (y nach unten, Grundlinie bei 9, Zeile von -16 bis 16).
+ *
+ * Zeichen: 32 bis 126 aus den Schriftdaten, dazu Umlaute (Grundzeichen mit
+ * zwei Punkten), sz, Copyright und Grad (eigene Zeichen in HersheyDaten).
+ */
+final class Strichschrift {
+
+    static final int SERIFENLOS = 0;
+    static final int SERIFEN = 1;
+
+    /** Grundlinie und Zeilenhoehe in Hershey-Einheiten. */
+    static final int GRUNDLINIE = 9;
+    static final int OBEN = -16;
+    static final int ZEILE = 32;
+
+    private static int[][][] serifenlos;
+    private static int[][][] serifen;
+
+    private Strichschrift() {
+    }
+
+    /** Gibt es fuer das Zeichen eine Glyphe? */
+    static boolean hat(char c) {
+        return c >= 32 && c <= 126 || "\u00c4\u00d6\u00dc\u00e4\u00f6\u00fc\u00df\u00a9\u00b0".indexOf(c) >= 0;
+    }
+
+    /** Glyphe eines Zeichens, null ohne Glyphe. */
+    static int[][] glyphe(int schrift, char c) {
+        int[][][] satz = satz(schrift);
+        if (c >= 32 && c <= 126) {
+            return satz[c - 32];
+        }
+        switch (c) {
+            case '\u00c4':
+                return mitPunkten(satz['A' - 32], -16, 4);
+            case '\u00d6':
+                return mitPunkten(satz['O' - 32], -16, 4);
+            case '\u00dc':
+                return mitPunkten(satz['U' - 32], -16, 4);
+            case '\u00e4':
+                return mitPunkten(satz['a' - 32], -8, 3);
+            case '\u00f6':
+                return mitPunkten(satz['o' - 32], -8, 3);
+            case '\u00fc':
+                return mitPunkten(satz['u' - 32], -8, 3);
+            case '\u00df':
+                return lesen(HersheyDaten.SZ);
+            case '\u00a9':
+                return lesen(HersheyDaten.COPYRIGHT);
+            case '\u00b0':
+                return lesen(HersheyDaten.GRAD);
+            default:
+                return null;
+        }
+    }
+
+    private static synchronized int[][][] satz(int schrift) {
+        if (schrift == SERIFEN) {
+            if (serifen == null) {
+                serifen = auspacken(HersheyDaten.COMPLEX);
+            }
+            return serifen;
+        }
+        if (serifenlos == null) {
+            serifenlos = auspacken(HersheyDaten.SIMPLEX);
+        }
+        return serifenlos;
+    }
+
+    private static int[][][] auspacken(String[] daten) {
+        int[][][] g = new int[daten.length][][];
+        for (int i = 0; i < daten.length; i++) {
+            g[i] = lesen(daten[i]);
+        }
+        return g;
+    }
+
+    /** Eine Glyphe aus der jhf-Kodierung: Grenzpaar, dann Punkte, " R" hebt den Stift. */
+    static int[][] lesen(String d) {
+        int striche = 0;
+        boolean imStrich = false;
+        for (int i = 2; i + 1 < d.length(); i += 2) {
+            if (d.charAt(i) == ' ' && d.charAt(i + 1) == 'R') {
+                imStrich = false;
+            } else if (!imStrich) {
+                striche++;
+                imStrich = true;
+            }
+        }
+        int[][] g = new int[striche + 1][];
+        g[0] = new int[] {d.charAt(0) - 'R', d.charAt(1) - 'R'};
+        int k = 0;
+        int i = 2;
+        while (i + 1 < d.length()) {
+            if (d.charAt(i) == ' ' && d.charAt(i + 1) == 'R') {
+                i += 2;
+                continue;
+            }
+            int n = 0;
+            int j = i;
+            while (j + 1 < d.length() && !(d.charAt(j) == ' ' && d.charAt(j + 1) == 'R')) {
+                n++;
+                j += 2;
+            }
+            int[] s = new int[2 * n];
+            for (int p = 0; p < n; p++) {
+                s[2 * p] = d.charAt(i + 2 * p) - 'R';
+                s[2 * p + 1] = d.charAt(i + 2 * p + 1) - 'R';
+            }
+            g[++k] = s;
+            i = j;
+        }
+        return g;
+    }
+
+    /** Grundzeichen mit zwei Punkten (Rauten mit Radius 1) bei x = -dx und +dx, Hoehe y. */
+    private static int[][] mitPunkten(int[][] basis, int y, int dx) {
+        int[][] g = new int[basis.length + 2][];
+        System.arraycopy(basis, 0, g, 0, basis.length);
+        g[basis.length] = raute(-dx, y);
+        g[basis.length + 1] = raute(dx, y);
+        return g;
+    }
+
+    private static int[] raute(int x, int y) {
+        return new int[] {x, y - 1, x - 1, y, x, y + 1, x + 1, y, x, y - 1};
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/Strichschrift: ' || SQLERRM);
 END;
 /
 
@@ -2422,6 +3043,44 @@ public final class Ergebnis {
 EXCEPTION
   WHEN OTHERS THEN
     DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/Ergebnis: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bearbeitung/Werkstueck  (nutzt Ergebnis)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/Werkstueck" AS
+package com.dan.ordx.bearbeitung;
+
+import com.dan.ordx.Ergebnis;
+
+/**
+ * Ergebnis der Bildwerkstatt: die geschriebene Datei (null bei FEHLER) und
+ * ihre Analyse mit dem Befehl in kanonischer Form und den Hinweisen der
+ * Bearbeitung (Befunde der Stufe OK, ORDX-0611 ... 0614).
+ */
+public final class Werkstueck {
+
+    public final byte[] daten;
+    public final Ergebnis ergebnis;
+
+    Werkstueck(byte[] daten, Ergebnis ergebnis) {
+        this.daten = daten;
+        this.ergebnis = ergebnis;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/Werkstueck: ' || SQLERRM);
 END;
 /
 
@@ -5037,6 +5696,7 @@ final class TiffVerzeichnis {
     static final int KACHEL_HOEHE = 323;
     static final int KACHELN = 324;
     static final int KACHEL_BYTES = 325;
+    static final int TINTENSATZ = 332;
     static final int ZUSATZKANAL = 338;
     static final int ZAHLENFORMAT = 339;
     static final int XMP = 700;
@@ -5896,6 +6556,20 @@ public abstract class Senke {
 
     /** SHA-256 als 64 Hexziffern; null, wenn sie ausserhalb von Java entsteht (BlobSenke). */
     public abstract String sha256() throws IOException;
+
+    /**
+     * Ab 0.5.0 (Bildwerkstatt): true, wenn auch verlustbehaftete Formate (JPEG)
+     * ihre Pixel liefern sollen. Fuer Pruefsummen nicht: die gibt es nur bei
+     * verlustfreien Formaten.
+     */
+    public boolean auchVerlustbehaftet() {
+        return false;
+    }
+
+    /** Ab 0.5.0: Seite eines mehrseitigen Bildes (TIFF), deren Pixel kommen sollen; 0 = erste. */
+    public int seite() {
+        return 0;
+    }
 }
 ~');
   EXECUTE IMMEDIATE l_ddl;
@@ -5903,6 +6577,122 @@ public abstract class Senke {
 EXCEPTION
   WHEN OTHERS THEN
     DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/quelle/Senke: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bearbeitung/RasterSenke  (nutzt Senke, Rasterbild)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/RasterSenke" AS
+package com.dan.ordx.bearbeitung;
+
+import com.dan.ordx.quelle.Senke;
+import java.io.IOException;
+
+/**
+ * Nimmt die Pixel eines Bildes als Zeilen auf (RGBA, 8 Bit je Kanal, Zeilen
+ * von oben) und legt sie als ARGB-Feld ab - der Weg der Bildleser in die
+ * Bildwerkstatt. Anders als die Senken der Pruefsumme nimmt sie auch JPEG
+ * und eine beliebige Seite eines TIFF.
+ *
+ * Jeder Aufruf von schreiben ist eine Zeile (so rufen alle Leser die Senke
+ * auf); die Breite ergibt sich aus der ersten Zeile. Fertig ist das Bild,
+ * wenn der Leser die Pruefsumme abfragt (Bildkontext.pixelEnde); bricht er
+ * ab, verwirft er alles.
+ */
+final class RasterSenke extends Senke {
+
+    private final int seite;
+    private int breite = -1;
+    private int hoehe;
+    private int[] argb = new int[0];
+    private boolean fertig;
+    private boolean zuGross;
+
+    RasterSenke(int seite) {
+        this.seite = seite;
+    }
+
+    public void schreiben(byte[] b, int off, int len) throws IOException {
+        if (len % 4 != 0 || breite >= 0 && len != 4 * breite) {
+            throw new IOException("Zeile mit " + len + " Byte passt nicht zur Breite " + breite);
+        }
+        if (breite < 0) {
+            breite = len / 4;
+        }
+        long noetig = (long) (hoehe + 1) * breite;
+        if (noetig > Rasterbild.MAX_PIXEL) {
+            zuGross = true;
+            throw new IOException("mehr als " + Rasterbild.MAX_PIXEL + " Pixel");
+        }
+        if (noetig > argb.length) {
+            int neu = (int) Math.min(Rasterbild.MAX_PIXEL, Math.max(noetig, Math.max(256L * breite, 2L * argb.length)));
+            argb = java.util.Arrays.copyOf(argb, neu);
+        }
+        int z = hoehe * breite;
+        for (int x = 0; x < breite; x++) {
+            int p = off + 4 * x;
+            argb[z + x] = (b[p + 3] & 0xFF) << 24 | (b[p] & 0xFF) << 16 | (b[p + 1] & 0xFF) << 8 | (b[p + 2] & 0xFF);
+        }
+        hoehe++;
+    }
+
+    public void verwerfen() {
+        breite = -1;
+        hoehe = 0;
+        argb = new int[0];
+        fertig = false;
+    }
+
+    /** Der Leser ist am Ende des Bildes: das Raster ist vollstaendig. */
+    public String sha256() {
+        fertig = true;
+        return null;
+    }
+
+    public boolean auchVerlustbehaftet() {
+        return true;
+    }
+
+    public int seite() {
+        return seite;
+    }
+
+    boolean fertig() {
+        return fertig && breite > 0 && hoehe > 0;
+    }
+
+    /** Hat das Bild mehr Pixel als Rasterbild.MAX_PIXEL? Dann brach der Leser ab. */
+    boolean zuGross() {
+        return zuGross;
+    }
+
+    int breite() {
+        return breite;
+    }
+
+    int hoehe() {
+        return hoehe;
+    }
+
+    /** Das Feld in genau der Groesse des Bildes. */
+    int[] argb() {
+        int n = breite * hoehe;
+        return argb.length == n ? argb : java.util.Arrays.copyOf(argb, n);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/RasterSenke: ' || SQLERRM);
 END;
 /
 
@@ -6073,9 +6863,17 @@ final class Bildkontext {
 
     // ---------------------------------------------------------------- Pixel
 
-    /** Pixel-Pruefsumme gewuenscht: VOLL, mit Senke, verlustfreies Format. */
+    /**
+     * Pixel gewuenscht: VOLL, mit Senke, verlustfreies Format - oder (ab 0.5.0)
+     * eine Senke der Bildwerkstatt, die auch JPEG-Pixel nimmt.
+     */
     boolean pixelGewuenscht() {
-        return voll && senke != null && format != Format.JFIF;
+        return voll && senke != null && (format != Format.JFIF || senke.auchVerlustbehaftet());
+    }
+
+    /** Seite, deren Pixel in die Senke gehen (ab 0.5.0, TIFF); 0 = erste. */
+    int seite() {
+        return senke == null ? 0 : senke.seite();
     }
 
     void pixelBeginn() throws IOException {
@@ -7788,7 +8586,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/bild/JpegLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, ImageIoDekoder, Inhalt, TiffBloecke, Metadaten)
+PROMPT   com/dan/ordx/bild/JpegLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, ImageIoDekoder, Pixelwandler, Inhalt, TiffBloecke, Metadaten)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -7913,6 +8711,10 @@ final class JpegLeser {
             BufferedImage b = ImageIoDekoder.lesen(k, "jpeg", 1);
             if (b != null) {
                 ImageIoDekoder.massePruefen(k, b, k.breite(), k.hoehe());
+                // nur fuer die Bildwerkstatt (ab 0.5.0): JPEG hat keine Pixel-Pruefsumme
+                if (k.pixelGewuenscht()) {
+                    Pixelwandler.zeilen(b, k, null);
+                }
             }
             k.imDekoder = false;
         }
@@ -9106,11 +9908,13 @@ import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
 /**
- * Dekoder fuer TIFF-Seiten: Streifen, ein Kanalblock (PlanarConfiguration 1),
- * ohne Kompression, LZW (mit horizontalem Praediktor), Deflate, PackBits;
- * Graustufen (WhiteIsZero, BlackIsZero), RGB, Palette, je mit Alpha;
- * 1, 2, 4, 8 und 16 Bit. Andere Varianten (Kacheln, CCITT, JPEG, CMYK ...)
- * liefern ihre Eigenschaften, werden aber nicht dekodiert (Warnung).
+ * Dekoder fuer TIFF-Seiten: Streifen und (ab 0.5.0) Kacheln, ein Kanalblock
+ * (PlanarConfiguration 1), ohne Kompression, LZW (mit horizontalem
+ * Praediktor), Deflate, PackBits; Graustufen (WhiteIsZero, BlackIsZero),
+ * RGB, Palette, je mit Alpha, und (ab 0.5.0) CMYK mit 8 oder 16 Bit nach den
+ * Formeln von Oracle Multimedia (R = 255 * (1 - K/255) * (1 - C/255) ...);
+ * 1, 2, 4, 8 und 16 Bit. Andere Varianten (CCITT, JPEG, YCbCr ...) liefern
+ * ihre Eigenschaften, werden aber nicht dekodiert (Warnung).
  */
 final class TiffDekoder {
 
@@ -9128,17 +9932,23 @@ final class TiffDekoder {
         int praediktor = (int) TiffVerzeichnis.zahl(l, s, TiffVerzeichnis.PRAEDIKTOR, 1);
         int zahlenformat = (int) TiffVerzeichnis.zahl(l, s, TiffVerzeichnis.ZAHLENFORMAT, 1);
         long zps = TiffVerzeichnis.zahl(l, s, TiffVerzeichnis.ZEILEN, 0xFFFFFFFFL);
+        boolean kacheln = s.tags.containsKey(TiffVerzeichnis.KACHELN);
+        int kw = (int) TiffVerzeichnis.zahl(l, s, TiffVerzeichnis.KACHEL_BREITE, 0);
+        int kh = (int) TiffVerzeichnis.zahl(l, s, TiffVerzeichnis.KACHEL_HOEHE, 0);
         String grund = null;
         if (w <= 0 || h <= 0) {
             grund = "ohne Masse";
-        } else if (s.tags.containsKey(TiffVerzeichnis.KACHELN)) {
-            grund = "Kacheln";
+        } else if (kacheln && (kw <= 0 || kh <= 0 || (long) kw * kh > Bildkontext.MAX_PIXEL)) {
+            grund = "Kacheln ohne gueltige TileWidth/TileLength";
         } else if (kompr != 1 && kompr != 5 && kompr != 8 && kompr != 32946 && kompr != 32773) {
             grund = "Kompression " + TiffVerzeichnis.kompression(kompr, praediktor);
         } else if (planar != 1 && spp > 1) {
             grund = "Kanaele getrennt (PlanarConfiguration 2)";
-        } else if (fm != 0 && fm != 1 && fm != 2 && fm != 3) {
+        } else if (fm != 0 && fm != 1 && fm != 2 && fm != 3 && fm != 5) {
             grund = "Farbmodell " + fm;
+        } else if (fm == 5 && (bits != 8 && bits != 16
+                || TiffVerzeichnis.zahl(l, s, TiffVerzeichnis.TINTENSATZ, 1) != 1)) {
+            grund = "CMYK mit " + bits + " Bit oder ohne InkSet CMYK";
         } else if (zahlenformat != 1) {
             grund = "Zahlenformat " + zahlenformat;
         } else if (bits != 1 && bits != 2 && bits != 4 && bits != 8 && bits != 16 || fm == 2 && bits < 8) {
@@ -9150,7 +9960,7 @@ final class TiffDekoder {
         } else if (kompr == 5 && altesLzw(k, l, s)) {
             grund = "LZW in der alten Schreibweise (vor TIFF 6.0)";
         }
-        int farben = fm == 2 ? 3 : 1;
+        int farben = fm == 2 ? 3 : fm == 5 ? 4 : 1;
         if (grund == null && (spp < farben || fm == 3 && spp != 1 && !TiffVerzeichnis.alpha(l, s, spp, fm))) {
             grund = spp + " Kanaele bei Farbmodell " + fm;
         }
@@ -9176,6 +9986,10 @@ final class TiffDekoder {
             }
         }
 
+        if (kacheln) {
+            kacheln(k, l, s, w, h, kw, kh, spp, bits, kompr, fm, alpha, palette, praediktor, bigEndian, pixel);
+            return;
+        }
         long[] off = TiffVerzeichnis.werte(l, s.tags.get(TiffVerzeichnis.STREIFEN));
         TiffVerzeichnis.Eintrag lenE = s.tags.get(TiffVerzeichnis.STREIFEN_BYTES);
         long[] len = lenE == null ? null : TiffVerzeichnis.werte(l, lenE);
@@ -9206,6 +10020,77 @@ final class TiffDekoder {
             if (pixel) {
                 for (int y = 0; y < zeilen; y++) {
                     zeileWandeln(daten, y * zeile, w, spp, bits, fm, alpha, palette, bigEndian, rgba);
+                    k.pixelZeile(rgba, rgba.length);
+                }
+            }
+        }
+        if (pixel) {
+            k.pixelEnde();
+        }
+    }
+
+    /**
+     * Kacheln (ab 0.5.0): jede Kachel wird entpackt, der Praediktor gilt je
+     * Kachelzeile; die Kacheln einer Reihe ergeben zusammen kh Bildzeilen.
+     * Kacheln am rechten und unteren Rand sind aufgefuellt und werden beschnitten.
+     */
+    private static void kacheln(Bildkontext k, Leser l, TiffVerzeichnis.Seite s, int w, int h, int kw, int kh,
+                                int spp, int bits, int kompr, int fm, boolean alpha, int[] palette,
+                                int praediktor, boolean bigEndian, boolean pixel) throws IOException, Bildfehler {
+        long[] off = TiffVerzeichnis.werte(l, s.tags.get(TiffVerzeichnis.KACHELN));
+        TiffVerzeichnis.Eintrag lenE = s.tags.get(TiffVerzeichnis.KACHEL_BYTES);
+        long[] len = lenE == null ? null : TiffVerzeichnis.werte(l, lenE);
+        int quer = (w + kw - 1) / kw;
+        int hoch = (h + kh - 1) / kh;
+        if (off.length < (long) quer * hoch) {
+            throw new Bildfehler(Meldung.STRUKTUR_FEHLER, "Seite " + s.nummer + ": " + off.length + " Kacheln, "
+                    + ((long) quer * hoch) + " noetig");
+        }
+        int kachelZeile = (int) (((long) kw * spp * bits + 7) / 8);
+        int soll = kachelZeile * kh;
+        int zeile = (int) (((long) w * spp * bits + 7) / 8);
+        int probenBits = spp * bits;
+        byte[] band = new byte[zeile * kh];
+        byte[] rgba = new byte[w * 4];
+        if (pixel) {
+            k.pixelBeginn();
+        }
+        for (int ty = 0; ty < hoch; ty++) {
+            java.util.Arrays.fill(band, (byte) 0);
+            for (int tx = 0; tx < quer; tx++) {
+                int i = ty * quer + tx;
+                long n = len != null ? len[i] : soll;
+                byte[] roh = k.bytes(off[i], (int) Math.min(n, Integer.MAX_VALUE - 8));
+                byte[] daten = entpacken(kompr, roh, soll);
+                if (daten.length < soll) {
+                    throw new Bildfehler(Meldung.DEKODIERFEHLER, "Seite " + s.nummer + ", Kachel " + (i + 1) + ": "
+                            + daten.length + " statt " + soll + " Byte").bei(off[i]);
+                }
+                if (praediktor == 2) {
+                    praediktor(daten, kh, kachelZeile, kw, spp, bits, bigEndian);
+                }
+                int breite = Math.min(kw, w - tx * kw);
+                for (int y = 0; y < kh; y++) {
+                    int ziel = y * zeile;
+                    if (probenBits % 8 == 0) {
+                        int b = probenBits / 8;
+                        System.arraycopy(daten, y * kachelZeile, band, ziel + tx * kw * b, breite * b);
+                    } else {
+                        for (int x = 0; x < breite; x++) {
+                            for (int c = 0; c < spp; c++) {
+                                int v = wert(daten, y * kachelZeile, x * spp + c, bits, bigEndian);
+                                int bit = ((tx * kw + x) * spp + c) * bits;
+                                int sh = 8 - bits - (bit & 7);
+                                band[ziel + (bit >> 3)] |= (byte) (v << sh);
+                            }
+                        }
+                    }
+                }
+            }
+            if (pixel) {
+                int zeilen = Math.min(kh, h - ty * kh);
+                for (int y = 0; y < zeilen; y++) {
+                    zeileWandeln(band, y * zeile, w, spp, bits, fm, alpha, palette, bigEndian, rgba);
                     k.pixelZeile(rgba, rgba.length);
                 }
             }
@@ -9431,6 +10316,16 @@ final class TiffDekoder {
                 r = (c >> 16) & 0xFF;
                 g = (c >> 8) & 0xFF;
                 b = c & 0xFF;
+            } else if (fm == 5) {
+                // CMYK nach Oracle Multimedia: R = 255 * (1 - K/255) * (1 - C/255) ...
+                int max16 = (1 << bits) - 1;
+                long kk = max16 - wert(d, basis, j + 3, bits, be);
+                r = Inhalt.achtBit((int) ((max16 - wert(d, basis, j, bits, be)) * kk / max16), bits);
+                g = Inhalt.achtBit((int) ((max16 - wert(d, basis, j + 1, bits, be)) * kk / max16), bits);
+                b = Inhalt.achtBit((int) ((max16 - wert(d, basis, j + 2, bits, be)) * kk / max16), bits);
+                if (alpha) {
+                    a = Inhalt.achtBit(wert(d, basis, j + 4, bits, be), bits);
+                }
             } else if (fm == 2) {
                 r = Inhalt.achtBit(wert(d, basis, j, bits, be), bits);
                 g = Inhalt.achtBit(wert(d, basis, j + 1, bits, be), bits);
@@ -9581,7 +10476,9 @@ final class TiffLeser {
         if (k.voll && k.dekodierbar()) {
             k.imDekoder = true;
             for (TiffVerzeichnis.Seite s : seiten) {
-                TiffDekoder.seite(k, l, s, s == erste && k.pixelGewuenscht());
+                // Pixel der gewuenschten Seite: fuer die Pruefsumme die erste, fuer
+                // die Bildwerkstatt (ab 0.5.0) die mit page=n gewaehlte
+                TiffDekoder.seite(k, l, s, s.nummer - 1 == k.seite() && k.pixelGewuenscht());
             }
             k.imDekoder = false;
         }
@@ -10228,6 +11125,4093 @@ public final class DigestSenke extends Senke {
 EXCEPTION
   WHEN OTHERS THEN
     DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/quelle/DigestSenke: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/schreiber/Ausgabebild
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/schreiber/Ausgabebild" AS
+package com.dan.ordx.schreiber;
+
+/**
+ * Ein Bild fertig zum Schreiben: Inhaltsart, Proben und gegebenenfalls die
+ * Palette. Die Bildwerkstatt bestimmt das Inhaltsformat und reduziert die
+ * Farben; die Schreiber setzen nur noch um, was hier steht.
+ *
+ * <pre>
+ *   art    Proben je Pixel (je 1 Byte)        Inhaltsformat (ORDX-Kennung)
+ *   MONO   1: 0 = schwarz, 1 = weiss          1BITMONOCHROME
+ *   GRAU   1: Grauwert                        8BITGRAYSCALE
+ *   GRAUA  2: Grauwert, Alpha                 16BITGRAYSCALEA
+ *   RGB    3: R, G, B                         24BITRGB
+ *   RGBA   4: R, G, B, A                      32BITRGBA
+ *   LUT    1: Index in die Palette            {bits}BITLUT(RGB|GRAY)[T|A]
+ * </pre>
+ * Die Palette hat hoechstens 2^bits Eintraege (ARGB); transparent ist der
+ * Index der transparenten Farbe (LUT mit T) oder -1.
+ */
+public final class Ausgabebild {
+
+    public static final int MONO = 1;
+    public static final int GRAU = 2;
+    public static final int GRAUA = 3;
+    public static final int RGB = 4;
+    public static final int RGBA = 5;
+    public static final int LUT = 6;
+
+    public final int breite;
+    public final int hoehe;
+    public final int art;
+    /** Bit je Index bei LUT (1, 2, 4, 8); sonst 8 (MONO: 1). */
+    public final int bits;
+    public final byte[] proben;
+    public final int[] palette;
+    public final int transparent;
+
+    public Ausgabebild(int breite, int hoehe, int art, int bits, byte[] proben, int[] palette, int transparent) {
+        this.breite = breite;
+        this.hoehe = hoehe;
+        this.art = art;
+        this.bits = bits;
+        this.proben = proben;
+        this.palette = palette;
+        this.transparent = transparent;
+    }
+
+    /** Proben je Pixel. */
+    public int kanaele() {
+        if (art == GRAUA) {
+            return 2;
+        }
+        if (art == RGB) {
+            return 3;
+        }
+        return art == RGBA ? 4 : 1;
+    }
+
+    /** Hat die Palette Alphawerte unter 255 (LUT mit A oder T)? */
+    public boolean paletteMitAlpha() {
+        if (palette == null) {
+            return false;
+        }
+        for (int c : palette) {
+            if (c >>> 24 != 255) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Sind alle Palettenfarben grau? */
+    public boolean paletteGrau() {
+        if (palette == null) {
+            return false;
+        }
+        for (int c : palette) {
+            int r = (c >> 16) & 0xFF;
+            if (r != ((c >> 8) & 0xFF) || r != (c & 0xFF)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Farbe eines Pixels als ARGB, so wie ein Leser sie zurueckliefern soll. */
+    public int argb(int i) {
+        int k = kanaele();
+        int p = i * k;
+        if (art == MONO) {
+            return proben[p] != 0 ? 0xFFFFFFFF : 0xFF000000;
+        }
+        if (art == GRAU) {
+            int g = proben[p] & 0xFF;
+            return 0xFF000000 | g << 16 | g << 8 | g;
+        }
+        if (art == GRAUA) {
+            int g = proben[p] & 0xFF;
+            return (proben[p + 1] & 0xFF) << 24 | g << 16 | g << 8 | g;
+        }
+        if (art == RGB) {
+            return 0xFF000000 | (proben[p] & 0xFF) << 16 | (proben[p + 1] & 0xFF) << 8 | (proben[p + 2] & 0xFF);
+        }
+        if (art == RGBA) {
+            return (proben[p + 3] & 0xFF) << 24 | (proben[p] & 0xFF) << 16 | (proben[p + 1] & 0xFF) << 8
+                    | (proben[p + 2] & 0xFF);
+        }
+        int idx = proben[p] & 0xFF;
+        return idx < palette.length ? palette[idx] : 0xFF000000;
+    }
+
+    /** Palette auf 2^bits Eintraege aufgefuellt (schwarz, deckend). */
+    public int[] volle(int anzahlBits) {
+        int n = 1 << anzahlBits;
+        int[] v = new int[n];
+        for (int i = 0; i < n; i++) {
+            v[i] = palette != null && i < palette.length ? palette[i] : 0xFF000000;
+        }
+        return v;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/schreiber/Ausgabebild: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bearbeitung/Inhaltsziel  (nutzt Format, Meldung, Ausgabebild, Bearbeitungsfehler)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/Inhaltsziel" AS
+package com.dan.ordx.bearbeitung;
+
+import com.dan.ordx.Format;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.schreiber.Ausgabebild;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Inhaltsformat eines Ergebnisses: Art (MONO, GRAU, GRAUA, RGB, RGBA, LUT wie
+ * im Ausgabebild), Bit je Index, Palette grau, Transparenz der Palette.
+ *
+ * Liest den Wert des Operators contentFormat (Schreibweisen von Oracle
+ * Multimedia: monochrome, 8bitlutrgb, 8bitlut, 8bitlutgray, 8bitgray,
+ * 8bitgreyscale, 24bitrgb, 24bitdrctrgb, 32bitrgba, 16bitgrayscalea, mit T
+ * oder A; SCALE ohne Wirkung) und das Inhaltsformat aus der Analyse
+ * (24BITRGB, 8BITLUTRGBT ...). Welche Formate welchen Inhalt aufnehmen, steht
+ * in erlaubt(); ohne contentFormat waehlt vorgabe().
+ */
+final class Inhaltsziel {
+
+    static final int KEINE = 0;
+    static final int FARBE = 1;
+    static final int ALPHA = 2;
+
+    private static final Pattern ORACLE = Pattern.compile(
+            "(\\d+)bit(lut|drct|bip|bil|bsq)?(rgb|grayscale|greyscale|gray|grey|monochrome)?(a|t)?");
+    private static final Pattern ORDX = Pattern.compile(
+            "(\\d+)BIT(LUT)?(RGB|GRAYSCALE|GRAY|CMYK|MONOCHROME)(A|T)?");
+
+    final int art;
+    final int bits;
+    final boolean grau;
+    final int transparenz;
+
+    Inhaltsziel(int art, int bits, boolean grau, int transparenz) {
+        this.art = art;
+        this.bits = art == Ausgabebild.LUT ? bits : art == Ausgabebild.MONO ? 1 : 8;
+        this.grau = art == Ausgabebild.LUT ? grau : art == Ausgabebild.MONO || art == Ausgabebild.GRAU
+                || art == Ausgabebild.GRAUA;
+        this.transparenz = art == Ausgabebild.LUT ? transparenz : KEINE;
+    }
+
+    static Inhaltsziel einfach(int art) {
+        return new Inhaltsziel(art, 8, false, KEINE);
+    }
+
+    static Inhaltsziel lut(int bits, boolean grau, int transparenz) {
+        return new Inhaltsziel(Ausgabebild.LUT, bits, grau, transparenz);
+    }
+
+    /** Kennung nach ORDX (wie contentFormat aus der Analyse). */
+    String kennung() {
+        if (art == Ausgabebild.MONO) {
+            return "1BITMONOCHROME";
+        }
+        if (art == Ausgabebild.GRAU) {
+            return "8BITGRAYSCALE";
+        }
+        if (art == Ausgabebild.GRAUA) {
+            return "16BITGRAYSCALEA";
+        }
+        if (art == Ausgabebild.RGB) {
+            return "24BITRGB";
+        }
+        if (art == Ausgabebild.RGBA) {
+            return "32BITRGBA";
+        }
+        return bits + "BITLUT" + (grau ? "GRAY" : "RGB") + (transparenz == FARBE ? "T" : transparenz == ALPHA ? "A" : "");
+    }
+
+    /** Dasselbe ohne Transparenz (nach transparencyFillColor). */
+    Inhaltsziel ohneAlpha() {
+        if (art == Ausgabebild.RGBA) {
+            return einfach(Ausgabebild.RGB);
+        }
+        if (art == Ausgabebild.GRAUA) {
+            return einfach(Ausgabebild.GRAU);
+        }
+        return art == Ausgabebild.LUT ? lut(bits, grau, KEINE) : this;
+    }
+
+    boolean mitAlpha() {
+        return art == Ausgabebild.GRAUA || art == Ausgabebild.RGBA || transparenz != KEINE;
+    }
+
+    public boolean equals(Object o) {
+        if (!(o instanceof Inhaltsziel)) {
+            return false;
+        }
+        Inhaltsziel z = (Inhaltsziel) o;
+        return z.art == art && z.bits == bits && z.grau == grau && z.transparenz == transparenz;
+    }
+
+    public int hashCode() {
+        return kennung().hashCode();
+    }
+
+    public String toString() {
+        return kennung();
+    }
+
+    // ------------------------------------------------------------- lesen
+
+    /** Wert des Operators contentFormat. */
+    static Inhaltsziel ausBefehl(String wert) throws Bearbeitungsfehler {
+        String v = wert.toLowerCase(Locale.ROOT);
+        if (v.equals("monochrome")) {
+            return einfach(Ausgabebild.MONO);
+        }
+        if (v.endsWith("scale") && !v.endsWith("grayscale") && !v.endsWith("greyscale")) {
+            v = v.substring(0, v.length() - 5);
+        }
+        Matcher m = ORACLE.matcher(v);
+        if (!m.matches()) {
+            throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "contentFormat", wert);
+        }
+        int n = Integer.parseInt(m.group(1));
+        String ordnung = m.group(2);
+        String farbe = m.group(3);
+        String zusatz = m.group(4);
+        if ("bip".equals(ordnung) || "bil".equals(ordnung) || "bsq".equals(ordnung)) {
+            throw new Bearbeitungsfehler(Meldung.ZIEL_NICHT_UNTERSTUETZT, "contentFormat=" + wert
+                    + ": die Pixelanordnung gibt es nur bei Raw Pixel (RPIX), das ORDX nicht schreibt");
+        }
+        boolean istGrau = farbe != null && (farbe.startsWith("gr"));
+        if ("monochrome".equals(farbe)) {
+            if (n != 1 || ordnung != null || zusatz != null) {
+                throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "contentFormat", wert);
+            }
+            return einfach(Ausgabebild.MONO);
+        }
+        if ("lut".equals(ordnung)) {
+            if (n != 1 && n != 2 && n != 4 && n != 8) {
+                throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "contentFormat",
+                        wert + " (Paletten mit 1, 2, 4 oder 8 Bit)");
+            }
+            int t = zusatz == null ? KEINE : zusatz.equals("t") ? FARBE : ALPHA;
+            return lut(n, istGrau, t);
+        }
+        if (istGrau) {
+            if (n == 1 && zusatz == null) {
+                return einfach(Ausgabebild.MONO);
+            }
+            if (n == 8 && zusatz == null) {
+                return einfach(Ausgabebild.GRAU);
+            }
+            if (n == 16 && zusatz != null) {
+                return einfach(Ausgabebild.GRAUA);
+            }
+            throw new Bearbeitungsfehler(Meldung.ZIEL_NICHT_UNTERSTUETZT, "contentFormat=" + wert
+                    + ": ORDX schreibt Graustufen mit 8 Bit, mit Alpha 16 Bit");
+        }
+        if (farbe == null && n != 24 && n != 32) {
+            throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "contentFormat", wert);
+        }
+        if (n == 24 && zusatz == null) {
+            return einfach(Ausgabebild.RGB);
+        }
+        if (n == 32 && zusatz != null) {
+            return einfach(Ausgabebild.RGBA);
+        }
+        if (n == 32 || n == 24) {
+            throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "contentFormat",
+                    wert + " (32 Bit RGB nur mit A, 24 Bit ohne)");
+        }
+        throw new Bearbeitungsfehler(Meldung.ZIEL_NICHT_UNTERSTUETZT, "contentFormat=" + wert
+                + ": ORDX schreibt Farbe mit 24 Bit, mit Alpha 32 Bit");
+    }
+
+    /** Inhaltsformat aus der Analyse; null, wenn unbekannt. */
+    static Inhaltsziel ausKennung(String k) {
+        if (k == null) {
+            return null;
+        }
+        Matcher m = ORDX.matcher(k);
+        if (!m.matches()) {
+            return null;
+        }
+        int n = Integer.parseInt(m.group(1));
+        boolean lut = m.group(2) != null;
+        String farbe = m.group(3);
+        String zusatz = m.group(4);
+        if (farbe.equals("MONOCHROME")) {
+            return einfach(Ausgabebild.MONO);
+        }
+        if (lut) {
+            int b = n == 1 || n == 2 || n == 4 ? n : 8;
+            int t = zusatz == null ? KEINE : zusatz.equals("T") ? FARBE : ALPHA;
+            return lut(b, farbe.startsWith("GRAY"), t);
+        }
+        if (farbe.startsWith("GRAY")) {
+            return einfach(zusatz != null ? Ausgabebild.GRAUA : Ausgabebild.GRAU);
+        }
+        if (farbe.equals("CMYK")) {
+            return einfach(Ausgabebild.RGB);
+        }
+        return einfach(zusatz != null ? Ausgabebild.RGBA : Ausgabebild.RGB);
+    }
+
+    // ------------------------------------------------------ was wohin passt
+
+    /** Nimmt das Dateiformat diesen Inhalt auf? */
+    boolean erlaubt(Format f) {
+        if (art == Ausgabebild.MONO) {
+            return f == Format.PNGF || f == Format.GIFF || f == Format.BMPF || f == Format.WBMP || f == Format.TIFF
+                    || f == Format.PBMF || f == Format.PNMF || f == Format.RASF;
+        }
+        if (art == Ausgabebild.GRAU) {
+            return f == Format.JFIF || f == Format.PNGF || f == Format.TIFF || f == Format.PGMF || f == Format.PNMF
+                    || f == Format.TGAF || f == Format.RASF;
+        }
+        if (art == Ausgabebild.GRAUA || art == Ausgabebild.RGBA) {
+            return f == Format.PNGF || f == Format.TIFF || f == Format.TGAF;
+        }
+        if (art == Ausgabebild.RGB) {
+            return f == Format.JFIF || f == Format.PNGF || f == Format.BMPF || f == Format.TIFF || f == Format.PPMF
+                    || f == Format.PNMF || f == Format.TGAF || f == Format.RASF;
+        }
+        if (f == Format.PNGF) {
+            return true;
+        }
+        if (f == Format.GIFF) {
+            return transparenz != ALPHA;
+        }
+        if (transparenz != KEINE) {
+            return false;
+        }
+        if (f == Format.BMPF) {
+            return bits != 2;
+        }
+        if (f == Format.TIFF) {
+            return true;
+        }
+        return (f == Format.TGAF || f == Format.RASF) && bits == 8;
+    }
+
+    /**
+     * Ein ausdruecklich verlangtes Inhaltsformat, das das Ziel nicht kennt:
+     * 8-Bit-Grau (auch ORD_IMAGE.grayscale) wird in GIF und BMP zur grauen
+     * Palette, in PPM zu RGB mit grauen Pixeln, in WBMP und PBM zu
+     * Schwarzweiss; sonst null (Fehler ORDX-0605).
+     */
+    Inhaltsziel ersatz(Format f) {
+        if (art != Ausgabebild.GRAU) {
+            return null;
+        }
+        if (f == Format.GIFF || f == Format.BMPF) {
+            return lut(8, true, KEINE);
+        }
+        if (f == Format.PPMF) {
+            return einfach(Ausgabebild.RGB);
+        }
+        if (f == Format.WBMP || f == Format.PBMF) {
+            return einfach(Ausgabebild.MONO);
+        }
+        return null;
+    }
+
+    /**
+     * Ohne contentFormat: das Inhaltsformat der Quelle, wenn das Ziel es
+     * aufnimmt (wie bei Oracle), sonst das naechste, das es aufnimmt.
+     *
+     * @param quelle Inhaltsformat der Quelle oder null (dann aus dem Raster)
+     */
+    static Inhaltsziel vorgabe(Format f, Inhaltsziel quelle, boolean rasterGrau, boolean rasterAlpha) {
+        Inhaltsziel b = quelle;
+        if (b == null) {
+            b = einfach(rasterGrau ? (rasterAlpha ? Ausgabebild.GRAUA : Ausgabebild.GRAU)
+                    : (rasterAlpha ? Ausgabebild.RGBA : Ausgabebild.RGB));
+        }
+        if (b.erlaubt(f)) {
+            return b;
+        }
+        boolean g = b.grau;
+        boolean a = b.mitAlpha();
+        if (f == Format.JFIF) {
+            return einfach(g ? Ausgabebild.GRAU : Ausgabebild.RGB);
+        }
+        if (f == Format.GIFF) {
+            if (b.art == Ausgabebild.LUT) {
+                return lut(b.bits, g, FARBE);
+            }
+            return lut(8, g, a ? FARBE : KEINE);
+        }
+        if (f == Format.BMPF) {
+            if (b.art == Ausgabebild.LUT) {
+                return lut(b.bits == 2 ? 4 : b.bits, g, KEINE);
+            }
+            return g ? lut(8, true, KEINE) : einfach(Ausgabebild.RGB);
+        }
+        if (f == Format.WBMP || f == Format.PBMF) {
+            return einfach(Ausgabebild.MONO);
+        }
+        if (f == Format.PGMF) {
+            return einfach(Ausgabebild.GRAU);
+        }
+        if (f == Format.PPMF) {
+            return einfach(Ausgabebild.RGB);
+        }
+        if (f == Format.PNMF) {
+            return einfach(g ? Ausgabebild.GRAU : Ausgabebild.RGB);
+        }
+        if (f == Format.TIFF) {
+            return einfach(g ? Ausgabebild.GRAUA : Ausgabebild.RGBA);
+        }
+        if (f == Format.TGAF) {
+            if (b.art == Ausgabebild.MONO) {
+                return einfach(Ausgabebild.GRAU);
+            }
+            if (b.art == Ausgabebild.LUT && !a) {
+                return lut(8, g, KEINE);
+            }
+            return einfach(g ? Ausgabebild.GRAUA : Ausgabebild.RGBA);
+        }
+        if (f == Format.RASF) {
+            if (b.art == Ausgabebild.LUT) {
+                return lut(8, g, KEINE);
+            }
+            return einfach(g ? Ausgabebild.GRAU : Ausgabebild.RGB);
+        }
+        return einfach(Ausgabebild.RGBA);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/Inhaltsziel: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bearbeitung/Befehl  (nutzt Format, Meldung, Inhaltsziel, Bearbeitungsfehler, Art, Ausgabebild)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/Befehl" AS
+package com.dan.ordx.bearbeitung;
+
+import com.dan.ordx.Format;
+import com.dan.ordx.Meldung;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Ein Befehl der Process-Sprache von Oracle Multimedia (ORDImage.process,
+ * processCopy), gelesen und geprueft (Plan Stufe 5, Entscheidungen 3 und 4).
+ *
+ * Schreibweise wie bei Oracle: Operatoren "name=wert", Gross- und
+ * Kleinschreibung egal, getrennt durch Leerzeichen oder Komma; Werte mit
+ * mehreren Zahlen durch Leerzeichen getrennt; Gleitkommazahlen wahlweise in
+ * Anfuehrungszeichen ("2.0"). flip, mirror, nometadata und tiled stehen ohne
+ * Wert. Gelesen wird streng: ein unbekannter Operator, ein falscher Wert, ein
+ * doppelter Operator oder zwei Skalierungen sind Fehler (ORDX-0601 bis 0605).
+ *
+ * kanonisch() schreibt den Befehl in fester Reihenfolge mit den Namen von
+ * Oracle und ORDX-Kennungen fuer Formate (so steht er in KA_ABLEITUNG).
+ */
+public final class Befehl {
+
+    /** Operatoren in der Schreibweise von Oracle (Reihenfolge der kanonischen Form). */
+    static final String[] NAMEN = {
+        "fileFormat", "page", "cut", "scale", "xScale", "yScale", "fixedScale", "maxScale", "rotate", "mirror",
+        "flip", "gamma", "contrast", "sharpen", "transparencyFillColor", "contentFormat", "quantize",
+        "compressionFormat", "compressionQuality", "tiled", "scanlineOrder", "nometadata",
+        "channelOrder", "pixelOrder", "inputChannels"
+    };
+
+    /** Operatoren ohne Wert. */
+    private static final String[] OHNE_WERT = {"flip", "mirror", "nometadata", "tiled"};
+
+    /** Benannte Farben (transparencyFillColor). */
+    static final String[] FARBNAMEN = {
+        "black", "blue", "cyan", "dark_gray", "gray", "green", "light_gray", "magenta", "orange", "pink", "red",
+        "white", "yellow"
+    };
+    static final int[] FARBWERTE = {
+        0x000000, 0x0000FF, 0x00FFFF, 0xA9A9A9, 0x808080, 0x00FF00, 0xD3D3D3, 0xFF00FF, 0xFF8000, 0xFFC0CB, 0xFF0000,
+        0xFFFFFF, 0xFFFF00
+    };
+
+    /** Benannte Qualitaeten in Oracles Reihenfolge und ihre JPEG-Qualitaet bei ORDX. */
+    static final String[] QUALITAETEN = {"MAXCOMPRATIO", "HIGHCOMP", "MEDCOMP", "LOWCOMP", "MAXINTEGRITY"};
+    static final int[] QUALITAETSWERTE = {10, 30, 50, 75, 95};
+
+    // ------------------------------------------------------------ Werte
+
+    Format fileFormat;
+    int page = -1;
+    int[] cut;
+    double scale;
+    double xScale;
+    double yScale;
+    int[] fixedScale;
+    int[] maxScale;
+    boolean mitRotate;
+    double rotate;
+    boolean mirror;
+    boolean flip;
+    double[] gamma;
+    /** contrast in Prozent (1 oder 3 Werte) ... */
+    double[] contrastProzent;
+    /** ... oder mit Grenzen (2 oder 6 Werte). */
+    int[] contrastGrenzen;
+    int sharpenKern = -1;
+    double sharpenVerstaerkung;
+    /** transparencyFillColor als 0xRRGGBB oder -1. */
+    int fuellfarbe = -1;
+    Inhaltsziel contentFormat;
+    /** ERRORDIFFUSION, ORDEREDDITHER, THRESHOLD, MEDIANCUT oder null. */
+    String quantize;
+    int quantizeWert = -1;
+    String compressionFormat;
+    /** JPEG-Qualitaet 0 ... 100 oder -1; benannt in qualitaetName. */
+    int qualitaet = -1;
+    String qualitaetName;
+    boolean tiled;
+    /** NORMAL (von oben) oder INVERSE (von unten), nur BMPF; null = Vorgabe. */
+    String scanlineOrder;
+    boolean nometadata;
+
+    private Befehl() {
+    }
+
+    // ---------------------------------------------------------- Abfragen
+
+    /** Zielformat oder null (Format der Quelle). */
+    public Format zielformat() {
+        return fileFormat;
+    }
+
+    /** Seite (page) oder 0. */
+    public int seite() {
+        return page < 0 ? 0 : page;
+    }
+
+    /** Gibt es eine Skalierung? */
+    boolean skaliert() {
+        return scale > 0 || xScale > 0 || yScale > 0 || fixedScale != null || maxScale != null;
+    }
+
+    /** Abtasten statt Mitteln bei Qualitaet MAXCOMPRATIO oder HIGHCOMP (wie Oracle). */
+    boolean grobeQualitaet() {
+        return "MAXCOMPRATIO".equals(qualitaetName) || "HIGHCOMP".equals(qualitaetName);
+    }
+
+    /** JPEG-Qualitaet 0 ... 1 fuer ImageIO; ohne Angabe LOWCOMP (0.75). */
+    float jpegQualitaet() {
+        return (qualitaet < 0 ? 75 : qualitaet) / 100f;
+    }
+
+    // ------------------------------------------------------------- lesen
+
+    /** Liest einen Befehl; null oder leer ist erlaubt (keine Operatoren). */
+    public static Befehl lesen(String text) throws Bearbeitungsfehler {
+        Befehl b = new Befehl();
+        List<String> t = zerlegen(text == null ? "" : text);
+        boolean[] gesehen = new boolean[NAMEN.length];
+        int i = 0;
+        while (i < t.size()) {
+            String wort = t.get(i);
+            if (wort.equals("=")) {
+                throw new Bearbeitungsfehler(Meldung.BEFEHL_UNGUELTIG, "'=' ohne Operator davor");
+            }
+            int nr = nummer(wort);
+            if (nr < 0) {
+                throw new Bearbeitungsfehler(Meldung.OPERATOR_UNBEKANNT, wort);
+            }
+            String name = NAMEN[nr];
+            if (gesehen[nr]) {
+                throw new Bearbeitungsfehler(Meldung.BEFEHL_UNGUELTIG, name + " steht zweimal im Befehl");
+            }
+            gesehen[nr] = true;
+            i++;
+            List<String> werte = new ArrayList<String>();
+            if (i < t.size() && t.get(i).equals("=")) {
+                i++;
+                while (i < t.size() && !t.get(i).equals("=")
+                        && !(i + 1 < t.size() && t.get(i + 1).equals("="))
+                        && !ohneWert(t.get(i))) {
+                    werte.add(t.get(i));
+                    i++;
+                }
+                if (werte.isEmpty()) {
+                    throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, name, "Wert fehlt");
+                }
+            } else if (!ohneWert(name)) {
+                throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, name, "Wert fehlt ('" + name + "=...')");
+            }
+            b.setzen(name, werte);
+        }
+        b.pruefen();
+        return b;
+    }
+
+    /** Woerter, '=' und Texte in Anfuehrungszeichen; Leerzeichen und Komma trennen. */
+    private static List<String> zerlegen(String s) throws Bearbeitungsfehler {
+        List<String> t = new ArrayList<String>();
+        int i = 0;
+        while (i < s.length()) {
+            char c = s.charAt(i);
+            if (Character.isWhitespace(c) || c == ',') {
+                i++;
+            } else if (c == '=') {
+                t.add("=");
+                i++;
+            } else if (c == '"') {
+                int e = s.indexOf('"', i + 1);
+                if (e < 0) {
+                    throw new Bearbeitungsfehler(Meldung.BEFEHL_UNGUELTIG, "Anfuehrungszeichen ohne Ende");
+                }
+                t.add(s.substring(i + 1, e).trim());
+                i = e + 1;
+            } else {
+                int e = i;
+                while (e < s.length() && !Character.isWhitespace(s.charAt(e)) && s.charAt(e) != ','
+                        && s.charAt(e) != '=' && s.charAt(e) != '"') {
+                    e++;
+                }
+                t.add(s.substring(i, e));
+                i = e;
+            }
+        }
+        return t;
+    }
+
+    private static int nummer(String wort) {
+        for (int i = 0; i < NAMEN.length; i++) {
+            if (NAMEN[i].equalsIgnoreCase(wort)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static boolean ohneWert(String wort) {
+        for (String o : OHNE_WERT) {
+            if (o.equalsIgnoreCase(wort)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void setzen(String name, List<String> w) throws Bearbeitungsfehler {
+        if (ohneWert(name)) {
+            if (!w.isEmpty()) {
+                throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, name, "steht ohne Wert");
+            }
+            if (name.equals("flip")) {
+                flip = true;
+            } else if (name.equals("mirror")) {
+                mirror = true;
+            } else if (name.equals("nometadata")) {
+                nometadata = true;
+            } else {
+                tiled = true;
+            }
+            return;
+        }
+        if (name.equals("fileFormat")) {
+            anzahl(name, w, 1);
+            fileFormat = format(w.get(0));
+        } else if (name.equals("page")) {
+            anzahl(name, w, 1);
+            page = ganz(name, w.get(0), 0, 65534);
+        } else if (name.equals("cut")) {
+            anzahl(name, w, 4);
+            cut = new int[] {ganz(name, w.get(0), 0, Integer.MAX_VALUE), ganz(name, w.get(1), 0, Integer.MAX_VALUE),
+                ganz(name, w.get(2), 1, Integer.MAX_VALUE), ganz(name, w.get(3), 1, Integer.MAX_VALUE)};
+        } else if (name.equals("scale")) {
+            anzahl(name, w, 1);
+            scale = positiv(name, w.get(0));
+        } else if (name.equals("xScale")) {
+            anzahl(name, w, 1);
+            xScale = positiv(name, w.get(0));
+        } else if (name.equals("yScale")) {
+            anzahl(name, w, 1);
+            yScale = positiv(name, w.get(0));
+        } else if (name.equals("fixedScale")) {
+            anzahl(name, w, 2);
+            fixedScale = new int[] {ganz(name, w.get(0), 1, 65535), ganz(name, w.get(1), 1, 65535)};
+        } else if (name.equals("maxScale")) {
+            anzahl(name, w, 2);
+            maxScale = new int[] {ganz(name, w.get(0), 1, 65535), ganz(name, w.get(1), 1, 65535)};
+        } else if (name.equals("rotate")) {
+            anzahl(name, w, 1);
+            rotate = zahl(name, w.get(0));
+            mitRotate = true;
+        } else if (name.equals("gamma")) {
+            if (w.size() != 1 && w.size() != 3) {
+                throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, name, "1 oder 3 Werte erwartet, " + w.size()
+                        + " gefunden");
+            }
+            gamma = new double[w.size()];
+            for (int i = 0; i < w.size(); i++) {
+                gamma[i] = positiv(name, w.get(i));
+            }
+        } else if (name.equals("contrast")) {
+            contrast(w);
+        } else if (name.equals("sharpen")) {
+            anzahl(name, w, 2);
+            sharpenKern = ganz(name, w.get(0), 0, 2);
+            sharpenVerstaerkung = positiv(name, w.get(1));
+        } else if (name.equals("transparencyFillColor")) {
+            fuellfarbe(w);
+        } else if (name.equals("contentFormat")) {
+            anzahl(name, w, 1);
+            contentFormat = Inhaltsziel.ausBefehl(w.get(0));
+        } else if (name.equals("quantize")) {
+            quantize(w);
+        } else if (name.equals("compressionFormat")) {
+            anzahl(name, w, 1);
+            compressionFormat = kompression(w.get(0));
+        } else if (name.equals("compressionQuality")) {
+            anzahl(name, w, 1);
+            qualitaet(w.get(0));
+        } else if (name.equals("scanlineOrder")) {
+            anzahl(name, w, 1);
+            String v = w.get(0).toUpperCase(Locale.ROOT);
+            if (!v.equals("NORMAL") && !v.equals("INVERSE")) {
+                throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, name, w.get(0) + " (normal oder inverse)");
+            }
+            scanlineOrder = v;
+        } else {
+            throw new Bearbeitungsfehler(Meldung.ZIEL_NICHT_UNTERSTUETZT, name
+                    + " gibt es nur bei Raw Pixel (RPIX), das ORDX nicht liest und nicht schreibt");
+        }
+    }
+
+    private void contrast(List<String> w) throws Bearbeitungsfehler {
+        int n = w.size();
+        if (n == 1 || n == 3) {
+            contrastProzent = new double[n];
+            for (int i = 0; i < n; i++) {
+                double p = zahl("contrast", w.get(i));
+                if (p <= 0 || p > 100) {
+                    throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "contrast", w.get(i) + " (Prozent ueber 0 bis 100)");
+                }
+                contrastProzent[i] = p;
+            }
+        } else if (n == 2 || n == 6) {
+            contrastGrenzen = new int[n];
+            for (int i = 0; i < n; i++) {
+                contrastGrenzen[i] = ganz("contrast", w.get(i), 0, 255);
+            }
+            for (int i = 0; i < n; i += 2) {
+                if (contrastGrenzen[i] >= contrastGrenzen[i + 1]) {
+                    throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "contrast", "untere Grenze "
+                            + contrastGrenzen[i] + " nicht kleiner als obere " + contrastGrenzen[i + 1]);
+                }
+            }
+        } else {
+            throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "contrast",
+                    "1 oder 3 Prozentwerte oder 2 oder 6 Grenzen erwartet, " + n + " gefunden");
+        }
+    }
+
+    private void fuellfarbe(List<String> w) throws Bearbeitungsfehler {
+        if (w.size() == 1) {
+            for (int i = 0; i < FARBNAMEN.length; i++) {
+                if (FARBNAMEN[i].equalsIgnoreCase(w.get(0))) {
+                    fuellfarbe = FARBWERTE[i];
+                    return;
+                }
+            }
+            throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "transparencyFillColor", w.get(0));
+        }
+        anzahl("transparencyFillColor", w, 3);
+        fuellfarbe = ganz("transparencyFillColor", w.get(0), 0, 255) << 16
+                | ganz("transparencyFillColor", w.get(1), 0, 255) << 8 | ganz("transparencyFillColor", w.get(2), 0, 255);
+    }
+
+    private void quantize(List<String> w) throws Bearbeitungsfehler {
+        String q = w.get(0).toUpperCase(Locale.ROOT);
+        if (q.equals("ERRORDIFFUSION") || q.equals("ORDEREDDITHER")) {
+            anzahl("quantize", w, 1);
+        } else if (q.equals("THRESHOLD")) {
+            anzahl("quantize", w, 2);
+            quantizeWert = ganz("quantize", w.get(1), 0, 256);
+        } else if (q.equals("MEDIANCUT")) {
+            if (w.size() > 2) {
+                anzahl("quantize", w, 2);
+            }
+            quantizeWert = w.size() == 2 ? ganz("quantize", w.get(1), 1, 1000000) : 1;
+        } else {
+            throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "quantize",
+                    w.get(0) + " (errordiffusion, ordereddither, threshold n, mediancut [n])");
+        }
+        quantize = q;
+    }
+
+    private void qualitaet(String v) throws Bearbeitungsfehler {
+        String u = v.toUpperCase(Locale.ROOT);
+        for (int i = 0; i < QUALITAETEN.length; i++) {
+            if (QUALITAETEN[i].equals(u)) {
+                qualitaetName = u;
+                qualitaet = QUALITAETSWERTE[i];
+                return;
+            }
+        }
+        qualitaet = ganz("compressionQuality", v, 0, 100);
+    }
+
+    /** Dateiformat: Kennung nach Oracle (JFIF, PNGF ...) oder ueblicher Name (JPEG, PNG ...). */
+    static Format format(String v) throws Bearbeitungsfehler {
+        String u = v.toUpperCase(Locale.ROOT);
+        String[] fremd = {"CALS", "FPIX", "PCXF", "PICT", "RPIX"};
+        for (String f : fremd) {
+            if (f.equals(u)) {
+                throw new Bearbeitungsfehler(Meldung.ZIEL_NICHT_UNTERSTUETZT, "fileFormat=" + u
+                        + " (ORDX schreibt BMPF, GIFF, JFIF, PBMF, PGMF, PNGF, PNMF, PPMF, RASF, TGAF, TIFF, WBMP)");
+            }
+        }
+        String[][] namen = {
+            {"JPEG", "JFIF"}, {"JPG", "JFIF"}, {"PNG", "PNGF"}, {"GIF", "GIFF"}, {"BMP", "BMPF"}, {"TIF", "TIFF"},
+            {"PBM", "PBMF"}, {"PGM", "PGMF"}, {"PPM", "PPMF"}, {"PNM", "PNMF"}, {"TGA", "TGAF"}, {"RAS", "RASF"},
+            {"SUN", "RASF"}
+        };
+        for (String[] n : namen) {
+            if (n[0].equals(u)) {
+                u = n[1];
+            }
+        }
+        for (Format f : Format.values()) {
+            if (f.art() == com.dan.ordx.Art.BILD && f.name().equals(u)) {
+                return f;
+            }
+        }
+        throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "fileFormat", v);
+    }
+
+    private static String kompression(String v) throws Bearbeitungsfehler {
+        String u = v.toUpperCase(Locale.ROOT);
+        String[] alle = {"NONE", "JPEG", "JPEG-PROGRESSIVE", "DEFLATE", "DEFLATE-ADAM7", "GIFLZW",
+            "GIFLZW-INTERLACED", "BMPRLE", "SUNRLE", "TARGARLE", "LZW", "LZWHDIFF", "PACKBITS", "ASCII", "RAW"};
+        for (String k : alle) {
+            if (k.equals(u)) {
+                return u;
+            }
+        }
+        if (u.equals("FAX3") || u.equals("FAX4") || u.equals("HUFFMAN3")) {
+            throw new Bearbeitungsfehler(Meldung.ZIEL_NICHT_UNTERSTUETZT, "compressionFormat=" + u
+                    + " (CCITT schreibt ORDX nicht)");
+        }
+        throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "compressionFormat", v);
+    }
+
+    private static void anzahl(String name, List<String> w, int n) throws Bearbeitungsfehler {
+        if (w.size() != n) {
+            throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, name, n + (n == 1 ? " Wert" : " Werte")
+                    + " erwartet, " + w.size() + " gefunden");
+        }
+    }
+
+    private static int ganz(String name, String v, int min, int max) throws Bearbeitungsfehler {
+        if (!v.matches("[+-]?\\d{1,10}")) {
+            throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, name, v + " (ganze Zahl erwartet)");
+        }
+        long z = Long.parseLong(v);
+        if (z < min || z > max) {
+            throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, name, v + " (erlaubt " + min + " bis "
+                    + (max == Integer.MAX_VALUE ? "..." : String.valueOf(max)) + ")");
+        }
+        return (int) z;
+    }
+
+    private static double zahl(String name, String v) throws Bearbeitungsfehler {
+        if (!v.matches("[+-]?(\\d{1,9}(\\.\\d{0,9})?|\\.\\d{1,9})")) {
+            throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, name, v + " (Zahl erwartet)");
+        }
+        return Double.parseDouble(v);
+    }
+
+    private static double positiv(String name, String v) throws Bearbeitungsfehler {
+        double d = zahl(name, v);
+        if (d <= 0) {
+            throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, name, v + " (muss groesser als 0 sein)");
+        }
+        return d;
+    }
+
+    /** Pruefungen, die nicht vom Bild abhaengen. */
+    private void pruefen() throws Bearbeitungsfehler {
+        int skalierungen = (scale > 0 ? 1 : 0) + (xScale > 0 || yScale > 0 ? 1 : 0) + (fixedScale != null ? 1 : 0)
+                + (maxScale != null ? 1 : 0);
+        if (skalierungen > 1) {
+            throw new Bearbeitungsfehler(Meldung.OPERATOREN_WIDERSPRUCH,
+                    "nur eine Skalierung (scale, xScale/yScale, fixedScale oder maxScale)");
+        }
+        if (quantize != null && quantize.equals("THRESHOLD") && contentFormat != null
+                && contentFormat.art != com.dan.ordx.schreiber.Ausgabebild.MONO) {
+            throw new Bearbeitungsfehler(Meldung.OPERATOREN_WIDERSPRUCH,
+                    "quantize=threshold gilt nur fuer contentFormat=monochrome");
+        }
+    }
+
+    // ---------------------------------------------------- kanonische Form
+
+    /** Der Befehl in fester Reihenfolge, Namen wie bei Oracle, Formate als ORDX-Kennung. */
+    public String kanonisch() {
+        StringBuilder sb = new StringBuilder();
+        if (fileFormat != null) {
+            teil(sb, "fileFormat=" + fileFormat.name());
+        }
+        if (page >= 0) {
+            teil(sb, "page=" + page);
+        }
+        if (cut != null) {
+            teil(sb, "cut=" + cut[0] + " " + cut[1] + " " + cut[2] + " " + cut[3]);
+        }
+        if (scale > 0) {
+            teil(sb, "scale=" + text(scale));
+        }
+        if (xScale > 0) {
+            teil(sb, "xScale=" + text(xScale));
+        }
+        if (yScale > 0) {
+            teil(sb, "yScale=" + text(yScale));
+        }
+        if (fixedScale != null) {
+            teil(sb, "fixedScale=" + fixedScale[0] + " " + fixedScale[1]);
+        }
+~');
+  teil(q'~        if (maxScale != null) {
+            teil(sb, "maxScale=" + maxScale[0] + " " + maxScale[1]);
+        }
+        if (mitRotate) {
+            teil(sb, "rotate=" + text(rotate));
+        }
+        if (mirror) {
+            teil(sb, "mirror");
+        }
+        if (flip) {
+            teil(sb, "flip");
+        }
+        if (gamma != null) {
+            teil(sb, "gamma=" + texte(gamma));
+        }
+        if (contrastProzent != null) {
+            teil(sb, "contrast=" + texte(contrastProzent));
+        }
+        if (contrastGrenzen != null) {
+            StringBuilder c = new StringBuilder("contrast=");
+            for (int i = 0; i < contrastGrenzen.length; i++) {
+                c.append(i == 0 ? "" : " ").append(contrastGrenzen[i]);
+            }
+            teil(sb, c.toString());
+        }
+        if (sharpenKern >= 0) {
+            teil(sb, "sharpen=" + sharpenKern + " " + text(sharpenVerstaerkung));
+        }
+        if (fuellfarbe >= 0) {
+            teil(sb, "transparencyFillColor=" + ((fuellfarbe >> 16) & 0xFF) + " " + ((fuellfarbe >> 8) & 0xFF) + " "
+                    + (fuellfarbe & 0xFF));
+        }
+        if (contentFormat != null) {
+            teil(sb, "contentFormat=" + contentFormat.kennung());
+        }
+        if (quantize != null) {
+            teil(sb, "quantize=" + quantize + (quantize.equals("THRESHOLD") || quantize.equals("MEDIANCUT")
+                    ? " " + quantizeWert : ""));
+        }
+        if (compressionFormat != null) {
+            teil(sb, "compressionFormat=" + compressionFormat);
+        }
+        if (qualitaet >= 0) {
+            teil(sb, "compressionQuality=" + (qualitaetName != null ? qualitaetName : String.valueOf(qualitaet)));
+        }
+        if (tiled) {
+            teil(sb, "tiled");
+        }
+        if (scanlineOrder != null) {
+            teil(sb, "scanlineOrder=" + scanlineOrder);
+        }
+        if (nometadata) {
+            teil(sb, "nometadata");
+        }
+        return sb.toString();
+    }
+
+    private static void teil(StringBuilder sb, String s) {
+        if (sb.length() > 0) {
+            sb.append(' ');
+        }
+        sb.append(s);
+    }
+
+    /** Zahl ohne Exponent und ohne Nullen am Ende (1.5, 2, 0.25). */
+    static String text(double d) {
+        BigDecimal b = new BigDecimal(Double.toString(d)).stripTrailingZeros();
+        return b.scale() < 0 ? b.setScale(0).toPlainString() : b.toPlainString();
+    }
+
+    private static String texte(double[] d) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < d.length; i++) {
+            sb.append(i == 0 ? "" : " ").append(text(d[i]));
+        }
+        return sb.toString();
+    }
+
+    public String toString() {
+        return kanonisch();
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/Befehl: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bearbeitung/Farbreduktion  (nutzt Ausgabebild, Rasterbild, Inhaltsziel, Befehl)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/Farbreduktion" AS
+package com.dan.ordx.bearbeitung;
+
+import com.dan.ordx.schreiber.Ausgabebild;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Bringt ein Rasterbild in das gewaehlte Inhaltsformat (Plan Stufe 5,
+ * Entscheidung 8): Grau nach Rec. 601 mit ganzen Zahlen, Schwarzweiss und
+ * Paletten mit eigenen, deterministischen Verfahren.
+ *
+ * Paletten: Hat das Bild hoechstens so viele Farben, wie die Palette fasst,
+ * werden sie genau uebernommen (Reihenfolge des ersten Auftretens). Sonst
+ * baut Median-Cut die Palette, und quantize bestimmt die Zuordnung:
+ * ERRORDIFFUSION (Floyd-Steinberg, Vorgabe), ORDEREDDITHER (Bayer 8 x 8),
+ * MEDIANCUT [n] (naechste Farbe ohne Streuung, Palette aus jedem n-ten Pixel).
+ * Schwarzweiss: ERRORDIFFUSION, ORDEREDDITHER oder THRESHOLD n (weiss ab n).
+ * Wo quantize nicht passt, wirkt es nicht (wie bei Oracle).
+ */
+final class Farbreduktion {
+
+    /** Bayer-Matrix 8 x 8 (Werte 0 ... 63). */
+    private static final int[] BAYER = {
+        0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26,
+        12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
+        3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25,
+        15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21
+    };
+
+    private Farbreduktion() {
+    }
+
+    /** Grauwert nach Rec. 601: (299 R + 587 G + 114 B) / 1000, gerundet. */
+    static int grau(int p) {
+        return (299 * ((p >> 16) & 0xFF) + 587 * ((p >> 8) & 0xFF) + 114 * (p & 0xFF) + 500) / 1000;
+    }
+
+    static Ausgabebild umwandeln(Rasterbild r, Inhaltsziel z, Befehl b) {
+        int w = r.breite;
+        int h = r.hoehe;
+        int n = w * h;
+        int[] q = r.argb;
+        String verfahren = b.quantize == null ? "ERRORDIFFUSION" : b.quantize;
+        if (z.art == Ausgabebild.MONO) {
+            int[] g = new int[n];
+            for (int i = 0; i < n; i++) {
+                g[i] = grau(q[i]);
+            }
+            return new Ausgabebild(w, h, Ausgabebild.MONO, 1, schwarzweiss(g, w, h, verfahren, b.quantizeWert), null, -1);
+        }
+        if (z.art == Ausgabebild.GRAU || z.art == Ausgabebild.GRAUA) {
+            int k = z.art == Ausgabebild.GRAU ? 1 : 2;
+            byte[] p = new byte[n * k];
+            for (int i = 0; i < n; i++) {
+                p[i * k] = (byte) grau(q[i]);
+                if (k == 2) {
+                    p[i * k + 1] = (byte) (q[i] >>> 24);
+                }
+            }
+            return new Ausgabebild(w, h, z.art, 8, p, null, -1);
+        }
+        if (z.art == Ausgabebild.RGB || z.art == Ausgabebild.RGBA) {
+            int k = z.art == Ausgabebild.RGB ? 3 : 4;
+            byte[] p = new byte[n * k];
+            for (int i = 0; i < n; i++) {
+                int c = q[i];
+                p[i * k] = (byte) (c >> 16);
+                p[i * k + 1] = (byte) (c >> 8);
+                p[i * k + 2] = (byte) c;
+                if (k == 4) {
+                    p[i * k + 3] = (byte) (c >>> 24);
+                }
+            }
+            return new Ausgabebild(w, h, z.art, 8, p, null, -1);
+        }
+        return palette(r, z, verfahren, b.quantizeWert);
+    }
+
+    // --------------------------------------------------------- Schwarzweiss
+
+    /** Proben 0 (schwarz) oder 1 (weiss). */
+    static byte[] schwarzweiss(int[] g, int w, int h, String verfahren, int wert) {
+        byte[] p = new byte[w * h];
+        if (verfahren.equals("THRESHOLD")) {
+            for (int i = 0; i < p.length; i++) {
+                p[i] = (byte) (g[i] >= wert ? 1 : 0);
+            }
+        } else if (verfahren.equals("ORDEREDDITHER")) {
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int schwelle = BAYER[(y & 7) * 8 + (x & 7)] * 4 + 2;
+                    p[y * w + x] = (byte) (g[y * w + x] > schwelle ? 1 : 0);
+                }
+            }
+        } else {
+            int[] f = new int[2 * (w + 2)];
+            for (int y = 0; y < h; y++) {
+                int a = (y & 1) * (w + 2);
+                int nz = ((y + 1) & 1) * (w + 2);
+                Arrays.fill(f, nz, nz + w + 2, 0);
+                for (int x = 0; x < w; x++) {
+                    int v = g[y * w + x] + (f[a + x + 1] >> 4);
+                    int ziel = v >= 128 ? 255 : 0;
+                    p[y * w + x] = (byte) (ziel == 255 ? 1 : 0);
+                    int e = v - ziel;
+                    f[a + x + 2] += 7 * e;
+                    f[nz + x] += 3 * e;
+                    f[nz + x + 1] += 5 * e;
+                    f[nz + x + 2] += e;
+                }
+            }
+        }
+        return p;
+    }
+
+    // ------------------------------------------------------------ Paletten
+
+    private static Ausgabebild palette(Rasterbild r, Inhaltsziel z, String verfahren, int wert) {
+        int w = r.breite;
+        int h = r.hoehe;
+        int n = w * h;
+        int platz = 1 << z.bits;
+        // Farben, wie sie in die Palette sollen: ohne Alpha deckend, mit T transparent = 0
+        int[] f = new int[n];
+        boolean transparente = false;
+        for (int i = 0; i < n; i++) {
+            int c = r.argb[i];
+            if (z.grau) {
+                int g = grau(c);
+                c = (c & 0xFF000000) | g << 16 | g << 8 | g;
+            }
+            if (z.transparenz == Inhaltsziel.KEINE) {
+                c |= 0xFF000000;
+            } else if (z.transparenz == Inhaltsziel.FARBE) {
+                if (c >>> 24 < 128) {
+                    c = 0;
+                    transparente = true;
+                } else {
+                    c |= 0xFF000000;
+                }
+            }
+            f[i] = c;
+        }
+        int frei = transparente ? platz - 1 : platz;
+        int[] genau = genaue(f, frei, z.transparenz == Inhaltsziel.FARBE);
+        byte[] p = new byte[n];
+        int[] pal;
+        if (genau != null) {
+            Map<Integer, Integer> index = new HashMap<Integer, Integer>();
+            for (int i = 0; i < genau.length; i++) {
+                index.put(genau[i], i);
+            }
+            int t = genau.length;
+            for (int i = 0; i < n; i++) {
+                Integer k = index.get(f[i]);
+                p[i] = (byte) (k == null ? t : k);
+            }
+            pal = transparente ? Arrays.copyOf(genau, genau.length + 1) : genau;
+        } else {
+            boolean mitAlpha = z.transparenz == Inhaltsziel.ALPHA;
+            int[] basis;
+            if (z.grau) {
+                basis = graustufen(frei);
+            } else {
+                int rate = verfahren.equals("MEDIANCUT") && wert > 0 ? wert : 1;
+                basis = medianCut(f, rate, frei, mitAlpha);
+            }
+            Palettensuche s = new Palettensuche(basis, mitAlpha);
+            int t = basis.length;
+            if (verfahren.equals("ORDEREDDITHER")) {
+                geordnet(f, w, h, s, basis.length, p, t);
+            } else if (verfahren.equals("MEDIANCUT")) {
+                for (int i = 0; i < n; i++) {
+                    p[i] = (byte) (f[i] == 0 && transparente ? t : s.naechste(f[i]));
+                }
+            } else {
+                streuen(f, w, h, s, basis, mitAlpha, transparente, p, t);
+            }
+            pal = transparente ? Arrays.copyOf(basis, basis.length + 1) : basis;
+        }
+        return new Ausgabebild(w, h, Ausgabebild.LUT, z.bits, p, pal, transparente ? pal.length - 1 : -1);
+    }
+
+    /** Die Farben des Bildes, wenn es hoechstens platz sind (ohne die transparente); sonst null. */
+    private static int[] genaue(int[] f, int platz, boolean ohneTransparente) {
+        Map<Integer, Integer> gesehen = new HashMap<Integer, Integer>();
+        int[] liste = new int[platz];
+        int anzahl = 0;
+        for (int c : f) {
+            if (ohneTransparente && c == 0) {
+                continue;
+            }
+            if (!gesehen.containsKey(c)) {
+                if (anzahl == platz) {
+                    return null;
+                }
+                gesehen.put(c, anzahl);
+                liste[anzahl++] = c;
+            }
+        }
+        return Arrays.copyOf(liste, Math.max(1, anzahl));
+    }
+
+    /** Gleichmaessig verteilte Graustufen. */
+    private static int[] graustufen(int anzahl) {
+        int n = Math.max(2, anzahl);
+        int[] g = new int[n];
+        for (int i = 0; i < n; i++) {
+            int v = (i * 255 * 2 + (n - 1)) / (2 * (n - 1));
+            g[i] = 0xFF000000 | v << 16 | v << 8 | v;
+        }
+        return g;
+    }
+
+    /**
+     * Median-Cut: Kasten mit der groessten Spannweite (in einem Kanal) am
+     * gewichteten Median teilen, bis es so viele Kaesten wie Farben gibt;
+     * jede Farbe ist das gewichtete Mittel ihres Kastens. Ganzzahlig und
+     * mit fester Sortierung, also ueberall gleich.
+     */
+    static int[] medianCut(int[] f, int rate, int anzahl, boolean mitAlpha) {
+        int m = 0;
+        int[] probe = new int[(f.length + rate - 1) / rate];
+        for (int i = 0; i < f.length; i += rate) {
+            if (mitAlpha || f[i] != 0) {
+                probe[m++] = f[i];
+            }
+        }
+        probe = Arrays.copyOf(probe, m);
+        Arrays.sort(probe);
+        int[] farbe = new int[m];
+        int[] zahl = new int[m];
+        int u = 0;
+        for (int i = 0; i < m; i++) {
+            if (u > 0 && farbe[u - 1] == probe[i]) {
+                zahl[u - 1]++;
+            } else {
+                farbe[u] = probe[i];
+                zahl[u] = 1;
+                u++;
+            }
+        }
+        if (u == 0) {
+            return new int[] {0xFF000000};
+        }
+        Map<Integer, Integer> anzahlJeFarbe = new HashMap<Integer, Integer>();
+        for (int i = 0; i < u; i++) {
+            anzahlJeFarbe.put(farbe[i], zahl[i]);
+        }
+        int kanaele = mitAlpha ? 4 : 3;
+        int[] von = new int[anzahl];
+        int[] bis = new int[anzahl];
+        int[] spanne = new int[anzahl];
+        int[] achse = new int[anzahl];
+        int kaesten = 1;
+        von[0] = 0;
+        bis[0] = u;
+        vermessen(farbe, 0, u, kanaele, spanne, achse, 0);
+        long[] schluessel = new long[u];
+        while (kaesten < anzahl) {
+            int best = -1;
+            for (int k = 0; k < kaesten; k++) {
+                if (bis[k] - von[k] >= 2 && spanne[k] > 0 && (best < 0 || spanne[k] > spanne[best])) {
+                    best = k;
+                }
+            }
+            if (best < 0) {
+                break;
+            }
+            int bestKanal = achse[best];
+            int a = von[best];
+            int e = bis[best];
+            for (int i = a; i < e; i++) {
+                schluessel[i] = ((long) kanal(farbe[i], bestKanal) << 32) | (farbe[i] & 0xFFFFFFFFL);
+            }
+            Arrays.sort(schluessel, a, e);
+            long summe = 0;
+            for (int i = a; i < e; i++) {
+                farbe[i] = (int) schluessel[i];
+                zahl[i] = anzahlJeFarbe.get(farbe[i]);
+                summe += zahl[i];
+            }
+            long lauf = 0;
+            int teil = a + 1;
+            for (int i = a; i < e - 1; i++) {
+                lauf += zahl[i];
+                teil = i + 1;
+                if (2 * lauf >= summe) {
+                    break;
+                }
+            }
+            von[kaesten] = teil;
+            bis[kaesten] = e;
+            bis[best] = teil;
+            vermessen(farbe, a, teil, kanaele, spanne, achse, best);
+            vermessen(farbe, teil, e, kanaele, spanne, achse, kaesten);
+            kaesten++;
+        }
+        int[] pal = new int[kaesten];
+        for (int k = 0; k < kaesten; k++) {
+            long s = 0;
+            long[] t = new long[4];
+            for (int i = von[k]; i < bis[k]; i++) {
+                s += zahl[i];
+                for (int c = 0; c < 4; c++) {
+                    t[c] += (long) zahl[i] * kanal(farbe[i], c);
+                }
+            }
+            int al = mitAlpha ? (int) ((t[3] + s / 2) / s) : 255;
+            pal[k] = al << 24 | (int) ((t[0] + s / 2) / s) << 16 | (int) ((t[1] + s / 2) / s) << 8
+                    | (int) ((t[2] + s / 2) / s);
+        }
+        return pal;
+    }
+
+    /** Groesste Spannweite eines Kastens und ihr Kanal (bei Gleichstand der erste). */
+    private static void vermessen(int[] farbe, int a, int e, int kanaele, int[] spanne, int[] achse, int k) {
+        int best = -1;
+        int bestKanal = 0;
+        for (int c = 0; c < kanaele; c++) {
+            int lo = 255;
+            int hi = 0;
+            for (int i = a; i < e; i++) {
+                int v = kanal(farbe[i], c);
+                if (v < lo) {
+                    lo = v;
+                }
+                if (v > hi) {
+                    hi = v;
+                }
+            }
+            if (hi - lo > best) {
+                best = hi - lo;
+                bestKanal = c;
+            }
+        }
+        spanne[k] = Math.max(0, best);
+        achse[k] = bestKanal;
+    }
+
+    /** Kanal 0 = Rot, 1 = Gruen, 2 = Blau, 3 = Alpha. */
+    static int kanal(int c, int k) {
+        return k == 3 ? c >>> 24 : (c >> (16 - 8 * k)) & 0xFF;
+    }
+
+    /** Floyd-Steinberg; Fehler in 1/16, zwei Zeilen Puffer je Kanal. */
+    private static void streuen(int[] f, int w, int h, Palettensuche s, int[] pal, boolean mitAlpha,
+                                boolean transparente, byte[] p, int t) {
+        int k = mitAlpha ? 4 : 3;
+        int breite = (w + 2) * k;
+        int[] fe = new int[2 * breite];
+        int[] v = new int[4];
+        for (int y = 0; y < h; y++) {
+            int a = (y & 1) * breite;
+            int nz = ((y + 1) & 1) * breite;
+            Arrays.fill(fe, nz, nz + breite, 0);
+            for (int x = 0; x < w; x++) {
+                int c = f[y * w + x];
+                if (transparente && c == 0) {
+                    p[y * w + x] = (byte) t;
+                    continue;
+                }
+                for (int i = 0; i < k; i++) {
+                    v[i] = Math.max(0, Math.min(255, kanal(c, i) + (fe[a + (x + 1) * k + i] >> 4)));
+                }
+                int gesucht = (mitAlpha ? v[3] : 255) << 24 | v[0] << 16 | v[1] << 8 | v[2];
+                int idx = s.naechste(gesucht);
+                p[y * w + x] = (byte) idx;
+                int g = pal[idx];
+                for (int i = 0; i < k; i++) {
+                    int e = v[i] - kanal(g, i);
+                    fe[a + (x + 2) * k + i] += 7 * e;
+                    fe[nz + x * k + i] += 3 * e;
+                    fe[nz + (x + 1) * k + i] += 5 * e;
+                    fe[nz + (x + 2) * k + i] += e;
+                }
+            }
+        }
+    }
+
+    /** Geordnete Streuung: Bayer-Schwelle als Versatz je Kanal, dann naechste Farbe. */
+    private static void geordnet(int[] f, int w, int h, Palettensuche s, int anzahl, byte[] p, int t) {
+        int spanne = anzahl >= 128 ? 32 : anzahl >= 16 ? 64 : 128;
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int c = f[y * w + x];
+                if (c == 0 && s.mitTransparenz(t)) {
+                    p[y * w + x] = (byte) t;
+                    continue;
+                }
+                int d = (BAYER[(y & 7) * 8 + (x & 7)] * 2 - 63) * spanne / 128;
+                int r = Math.max(0, Math.min(255, ((c >> 16) & 0xFF) + d));
+                int g = Math.max(0, Math.min(255, ((c >> 8) & 0xFF) + d));
+                int b = Math.max(0, Math.min(255, (c & 0xFF) + d));
+                p[y * w + x] = (byte) s.naechste((c & 0xFF000000) | r << 16 | g << 8 | b);
+            }
+        }
+    }
+
+    /**
+     * Naechste Palettenfarbe (kleinster quadratischer Abstand, bei Gleichstand
+     * die zuerst gefundene). Die Palette ist nach Gruen sortiert; gesucht wird
+     * von der passenden Stelle nach beiden Seiten, bis der Abstand im Gruen
+     * allein groesser ist als der beste.
+     */
+    static final class Palettensuche {
+        private final int[] gruen;
+        private final int[] farbe;
+        private final int[] index;
+        private final boolean mitAlpha;
+        private final int laenge;
+
+        Palettensuche(int[] pal, boolean mitAlpha) {
+            this.mitAlpha = mitAlpha;
+            this.laenge = pal.length;
+            long[] s = new long[pal.length];
+            for (int i = 0; i < pal.length; i++) {
+                s[i] = ((long) ((pal[i] >> 8) & 0xFF) << 40) | ((long) i << 32) | (pal[i] & 0xFFFFFFFFL);
+            }
+            Arrays.sort(s);
+            gruen = new int[pal.length];
+            farbe = new int[pal.length];
+            index = new int[pal.length];
+            for (int i = 0; i < s.length; i++) {
+                gruen[i] = (int) (s[i] >>> 40);
+                index[i] = (int) ((s[i] >>> 32) & 0xFF);
+                farbe[i] = (int) s[i];
+            }
+        }
+
+        /** Gibt es einen Index fuer die transparente Farbe (hinter der Palette)? */
+        boolean mitTransparenz(int t) {
+            return t >= laenge;
+        }
+
+        int naechste(int c) {
+            int g = (c >> 8) & 0xFF;
+            int lo = 0;
+            int hi = gruen.length;
+            while (lo < hi) {
+                int m = (lo + hi) >>> 1;
+                if (gruen[m] < g) {
+                    lo = m + 1;
+                } else {
+                    hi = m;
+                }
+            }
+            int best = -1;
+            long bestD = Long.MAX_VALUE;
+            int i = lo;
+            int j = lo - 1;
+            while (i < gruen.length || j >= 0) {
+                if (i < gruen.length) {
+                    long dg = gruen[i] - g;
+                    if (dg * dg > bestD) {
+                        i = gruen.length;
+                    } else {
+                        long d = abstand(farbe[i], c);
+                        if (d < bestD || d == bestD && index[i] < best) {
+                            bestD = d;
+                            best = index[i];
+                        }
+                        i++;
+                    }
+                }
+                if (j >= 0) {
+                    long dg = g - gruen[j];
+                    if (dg * dg > bestD) {
+                        j = -1;
+                    } else {
+                        long d = abstand(farbe[j], c);
+                        if (d < bestD || d == bestD && index[j] < best) {
+                            bestD = d;
+                            best = index[j];
+                        }
+                        j--;
+                    }
+                }
+            }
+            return best;
+        }
+
+        private long abstand(int a, int b) {
+            long dr = ((a >> 16) & 0xFF) - ((b >> 16) & 0xFF);
+            long dg = ((a >> 8) & 0xFF) - ((b >> 8) & 0xFF);
+            long db = (a & 0xFF) - (b & 0xFF);
+            long d = dr * dr + dg * dg + db * db;
+            if (mitAlpha) {
+                long da = (a >>> 24) - (b >>> 24);
+                d += da * da;
+            }
+            return d;
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/Farbreduktion: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bearbeitung/Bildoperationen  (nutzt Meldung, Bearbeitungsfehler, Rasterbild, Befehl, Farbreduktion)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/Bildoperationen" AS
+package com.dan.ordx.bearbeitung;
+
+import com.dan.ordx.Meldung;
+
+/**
+ * Die Bildoperationen der Werkstatt (Plan Stufe 5, Entscheidungen 2 und 5):
+ * Ausschnitt, Skalierung, Drehung, Spiegeln, Gamma, Kontrast, Schaerfen und
+ * Fuellfarbe fuer Transparenz. Eigener Code ohne Graphics2D: Ganzzahlen,
+ * Grundrechenarten und StrictMath geben in der OJVM (Java 8) und ausserhalb
+ * (Java 21) dieselben Pixel (Inventar 5a: gleiche Pruefwerte).
+ *
+ * Farben werden mit Alpha gewichtet gemittelt (vormultipliziert), damit
+ * transparente Pixel keine Farbsaeume hinterlassen.
+ */
+final class Bildoperationen {
+
+    private Bildoperationen() {
+    }
+
+    static void grenze(long w, long h, String was) throws Bearbeitungsfehler {
+        if (w * h > Rasterbild.MAX_PIXEL) {
+            throw new Bearbeitungsfehler(Meldung.ZU_GROSS, was + " ergaebe " + w + " x " + h + " Pixel (hoechstens "
+                    + Rasterbild.MAX_PIXEL + ")");
+        }
+    }
+
+    // ---------------------------------------------------------------- cut
+
+    static Rasterbild ausschnitt(Rasterbild r, int x0, int y0, int w, int h) throws Bearbeitungsfehler {
+        if ((long) x0 + w > r.breite || (long) y0 + h > r.hoehe) {
+            throw new Bearbeitungsfehler(Meldung.WERT_UNGUELTIG, "cut", x0 + " " + y0 + " " + w + " " + h
+                    + " (das Fenster liegt nicht im Bild mit " + r.breite + " x " + r.hoehe + " Pixeln)");
+        }
+        int[] z = new int[w * h];
+        for (int y = 0; y < h; y++) {
+            System.arraycopy(r.argb, (y0 + y) * r.breite + x0, z, y * w, w);
+        }
+        return r.mit(w, h, z);
+    }
+
+    // ---------------------------------------------------------- Skalierung
+
+    /** Groesse nach scale, xScale/yScale, fixedScale oder maxScale; mindestens 1 x 1. */
+    static int[] zielgroesse(Befehl b, int w, int h) {
+        long zw = w;
+        long zh = h;
+        if (b.scale > 0) {
+            zw = runde(w * b.scale);
+            zh = runde(h * b.scale);
+        } else if (b.xScale > 0 || b.yScale > 0) {
+            zw = b.xScale > 0 ? runde(w * b.xScale) : w;
+            zh = b.yScale > 0 ? runde(h * b.yScale) : h;
+        } else if (b.fixedScale != null) {
+            zw = b.fixedScale[0];
+            zh = b.fixedScale[1];
+        } else if (b.maxScale != null) {
+            long mw = b.maxScale[0];
+            long mh = b.maxScale[1];
+            // Seitenverhaeltnis bleibt; eine Seite erreicht ihre Grenze
+            if (w * mh >= h * mw) {
+                zw = mw;
+                zh = (h * mw * 2 + w) / (2L * w);
+            } else {
+                zh = mh;
+                zw = (w * mh * 2 + h) / (2L * h);
+            }
+        }
+        return new int[] {(int) Math.max(1, Math.min(Integer.MAX_VALUE, zw)),
+            (int) Math.max(1, Math.min(Integer.MAX_VALUE, zh))};
+    }
+
+    private static long runde(double d) {
+        return (long) Math.floor(d + 0.5);
+    }
+
+    /**
+     * Skaliert nach der Regel von Oracle: Abtasten (naechster Pixel) bei der
+     * Qualitaet MAXCOMPRATIO oder HIGHCOMP und beim Vergroessern in beiden
+     * Richtungen (bei xScale/yScale nur nach der Qualitaet), sonst Mitteln
+     * ueber die ueberdeckte Flaeche.
+     */
+    static Rasterbild skalieren(Rasterbild r, Befehl b) throws Bearbeitungsfehler {
+        int[] g = zielgroesse(b, r.breite, r.hoehe);
+        int zw = g[0];
+        int zh = g[1];
+        if (zw == r.breite && zh == r.hoehe) {
+            return r;
+        }
+        grenze(zw, zh, "die Skalierung");
+        boolean abtasten = b.grobeQualitaet();
+        if (!abtasten && b.xScale <= 0 && b.yScale <= 0) {
+            abtasten = zw >= r.breite && zh >= r.hoehe;
+        }
+        return r.mit(zw, zh, abtasten ? abtasten(r, zw, zh) : mitteln(r, zw, zh));
+    }
+
+    static int[] abtasten(Rasterbild r, int zw, int zh) {
+        int w = r.breite;
+        int h = r.hoehe;
+        int[] sx = new int[zw];
+        for (int x = 0; x < zw; x++) {
+            sx[x] = (int) (((2L * x + 1) * w) / (2L * zw));
+        }
+        int[] z = new int[zw * zh];
+        for (int y = 0; y < zh; y++) {
+            int sy = (int) (((2L * y + 1) * h) / (2L * zh));
+            zeileAbtasten(r.argb, sy * w, sx, z, y * zw);
+        }
+        return z;
+    }
+
+    private static void zeileAbtasten(int[] q, int basis, int[] sx, int[] z, int ziel) {
+        for (int x = 0; x < sx.length; x++) {
+            z[ziel + x] = q[basis + sx[x]];
+        }
+    }
+
+    /**
+     * Flaechenmittel: Zielpixel x deckt [x*w, (x+1)*w) in Einheiten von 1/zw
+     * Quellpixel ab; jeder Quellpixel zaehlt mit der ueberdeckten Flaeche.
+     * Erst die Spalten (je Quellzeile), dann die Zeilen - beides mit ganzen
+     * Zahlen, vormultipliziert mit Alpha.
+     */
+    static int[] mitteln(Rasterbild r, int zw, int zh) {
+        int w = r.breite;
+        int h = r.hoehe;
+        // Gewichte je Zielspalte: erste Quellspalte, Anzahl, Gewichte (Summe = w)
+        int[][] sp = gewichte(w, zw);
+        int[][] ze = gewichte(h, zh);
+        // vormultipliziert, je Kanal ein long-Feld fuer eine Zwischenzeile
+        long[] zwischenA = new long[zw * h];
+        long[] zwischenR = new long[zw * h];
+        long[] zwischenG = new long[zw * h];
+        long[] zwischenB = new long[zw * h];
+        for (int y = 0; y < h; y++) {
+            spalten(r.argb, y * w, sp, zw, zwischenA, zwischenR, zwischenG, zwischenB, y * zw);
+        }
+        int[] z = new int[zw * zh];
+        long nenner = (long) w * h;
+        for (int y = 0; y < zh; y++) {
+            zeilen(ze[y], zw, zwischenA, zwischenR, zwischenG, zwischenB, nenner, z, y * zw);
+        }
+        return z;
+    }
+
+    /** Je Zielposition: [erste Quellposition, Gewichte...]; Gewichte summieren sich zu n. */
+    static int[][] gewichte(int n, int zn) {
+        int[][] g = new int[zn][];
+        for (int i = 0; i < zn; i++) {
+            long a = (long) i * n;
+            long e = a + n;
+            int erste = (int) (a / zn);
+            int letzte = (int) ((e - 1) / zn);
+            int[] t = new int[letzte - erste + 2];
+            t[0] = erste;
+            for (int s = erste; s <= letzte; s++) {
+                long von = Math.max(a, (long) s * zn);
+                long bis = Math.min(e, (long) (s + 1) * zn);
+                t[s - erste + 1] = (int) (bis - von);
+            }
+            g[i] = t;
+        }
+        return g;
+    }
+
+    private static void spalten(int[] q, int basis, int[][] sp, int zw, long[] za, long[] zr, long[] zg, long[] zb,
+                                int ziel) {
+        for (int x = 0; x < zw; x++) {
+            int[] t = sp[x];
+            long a = 0;
+            long rr = 0;
+            long gg = 0;
+            long bb = 0;
+            for (int i = 1; i < t.length; i++) {
+                int p = q[basis + t[0] + i - 1];
+                long f = t[i];
+                long al = (p >>> 24) * f;
+                a += al;
+                rr += al * ((p >> 16) & 0xFF);
+                gg += al * ((p >> 8) & 0xFF);
+                bb += al * (p & 0xFF);
+            }
+            za[ziel + x] = a;
+            zr[ziel + x] = rr;
+            zg[ziel + x] = gg;
+            zb[ziel + x] = bb;
+        }
+    }
+
+    private static void zeilen(int[] t, int zw, long[] za, long[] zr, long[] zg, long[] zb, long nenner, int[] z,
+                               int ziel) {
+        for (int x = 0; x < zw; x++) {
+            long a = 0;
+            long rr = 0;
+            long gg = 0;
+            long bb = 0;
+            for (int i = 1; i < t.length; i++) {
+                int k = (t[0] + i - 1) * zw + x;
+                long f = t[i];
+                a += za[k] * f;
+                rr += zr[k] * f;
+                gg += zg[k] * f;
+                bb += zb[k] * f;
+            }
+            int al = (int) ((a + nenner / 2) / nenner);
+            int r = a == 0 ? 0 : (int) ((rr + a / 2) / a);
+            int g = a == 0 ? 0 : (int) ((gg + a / 2) / a);
+            int b = a == 0 ? 0 : (int) ((bb + a / 2) / a);
+            z[ziel + x] = al << 24 | r << 16 | g << 8 | b;
+        }
+    }
+
+    // ------------------------------------------------------------ Drehung
+
+    /**
+     * Dreht um den Winkel (positiv im Uhrzeigersinn). 90, 180 und 270 Grad
+     * kopieren die Pixel um; andere Winkel rechnen bilinear mit Festkomma
+     * (16 Bit Nachkomma, Sinus und Kosinus aus StrictMath). Das Ergebnis
+     * umschliesst das gedrehte Bild; was frei bleibt, ist schwarz (wie Oracle).
+     */
+    static Rasterbild drehen(Rasterbild r, double winkel) throws Bearbeitungsfehler {
+        double a = winkel % 360.0;
+        if (a < 0) {
+            a += 360.0;
+        }
+        int w = r.breite;
+        int h = r.hoehe;
+        if (a == 0) {
+            return r;
+        }
+        if (a == 90 || a == 270) {
+            int[] z = new int[w * h];
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int zx = a == 90 ? h - 1 - y : y;
+                    int zy = a == 90 ? x : w - 1 - x;
+                    z[zy * h + zx] = r.argb[y * w + x];
+                }
+            }
+            return r.mit(h, w, z);
+        }
+        if (a == 180) {
+            int n = w * h;
+            int[] z = new int[n];
+            for (int i = 0; i < n; i++) {
+                z[i] = r.argb[n - 1 - i];
+            }
+            return r.mit(w, h, z);
+        }
+        double bogen = StrictMath.toRadians(a);
+        long cos = Math.round(StrictMath.cos(bogen) * 65536.0);
+        long sin = Math.round(StrictMath.sin(bogen) * 65536.0);
+        // Groesse aus den gedrehten Ecken (Festkomma, aufgerundet)
+        long zw2 = Math.abs(w * cos) + Math.abs(h * sin);
+        long zh2 = Math.abs(w * sin) + Math.abs(h * cos);
+        int zw = (int) Math.max(1, (zw2 + 65535 - 64) >> 16);
+        int zh = (int) Math.max(1, (zh2 + 65535 - 64) >> 16);
+        grenze(zw, zh, "die Drehung");
+        int[] z = new int[zw * zh];
+        for (int y = 0; y < zh; y++) {
+            zeileDrehen(r.argb, w, h, z, y, zw, zh, cos, sin);
+        }
+        return r.mit(zw, zh, z);
+    }
+
+    /**
+     * Eine Zielzeile: Zielpixel (x, y) kommt von der Quellstelle
+     * cos*dx + sin*dy, -sin*dx + cos*dy um die Mitte (in halben Pixeln).
+     */
+    private static void zeileDrehen(int[] q, int w, int h, int[] z, int y, int zw, int zh, long cos, long sin) {
+        long dy = 2L * y + 1 - zh;
+        for (int x = 0; x < zw; x++) {
+            long dx = 2L * x + 1 - zw;
+            // Quellkoordinate in 1/65536 Pixel, Pixelmitte bei ganzen Zahlen
+            long sx = (cos * dx + sin * dy + (long) (w - 1) * 65536) >> 1;
+            long sy = (-sin * dx + cos * dy + (long) (h - 1) * 65536) >> 1;
+            int ix = (int) (sx >> 16);
+            int iy = (int) (sy >> 16);
+            if (ix < -1 || iy < -1 || ix >= w || iy >= h) {
+                z[y * zw + x] = 0xFF000000;
+                continue;
+            }
+            int fx = (int) ((sx & 0xFFFF) >> 8);
+            int fy = (int) ((sy & 0xFFFF) >> 8);
+            int p00 = pixel(q, w, h, ix, iy);
+            int p10 = pixel(q, w, h, ix + 1, iy);
+            int p01 = pixel(q, w, h, ix, iy + 1);
+            int p11 = pixel(q, w, h, ix + 1, iy + 1);
+            z[y * zw + x] = bilinear(p00, p10, p01, p11, fx, fy);
+        }
+    }
+
+    /** Pixel oder Schwarz ausserhalb des Bildes. */
+    private static int pixel(int[] q, int w, int h, int x, int y) {
+        return x < 0 || y < 0 || x >= w || y >= h ? 0xFF000000 : q[y * w + x];
+    }
+
+    /** Bilinear mit Gewichten 0 ... 256, vormultipliziert mit Alpha. */
+    static int bilinear(int p00, int p10, int p01, int p11, int fx, int fy) {
+        int w00 = (256 - fx) * (256 - fy);
+        int w10 = fx * (256 - fy);
+        int w01 = (256 - fx) * fy;
+        int w11 = fx * fy;
+        long a00 = (long) (p00 >>> 24) * w00;
+        long a10 = (long) (p10 >>> 24) * w10;
+        long a01 = (long) (p01 >>> 24) * w01;
+        long a11 = (long) (p11 >>> 24) * w11;
+        long a = a00 + a10 + a01 + a11;
+        if (a == 0) {
+            return 0;
+        }
+        int al = (int) ((a + 32768) >> 16);
+        int v = al << 24;
+        for (int s = 16; s >= 0; s -= 8) {
+            long c = a00 * ((p00 >> s) & 0xFF) + a10 * ((p10 >> s) & 0xFF) + a01 * ((p01 >> s) & 0xFF)
+                    + a11 * ((p11 >> s) & 0xFF);
+            v |= (int) ((c + a / 2) / a) << s;
+        }
+        return v;
+    }
+
+    // --------------------------------------------------- Spiegeln, Kippen
+
+    /** mirror: Spalten von links nach rechts vertauscht. */
+    static Rasterbild spiegeln(Rasterbild r) {
+        int w = r.breite;
+        int[] z = new int[r.argb.length];
+        for (int y = 0; y < r.hoehe; y++) {
+            int b = y * w;
+            for (int x = 0; x < w; x++) {
+                z[b + x] = r.argb[b + w - 1 - x];
+            }
+        }
+        return r.mit(w, r.hoehe, z);
+    }
+
+    /** flip: Zeilen von oben nach unten vertauscht. */
+    static Rasterbild kippen(Rasterbild r) {
+        int w = r.breite;
+        int h = r.hoehe;
+        int[] z = new int[r.argb.length];
+        for (int y = 0; y < h; y++) {
+            System.arraycopy(r.argb, (h - 1 - y) * w, z, y * w, w);
+        }
+        return r.mit(w, h, z);
+    }
+
+    // ------------------------------------------------- Tonwerte (Tabellen)
+
+    /** gamma = g [g g]: aus = 255 * (ein/255)^(1/g); g ueber 1 hellt auf. */
+    static Rasterbild gamma(Rasterbild r, double[] g) {
+        int[][] t = new int[3][256];
+        for (int k = 0; k < 3; k++) {
+            double gk = g[g.length == 3 ? k : 0];
+            for (int v = 0; v < 256; v++) {
+                t[k][v] = (int) Math.floor(255.0 * StrictMath.pow(v / 255.0, 1.0 / gk) + 0.5);
+            }
+        }
+        return tabellen(r, t);
+    }
+
+    /**
+     * contrast: Prozent (der mittlere Teil des Eingabebereichs wird auf 0 ...
+     * 255 gestreckt, der Rest wird schwarz bzw. weiss) oder Grenzen (unten,
+     * oben) je Kanal.
+     */
+    static Rasterbild kontrast(Rasterbild r, double[] prozent, int[] grenzen) {
+        int[][] t = new int[3][256];
+        for (int k = 0; k < 3; k++) {
+            double unten;
+            double oben;
+            if (prozent != null) {
+                double p = prozent[prozent.length == 3 ? k : 0];
+                unten = 127.5 - 127.5 * p / 100.0;
+                oben = 127.5 + 127.5 * p / 100.0;
+            } else {
+                int i = grenzen.length == 6 ? 2 * k : 0;
+                unten = grenzen[i];
+                oben = grenzen[i + 1];
+            }
+            for (int v = 0; v < 256; v++) {
+                double x = (v - unten) * 255.0 / (oben - unten);
+                t[k][v] = (int) Math.max(0, Math.min(255, Math.floor(x + 0.5)));
+            }
+        }
+        return tabellen(r, t);
+    }
+
+    private static Rasterbild tabellen(Rasterbild r, int[][] t) {
+        int[] z = new int[r.argb.length];
+        for (int i = 0; i < z.length; i++) {
+            int p = r.argb[i];
+            z[i] = (p & 0xFF000000) | t[0][(p >> 16) & 0xFF] << 16 | t[1][(p >> 8) & 0xFF] << 8 | t[2][p & 0xFF];
+        }
+        return r.mit(r.breite, r.hoehe, z);
+    }
+
+    // ------------------------------------------------------------ Schaerfen
+
+    /**
+     * sharpen = kern verstaerkung: aus = c + verstaerkung * d mit
+     * 0 (Mittelwert) d = c - Mittel der 3x3-Umgebung,
+     * 1 (Laplace) d = (4c - Summe der 4 Nachbarn) / 2,
+     * 2 (erweitert) d = (8c - Summe der 8 Nachbarn) / 2.
+     * Am Rand zaehlt der naechste Pixel im Bild; Alpha bleibt.
+     */
+    static Rasterbild schaerfen(Rasterbild r, int kern, double verstaerkung) {
+        int w = r.breite;
+        int h = r.hoehe;
+        int[] z = new int[r.argb.length];
+        long g = Math.round(verstaerkung * 1024.0);
+        for (int y = 0; y < h; y++) {
+            zeileSchaerfen(r.argb, w, h, y, kern, g, z);
+        }
+        return r.mit(w, h, z);
+    }
+
+    private static void zeileSchaerfen(int[] q, int w, int h, int y, int kern, long g, int[] z) {
+        int yo = Math.max(0, y - 1);
+        int yu = Math.min(h - 1, y + 1);
+        for (int x = 0; x < w; x++) {
+            int xl = Math.max(0, x - 1);
+            int xr = Math.min(w - 1, x + 1);
+            int c = q[y * w + x];
+            int v = c & 0xFF000000;
+            for (int s = 16; s >= 0; s -= 8) {
+                int m = (c >> s) & 0xFF;
+                int n4 = ((q[yo * w + x] >> s) & 0xFF) + ((q[yu * w + x] >> s) & 0xFF)
+                        + ((q[y * w + xl] >> s) & 0xFF) + ((q[y * w + xr] >> s) & 0xFF);
+                long d18;   // Detail in 1/18
+                if (kern == 1) {
+                    d18 = 9L * (4 * m - n4);
+                } else {
+                    int ecken = ((q[yo * w + xl] >> s) & 0xFF) + ((q[yo * w + xr] >> s) & 0xFF)
+                            + ((q[yu * w + xl] >> s) & 0xFF) + ((q[yu * w + xr] >> s) & 0xFF);
+                    int n8 = n4 + ecken;
+                    d18 = kern == 0 ? 2L * (8 * m - n8) : 9L * (8 * m - n8);
+                }
+                long neu = (long) m * 18 * 1024 + d18 * g;
+                long e = Math.floorDiv(neu + 9 * 1024, 18 * 1024);
+                v |= (int) Math.max(0, Math.min(255, e)) << s;
+            }
+            z[y * w + x] = v;
+        }
+    }
+
+    // ---------------------------------------------------------------- Grau
+
+    /** Grau nach Rec. 601 (wie Farbreduktion.grau), Alpha bleibt. */
+    static Rasterbild grau(Rasterbild r) {
+        int[] z = new int[r.argb.length];
+        for (int i = 0; i < z.length; i++) {
+            int p = r.argb[i];
+            int g = Farbreduktion.grau(p);
+            z[i] = (p & 0xFF000000) | g << 16 | g << 8 | g;
+        }
+        return r.mit(r.breite, r.hoehe, z);
+    }
+
+    // --------------------------------------------------------- Fuellfarbe
+
+    /** transparencyFillColor: transparente Bereiche auf die Farbe legen; das Ergebnis ist deckend. */
+    static Rasterbild fuellen(Rasterbild r, int farbe) {
+        int[] z = new int[r.argb.length];
+        int fr = (farbe >> 16) & 0xFF;
+        int fg = (farbe >> 8) & 0xFF;
+        int fb = farbe & 0xFF;
+        for (int i = 0; i < z.length; i++) {
+            int p = r.argb[i];
+            int a = p >>> 24;
+            int rr = (((p >> 16) & 0xFF) * a + fr * (255 - a) + 127) / 255;
+            int gg = (((p >> 8) & 0xFF) * a + fg * (255 - a) + 127) / 255;
+            int bb = ((p & 0xFF) * a + fb * (255 - a) + 127) / 255;
+            z[i] = 0xFF000000 | rr << 16 | gg << 8 | bb;
+        }
+        return r.mit(r.breite, r.hoehe, z);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/Bildoperationen: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bearbeitung/Wasserzeichen  (nutzt Befund, Meldung, Rasterbild, Bearbeitungsfehler, Strichschrift, Befehl, Bildoperationen)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/Wasserzeichen" AS
+package com.dan.ordx.bearbeitung;
+
+import com.dan.ordx.Befund;
+import com.dan.ordx.Meldung;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Wasserzeichen aus Text oder Bild (Stufe 5b, Entscheidungen 2 bis 7): Ersatz
+ * fuer ORDImage.applyWatermark und ORD_IMAGE.applyWatermark.
+ *
+ * Eigenschaften wie in Oracles Tabelle D-2 ("name=wert", je Eintrag der
+ * ORD_STR_LIST eine Zeile): font_name (Arial), font_style (PLAIN, BOLD,
+ * ITALIC), font_size (30), text_color (blue) oder text_color_red/green/blue
+ * (nur zu dritt), position (middlecenter) oder position_x/position_y (nur zu
+ * zweit), transparency (0.5; 0 = unsichtbar, 1 = deckend), width und height
+ * (Rahmen; beim Bild die Groesse). Unbekannte oder ungueltige Eigenschaften
+ * werden ignoriert, es gilt die Vorgabe; das steht im logging (englisch wie
+ * bei Oracle) und als Hinweis ORDX-0615.
+ *
+ * Gerechnet wird nur mit ganzen Zahlen, damit die OJVM dieselben Pixel liefert
+ * wie jede andere JVM: Striche als Kapseln, je Pixel 4 x 4 Proben in 1/16
+ * Pixel, Deckkraft in 1/256.
+ */
+final class Wasserzeichen {
+
+    static final String[] POSITIONEN = {
+        "topleft", "topcenter", "topright", "middleleft", "middlecenter", "middleright", "bottomleft",
+        "bottomcenter", "bottomright"
+    };
+
+    private static final String[] NAMEN = {
+        "font_name", "font_style", "font_size", "text_color", "text_color_red", "text_color_green",
+        "text_color_blue", "position", "position_x", "position_y", "transparency", "width", "height"
+    };
+
+    /** Groesste Schrift in Pixel pro Geviert (darueber wird gekappt). */
+    static final int MAX_SCHRIFT = 1000;
+    /** Groesste Zahl fuer Lage und Rahmen. */
+    private static final int MAX_ZAHL = 1000000;
+
+    // Feineinheiten: 1/80 Hershey-Einheit; Neigung ITALIC 17/80 (tan 12 Grad = 0,2126)
+    private static final int FEIN = 80;
+    private static final int NEIGUNG = 17;
+    /** Geviert der Schrift in Hershey-Einheiten (Versalhoehe 21 = 0,7 Geviert). */
+    private static final int GEVIERT = 30;
+
+    final boolean istText;
+    final String text;
+    final Rasterbild bild;
+
+    // wirksame Eigenschaften
+    String fontName = "Arial";
+    String fontStyle = "PLAIN";
+    int fontSize = 30;
+    int farbe = 0x0000FF;
+    String farbText = "blue";
+    String position = "middlecenter";
+    int posX = -1;
+    int posY = -1;
+    int deckkraft = 128;
+    String transparenz = "0.5";
+    int breite = -1;
+    int hoehe = -1;
+
+    private final List<String> logging = new ArrayList<String>();
+    private final List<Befund> hinweise = new ArrayList<Befund>();
+
+    private Wasserzeichen(String text, Rasterbild bild) {
+        this.istText = text != null;
+        this.text = text;
+        this.bild = bild;
+    }
+
+    static Wasserzeichen text(String text, String eigenschaften) throws Bearbeitungsfehler {
+        if (text == null || text.length() == 0) {
+            throw new Bearbeitungsfehler(Meldung.WASSERZEICHEN_FEHLT, "der Text ist leer");
+        }
+        Wasserzeichen w = new Wasserzeichen(text, null);
+        w.eigenschaften(eigenschaften);
+        return w;
+    }
+
+    static Wasserzeichen bild(Rasterbild bild, String eigenschaften) {
+        Wasserzeichen w = new Wasserzeichen(null, bild);
+        w.eigenschaften(eigenschaften);
+        return w;
+    }
+
+    String logging() {
+        StringBuilder s = new StringBuilder();
+        for (String l : logging) {
+            s.append(s.length() > 0 ? " " : "").append(l);
+        }
+        return s.toString();
+    }
+
+    List<Befund> hinweise() {
+        return hinweise;
+    }
+
+    /** Wirksame Eigenschaften in fester Reihenfolge (fuer Ergebnis und Sollwerte). */
+    String kanonisch() {
+        StringBuilder s = new StringBuilder();
+        if (istText) {
+            s.append("font_name=").append(fontName).append(" font_style=").append(fontStyle)
+                    .append(" font_size=").append(fontSize).append(" text_color=").append(farbText).append(' ');
+        }
+        if (posX >= 0) {
+            s.append("position_x=").append(posX).append(" position_y=").append(posY);
+        } else {
+            s.append("position=").append(position);
+        }
+        s.append(" transparency=").append(transparenz);
+        if (breite > 0) {
+            s.append(" width=").append(breite);
+        }
+        if (hoehe > 0) {
+            s.append(" height=").append(hoehe);
+        }
+        return s.toString();
+    }
+
+    /** Name der Strichschrift, die font_name ersetzt. */
+    String schrift() {
+        int s = schriftArt();
+        String n = s == Strichschrift.SERIFEN ? "Hershey Roman Complex" : "Hershey Roman Simplex";
+        return feste() ? n + ", feste Laufweite" : n;
+    }
+
+    private int schriftArt() {
+        String n = fontName.toLowerCase(Locale.ROOT);
+        if (n.contains("times") || n.contains("serif") && !n.contains("sans") || n.contains("georgia")
+                || n.contains("garamond") || n.contains("book") || n.contains("roman")) {
+            return Strichschrift.SERIFEN;
+        }
+        return Strichschrift.SERIFENLOS;
+    }
+
+    private boolean feste() {
+        String n = fontName.toLowerCase(Locale.ROOT);
+        return n.contains("courier") || n.contains("mono") || n.contains("consol");
+    }
+
+    // ------------------------------------------------------ Eigenschaften
+
+    private void eigenschaften(String liste) {
+        String[] rgb = new String[3];
+        String px = null;
+        String py = null;
+        if (liste == null) {
+            return;
+        }
+        for (String zeile : liste.split("\n")) {
+            String z = zeile.trim();
+            if (z.length() == 0) {
+                continue;
+            }
+            int gleich = z.indexOf('=');
+            String name = (gleich < 0 ? z : z.substring(0, gleich)).trim().toLowerCase(Locale.ROOT);
+            String wert = gleich < 0 ? "" : z.substring(gleich + 1).trim();
+            boolean bekannt = false;
+            for (String n : NAMEN) {
+                bekannt |= n.equals(name);
+            }
+            if (!bekannt) {
+                warnung("WARNING: unknown watermark property " + name + " ignored.",
+                        name + " gibt es nicht");
+                continue;
+            }
+            if (!istText && (name.startsWith("font_") || name.startsWith("text_color"))) {
+                warnung("WARNING: watermark property " + name + " does not apply to image watermarks and is ignored.",
+                        name + " gilt nur fuer Text");
+                continue;
+            }
+            if (name.equals("font_name")) {
+                if (wert.length() == 0) {
+                    ungueltig(name, wert, "Arial");
+                } else {
+                    fontName = wert;
+                }
+            } else if (name.equals("font_style")) {
+                String s = wert.toUpperCase(Locale.ROOT);
+                if (s.equals("PLAIN") || s.equals("BOLD") || s.equals("ITALIC")) {
+                    fontStyle = s;
+                } else {
+                    ungueltig(name, wert, "PLAIN");
+                }
+            } else if (name.equals("font_size")) {
+                int v = ganz(wert, 1);
+                if (v < 0) {
+                    ungueltig(name, wert, "30");
+                } else if (v > MAX_SCHRIFT) {
+                    fontSize = MAX_SCHRIFT;
+                    warnung("WARNING: font_size " + wert + " is too large, " + MAX_SCHRIFT + " used.",
+                            "font_size=" + wert + " (hoechstens " + MAX_SCHRIFT + ")");
+                } else {
+                    fontSize = v;
+                }
+            } else if (name.equals("text_color")) {
+                int i = farbIndex(wert);
+                if (i < 0) {
+                    ungueltig(name, wert, "blue");
+                } else {
+                    farbe = Befehl.FARBWERTE[i];
+                    farbText = Befehl.FARBNAMEN[i];
+                }
+            } else if (name.startsWith("text_color_")) {
+                int i = name.endsWith("red") ? 0 : name.endsWith("green") ? 1 : 2;
+                int v = ganz(wert, 0);
+                if (v < 0 || v > 255) {
+                    ungueltig(name, wert, "text_color");
+                } else {
+                    rgb[i] = String.valueOf(v);
+                }
+            } else if (name.equals("position")) {
+                String s = wert.toLowerCase(Locale.ROOT);
+                boolean ok = false;
+                for (String p : POSITIONEN) {
+                    ok |= p.equals(s);
+                }
+                if (ok) {
+                    position = s;
+                } else {
+                    ungueltig(name, wert, "middlecenter");
+                }
+            } else if (name.equals("position_x") || name.equals("position_y")) {
+                int v = ganz(wert, 0);
+                if (v < 0) {
+                    ungueltig(name, wert, "position");
+                } else if (name.endsWith("x")) {
+                    px = String.valueOf(v);
+                } else {
+                    py = String.valueOf(v);
+                }
+            } else if (name.equals("transparency")) {
+                BigDecimal t = zahl(wert);
+                if (t == null || t.compareTo(BigDecimal.ZERO) < 0 || t.compareTo(BigDecimal.ONE) > 0) {
+                    ungueltig(name, wert, "0.5");
+                } else {
+                    deckkraft = t.multiply(BigDecimal.valueOf(256)).setScale(0, BigDecimal.ROUND_HALF_UP).intValue();
+                    transparenz = t.compareTo(BigDecimal.ZERO) == 0 ? "0" : t.stripTrailingZeros().toPlainString();
+                }
+            } else {
+                int v = ganz(wert, 1);
+                if (v < 0) {
+                    ungueltig(name, wert, istText ? "Textgroesse" : "Bildgroesse");
+                } else if (name.equals("width")) {
+                    breite = v;
+                } else {
+                    hoehe = v;
+                }
+            }
+        }
+        if (px != null && py != null) {
+            posX = Integer.parseInt(px);
+            posY = Integer.parseInt(py);
+        } else if (px != null || py != null) {
+            warnung("WARNING: position_x and position_y must be specified together, position used.",
+                    "position_x und position_y nur zu zweit");
+        }
+        if (rgb[0] != null && rgb[1] != null && rgb[2] != null) {
+            farbe = Integer.parseInt(rgb[0]) << 16 | Integer.parseInt(rgb[1]) << 8 | Integer.parseInt(rgb[2]);
+            farbText = rgb[0] + " " + rgb[1] + " " + rgb[2];
+        } else if (rgb[0] != null || rgb[1] != null || rgb[2] != null) {
+            warnung("WARNING: text_color_red, text_color_green and text_color_blue must be specified together, "
+                    + "text_color used.", "text_color_red/green/blue nur zu dritt");
+        }
+    }
+
+    private void ungueltig(String name, String wert, String vorgabe) {
+        warnung("WARNING: invalid value for watermark property " + name + ", default used.",
+                name + "=" + wert + " (es gilt " + vorgabe + ")");
+    }
+
+    private void warnung(String englisch, String deutsch) {
+        logging.add(englisch);
+        hinweise.add(new Befund(Meldung.WASSERZEICHEN_EIGENSCHAFT, deutsch));
+    }
+
+    /** Ganze Zahl ab min bis MAX_ZAHL, sonst -1. */
+    private static int ganz(String s, int min) {
+        if (!s.matches("[0-9]{1,7}")) {
+            return -1;
+        }
+        int v = Integer.parseInt(s);
+        return v < min || v > MAX_ZAHL ? -1 : v;
+    }
+
+    private static BigDecimal zahl(String s) {
+        return s.matches("[0-9]{0,6}(\\.[0-9]{1,9})?") && s.length() > 0 && !s.equals(".") ? new BigDecimal(s)
+                : null;
+    }
+
+    private static int farbIndex(String s) {
+        for (int i = 0; i < Befehl.FARBNAMEN.length; i++) {
+            if (Befehl.FARBNAMEN[i].equalsIgnoreCase(s)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    // ------------------------------------------------------------- Lage
+
+    /** Linke obere Ecke des Rahmens fw x fh im Bild w x h. */
+    private int[] lage(int w, int h, int fw, int fh) {
+        if (posX >= 0) {
+            return new int[] {posX, posY};
+        }
+        int i = 4;
+        for (int k = 0; k < POSITIONEN.length; k++) {
+            if (POSITIONEN[k].equals(position)) {
+                i = k;
+            }
+        }
+        int sp = i % 3;
+        int ze = i / 3;
+        int x = sp == 0 ? 0 : sp == 1 ? Math.floorDiv(w - fw, 2) : w - fw;
+        int y = ze == 0 ? 0 : ze == 1 ? Math.floorDiv(h - fh, 2) : h - fh;
+        return new int[] {x, y};
+    }
+
+    // ------------------------------------------------------- Auftragen
+
+    Rasterbild auftragen(Rasterbild r) throws Bearbeitungsfehler {
+        int[] z = r.argb.clone();
+        if (istText) {
+            textAuftragen(r.breite, r.hoehe, z);
+        } else {
+            bildAuftragen(r.breite, r.hoehe, z);
+        }
+        return r.mit(r.breite, r.hoehe, z);
+    }
+
+    /** Mischt einen Pixel mit Farbe c und Deckkraft a (0 bis 256). */
+    private static int mischen(int p, int c, int a) {
+        int b = 256 - a;
+        int pa = p >>> 24;
+        int r = (((p >> 16) & 0xFF) * b + ((c >> 16) & 0xFF) * a + 128) >> 8;
+        int g = (((p >> 8) & 0xFF) * b + ((c >> 8) & 0xFF) * a + 128) >> 8;
+        int bl = ((p & 0xFF) * b + (c & 0xFF) * a + 128) >> 8;
+        int al = pa + (((255 - pa) * a + 128) >> 8);
+        return al << 24 | r << 16 | g << 8 | bl;
+    }
+
+    // ---------------------------------------------------------- Bild
+
+    private void bildAuftragen(int w, int h, int[] z) throws Bearbeitungsfehler {
+        int w0 = bild.breite;
+        int h0 = bild.hoehe;
+        int bw = w0;
+        int bh = h0;
+        if (breite > 0 && hoehe > 0) {
+            bw = breite;
+            bh = hoehe;
+        } else if (breite > 0) {
+            bw = breite;
+            bh = (int) Math.max(1, ((long) breite * h0 * 2 + w0) / (2L * w0));
+        } else if (hoehe > 0) {
+            bh = hoehe;
+            bw = (int) Math.max(1, ((long) hoehe * w0 * 2 + h0) / (2L * h0));
+        }
+        int[] q = bild.argb;
+        if (bw != w0 || bh != h0) {
+            Bildoperationen.grenze(bw, bh, "das Wasserzeichenbild");
+            q = bw >= w0 && bh >= h0 ? Bildoperationen.abtasten(bild, bw, bh) : Bildoperationen.mitteln(bild, bw, bh);
+        }
+        int[] o = lage(w, h, bw, bh);
+        int x0 = Math.max(0, o[0]);
+        int y0 = Math.max(0, o[1]);
+        int x1 = (int) Math.min(w, (long) o[0] + bw);
+        int y1 = (int) Math.min(h, (long) o[1] + bh);
+        if (x0 > o[0] || y0 > o[1] || x1 < (long) o[0] + bw || y1 < (long) o[1] + bh) {
+            logging.add("WARNING: watermark image is clipped.");
+            hinweise.add(new Befund(Meldung.WASSERZEICHEN_ABGESCHNITTEN, bw + " x " + bh + " Pixel bei " + o[0] + ", "
+                    + o[1] + " im Bild mit " + w + " x " + h + " Pixeln"));
+        }
+        for (int y = y0; y < y1; y++) {
+            int qz = (y - o[1]) * bw - o[0];
+            for (int x = x0; x < x1; x++) {
+                int p = q[qz + x];
+                int a = (p >>> 24) * deckkraft / 255;
+                if (a > 0) {
+                    z[y * w + x] = mischen(z[y * w + x], p & 0xFFFFFF, a);
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------- Text
+
+    /** Feineinheiten in 1/16 Pixel (gerundet). */
+    private long f16(long f) {
+        return Math.floorDiv(2L * f * fontSize + 150, 300);
+    }
+
+    /** Feineinheiten in ganzen Pixeln (aufgerundet). */
+    private int fPx(long f) {
+        return (int) Math.floorDiv(f * fontSize + 2399, 2400);
+    }
+
+    private long vorschub(int schrift, char c) {
+        if (feste()) {
+            return 20L * FEIN;
+        }
+        int[][] g = Strichschrift.glyphe(schrift, c);
+        return (long) (g[0][1] - g[0][0]) * FEIN;
+    }
+
+    private long breite(int schrift, String s) {
+        long f = 0;
+        for (int i = 0; i < s.length(); i++) {
+            f += vorschub(schrift, s.charAt(i));
+        }
+        return f;
+    }
+
+    private void textAuftragen(int w, int h, int[] z) {
+        int schrift = schriftArt();
+        boolean fett = fontStyle.equals("BOLD");
+        boolean kursiv = fontStyle.equals("ITALIC");
+
+        // Zeichen pruefen
+        StringBuilder t = new StringBuilder();
+        StringBuilder ersetzt = new StringBuilder();
+        StringBuilder gesehen = new StringBuilder();
+        String roh = text.replace("\r\n", "\n").replace('\r', '\n').replace('\t', ' ');
+        for (int i = 0; i < roh.length(); i++) {
+            char c = roh.charAt(i);
+            if (c == '\n' || Strichschrift.hat(c)) {
+                t.append(c);
+            } else {
+                t.append('?');
+                if (gesehen.indexOf(String.valueOf(c)) < 0 && gesehen.length() < 10) {
+                    gesehen.append(c);
+                    ersetzt.append(c < 128 ? String.valueOf(c) : String.format(Locale.ROOT, "U+%04X", (int) c))
+                            .append(' ');
+                }
+            }
+        }
+        if (ersetzt.length() > 0) {
+            logging.add("WARNING: characters without glyph replaced by '?'.");
+            hinweise.add(new Befund(Meldung.ZEICHEN_ERSETZT, ersetzt.toString().trim()));
+        }
+
+        // Strichstaerke (Radius in 1/16 Pixel) und Raender
+        int prozent = schrift == Strichschrift.SERIFEN ? (fett ? 72 : 40) : (fett ? 112 : 64);
+        long radius = Math.max(fett ? 12 : 8, (long) fontSize * prozent / 100);
+        // Ueberhang der Glyphen ueber Vorschub und Zeile (Neigung, Umlautpunkte, Klammern)
+        long ueberLinks = 0;
+        long ueberRechts = 0;
+        long ueberOben = 0;
+        long ueberUnten = 0;
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (c == '\n') {
+                continue;
+            }
+            int[][] g = Strichschrift.glyphe(schrift, c);
+            long a = vorschub(schrift, c);
+            for (int k = 1; k < g.length; k++) {
+                for (int j = 0; j < g[k].length; j += 2) {
+                    long xf = xFein(g, g[k][j], g[k][j + 1], kursiv);
+                    ueberLinks = Math.max(ueberLinks, -xf);
+                    ueberRechts = Math.max(ueberRechts, xf - a);
+                    ueberOben = Math.max(ueberOben, (long) FEIN * (Strichschrift.OBEN - g[k][j + 1]));
+                    ueberUnten = Math.max(ueberUnten, (long) FEIN * (g[k][j + 1] - Strichschrift.ZEILE / 2));
+                }
+            }
+        }
+        int randLinks = (int) ((radius + f16(ueberLinks) + 15) / 16);
+        int randRechts = (int) ((radius + f16(ueberRechts) + 15) / 16);
+        int randOben = (int) ((radius + f16(ueberOben) + 15) / 16);
+        int randUnten = (int) ((radius + f16(ueberUnten) + 15) / 16);
+        int zeilenhoehe = fPx((long) Strichschrift.ZEILE * FEIN);
+
+        // Zeilen: Absaetze, mit width Umbruch an Wortgrenzen
+        List<String> zeilen = new ArrayList<String>();
+        long verfuegbar = breite > 0 ? Math.max(1, breite - randLinks - randRechts) : Long.MAX_VALUE;
+        for (String absatz : t.toString().split("\n", -1)) {
+            umbrechen(schrift, absatz, verfuegbar, zeilen);
+        }
+        long textBreite = 0;
+        for (String s : zeilen) {
+            textBreite = Math.max(textBreite, fPx(breite(schrift, s)));
+        }
+        int fw = breite > 0 ? breite : (int) Math.min(MAX_ZAHL, randLinks + textBreite + randRechts);
+        int fh = hoehe > 0 ? hoehe
+                : (int) Math.min(MAX_ZAHL, (long) randOben + randUnten + (long) zeilen.size() * zeilenhoehe);
+        boolean gekuerzt = false;
+        String grund = null;
+~');
+  teil(q'~        int passen = Math.min(zeilen.size(), Math.max(0, fh - randOben - randUnten) / Math.max(1, zeilenhoehe));
+        if (passen < zeilen.size()) {
+            gekuerzt = true;
+            grund = (zeilen.size() - passen) + " von " + zeilen.size() + " Zeilen passen nicht in den Rahmen ("
+                    + fw + " x " + fh + " Pixel)";
+        }
+        int[] o = lage(w, h, fw, fh);
+
+        // sichtbarer Bereich: Rahmen und Bild
+        long sx0 = Math.max(0, o[0]);
+        long sy0 = Math.max(0, o[1]);
+        long sx1 = Math.min(w, (long) o[0] + fw);
+        long sy1 = Math.min(h, (long) o[1] + fh);
+
+        // Striche sammeln (Endpunkte in 1/16 Pixel) und Tintenflaeche bestimmen
+        List<long[]> striche = new ArrayList<long[]>();
+        long[] tinte = {Long.MAX_VALUE, Long.MAX_VALUE, Long.MIN_VALUE, Long.MIN_VALUE};
+        for (int zi = 0; zi < passen; zi++) {
+            String s = zeilen.get(zi);
+            long stift = 0;
+            long oben16 = ((long) o[1] + randOben + (long) zi * zeilenhoehe) * 16;
+            long links16 = ((long) o[0] + randLinks) * 16;
+            for (int i = 0; i < s.length(); i++) {
+                char c = s.charAt(i);
+                int[][] g = Strichschrift.glyphe(schrift, c);
+                for (int k = 1; k < g.length; k++) {
+                    int[] st = g[k];
+                    long[] p = new long[st.length];
+                    for (int j = 0; j < st.length; j += 2) {
+                        int y = st[j + 1];
+                        p[j] = links16 + f16(stift + xFein(g, st[j], y, kursiv));
+                        p[j + 1] = oben16 + f16((long) FEIN * (y - Strichschrift.OBEN));
+                        tinte[0] = Math.min(tinte[0], p[j] - radius);
+                        tinte[1] = Math.min(tinte[1], p[j + 1] - radius);
+                        tinte[2] = Math.max(tinte[2], p[j] + radius);
+                        tinte[3] = Math.max(tinte[3], p[j + 1] + radius);
+                    }
+                    striche.add(p);
+                }
+                stift += vorschub(schrift, c);
+            }
+        }
+        if (striche.isEmpty()) {
+            melden(gekuerzt, grund);
+            return;
+        }
+        long tx0 = Math.floorDiv(tinte[0], 16);
+        long ty0 = Math.floorDiv(tinte[1], 16);
+        long tx1 = Math.floorDiv(tinte[2], 16) + 1;
+        long ty1 = Math.floorDiv(tinte[3], 16) + 1;
+        if (tx0 < sx0 || ty0 < sy0 || tx1 > sx1 || ty1 > sy1) {
+            // Tinte ausserhalb des Bildes oder des Rahmens: abgeschnitten
+            boolean ausserhalbBild = tx0 < 0 || ty0 < 0 || tx1 > w || ty1 > h;
+            if (!gekuerzt || ausserhalbBild) {
+                gekuerzt = true;
+                grund = ausserhalbBild ? "der Text ragt ueber den Bildrand (" + w + " x " + h + " Pixel)"
+                        : "der Text ragt ueber den Rahmen (" + fw + " x " + fh + " Pixel)";
+            }
+        }
+        // Zeichenflaeche: Tinte im sichtbaren Bereich
+        int bx0 = (int) Math.max(tx0, sx0);
+        int by0 = (int) Math.max(ty0, sy0);
+        int bx1 = (int) Math.min(tx1, sx1);
+        int by1 = (int) Math.min(ty1, sy1);
+        if (bx1 > bx0 && by1 > by0) {
+            int mw = bx1 - bx0;
+            int mh = by1 - by0;
+            char[] maske = new char[mw * mh];
+            long r2 = radius * radius;
+            for (long[] p : striche) {
+                if (p.length == 2) {
+                    zeichnen(p[0], p[1], p[0], p[1], radius, r2, maske, bx0, by0, mw, mh);
+                }
+                for (int j = 0; j + 3 < p.length; j += 2) {
+                    zeichnen(p[j], p[j + 1], p[j + 2], p[j + 3], radius, r2, maske, bx0, by0, mw, mh);
+                }
+            }
+            for (int y = 0; y < mh; y++) {
+                for (int x = 0; x < mw; x++) {
+                    int m = maske[y * mw + x];
+                    if (m != 0) {
+                        int a = Integer.bitCount(m) * deckkraft / 16;
+                        int i = (by0 + y) * w + bx0 + x;
+                        z[i] = mischen(z[i], farbe, a);
+                    }
+                }
+            }
+        }
+        melden(gekuerzt, grund);
+    }
+
+    /** x eines Glyphenpunkts in Feineinheiten ab dem Stift (feste Laufweite: Glyphe mittig in 20 Einheiten). */
+    private long xFein(int[][] g, int x, int y, boolean kursiv) {
+        long xf = feste() ? (2L * FEIN * x - (long) FEIN * (g[0][0] + g[0][1])) / 2 + 10L * FEIN
+                : (long) FEIN * (x - g[0][0]);
+        if (kursiv) {
+            xf += (long) NEIGUNG * (Strichschrift.GRUNDLINIE - y);
+        }
+        return xf;
+    }
+
+    private void melden(boolean gekuerzt, String grund) {
+        if (gekuerzt) {
+            logging.add("WARNING: text is too long and truncated.");
+            hinweise.add(new Befund(Meldung.TEXT_GEKUERZT, grund));
+        }
+    }
+
+    /** Umbruch an Leerzeichen; ein Wort, das allein nicht passt, wird zwischen Zeichen getrennt. */
+    private void umbrechen(int schrift, String absatz, long verfuegbar, List<String> zeilen) {
+        if (verfuegbar == Long.MAX_VALUE || fPx(breite(schrift, absatz)) <= verfuegbar) {
+            zeilen.add(absatz);
+            return;
+        }
+        String[] woerter = absatz.split(" ", -1);
+        StringBuilder z = new StringBuilder();
+        for (String wort : woerter) {
+            String probe = z.length() == 0 ? wort : z + " " + wort;
+            if (fPx(breite(schrift, probe)) <= verfuegbar) {
+                z.setLength(0);
+                z.append(probe);
+                continue;
+            }
+            if (z.length() > 0) {
+                zeilen.add(z.toString());
+                z.setLength(0);
+            }
+            // Wort allein zu breit: zwischen Zeichen trennen
+            String rest = wort;
+            while (rest.length() > 0 && fPx(breite(schrift, rest)) > verfuegbar) {
+                int n = 1;
+                while (n < rest.length() && fPx(breite(schrift, rest.substring(0, n + 1))) <= verfuegbar) {
+                    n++;
+                }
+                zeilen.add(rest.substring(0, n));
+                rest = rest.substring(n);
+            }
+            z.append(rest);
+        }
+        zeilen.add(z.toString());
+    }
+
+    /** Kapsel von (ax, ay) bis (bx, by) mit Radius r (1/16 Pixel) in die Maske (je Pixel 4 x 4 Proben). */
+    private static void zeichnen(long ax, long ay, long bx, long by, long r, long r2, char[] maske, int mx0, int my0,
+                                 int mw, int mh) {
+        long x0 = Math.max(mx0, Math.floorDiv(Math.min(ax, bx) - r, 16));
+        long y0 = Math.max(my0, Math.floorDiv(Math.min(ay, by) - r, 16));
+        long x1 = Math.min(mx0 + mw - 1, Math.floorDiv(Math.max(ax, bx) + r, 16));
+        long y1 = Math.min(my0 + mh - 1, Math.floorDiv(Math.max(ay, by) + r, 16));
+        long dx = bx - ax;
+        long dy = by - ay;
+        long laenge2 = dx * dx + dy * dy;
+        for (long py = y0; py <= y1; py++) {
+            for (long px = x0; px <= x1; px++) {
+                int idx = (int) ((py - my0) * mw + (px - mx0));
+                int m = maske[idx];
+                if (m == 0xFFFF) {
+                    continue;
+                }
+                for (int j = 0; j < 4; j++) {
+                    long qy = py * 16 + 2 + 4 * j;
+                    for (int i = 0; i < 4; i++) {
+                        int bit = 1 << (j * 4 + i);
+                        if ((m & bit) != 0) {
+                            continue;
+                        }
+                        long qx = px * 16 + 2 + 4 * i;
+                        long apx = qx - ax;
+                        long apy = qy - ay;
+                        long skalar = apx * dx + apy * dy;
+                        boolean drin;
+                        if (laenge2 == 0 || skalar <= 0) {
+                            drin = apx * apx + apy * apy <= r2;
+                        } else if (skalar >= laenge2) {
+                            long bpx = qx - bx;
+                            long bpy = qy - by;
+                            drin = bpx * bpx + bpy * bpy <= r2;
+                        } else {
+                            long kreuz = apx * dy - apy * dx;
+                            drin = kreuz * kreuz <= r2 * laenge2;
+                        }
+                        if (drin) {
+                            m |= bit;
+                        }
+                    }
+                }
+                maske[idx] = (char) m;
+            }
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/Wasserzeichen: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/schreiber/Ausgabepuffer
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/schreiber/Ausgabepuffer" AS
+package com.dan.ordx.schreiber;
+
+import java.util.Arrays;
+
+/** Wachsender Bytepuffer mit Zahlen in Little- oder Big-Endian (fuer die eigenen Schreiber). */
+final class Ausgabepuffer {
+
+    private byte[] d;
+    private int n;
+    private final boolean bigEndian;
+
+    Ausgabepuffer(int anfang, boolean bigEndian) {
+        this.d = new byte[Math.max(64, anfang)];
+        this.bigEndian = bigEndian;
+    }
+
+    private void platz(int mehr) {
+        if (n + mehr > d.length) {
+            d = Arrays.copyOf(d, Math.max(n + mehr, d.length * 2));
+        }
+    }
+
+    int laenge() {
+        return n;
+    }
+
+    Ausgabepuffer u8(int v) {
+        platz(1);
+        d[n++] = (byte) v;
+        return this;
+    }
+
+    Ausgabepuffer u16(int v) {
+        platz(2);
+        if (bigEndian) {
+            d[n++] = (byte) (v >> 8);
+            d[n++] = (byte) v;
+        } else {
+            d[n++] = (byte) v;
+            d[n++] = (byte) (v >> 8);
+        }
+        return this;
+    }
+
+    Ausgabepuffer u32(long v) {
+        platz(4);
+        if (bigEndian) {
+            d[n++] = (byte) (v >> 24);
+            d[n++] = (byte) (v >> 16);
+            d[n++] = (byte) (v >> 8);
+            d[n++] = (byte) v;
+        } else {
+            d[n++] = (byte) v;
+            d[n++] = (byte) (v >> 8);
+            d[n++] = (byte) (v >> 16);
+            d[n++] = (byte) (v >> 24);
+        }
+        return this;
+    }
+
+    Ausgabepuffer bytes(byte[] b) {
+        return bytes(b, 0, b.length);
+    }
+
+    Ausgabepuffer bytes(byte[] b, int off, int len) {
+        platz(len);
+        System.arraycopy(b, off, d, n, len);
+        n += len;
+        return this;
+    }
+
+    Ausgabepuffer text(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            u8(s.charAt(i));
+        }
+        return this;
+    }
+
+    /** Schreibt einen 32-Bit-Wert an eine fruehere Stelle (Verweise nachtragen). */
+    void u32An(int pos, long v) {
+        int alt = n;
+        n = pos;
+        u32(v);
+        n = alt;
+    }
+
+    byte[] fertig() {
+        return Arrays.copyOf(d, n);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/schreiber/Ausgabepuffer: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/schreiber/BmpSchreiber  (nutzt Ausgabebild, Ausgabepuffer)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/schreiber/BmpSchreiber" AS
+package com.dan.ordx.schreiber;
+
+/**
+ * Windows-BMP mit BITMAPINFOHEADER (40 Byte): 1, 4 und 8 Bit mit Palette,
+ * 24 Bit BGR; Zeilen auf 4 Byte aufgefuellt, von unten nach oben (Vorgabe)
+ * oder von oben (negative Hoehe, scanlineOrder=normal). BMPRLE = RLE8 bzw.
+ * RLE4 (immer von unten), jede Zeile mit 00 00, danach das Bildende 00 01;
+ * RLE4 mit geraden absoluten Laeufen. Beides fuer den BMP-Leser von Java 8,
+ * mit dem die OJVM dekodiert (Teil 98, Probe W11, 21.12.2026).
+ *
+ * Eigener Schreiber statt ImageIO: dessen RLE4 ist bei unruhigen Bildern
+ * fehlerhaft (gelesen mit ImageIO selbst wichen 58243 von 63133 Pixeln ab).
+ */
+final class BmpSchreiber {
+
+    private BmpSchreiber() {
+    }
+
+    static byte[] schreiben(Ausgabebild a, boolean rle, boolean vonOben) {
+        int w = a.breite;
+        int h = a.hoehe;
+        int bits = a.art == Ausgabebild.MONO ? 1 : a.art == Ausgabebild.LUT ? a.bits : 24;
+        int[] pal = a.art == Ausgabebild.MONO ? new int[] {0xFF000000, 0xFFFFFFFF}
+                : a.art == Ausgabebild.LUT ? a.palette : null;
+        int farben = pal == null ? 0 : pal.length;
+        int zeile = ((w * bits + 31) / 32) * 4;
+        int kompr = rle ? (bits == 8 ? 1 : 2) : 0;
+
+        Ausgabepuffer d = new Ausgabepuffer(zeile * h + 64, false);
+        byte[] z = new byte[zeile];
+        for (int i = 0; i < h; i++) {
+            int y = vonOben && !rle ? i : h - 1 - i;
+            if (rle) {
+                if (bits == 8) {
+                    rle8(a.proben, y * w, w, d);
+                } else {
+                    rle4(a.proben, y * w, w, d);
+                }
+                // jede Zeile mit 00 00, danach das Bildende 00 01: der BMP-Leser
+                // von Java 8 (OJVM) uebernimmt eine Zeile nur mit 00 00
+                d.u8(0).u8(0);
+            } else {
+                java.util.Arrays.fill(z, (byte) 0);
+                packen(a, y, bits, z);
+                d.bytes(z);
+            }
+        }
+        if (rle) {
+            d.u8(0).u8(1);
+        }
+        byte[] daten = d.fertig();
+
+        int start = 14 + 40 + 4 * farben;
+        Ausgabepuffer p = new Ausgabepuffer(start + daten.length, false);
+        p.text("BM").u32(start + daten.length).u16(0).u16(0).u32(start);
+        p.u32(40).u32(w).u32(vonOben && !rle ? -h : h).u16(1).u16(bits).u32(kompr).u32(daten.length);
+        p.u32(2835).u32(2835).u32(farben).u32(0);
+        for (int i = 0; i < farben; i++) {
+            int c = pal[i];
+            p.u8(c).u8(c >> 8).u8(c >> 16).u8(0);
+        }
+        p.bytes(daten);
+        return p.fertig();
+    }
+
+    private static void packen(Ausgabebild a, int y, int bits, byte[] z) {
+        int w = a.breite;
+        if (bits == 24) {
+            for (int x = 0; x < w; x++) {
+                int q = (y * w + x) * 3;
+                z[3 * x] = a.proben[q + 2];
+                z[3 * x + 1] = a.proben[q + 1];
+                z[3 * x + 2] = a.proben[q];
+            }
+            return;
+        }
+        if (bits == 8) {
+            System.arraycopy(a.proben, y * w, z, 0, w);
+            return;
+        }
+        for (int x = 0; x < w; x++) {
+            int v = a.proben[y * w + x] & 0xFF;
+            int bit = x * bits;
+            z[bit >> 3] |= (byte) (v << (8 - bits - (bit & 7)));
+        }
+    }
+
+    /** RLE8 einer Zeile: Laeufe ab 2 gleichen Pixeln, sonst absolut (ab 3 Pixeln, auf 16 Bit aufgefuellt). */
+    private static void rle8(byte[] q, int s, int w, Ausgabepuffer d) {
+        int i = 0;
+        while (i < w) {
+            int lauf = 1;
+            while (i + lauf < w && lauf < 255 && q[s + i + lauf] == q[s + i]) {
+                lauf++;
+            }
+            if (lauf >= 2) {
+                d.u8(lauf).u8(q[s + i]);
+                i += lauf;
+                continue;
+            }
+            int k = i;
+            while (k < w && k - i < 255 && !(k + 1 < w && q[s + k] == q[s + k + 1])) {
+                k++;
+            }
+            int n = k - i;
+            if (n < 3) {
+                for (int j = i; j < k; j++) {
+                    d.u8(1).u8(q[s + j]);
+                }
+            } else {
+                d.u8(0).u8(n).bytes(q, s + i, n);
+                if ((n & 1) != 0) {
+                    d.u8(0);
+                }
+            }
+            i = k;
+        }
+    }
+
+    /**
+     * RLE4 einer Zeile: Lauf = n Pixel abwechselnd aus den beiden Haelften
+     * eines Bytes; gleiche Pixel als Lauf, sonst absolut mit einer geraden
+     * Pixelzahl ab 4 (Bytezahl auf 16 Bit aufgefuellt), Reste von 1 bis 3
+     * Pixeln als kurze Laeufe. Gerade, weil der BMP-Leser von Java 8 (OJVM)
+     * das Fuellbyte nach einem ungeraden absoluten Lauf falsch berechnet.
+     */
+    private static void rle4(byte[] q, int s, int w, Ausgabepuffer d) {
+        int i = 0;
+        while (i < w) {
+            int v = q[s + i] & 0x0F;
+            int lauf = 1;
+            while (i + lauf < w && lauf < 255 && (q[s + i + lauf] & 0x0F) == v) {
+                lauf++;
+            }
+            if (lauf >= 3) {
+                d.u8(lauf).u8(v << 4 | v);
+                i += lauf;
+                continue;
+            }
+            int k = i;
+            while (k < w && k - i < 252 && !(k + 2 < w && q[s + k] == q[s + k + 1] && q[s + k] == q[s + k + 2])) {
+                k++;
+            }
+            int n = k - i;
+            int m = n >= 4 ? n & ~1 : 0;
+            if (m > 0) {
+                d.u8(0).u8(m);
+                int bytes = m / 2;
+                for (int j = 0; j < bytes; j++) {
+                    d.u8((q[s + i + 2 * j] & 0x0F) << 4 | (q[s + i + 2 * j + 1] & 0x0F));
+                }
+                if ((bytes & 1) != 0) {
+                    d.u8(0);
+                }
+            }
+            for (int j = i + m; j < k; j += 2) {
+                int a = q[s + j] & 0x0F;
+                int b = j + 1 < k ? q[s + j + 1] & 0x0F : 0;
+                d.u8(j + 1 < k ? 2 : 1).u8(a << 4 | b);
+            }
+            i = k;
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/schreiber/BmpSchreiber: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/schreiber/NetpbmSchreiber  (nutzt Ausgabebild, Ausgabepuffer)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/schreiber/NetpbmSchreiber" AS
+package com.dan.ordx.schreiber;
+
+/**
+ * Netpbm: PBM (P1/P4, 1 = schwarz), PGM (P2/P5, Hoechstwert 255), PPM
+ * (P3/P6). ASCII-Zeilen hoechstens 70 Zeichen; RAW-PBM mit auf volle Byte
+ * aufgefuellten Zeilen. Welche Variante, bestimmt die Inhaltsart.
+ */
+final class NetpbmSchreiber {
+
+    private NetpbmSchreiber() {
+    }
+
+    static byte[] schreiben(Ausgabebild a, boolean ascii) {
+        int w = a.breite;
+        int h = a.hoehe;
+        int typ = a.art == Ausgabebild.MONO ? 1 : a.art == Ausgabebild.GRAU ? 2 : 3;
+        Ausgabepuffer p = new Ausgabepuffer(w * h * (ascii ? 4 * typ : typ) + 32, true);
+        p.text("P" + (ascii ? typ : typ + 3) + "\n" + w + " " + h + "\n" + (typ == 1 ? "" : "255\n"));
+        if (ascii) {
+            int spalte = 0;
+            int k = typ == 3 ? 3 : 1;
+            for (int i = 0; i < w * h * k; i++) {
+                String t;
+                if (typ == 1) {
+                    t = a.proben[i] != 0 ? "0" : "1";
+                } else {
+                    t = String.valueOf(a.proben[i] & 0xFF);
+                }
+                int naechste = spalte == 0 ? t.length() : spalte + 1 + t.length();
+                boolean zeilenende = typ == 1 ? (i + 1) % w == 0 : false;
+                if (naechste > 70) {
+                    p.u8('\n');
+                    spalte = 0;
+                }
+                if (spalte > 0) {
+                    p.u8(' ');
+                    spalte++;
+                }
+                p.text(t);
+                spalte += t.length();
+                if (zeilenende) {
+                    p.u8('\n');
+                    spalte = 0;
+                }
+            }
+            if (spalte > 0) {
+                p.u8('\n');
+            }
+        } else if (typ == 1) {
+            int zeile = (w + 7) / 8;
+            byte[] z = new byte[zeile];
+            for (int y = 0; y < h; y++) {
+                java.util.Arrays.fill(z, (byte) 0);
+                for (int x = 0; x < w; x++) {
+                    if (a.proben[y * w + x] == 0) {
+                        z[x >> 3] |= (byte) (0x80 >> (x & 7));
+                    }
+                }
+                p.bytes(z);
+            }
+        } else {
+            p.bytes(a.proben, 0, w * h * (typ == 3 ? 3 : 1));
+        }
+        return p.fertig();
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/schreiber/NetpbmSchreiber: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/schreiber/RasSchreiber  (nutzt Ausgabebild, Ausgabepuffer)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/schreiber/RasSchreiber" AS
+package com.dan.ordx.schreiber;
+
+/**
+ * Sun Raster (Big-Endian): 1 Bit (1 = schwarz, ohne Farbtabelle), 8 Bit grau
+ * ohne Farbtabelle, 8 Bit mit Farbtabelle (erst alle Rot, dann Gruen, Blau),
+ * 24 Bit (Typ 1: BGR). Zeilen auf 16 Bit aufgefuellt. SUNRLE = Typ 2
+ * (byte-kodiert, Fluchtzeichen 0x80) ueber alle Bilddaten.
+ */
+final class RasSchreiber {
+
+    private RasSchreiber() {
+    }
+
+    static byte[] schreiben(Ausgabebild a, boolean rle) {
+        int w = a.breite;
+        int h = a.hoehe;
+        int tiefe = a.art == Ausgabebild.MONO ? 1 : a.art == Ausgabebild.RGB ? 24 : 8;
+        int zeile = ((w * tiefe + 15) / 16) * 2;
+        byte[] daten = new byte[zeile * h];
+        int k = a.kanaele();
+        for (int y = 0; y < h; y++) {
+            int b = y * zeile;
+            for (int x = 0; x < w; x++) {
+                int q = (y * w + x) * k;
+                if (tiefe == 1) {
+                    if (a.proben[q] == 0) {
+                        daten[b + (x >> 3)] |= (byte) (0x80 >> (x & 7));
+                    }
+                } else if (tiefe == 8) {
+                    daten[b + x] = a.proben[q];
+                } else {
+                    daten[b + 3 * x] = a.proben[q + 2];
+                    daten[b + 3 * x + 1] = a.proben[q + 1];
+                    daten[b + 3 * x + 2] = a.proben[q];
+                }
+            }
+        }
+        byte[] inhalt = rle ? rle(daten) : daten;
+        int[] pal = a.art == Ausgabebild.LUT ? a.palette : null;
+        Ausgabepuffer p = new Ausgabepuffer(inhalt.length + 1024, true);
+        p.u32(0x59a66a95L).u32(w).u32(h).u32(tiefe).u32(inhalt.length).u32(rle ? 2 : 1);
+        p.u32(pal != null ? 1 : 0).u32(pal != null ? 3L * pal.length : 0);
+        if (pal != null) {
+            for (int s = 16; s >= 0; s -= 8) {
+                for (int c : pal) {
+                    p.u8(c >> s);
+                }
+            }
+        }
+        p.bytes(inhalt);
+        return p.fertig();
+    }
+
+    /** Byte-Kodierung: Lauf ab 3 gleichen Byte als 80 n v (n+1 mal v), 80 selbst als 80 00 bzw. Lauf. */
+    private static byte[] rle(byte[] d) {
+        Ausgabepuffer p = new Ausgabepuffer(d.length + 64, true);
+        int i = 0;
+        while (i < d.length) {
+            int lauf = 1;
+            while (i + lauf < d.length && lauf < 256 && d[i + lauf] == d[i]) {
+                lauf++;
+            }
+            int v = d[i] & 0xFF;
+            if (lauf >= 3 || v == 0x80 && lauf >= 2) {
+                p.u8(0x80).u8(lauf - 1).u8(v);
+            } else if (v == 0x80) {
+                p.u8(0x80).u8(0);
+            } else {
+                for (int j = 0; j < lauf; j++) {
+                    p.u8(v);
+                }
+            }
+            i += lauf;
+        }
+        return p.fertig();
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/schreiber/RasSchreiber: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/schreiber/Schreiboptionen
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/schreiber/Schreiboptionen" AS
+package com.dan.ordx.schreiber;
+
+/**
+ * Wie geschrieben wird: Kompressionsformat (Kennung nach Oracle Multimedia,
+ * z. B. DEFLATE-ADAM7, LZWHDIFF, BMPRLE), JPEG-Qualitaet, Kacheln (TIFF)
+ * und die Zeilenfolge von BMP.
+ */
+public final class Schreiboptionen {
+
+    /** Kompressionsformat; nie null (die Werkstatt setzt die Vorgabe des Formats ein). */
+    public String kompression = "NONE";
+    /** JPEG-Qualitaet 0 ... 1 (ImageIO). */
+    public float qualitaet = 0.75f;
+    /** TIFF mit Kacheln statt Streifen (Operator tiled). */
+    public boolean kacheln;
+    /** BMP von oben nach unten (scanlineOrder=normal); Vorgabe von BMP ist von unten (inverse). */
+    public boolean vonOben;
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/schreiber/Schreiboptionen: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/schreiber/ImageIoSchreiber  (nutzt Ausgabebild, Schreiboptionen)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/schreiber/ImageIoSchreiber" AS
+package com.dan.ordx.schreiber;
+
+import java.awt.Transparency;
+import java.awt.color.ColorSpace;
+import java.awt.image.BufferedImage;
+import java.awt.image.ComponentColorModel;
+import java.awt.image.DataBuffer;
+import java.awt.image.IndexColorModel;
+import java.awt.image.WritableRaster;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.Iterator;
+import javax.imageio.IIOImage;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageWriteParam;
+import javax.imageio.ImageWriter;
+import javax.imageio.stream.MemoryCacheImageOutputStream;
+
+/**
+ * Schreibt JPEG, PNG, GIF und WBMP mit ImageIO (Inventar 5a: die Schreiber
+ * gibt es in der OJVM; JPEG schreibt sie byte-gleich wie Java 21). Die Pixel kommen fertig aus der Werkstatt:
+ * Paletten baut ORDX selbst, ImageIO quantisiert nie. Ohne Plattencache.
+ */
+final class ImageIoSchreiber {
+
+    private ImageIoSchreiber() {
+    }
+
+    /**
+     * @param format jpeg, png, gif oder wbmp
+     */
+    static byte[] schreiben(Ausgabebild a, String format, Schreiboptionen o) throws IOException {
+        ImageIO.setUseCache(false);
+        BufferedImage b = bild(a);
+        Iterator<ImageWriter> it = ImageIO.getImageWritersByFormatName(format);
+        if (!it.hasNext()) {
+            throw new IOException("kein ImageIO-Schreiber fuer " + format);
+        }
+        ImageWriter w = it.next();
+        try {
+            ImageWriteParam p = w.getDefaultWriteParam();
+            String k = o.kompression;
+            if (format.equals("jpeg")) {
+                p.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+                p.setCompressionQuality(o.qualitaet);
+                p.setProgressiveMode(k.equals("JPEG-PROGRESSIVE")
+                        ? ImageWriteParam.MODE_DEFAULT : ImageWriteParam.MODE_DISABLED);
+            } else if (format.equals("png")) {
+                p.setProgressiveMode(k.equals("DEFLATE-ADAM7")
+                        ? ImageWriteParam.MODE_DEFAULT : ImageWriteParam.MODE_DISABLED);
+            } else if (format.equals("gif")) {
+                p.setProgressiveMode(k.equals("GIFLZW-INTERLACED")
+                        ? ImageWriteParam.MODE_DEFAULT : ImageWriteParam.MODE_DISABLED);
+            }
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            MemoryCacheImageOutputStream out = new MemoryCacheImageOutputStream(bos);
+            try {
+                w.setOutput(out);
+                w.write(null, new IIOImage(b, null, null), p);
+            } finally {
+                out.close();
+            }
+            return bos.toByteArray();
+        } finally {
+            w.dispose();
+        }
+    }
+
+    /** Das Ausgabebild als BufferedImage im passenden Typ. */
+    static BufferedImage bild(Ausgabebild a) {
+        int w = a.breite;
+        int h = a.hoehe;
+        if (a.art == Ausgabebild.MONO || a.art == Ausgabebild.LUT) {
+            int bits = a.art == Ausgabebild.MONO ? 1 : a.bits;
+            IndexColorModel cm = a.art == Ausgabebild.MONO ? schwarzWeiss() : palette(a, bits);
+            BufferedImage b = bits == 8 ? new BufferedImage(w, h, BufferedImage.TYPE_BYTE_INDEXED, cm)
+                    : new BufferedImage(w, h, BufferedImage.TYPE_BYTE_BINARY, cm);
+            WritableRaster r = b.getRaster();
+            int[] zeile = new int[w];
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    zeile[x] = a.proben[y * w + x] & 0xFF;
+                }
+                r.setSamples(0, y, w, 1, 0, zeile);
+            }
+            return b;
+        }
+        if (a.art == Ausgabebild.GRAU) {
+            BufferedImage b = new BufferedImage(w, h, BufferedImage.TYPE_BYTE_GRAY);
+            proben(b.getRaster(), a, 1);
+            return b;
+        }
+        if (a.art == Ausgabebild.GRAUA) {
+            ComponentColorModel cm = new ComponentColorModel(ColorSpace.getInstance(ColorSpace.CS_GRAY), true, false,
+                    Transparency.TRANSLUCENT, DataBuffer.TYPE_BYTE);
+            WritableRaster r = cm.createCompatibleWritableRaster(w, h);
+            proben(r, a, 2);
+            return new BufferedImage(cm, r, false, null);
+        }
+        if (a.art == Ausgabebild.RGB) {
+            BufferedImage b = new BufferedImage(w, h, BufferedImage.TYPE_3BYTE_BGR);
+            proben(b.getRaster(), a, 3);
+            return b;
+        }
+        BufferedImage b = new BufferedImage(w, h, BufferedImage.TYPE_4BYTE_ABGR);
+        proben(b.getRaster(), a, 4);
+        return b;
+    }
+
+    /** Proben zeilenweise ins Raster; die Baender stehen in der Reihenfolge R, G, B, A bzw. Grau, A. */
+    private static void proben(WritableRaster r, Ausgabebild a, int k) {
+        int w = a.breite;
+        int[] zeile = new int[w * k];
+        for (int y = 0; y < a.hoehe; y++) {
+            int basis = y * w * k;
+            for (int i = 0; i < w * k; i++) {
+                zeile[i] = a.proben[basis + i] & 0xFF;
+            }
+            r.setPixels(0, y, w, 1, zeile);
+        }
+    }
+
+    private static IndexColorModel schwarzWeiss() {
+        byte[] v = {0, (byte) 255};
+        return new IndexColorModel(1, 2, v, v, v);
+    }
+
+    private static IndexColorModel palette(Ausgabebild a, int bits) {
+        int[] p = a.volle(bits);
+        int n = p.length;
+        byte[] r = new byte[n];
+        byte[] g = new byte[n];
+        byte[] b = new byte[n];
+        byte[] al = new byte[n];
+        for (int i = 0; i < n; i++) {
+            r[i] = (byte) (p[i] >> 16);
+            g[i] = (byte) (p[i] >> 8);
+            b[i] = (byte) p[i];
+            al[i] = (byte) (p[i] >>> 24);
+        }
+        if (a.transparent >= 0) {
+            return new IndexColorModel(bits, n, r, g, b, a.transparent);
+        }
+        return a.paletteMitAlpha() ? new IndexColorModel(bits, n, r, g, b, al) : new IndexColorModel(bits, n, r, g, b);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/schreiber/ImageIoSchreiber: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/schreiber/TgaSchreiber  (nutzt Ausgabebild, Ausgabepuffer)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/schreiber/TgaSchreiber" AS
+package com.dan.ordx.schreiber;
+
+/**
+ * Truevision TGA 2.0 mit Fusszeile, Ursprung oben links: Typ 1/9 Farbtabelle
+ * (8 Bit Index, Eintraege BGR 24 Bit), 2/10 Echtfarbe (BGR 24 Bit, BGRA 32
+ * Bit mit 8 Alpha-Bits), 3/11 Grau (8 Bit, mit Alpha 16 Bit). RLE (TARGARLE)
+ * mit Paketen, die nicht ueber das Zeilenende reichen.
+ */
+final class TgaSchreiber {
+
+    private TgaSchreiber() {
+    }
+
+    static byte[] schreiben(Ausgabebild a, boolean rle) {
+        int w = a.breite;
+        int h = a.hoehe;
+        boolean lut = a.art == Ausgabebild.LUT;
+        boolean grau = a.art == Ausgabebild.GRAU || a.art == Ausgabebild.GRAUA;
+        int typ = (lut ? 1 : grau ? 3 : 2) + (rle ? 8 : 0);
+        int bpp = a.art == Ausgabebild.RGBA ? 4 : a.art == Ausgabebild.RGB ? 3 : a.art == Ausgabebild.GRAUA ? 2 : 1;
+        int alphaBits = a.art == Ausgabebild.RGBA || a.art == Ausgabebild.GRAUA ? 8 : 0;
+        int[] pal = lut ? a.palette : null;
+        Ausgabepuffer p = new Ausgabepuffer(w * h * bpp + 1024, false);
+        p.u8(0).u8(lut ? 1 : 0).u8(typ);
+        p.u16(0).u16(lut ? pal.length : 0).u8(lut ? 24 : 0);
+        p.u16(0).u16(0).u16(w).u16(h).u8(8 * bpp).u8(alphaBits | 0x20);
+        if (lut) {
+            for (int c : pal) {
+                p.u8(c).u8(c >> 8).u8(c >> 16);
+            }
+        }
+        byte[] zeile = new byte[w * bpp];
+        int k = a.kanaele();
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int q = (y * w + x) * k;
+                int z = x * bpp;
+                if (a.art == Ausgabebild.RGB || a.art == Ausgabebild.RGBA) {
+                    zeile[z] = a.proben[q + 2];
+                    zeile[z + 1] = a.proben[q + 1];
+                    zeile[z + 2] = a.proben[q];
+                    if (bpp == 4) {
+                        zeile[z + 3] = a.proben[q + 3];
+                    }
+                } else if (a.art == Ausgabebild.GRAUA) {
+                    zeile[z] = a.proben[q];
+                    zeile[z + 1] = a.proben[q + 1];
+                } else {
+                    zeile[z] = a.proben[q];
+                }
+            }
+            if (rle) {
+                rleZeile(zeile, w, bpp, p);
+            } else {
+                p.bytes(zeile);
+            }
+        }
+        p.u32(0).u32(0).text("TRUEVISION-XFILE.").u8(0);
+        return p.fertig();
+    }
+
+    /** RLE-Pakete einer Zeile: Lauf ab 2 gleichen Pixeln, sonst woertlich, je hoechstens 128. */
+    private static void rleZeile(byte[] z, int w, int bpp, Ausgabepuffer p) {
+        int i = 0;
+        while (i < w) {
+            int lauf = 1;
+            while (i + lauf < w && lauf < 128 && gleich(z, i, i + lauf, bpp)) {
+                lauf++;
+            }
+            if (lauf >= 2) {
+                p.u8(0x80 | (lauf - 1)).bytes(z, i * bpp, bpp);
+                i += lauf;
+                continue;
+            }
+            int k = i;
+            while (k < w && k - i < 128 && !(k + 1 < w && gleich(z, k, k + 1, bpp))) {
+                k++;
+            }
+            if (k == i) {
+                k = i + 1;
+            }
+            p.u8(k - i - 1).bytes(z, i * bpp, (k - i) * bpp);
+            i = k;
+        }
+    }
+
+    private static boolean gleich(byte[] z, int a, int b, int bpp) {
+        for (int i = 0; i < bpp; i++) {
+            if (z[a * bpp + i] != z[b * bpp + i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/schreiber/TgaSchreiber: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/schreiber/TiffSchreiber  (nutzt Ausgabebild, Schreiboptionen, Ausgabepuffer)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/schreiber/TiffSchreiber" AS
+package com.dan.ordx.schreiber;
+
+import java.util.zip.Deflater;
+
+/**
+ * Schreibt TIFF 6.0 (Little-Endian, eine Seite): Streifen von etwa 8 KB oder
+ * Kacheln von 64 x 64 Pixeln (Operator tiled); ohne Kompression, PackBits,
+ * LZW, LZW mit horizontalem Praediktor (LZWHDIFF) oder Deflate (Adobe, 8).
+ *
+ * Inhalt: 1BITMONOCHROME (BlackIsZero, 1 = weiss), Palette mit 1, 2, 4, 8
+ * Bit (ColorMap), 8-Bit-Grau, Grau mit Alpha, RGB, RGBA; Alpha als
+ * ExtraSamples = 2 (nicht vormultipliziert). Den Praediktor gibt es nur bei
+ * 8 Bit je Probe; das prueft die Werkstatt vorher.
+ */
+final class TiffSchreiber {
+
+    static final int KACHEL = 64;
+    private static final int STREIFEN_BYTES = 8192;
+
+    private TiffSchreiber() {
+    }
+
+    static byte[] schreiben(Ausgabebild a, Schreiboptionen o) {
+        int w = a.breite;
+        int h = a.hoehe;
+        int spp = a.kanaele();
+        int bits = a.art == Ausgabebild.MONO ? 1 : a.art == Ausgabebild.LUT ? a.bits : 8;
+        int kompr = kompressionsnummer(o.kompression);
+        boolean praediktor = o.kompression.equals("LZWHDIFF");
+
+        Ausgabepuffer p = new Ausgabepuffer(w * h * spp / 2 + 1024, false);
+        p.text("II").u16(42).u32(0);
+
+        long[] off;
+        long[] len;
+        int rps = 0;
+        if (o.kacheln) {
+            int quer = (w + KACHEL - 1) / KACHEL;
+            int hoch = (h + KACHEL - 1) / KACHEL;
+            off = new long[quer * hoch];
+            len = new long[quer * hoch];
+            int zeile = (KACHEL * spp * bits + 7) / 8;
+            for (int ty = 0; ty < hoch; ty++) {
+                for (int tx = 0; tx < quer; tx++) {
+                    byte[] roh = new byte[zeile * KACHEL];
+                    for (int y = 0; y < KACHEL; y++) {
+                        int sy = ty * KACHEL + y;
+                        if (sy < h) {
+                            packen(a, sy, tx * KACHEL, Math.min(KACHEL, w - tx * KACHEL), bits, roh, y * zeile);
+                        }
+                    }
+                    if (praediktor) {
+                        differenzen(roh, KACHEL, zeile, KACHEL, spp);
+                    }
+                    byte[] d = komprimieren(kompr, roh, zeile);
+                    int i = ty * quer + tx;
+                    off[i] = p.laenge();
+                    len[i] = d.length;
+                    p.bytes(d);
+                    if ((p.laenge() & 1) != 0) {
+                        p.u8(0);
+                    }
+                }
+            }
+        } else {
+            int zeile = (w * spp * bits + 7) / 8;
+            rps = Math.max(1, Math.min(h, STREIFEN_BYTES / Math.max(1, zeile)));
+            int anzahl = (h + rps - 1) / rps;
+            off = new long[anzahl];
+            len = new long[anzahl];
+            for (int s = 0; s < anzahl; s++) {
+                int zeilen = Math.min(rps, h - s * rps);
+                byte[] roh = new byte[zeile * zeilen];
+                for (int y = 0; y < zeilen; y++) {
+                    packen(a, s * rps + y, 0, w, bits, roh, y * zeile);
+                }
+                if (praediktor) {
+                    differenzen(roh, zeilen, zeile, w, spp);
+                }
+                byte[] d = komprimieren(kompr, roh, zeile);
+                off[s] = p.laenge();
+                len[s] = d.length;
+                p.bytes(d);
+                if ((p.laenge() & 1) != 0) {
+                    p.u8(0);
+                }
+            }
+        }
+
+        // Werte, die nicht in den Eintrag passen
+        int[] bitsJeProbe = new int[spp];
+        java.util.Arrays.fill(bitsJeProbe, bits);
+        int bitsPos = spp > 2 ? feldShort(p, bitsJeProbe) : -1;
+        int aufloesung = p.laenge();
+        p.u32(72).u32(1);
+        int farbtabelle = -1;
+        if (a.art == Ausgabebild.LUT) {
+            int[] pal = a.volle(bits);
+            int[] t = new int[3 * pal.length];
+            for (int i = 0; i < pal.length; i++) {
+                t[i] = ((pal[i] >> 16) & 0xFF) * 257;
+                t[pal.length + i] = ((pal[i] >> 8) & 0xFF) * 257;
+                t[2 * pal.length + i] = (pal[i] & 0xFF) * 257;
+            }
+            farbtabelle = feldShort(p, t);
+        }
+        int offPos = off.length > 1 ? feldLong(p, off) : -1;
+        int lenPos = len.length > 1 ? feldLong(p, len) : -1;
+        if ((p.laenge() & 1) != 0) {
+            p.u8(0);
+        }
+
+        // Verzeichnis (Eintraege nach Tag aufsteigend)
+        int ifd = p.laenge();
+        p.u32An(4, ifd);
+        boolean alpha = a.art == Ausgabebild.GRAUA || a.art == Ausgabebild.RGBA;
+        int foto = a.art == Ausgabebild.LUT ? 3 : a.art == Ausgabebild.RGB || a.art == Ausgabebild.RGBA ? 2 : 1;
+        int eintraege = 12 + (praediktor ? 1 : 0) + (farbtabelle >= 0 ? 1 : 0) + (alpha ? 1 : 0)
+                + (o.kacheln ? 2 : 1);
+        p.u16(eintraege);
+        eintrag(p, 256, 4, 1, w);
+        eintrag(p, 257, 4, 1, h);
+        if (bitsPos >= 0) {
+            eintrag(p, 258, 3, spp, bitsPos);
+        } else if (spp == 2) {
+            p.u16(258).u16(3).u32(2).u16(bits).u16(bits);
+        } else {
+            eintrag(p, 258, 3, 1, bits);
+        }
+        eintrag(p, 259, 3, 1, kompr);
+        eintrag(p, 262, 3, 1, foto);
+        if (!o.kacheln) {
+            eintrag(p, 273, 4, off.length, offPos >= 0 ? offPos : off[0]);
+        }
+        eintrag(p, 277, 3, 1, spp);
+        if (!o.kacheln) {
+            eintrag(p, 278, 4, 1, rps);
+            eintrag(p, 279, 4, len.length, lenPos >= 0 ? lenPos : len[0]);
+        }
+        eintrag(p, 282, 5, 1, aufloesung);
+        eintrag(p, 283, 5, 1, aufloesung);
+        eintrag(p, 284, 3, 1, 1);
+        eintrag(p, 296, 3, 1, 2);
+        if (praediktor) {
+            eintrag(p, 317, 3, 1, 2);
+        }
+        if (farbtabelle >= 0) {
+            eintrag(p, 320, 3, 3 * (1 << bits), farbtabelle);
+        }
+        if (o.kacheln) {
+            eintrag(p, 322, 4, 1, KACHEL);
+            eintrag(p, 323, 4, 1, KACHEL);
+            eintrag(p, 324, 4, off.length, offPos >= 0 ? offPos : off[0]);
+            eintrag(p, 325, 4, len.length, lenPos >= 0 ? lenPos : len[0]);
+        }
+        if (alpha) {
+            eintrag(p, 338, 3, 1, 2);
+        }
+        p.u32(0);
+        return p.fertig();
+    }
+
+    static int kompressionsnummer(String k) {
+        if (k.equals("PACKBITS")) {
+            return 32773;
+        }
+        if (k.equals("LZW") || k.equals("LZWHDIFF")) {
+            return 5;
+        }
+        if (k.equals("DEFLATE")) {
+            return 8;
+        }
+        return 1;
+    }
+
+    /** Ein Eintrag; ein SHORT-Wert steht linksbuendig im Wertfeld. */
+    private static void eintrag(Ausgabepuffer p, int tag, int typ, long anzahl, long wert) {
+        p.u16(tag).u16(typ).u32(anzahl);
+        if (typ == 3 && anzahl == 1) {
+            p.u16((int) wert).u16(0);
+        } else {
+            p.u32(wert);
+        }
+    }
+
+    private static int feldShort(Ausgabepuffer p, int[] werte) {
+        int pos = p.laenge();
+        for (int v : werte) {
+            p.u16(v);
+        }
+        return pos;
+    }
+
+    private static int feldLong(Ausgabepuffer p, long[] werte) {
+        if ((p.laenge() & 1) != 0) {
+            p.u8(0);
+        }
+        int pos = p.laenge();
+        for (long v : werte) {
+            p.u32(v);
+        }
+        return pos;
+    }
+
+    /** Pixel x0 ... x0+anzahl-1 der Zeile y gepackt ab ziel[basis] (hoechstwertiges Bit zuerst). */
+    private static void packen(Ausgabebild a, int y, int x0, int anzahl, int bits, byte[] ziel, int basis) {
+        int k = a.kanaele();
+        int w = a.breite;
+        if (bits == 8) {
+            System.arraycopy(a.proben, (y * w + x0) * k, ziel, basis, anzahl * k);
+            return;
+        }
+        for (int x = 0; x < anzahl; x++) {
+            int v = a.proben[y * w + x0 + x] & 0xFF;
+            int bit = x * bits;
+            ziel[basis + (bit >> 3)] |= (byte) (v << (8 - bits - (bit & 7)));
+        }
+    }
+
+    /** Horizontaler Praediktor (8 Bit je Probe): Differenz zum linken Nachbarn desselben Kanals. */
+    private static void differenzen(byte[] d, int zeilen, int zeile, int w, int spp) {
+        for (int y = 0; y < zeilen; y++) {
+            int b = y * zeile;
+            for (int i = w * spp - 1; i >= spp; i--) {
+                d[b + i] = (byte) (d[b + i] - d[b + i - spp]);
+            }
+        }
+    }
+
+    private static byte[] komprimieren(int kompr, byte[] roh, int zeile) {
+        if (kompr == 32773) {
+            Ausgabepuffer p = new Ausgabepuffer(roh.length + roh.length / 64 + 16, false);
+            for (int z = 0; z < roh.length; z += zeile) {
+                packBits(roh, z, Math.min(zeile, roh.length - z), p);
+            }
+            return p.fertig();
+        }
+        if (kompr == 5) {
+            return lzw(roh);
+        }
+        if (kompr == 8) {
+            Deflater d = new Deflater(6);
+            try {
+                d.setInput(roh);
+                d.finish();
+                Ausgabepuffer p = new Ausgabepuffer(roh.length / 2 + 64, false);
+                byte[] puffer = new byte[16384];
+                while (!d.finished()) {
+                    int n = d.deflate(puffer);
+                    p.bytes(puffer, 0, n);
+                }
+                return p.fertig();
+            } finally {
+                d.end();
+            }
+        }
+        return roh;
+    }
+
+    /** PackBits je Zeile: Laeufe ab 3 gleichen Byte, sonst woertlich (je hoechstens 128). */
+    static void packBits(byte[] d, int start, int n, Ausgabepuffer p) {
+        int i = start;
+        int ende = start + n;
+        while (i < ende) {
+            int lauf = 1;
+            while (i + lauf < ende && lauf < 128 && d[i + lauf] == d[i]) {
+                lauf++;
+            }
+            if (lauf >= 3) {
+                p.u8(1 - lauf).u8(d[i]);
+                i += lauf;
+                continue;
+            }
+            int k = i;
+            while (k < ende && k - i < 128) {
+                if (k + 2 < ende && d[k] == d[k + 1] && d[k] == d[k + 2]) {
+                    break;
+                }
+                k++;
+            }
+            p.u8(k - i - 1).bytes(d, i, k - i);
+            i = k;
+        }
+    }
+
+    /**
+     * LZW nach TIFF 6.0, passend zum Dekoder von ORDX (TiffDekoder.lzw):
+     * ClearCode am Anfang, Codes ab 9 Bit mit dem hoechstwertigen Bit zuerst.
+     * Der Dekoder vergroessert die Breite, sobald sein naechster freier Code
+     * 2^n - 1 erreicht; er traegt jeden Code einen Schritt spaeter ein als
+     * der Kodierer. Der Kodierer vergroessert deshalb bei 2^n und vor EOI
+     * schon bei 2^n - 1. Bei 4094 Eintraegen kommt ein neuer ClearCode.
+     */
+    static byte[] lzw(byte[] d) {
+        Ausgabepuffer p = new Ausgabepuffer(d.length / 2 + 64, false);
+        int[] schluessel = new int[16384];
+        int[] code = new int[16384];
+        long puffer = 0;
+        int bits = 0;
+        int breite = 9;
+        int naechster = 258;
+        java.util.Arrays.fill(schluessel, -1);
+        // ClearCode
+        puffer = (puffer << breite) | 256;
+        bits += breite;
+        if (d.length == 0) {
+            puffer = (puffer << breite) | 257;
+            bits += breite;
+            return ausgeben(p, puffer, bits, true);
+        }
+        int wort = d[0] & 0xFF;
+        for (int i = 1; i < d.length; i++) {
+            int c = d[i] & 0xFF;
+            int s = (wort << 8) | c;
+            int h = (s * 0x9E3779B1) >>> 18;
+            while (schluessel[h] != -1 && schluessel[h] != s) {
+                h = (h + 1) & 16383;
+            }
+            if (schluessel[h] == s) {
+                wort = code[h];
+                continue;
+            }
+            puffer = (puffer << breite) | wort;
+            bits += breite;
+            while (bits >= 8) {
+                p.u8((int) (puffer >>> (bits - 8)));
+                bits -= 8;
+            }
+            schluessel[h] = s;
+            code[h] = naechster++;
+            if (naechster >= (1 << breite) && breite < 12) {
+                breite++;
+            }
+            if (naechster >= 4094) {
+                puffer = (puffer << breite) | 256;
+                bits += breite;
+                while (bits >= 8) {
+                    p.u8((int) (puffer >>> (bits - 8)));
+                    bits -= 8;
+                }
+                java.util.Arrays.fill(schluessel, -1);
+                breite = 9;
+                naechster = 258;
+            }
+            wort = c;
+        }
+        puffer = (puffer << breite) | wort;
+        bits += breite;
+        while (bits >= 8) {
+            p.u8((int) (puffer >>> (bits - 8)));
+            bits -= 8;
+        }
+        if (naechster + 1 >= (1 << breite) && breite < 12 && naechster > 258) {
+            breite++;
+        }
+        puffer = (puffer << breite) | 257;
+        bits += breite;
+        return ausgeben(p, puffer, bits, true);
+    }
+
+    private static byte[] ausgeben(Ausgabepuffer p, long puffer, int bits, boolean auffuellen) {
+        while (bits >= 8) {
+            p.u8((int) (puffer >>> (bits - 8)));
+            bits -= 8;
+        }
+        if (auffuellen && bits > 0) {
+            p.u8((int) (puffer << (8 - bits)));
+        }
+        return p.fertig();
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/schreiber/TiffSchreiber: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/schreiber/BildSchreiber  (nutzt Format, Art, Ausgabebild, Schreiboptionen, ImageIoSchreiber, BmpSchreiber, TiffSchreiber, NetpbmSchreiber, TgaSchreiber, RasSchreiber)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/schreiber/BildSchreiber" AS
+package com.dan.ordx.schreiber;
+
+import com.dan.ordx.Format;
+import java.io.IOException;
+
+/**
+ * Einstieg der Bildschreiber (ab 0.5.0): ORDX schreibt jedes Bildformat, das
+ * es liest. JFIF, PNGF, GIFF und WBMP ueber ImageIO, BMP, TIFF, Netpbm, TGA
+ * und Sun Raster mit eigenen Schreibern (Java 8 hat fuer TIFF, Netpbm, TGA
+ * und Sun Raster keine, und das RLE4 von ImageIO ist fehlerhaft).
+ *
+ * Welche Inhaltsformate ein Format aufnimmt, entscheidet die Werkstatt
+ * (Inhaltsziel); hier steht, welche Kompressionsformate es gibt.
+ * Bewusst if statt switch ueber das Format (README Regel 4).
+ */
+public final class BildSchreiber {
+
+    private BildSchreiber() {
+    }
+
+    /** Schreibt ORDX dieses Format? */
+    public static boolean schreibbar(Format f) {
+        return f != null && f.art() == com.dan.ordx.Art.BILD;
+    }
+
+    /**
+     * Kompressionsformate (Kennungen nach Oracle Multimedia), die ORDX fuer
+     * dieses Dateiformat schreibt; das erste ist die Vorgabe.
+     */
+    public static String[] kompressionen(Format f) {
+        if (f == Format.JFIF) {
+            return new String[] {"JPEG", "JPEG-PROGRESSIVE"};
+        }
+        if (f == Format.PNGF) {
+            return new String[] {"DEFLATE", "DEFLATE-ADAM7"};
+        }
+        if (f == Format.GIFF) {
+            return new String[] {"GIFLZW", "GIFLZW-INTERLACED"};
+        }
+        if (f == Format.BMPF) {
+            return new String[] {"NONE", "BMPRLE"};
+        }
+        if (f == Format.TIFF) {
+            return new String[] {"NONE", "PACKBITS", "LZW", "LZWHDIFF", "DEFLATE"};
+        }
+        if (f == Format.PBMF || f == Format.PGMF || f == Format.PPMF || f == Format.PNMF) {
+            return new String[] {"RAW", "ASCII"};
+        }
+        if (f == Format.TGAF) {
+            return new String[] {"NONE", "TARGARLE"};
+        }
+        if (f == Format.RASF) {
+            return new String[] {"NONE", "SUNRLE"};
+        }
+        return new String[] {"NONE"};
+    }
+
+    /** Gehoert das Kompressionsformat zum Dateiformat? */
+    public static boolean passt(Format f, String kompression) {
+        for (String k : kompressionen(f)) {
+            if (k.equals(kompression)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static byte[] schreiben(Ausgabebild a, Format f, Schreiboptionen o) throws IOException {
+        if (f == Format.JFIF) {
+            return ImageIoSchreiber.schreiben(a, "jpeg", o);
+        }
+        if (f == Format.PNGF) {
+            return ImageIoSchreiber.schreiben(a, "png", o);
+        }
+        if (f == Format.GIFF) {
+            return ImageIoSchreiber.schreiben(a, "gif", o);
+        }
+        if (f == Format.BMPF) {
+            return BmpSchreiber.schreiben(a, o.kompression.equals("BMPRLE"), o.vonOben);
+        }
+        if (f == Format.WBMP) {
+            return ImageIoSchreiber.schreiben(a, "wbmp", o);
+        }
+        if (f == Format.TIFF) {
+            return TiffSchreiber.schreiben(a, o);
+        }
+        if (f == Format.PBMF || f == Format.PGMF || f == Format.PPMF || f == Format.PNMF) {
+            return NetpbmSchreiber.schreiben(a, o.kompression.equals("ASCII"));
+        }
+        if (f == Format.TGAF) {
+            return TgaSchreiber.schreiben(a, o.kompression.equals("TARGARLE"));
+        }
+        if (f == Format.RASF) {
+            return RasSchreiber.schreiben(a, o.kompression.equals("SUNRLE"));
+        }
+        throw new IOException("Format " + f + " schreibt ORDX nicht");
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/schreiber/BildSchreiber: ' || SQLERRM);
 END;
 /
 
@@ -13707,6 +18691,435 @@ EXCEPTION
 END;
 /
 
+PROMPT   com/dan/ordx/bearbeitung/Rasterleser  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, Quelle, Rasterbild, Bearbeitungsfehler, RasterSenke)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/Rasterleser" AS
+package com.dan.ordx.bearbeitung;
+
+import com.dan.ordx.Art;
+import com.dan.ordx.Befund;
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Format;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.Optionen;
+import com.dan.ordx.Ordx;
+import com.dan.ordx.Stufe;
+import com.dan.ordx.quelle.Quelle;
+
+/**
+ * Liest ein Bild fuer die Werkstatt: dieselben Leser wie die Analyse (tiefe
+ * voll, art=BILD), die Pixel gehen in eine RasterSenke. Ein Bild, das ORDX
+ * nicht lesen kann, bricht mit dem Befund der Analyse ab (dieselbe
+ * Fehlernummer wie bei set_properties); eines, das ORDX beschreibt, aber
+ * nicht dekodiert (CCITT, JPEG im TIFF, verlustfreies JPEG ...), mit ORDX-0606.
+ */
+final class Rasterleser {
+
+    private Rasterleser() {
+    }
+
+    /**
+     * @param seite Seite (TIFF) bzw. Einzelbild, ab 0; nur TIFF kennt mehr als 0
+     */
+    static Rasterbild lesen(Quelle q, String name, int seite) throws Bearbeitungsfehler {
+        RasterSenke s = new RasterSenke(seite);
+        Optionen o = Optionen.standard().tiefe(Optionen.Tiefe.VOLL).art(Art.BILD);
+        Ergebnis e = Ordx.analysieren(q, name, o, s, null);
+        if (s.zuGross()) {
+            throw new Bearbeitungsfehler(Meldung.ZU_GROSS, "die Quelle hat mehr als " + Rasterbild.MAX_PIXEL
+                    + " Pixel");
+        }
+        if (e.status() == Stufe.FEHLER) {
+            throw new Bearbeitungsfehler(e.ersterFehler());
+        }
+        int bilder = zahl(e.wert("einzelbilder"), 1);
+        if (seite > 0 && e.format() != Format.TIFF) {
+            throw new Bearbeitungsfehler(Meldung.OPERATOREN_WIDERSPRUCH,
+                    "page gilt nur fuer TIFF, die Quelle ist " + e.format());
+        }
+        if (seite >= bilder) {
+            throw new Bearbeitungsfehler(Meldung.SEITE_FEHLT, seite, bilder - 1);
+        }
+        if (!s.fertig()) {
+            String grund = "nicht dekodiert";
+            for (Befund b : e.befunde()) {
+                if (b.meldung() == Meldung.NICHT_DEKODIERT || b.meldung() == Meldung.DEKODER_WARNUNG) {
+                    grund = b.text();
+                    break;
+                }
+            }
+            throw new Bearbeitungsfehler(Meldung.QUELLE_NICHT_BEARBEITBAR, e.format() + ": " + grund);
+        }
+        Rasterbild r = new Rasterbild(s.breite(), s.hoehe(), s.argb());
+        r.format = e.format();
+        r.inhalt = (String) e.wert("inhaltsformat");
+        r.kompression = (String) e.wert("kompression");
+        r.einzelbilder = bilder;
+        r.seite = seite;
+        StringBuilder m = new StringBuilder();
+        if (Boolean.TRUE.equals(e.wert("exif"))) {
+            m.append("EXIF");
+        }
+        if (Boolean.TRUE.equals(e.wert("xmp"))) {
+            m.append(m.length() > 0 ? ", " : "").append("XMP");
+        }
+        if (Boolean.TRUE.equals(e.wert("gps"))) {
+            m.append(m.length() > 0 ? ", " : "").append("GPS");
+        }
+        r.metadaten = m.length() > 0 ? m.toString() : null;
+        return r;
+    }
+
+    private static int zahl(Object o, int vorgabe) {
+        return o instanceof Number ? ((Number) o).intValue() : vorgabe;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/Rasterleser: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/bearbeitung/Werkstatt  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, ByteQuelle, Quelle, Ausgabebild, BildSchreiber, Schreiboptionen, Werkstueck, Befehl, Rasterbild, Rasterleser, Bearbeitungsfehler, Wasserzeichen, Bildoperationen, Inhaltsziel, Farbreduktion)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/bearbeitung/Werkstatt" AS
+package com.dan.ordx.bearbeitung;
+
+import com.dan.ordx.Art;
+import com.dan.ordx.Befund;
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Format;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.Optionen;
+import com.dan.ordx.Ordx;
+import com.dan.ordx.Stufe;
+import com.dan.ordx.quelle.ByteQuelle;
+import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.schreiber.Ausgabebild;
+import com.dan.ordx.schreiber.BildSchreiber;
+import com.dan.ordx.schreiber.Schreiboptionen;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Bildwerkstatt (ab 0.5.0): Ersatz fuer ORDImage.process und processCopy und
+ * die Prozeduren von ORD_IMAGE (convert, crop, flip, grayscale, mirror, page,
+ * rotate, scale); ab 0.5.1 auch applyWatermark (Text und Bild). Thumbnails
+ * sind Befehle (maxScale=80 80, fixedScale=w h). Wirft nie: Fehler stehen als
+ * Befund im Ergebnis.
+ *
+ * Ablauf in fester Reihenfolge, gleich wie die Operatoren im Befehl stehen
+ * (Plan Stufe 5, Entscheidung 5): Quelle lesen (page) - cut - Skalierung -
+ * rotate - mirror - flip - gamma - contrast - sharpen - transparencyFillColor
+ * - Wasserzeichen (nur bei applyWatermark) - Inhaltsformat und quantize -
+ * schreiben (fileFormat, compressionFormat,
+ * compressionQuality, tiled, scanlineOrder). Das Ergebnis wird zum Schluss
+ * mit den Lesern von ORDX analysiert; daher kommen die Attribute fuer
+ * ORDImage (format, inhaltsformat, kompression, breite, hoehe, bytes).
+ *
+ * Metadaten der Quelle uebernimmt Stufe 5 nie (Entscheidung 9, ORDX-0611);
+ * nometadata ist damit immer erfuellt.
+ */
+public final class Werkstatt {
+
+    private Werkstatt() {
+    }
+
+    /**
+     * @param q      Quelle (ein Bild in einem Format, das ORDX liest)
+     * @param name   Dateiname fuer die Endungspruefung oder null
+     * @param befehl Befehl der Process-Sprache (null oder leer: unveraendert neu schreiben)
+     */
+    public static Werkstueck bearbeiten(Quelle q, String name, String befehl) {
+        long t0 = System.nanoTime();
+        Befehl b = null;
+        try {
+            b = Befehl.lesen(befehl);
+            Rasterbild r = Rasterleser.lesen(q, name, b.seite());
+            return bearbeiten(r, b, t0, null);
+        } catch (Bearbeitungsfehler f) {
+            return fehler(f.befund(), b);
+        } catch (OutOfMemoryError f) {
+            return fehler(new Befund(Meldung.ZU_GROSS, "Speicher der Java-Sitzung reicht nicht"), b);
+        } catch (IOException | RuntimeException f) {
+            String m = f.getMessage();
+            return fehler(new Befund(Meldung.INTERN, f.getClass().getSimpleName() + (m == null ? "" : ": " + m)), b);
+        }
+    }
+
+    /**
+     * Text-Wasserzeichen (applyWatermark mit added_text, ab 0.5.1).
+     *
+     * @param eigenschaften Eintraege der ORD_STR_LIST ("name=wert"), je einer pro Zeile; null fuer keine
+     */
+    public static Werkstueck wasserzeichenText(Quelle q, String name, String text, String eigenschaften) {
+        long t0 = System.nanoTime();
+        try {
+            Wasserzeichen w = Wasserzeichen.text(text, eigenschaften);
+            Rasterbild r = Rasterleser.lesen(q, name, 0);
+            return bearbeiten(r, Befehl.lesen(null), t0, w);
+        } catch (Bearbeitungsfehler f) {
+            return fehler(f.befund(), null);
+        } catch (OutOfMemoryError f) {
+            return fehler(new Befund(Meldung.ZU_GROSS, "Speicher der Java-Sitzung reicht nicht"), null);
+        } catch (IOException | RuntimeException f) {
+            String m = f.getMessage();
+            return fehler(new Befund(Meldung.INTERN, f.getClass().getSimpleName() + (m == null ? "" : ": " + m)),
+                    null);
+        }
+    }
+
+    /**
+     * Bild-Wasserzeichen (applyWatermark mit added_image, ab 0.5.1): das erste
+     * Einzelbild von bild, mit seinem Alphakanal.
+     */
+    public static Werkstueck wasserzeichenBild(Quelle q, String name, Quelle bild, String bildName,
+                                               String eigenschaften) {
+        long t0 = System.nanoTime();
+        try {
+            Rasterbild zeichen;
+            try {
+                zeichen = Rasterleser.lesen(bild, bildName, 0);
+            } catch (Bearbeitungsfehler f) {
+                Befund b = f.befund();
+                throw new Bearbeitungsfehler(Befund.mitText(b.meldung(), "Wasserzeichenbild: " + b.text()));
+            }
+            Wasserzeichen w = Wasserzeichen.bild(zeichen, eigenschaften);
+            Rasterbild r = Rasterleser.lesen(q, name, 0);
+            return bearbeiten(r, Befehl.lesen(null), t0, w);
+        } catch (Bearbeitungsfehler f) {
+            return fehler(f.befund(), null);
+        } catch (OutOfMemoryError f) {
+            return fehler(new Befund(Meldung.ZU_GROSS, "Speicher der Java-Sitzung reicht nicht"), null);
+        } catch (IOException | RuntimeException f) {
+            String m = f.getMessage();
+            return fehler(new Befund(Meldung.INTERN, f.getClass().getSimpleName() + (m == null ? "" : ": " + m)),
+                    null);
+        }
+    }
+
+    /** Prueft einen Befehl ohne Bild: Ergebnis mit befehl (kanonisch) oder dem Befund. */
+    public static Ergebnis pruefen(String befehl) {
+        Ergebnis e = new Ergebnis();
+        try {
+            Befehl b = Befehl.lesen(befehl);
+            e.wert("befehl", b.kanonisch());
+            if (b.zielformat() != null) {
+                e.wert("zielformat", b.zielformat().name());
+            }
+        } catch (Bearbeitungsfehler f) {
+            e.befund(f.befund());
+        }
+        return e;
+    }
+
+    private static Werkstueck fehler(Befund b, Befehl befehl) {
+        Ergebnis e = new Ergebnis();
+        if (befehl != null) {
+            e.wert("befehl", befehl.kanonisch());
+        }
+        e.befund(b);
+        return new Werkstueck(null, e);
+    }
+
+    static Werkstueck bearbeiten(Rasterbild r, Befehl b, long t0, Wasserzeichen wz)
+            throws Bearbeitungsfehler, IOException {
+        List<Befund> hinweise = new ArrayList<Befund>();
+        Format quellformat = r.format;
+        Format ziel = b.zielformat() != null ? b.zielformat() : quellformat;
+        String quellInhalt = r.inhalt;
+        String quellKompression = r.kompression;
+
+        if (b.cut != null) {
+            r = Bildoperationen.ausschnitt(r, b.cut[0], b.cut[1], b.cut[2], b.cut[3]);
+        }
+        if (b.skaliert()) {
+            r = Bildoperationen.skalieren(r, b);
+        }
+        if (b.mitRotate) {
+            r = Bildoperationen.drehen(r, b.rotate);
+        }
+        if (b.mirror) {
+            r = Bildoperationen.spiegeln(r);
+        }
+        if (b.flip) {
+            r = Bildoperationen.kippen(r);
+        }
+        if (b.gamma != null) {
+            r = Bildoperationen.gamma(r, b.gamma);
+        }
+        if (b.contrastProzent != null || b.contrastGrenzen != null) {
+            r = Bildoperationen.kontrast(r, b.contrastProzent, b.contrastGrenzen);
+        }
+        if (b.sharpenKern >= 0) {
+            r = Bildoperationen.schaerfen(r, b.sharpenKern, b.sharpenVerstaerkung);
+        }
+        if (b.fuellfarbe >= 0) {
+            r = Bildoperationen.fuellen(r, b.fuellfarbe);
+        }
+        if (wz != null) {
+            r = wz.auftragen(r);
+            hinweise.addAll(wz.hinweise());
+        }
+
+        // Inhaltsformat
+        Inhaltsziel z;
+        if (b.contentFormat != null) {
+            z = b.contentFormat;
+            if (!z.erlaubt(ziel)) {
+                Inhaltsziel e = z.ersatz(ziel);
+                if (e == null) {
+                    throw new Bearbeitungsfehler(Meldung.ZIEL_NICHT_UNTERSTUETZT, "contentFormat=" + z.kennung()
+                            + " in fileFormat=" + ziel.name());
+                }
+                hinweise.add(new Befund(Meldung.INHALT_ANGEPASST, z.kennung(), e.kennung()));
+                z = e;
+            }
+            if (b.contentFormat.grau && b.contentFormat.art != Ausgabebild.MONO) {
+                // Grau bleibt grau, auch wenn das Ziel es als RGB oder Palette schreibt
+                r = Bildoperationen.grau(r);
+            }
+        } else {
+            Inhaltsziel quelle = Inhaltsziel.ausKennung(quellInhalt);
+            if (b.fuellfarbe >= 0 && quelle != null) {
+                quelle = quelle.ohneAlpha();
+            }
+            boolean alpha = r.hatAlpha();
+            z = Inhaltsziel.vorgabe(ziel, quelle, quelle == null && r.istGrau(), alpha);
+        }
+        if (r.hatAlpha() && !z.mitAlpha()) {
+            hinweise.add(new Befund(Meldung.TRANSPARENZ_REDUZIERT, ziel.name() + " mit " + z.kennung()
+                    + " hat keinen Alphakanal, die Transparenz ist verworfen"));
+        } else if (z.transparenz == Inhaltsziel.FARBE && r.hatTeiltransparenz()) {
+            hinweise.add(new Befund(Meldung.TRANSPARENZ_REDUZIERT,
+                    "Teiltransparenz auf eine transparente Farbe reduziert (" + z.kennung() + ")"));
+        }
+
+        // Kompression und Schreibangaben
+        String k = kompression(b, ziel, quellformat, quellKompression, z);
+        if (b.qualitaet >= 0 && !k.startsWith("JPEG")) {
+            throw new Bearbeitungsfehler(Meldung.OPERATOREN_WIDERSPRUCH, "compressionQuality gilt nur fuer JPEG ("
+                    + ziel.name() + " mit " + k + ")");
+        }
+        if (b.tiled && ziel != Format.TIFF) {
+            throw new Bearbeitungsfehler(Meldung.OPERATOREN_WIDERSPRUCH, "tiled gilt nur fuer TIFF, nicht fuer "
+                    + ziel.name());
+        }
+        if (b.scanlineOrder != null && ziel != Format.BMPF) {
+            throw new Bearbeitungsfehler(Meldung.OPERATOREN_WIDERSPRUCH, "scanlineOrder gilt bei ORDX nur fuer BMPF");
+        }
+        if ("NORMAL".equals(b.scanlineOrder) && k.equals("BMPRLE")) {
+            throw new Bearbeitungsfehler(Meldung.OPERATOREN_WIDERSPRUCH,
+                    "BMP mit BMPRLE steht immer von unten nach oben (scanlineOrder=normal geht nicht)");
+        }
+        Schreiboptionen o = new Schreiboptionen();
+        o.kompression = k;
+        o.qualitaet = b.jpegQualitaet();
+        o.kacheln = b.tiled;
+        o.vonOben = "NORMAL".equals(b.scanlineOrder);
+
+        Ausgabebild a = Farbreduktion.umwandeln(r, z, b);
+        byte[] d = BildSchreiber.schreiben(a, ziel, o);
+
+        // mit der Endung des Formats: WBMP hat keine Signatur, ORDX erkennt es an der Endung
+        Ergebnis e = Ordx.analysieren(new ByteQuelle(d), "ergebnis." + ziel.endungen().get(0),
+                Optionen.standard().art(Art.BILD));
+        if (e.status() == Stufe.FEHLER) {
+            Befund f = e.ersterFehler();
+            throw new Bearbeitungsfehler(Meldung.INTERN, "das geschriebene " + ziel.name()
+                    + " liest ORDX nicht: " + f.code() + " " + f.text());
+        }
+        if (wz == null) {
+            e.wert("befehl", b.kanonisch());
+        } else {
+            e.wert("wasserzeichen", (wz.istText ? "TEXT " : "BILD ") + wz.kanonisch());
+            if (wz.istText) {
+                e.wert("schrift", wz.schrift());
+            }
+            e.wert("logging", wz.logging());
+        }
+        if (r.metadaten != null) {
+            hinweise.add(new Befund(Meldung.METADATEN_NICHT_UEBERNOMMEN, r.metadaten));
+        }
+        if (r.einzelbilder > 1) {
+            hinweise.add(new Befund(Meldung.NICHT_ERSTES_EINZELBILD, r.einzelbilder, r.seite));
+        }
+        for (Befund h : hinweise) {
+            e.befund(h);
+        }
+        e.wert("dauer_ms", (System.nanoTime() - t0) / 1000000L);
+        return new Werkstueck(d, e);
+    }
+
+    /**
+     * Kompressionsformat: das verlangte (muss zum Format passen), sonst das
+     * der Quelle, wenn das Format bleibt und es passt (wie Oracle), sonst die
+     * Vorgabe des Formats. BMPRLE braucht eine Palette mit 4 oder 8 Bit,
+     * LZWHDIFF Proben mit 8 Bit.
+     */
+    private static String kompression(Befehl b, Format ziel, Format quelle, String quellKompression, Inhaltsziel z)
+            throws Bearbeitungsfehler {
+        boolean rleGeht = z.art == Ausgabebild.LUT && (z.bits == 4 || z.bits == 8);
+        boolean praediktorGeht = z.art != Ausgabebild.MONO && !(z.art == Ausgabebild.LUT && z.bits < 8);
+        String k = b.compressionFormat;
+        if (k != null) {
+            if (!BildSchreiber.passt(ziel, k)) {
+                StringBuilder m = new StringBuilder();
+                for (String x : BildSchreiber.kompressionen(ziel)) {
+                    m.append(m.length() > 0 ? ", " : "").append(x);
+                }
+                throw new Bearbeitungsfehler(Meldung.OPERATOREN_WIDERSPRUCH, "compressionFormat=" + k
+                        + " gibt es bei " + ziel.name() + " nicht (moeglich: " + m + ")");
+            }
+            if (k.equals("BMPRLE") && !rleGeht) {
+                throw new Bearbeitungsfehler(Meldung.OPERATOREN_WIDERSPRUCH,
+                        "BMPRLE braucht eine Palette mit 4 oder 8 Bit, das Ergebnis ist " + z.kennung());
+            }
+            if (k.equals("LZWHDIFF") && !praediktorGeht) {
+                throw new Bearbeitungsfehler(Meldung.OPERATOREN_WIDERSPRUCH,
+                        "LZWHDIFF braucht 8 Bit je Probe, das Ergebnis ist " + z.kennung());
+            }
+            return k;
+        }
+        if (ziel == quelle && quellKompression != null && BildSchreiber.passt(ziel, quellKompression)) {
+            if (quellKompression.equals("BMPRLE") && !rleGeht) {
+                return "NONE";
+            }
+            if (quellKompression.equals("LZWHDIFF") && !praediktorGeht) {
+                return "LZW";
+            }
+            return quellKompression;
+        }
+        return BildSchreiber.kompressionen(ziel)[0];
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/bearbeitung/Werkstatt: ' || SQLERRM);
+END;
+/
+
 PROMPT   com/dan/ordx/xml/MediumXml  (nutzt Befund, Ergebnis, Metadatum, Version)
 DECLARE
   l_ddl CLOB;
@@ -13875,7 +19288,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, FilmLeser, JsonSchreiber, PufferQuelle, Pruefsumme, Quelle, MediumXml, BlobSenke, LobQuelle)
+PROMPT   com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, Werkstatt, Werkstueck, FilmLeser, JsonSchreiber, PufferQuelle, Pruefsumme, Quelle, MediumXml, BlobSenke, LobQuelle)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -13893,6 +19306,8 @@ import com.dan.ordx.Meldung;
 import com.dan.ordx.Optionen;
 import com.dan.ordx.Ordx;
 import com.dan.ordx.Version;
+import com.dan.ordx.bearbeitung.Werkstatt;
+import com.dan.ordx.bearbeitung.Werkstueck;
 import com.dan.ordx.film.FilmLeser;
 import com.dan.ordx.json.JsonSchreiber;
 import com.dan.ordx.quelle.PufferQuelle;
@@ -14108,6 +19523,173 @@ public final class OrdxDb {
         return json(b.ergebnis);
     }
 
+    // -------------------------------------------- Bildwerkstatt (ab 0.5.0)
+
+    /**
+     * Bearbeitet ein Bild nach einem Befehl der Process-Sprache (ORDImage.
+     * process/processCopy) und schreibt das Ergebnis nach ziel[0] (einen
+     * temporaeren BLOB; PL/SQL kopiert es, wohin es gehoert). Das JSON ist die
+     * Analyse des Ergebnisses mit befehl (kanonisch), dauer_ms und den
+     * Hinweisen der Bearbeitung - oder ein Befund mit Status FEHLER; dann
+     * bleibt ziel[0] unberuehrt.
+     */
+    public static String bearbeitenBlob(BLOB inhalt, String name, String befehl, BLOB[] ziel) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return werkstueck(Werkstatt.bearbeiten(new PufferQuelle(new LobQuelle(inhalt)), name, befehl), ziel);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie bearbeitenBlob fuer ein BFILE (PL/SQL hat es in der Regel schon geoeffnet). */
+    public static String bearbeitenBfile(BFILE datei, String name, String befehl, BLOB[] ziel) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return werkstueck(Werkstatt.bearbeiten(new PufferQuelle(new LobQuelle(datei)), n, befehl), ziel);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            if (selbstGeoeffnet) {
+                try {
+                    datei.closeFile();
+                } catch (SQLException e) {
+                    // best effort
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------- Wasserzeichen (ab 0.5.1)
+
+    /**
+     * Text-Wasserzeichen (applyWatermark mit added_text). eigenschaften: die
+     * Eintraege der ORD_STR_LIST, je einer pro Zeile (PL/SQL fuegt sie mit
+     * CHR(10) zusammen). Das JSON enthaelt wasserzeichen (wirksame
+     * Eigenschaften), schrift und logging; Ergebnis wie bearbeitenBlob.
+     */
+    public static String wasserzeichenTextBlob(BLOB inhalt, String name, String text, String eigenschaften,
+                                               BLOB[] ziel) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return werkstueck(Werkstatt.wasserzeichenText(new PufferQuelle(new LobQuelle(inhalt)), name, text,
+                    eigenschaften), ziel);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie wasserzeichenTextBlob fuer ein BFILE. */
+    public static String wasserzeichenTextBfile(BFILE datei, String name, String text, String eigenschaften,
+                                                BLOB[] ziel) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return werkstueck(Werkstatt.wasserzeichenText(new PufferQuelle(new LobQuelle(datei)), n, text,
+                    eigenschaften), ziel);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            schliessen(datei, selbstGeoeffnet);
+        }
+    }
+
+    /**
+     * Bild-Wasserzeichen (applyWatermark mit added_image): das Wasserzeichen
+     * kommt immer als BLOB (PL/SQL laedt ein BFILE vorher in einen temporaeren
+     * BLOB).
+     */
+    public static String wasserzeichenBildBlob(BLOB inhalt, String name, BLOB bild, String eigenschaften,
+                                               BLOB[] ziel) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        if (bild == null) {
+            return fehlt("Wasserzeichenbild ist NULL");
+        }
+        try {
+            return werkstueck(Werkstatt.wasserzeichenBild(new PufferQuelle(new LobQuelle(inhalt)), name,
+                    new PufferQuelle(new LobQuelle(bild)), null, eigenschaften), ziel);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie wasserzeichenBildBlob fuer eine Quelle im BFILE. */
+    public static String wasserzeichenBildBfile(BFILE datei, String name, BLOB bild, String eigenschaften,
+                                                BLOB[] ziel) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        if (bild == null) {
+            return fehlt("Wasserzeichenbild ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return werkstueck(Werkstatt.wasserzeichenBild(new PufferQuelle(new LobQuelle(datei)), n,
+                    new PufferQuelle(new LobQuelle(bild)), null, eigenschaften), ziel);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            schliessen(datei, selbstGeoeffnet);
+        }
+    }
+
+    private static void schliessen(BFILE datei, boolean selbstGeoeffnet) {
+        if (selbstGeoeffnet) {
+            try {
+                datei.closeFile();
+            } catch (SQLException e) {
+                // best effort
+            }
+        }
+    }
+
+    /** Prueft einen Befehl ohne Bild: JSON mit befehl (kanonisch) und zielformat oder dem Befund. */
+    public static String befehlPruefen(String befehl) {
+        return json(Werkstatt.pruefen(befehl));
+    }
+
+    private static String werkstueck(Werkstueck w, BLOB[] ziel) throws SQLException {
+        if (w.daten != null && ziel != null && ziel.length > 0 && ziel[0] != null) {
+            schreiben(ziel[0], w.daten);
+        }
+        return json(w.ergebnis);
+    }
+
     // --------------------------------------------------------- Pruefsummen
 
     /** SHA-256 eines BLOB als 64 Hexziffern. */
@@ -14232,7 +19814,7 @@ BEGIN
     END LOOP;
     RAISE_APPLICATION_ERROR(-20193, l_ungueltig || ' ungueltige Java-Objekte in ORDX.');
   END IF;
-  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (erwartet 70).');
+  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (erwartet 93).');
 END;
 /
 

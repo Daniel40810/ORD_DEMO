@@ -1,0 +1,67 @@
+ORDX Probenlauf (Bildwerkstatt) - Engine 0.5.1, Teilstufe 5b
+Lauf 21.12.2026 13:55:13 - Java 21.0.8
+
+ID   Q    Format Masse       Inhalt             Kompression            ms Ergebnis
+W01  B04  JFIF   160x120     24BITRGB           JPEG                   69 ok
+W02  B01  PNGF   1280x720    24BITRGB           DEFLATE                90 ok
+W03  B01  TIFF   400x300     24BITRGB           LZW                    27 ok
+W04  B02  JFIF   480x270     24BITRGB           JPEG                   58 ok
+W05  B03  PNGF   800x600     24BITRGB           DEFLATE                36 ok
+W06  B05  PNGF   359x266     24BITRGB           DEFLATE                31 ok
+W07  B06  GIFF   800x600     8BITLUTRGB         GIFLZW                191 ok
+W08  B07  JFIF   640x480     8BITGRAYSCALE      JPEG                   38 ok
+W09  B08  PNGF   320x240     8BITLUTRGB         DEFLATE                32 ok
+W10  B09  TIFF   1280x720    8BITGRAYSCALE      NONE                   38 ok
+W11  B11  BMPF   1024x768    8BITLUTRGB         BMPRLE                313 ok
+W12  B12  BMPF   400x300     4BITLUTRGB         NONE                   39 ok
+W13  B13  TGAF   640x480     24BITRGB           TARGARLE               24 ok
+W14  B14  RASF   640x480     24BITRGB           SUNRLE                 42 ok
+W15  B15  PBMF   540x540     1BITMONOCHROME     RAW                    49 ok
+W16  B16  PGMF   64x36       8BITGRAYSCALE      ASCII                  18 ok
+W17  B18  PPMF   1024x768    24BITRGB           RAW                    24 ok
+W18  B19  JFIF   800x600     24BITRGB           JPEG                   50 ok
+W19  B20  WBMP   800x600     1BITMONOCHROME     NONE                   21 ok
+W20  B21  PNMF   640x480     24BITRGB           RAW                    23 ok
+W21  B22  TIFF   640x480     24BITRGB           DEFLATE                16 ok
+W22  B24  TIFF   640x180     24BITRGB           LZWHDIFF               29 ok
+W23  B27  TIFF   640x480     8BITLUTRGB         PACKBITS               20 ok
+W24  B28  GIFF   200x100     8BITLUTRGB         GIFLZW-INTERLACED      12 ok
+W25  B29  TIFF   640x480     1BITMONOCHROME     LZW                     7 ok
+W26  B32  PNGF   1280x720    8BITLUTRGB         DEFLATE-ADAM7          86 ok
+W27  B34  TGAF   800x600     8BITGRAYSCALE      NONE                   26 ok
+W28  B35  JFIF   640x480     24BITRGB           JPEG-PROGRESSIVE       17 ok
+W29  B36  BMPF   640x480     24BITRGB           NONE                   16 ok
+W30  B40  PNGF   100x75      32BITRGBA          DEFLATE                 5 ok
+W31  B41  PNGF   320x240     24BITRGB           DEFLATE                 8 ok
+W32  P05  GIFF   150x100     8BITLUTRGBT        GIFLZW                  4 ok
+W33  P06  TIFF   180x120     32BITRGBA          NONE                    1 ok
+W34  P06  JFIF   180x120     24BITRGB           JPEG                    4 ok
+W35  P12  PNGF   60x40       32BITRGBA          DEFLATE                 2 ok
+W36  P13  PNGF   100x70      8BITGRAYSCALE      DEFLATE                 1 ok
+W37  P04  TIFF   160x100     24BITRGB           NONE                    4 ok
+W38  P17  GIFF   150x100     1BITMONOCHROME     GIFLZW                  2 ok
+W39  P10  PNGF   99x65       24BITRGB           DEFLATE                 1 ok
+W40  P19  RASF   90x60       8BITLUTRGB         NONE                    1 ok
+W41  P20  TGAF   91x61       8BITLUTRGB         TARGARLE                0 ok
+W42  B10  PNGF   320x180     8BITLUTGRAY        DEFLATE-ADAM7          39 ok
+W43  B33  JFIF   1024x768    24BITRGB           JPEG                   35 ok
+W44  P07  PNGF   160x120     8BITLUTRGBT        DEFLATE                 4 ok
+W45  B17  GIFF   480x270     8BITLUTRGB         GIFLZW                 84 ok
+W46  B38  PNGF   250x200     24BITRGB           DEFLATE                42 ok
+W47  B04  PNGF   1024x768    24BITRGB           DEFLATE                60 ok
+W48  B01  JFIF   1280x720    24BITRGB           JPEG                   34 ok
+W49  B27  GIFF   640x480     8BITLUTRGB         GIFLZW-INTERLACED      38 ok
+W50  B07  PGMF   640x480     8BITGRAYSCALE      RAW                     6 ok
+W51  B20  BMPF   800x600     24BITRGB           NONE                   15 ok
+W52  B29  PBMF   640x480     1BITMONOCHROME     RAW                     8 ok
+W53  B13  TGAF   640x480     24BITRGB           NONE                    6 ok
+W54  P06  PNGF   180x120     32BITRGBA          DEFLATE                 5 ok
+W55  B04  PNGF   1024x768    24BITRGB           DEFLATE                46 ok
+W56  B01  JFIF   1280x720    24BITRGB           JPEG                   55 ok
+W57  B22  TIFF   640x480     24BITRGB           PACKBITS               30 ok
+W58  B04  PNGF   80x60       24BITRGB           DEFLATE                14 ok
+W59  B36  RASF   80x60       24BITRGB           SUNRLE                  5 ok
+W60  B17  JFIF   100x60      24BITRGB           JPEG                   39 ok
+
+Proben 60  bestanden 60  abweichend 0  Zeit 2392 ms
+-> Probenlauf bestanden, Sollwerte in media/bearbeitung.json

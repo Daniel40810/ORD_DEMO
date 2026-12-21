@@ -1,7 +1,7 @@
 # Kompatibilitätsmatrix ORDSYS ↔ ORDX
 
 Was bietet Oracle Multimedia auf 21c noch, und was übernimmt ORDX?
-Stand: 20.12.2026, nach Stufe 4 (4a: Selbsttest 0 Fehler, Teil 95 mit allen 134 Medien; 4b: das Küstenarchiv mit 92 Medien über ORDX geladen, Teil 96 29/29). Wird mit jeder Stufe fortgeschrieben; in Stufe 9 erzeugt ein Selbsttest-Paket diese Tabelle automatisch.
+Stand: 21.12.2026, Stufe 5b gebaut (Wasserzeichen und Thumbnails, ORDX 0.5.1; außerhalb der Datenbank geprüft); 5a (Bildwerkstatt, ORDX 0.5.0) in der Datenbank mit Teil 98 bestanden. Davor Stufe 4 (4a: Selbsttest 0 Fehler, Teil 95 mit allen 134 Medien; 4b: das Küstenarchiv mit 92 Medien über ORDX geladen, Teil 96 29/29). Wird mit jeder Stufe fortgeschrieben; in Stufe 9 erzeugt ein Selbsttest-Paket diese Tabelle automatisch.
 
 Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht geprüft
 
@@ -23,15 +23,15 @@ Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht gepr
 | Lesen über BFILE und Directory `ORD_DEMO_MEDIEN` (Datenbankfunktion, nicht ORDSYS) | ✅ | Grundlage für FILE-Quellen | 1 |
 | `import`, `importFrom`, `export` (FILE-Quellen) | ◻ | `ordx_source`/`ordx_*.import`, `import_from`, `export`: Laden über BFILE, Schreiben mit `UTL_FILE` nach `ORD_DEMO_EXPORT`; Bild mit `setProperties` danach, Dokument mit `set_prop`, Ton/Film mit `p_set_properties` (ORDX-Zusatz) ✅ (4a, Rundreisen byte-gleich) | 4a |
 | Zugriff auf die Quelle (`openSource`, `closeSource`, `readFromSource`, `writeToSource`, `trimSource`; ORDSource `open` … `write`, `getSourceAddress`, `getContentInTempLob`, `deleteLocalContent`) | ◻ | ohne ctx; lokal lesen und schreiben, FILE nur lesen (wie Oracles Datei-Plug-in); ein LOB der Tabelle ohne Sperre wird durch eine temporäre Kopie ersetzt ✅ (4a) | 4a |
-| Relationale Pakete `ORD_IMAGE`, `ORD_AUDIO`, `ORD_VIDEO`, `ORD_DOC` | ❌ | `getProperties`, `importFrom`, `export` als Überladungen in `ORDX_IMAGE` … ✅ (4a); `ORD_IMAGE.process`, `convert`, `scale` … mit Stufe 5, `getMetadata`, `putMetadata` mit Stufe 7 | 4a / 5 / 7 |
-| `process`, `processCopy` | ❌ | Process-Sprache (Teilmenge) | 5 |
-| `applyWatermark` | ❌ | Wasserzeichen (Text und Bild) | 5 |
+| Relationale Pakete `ORD_IMAGE`, `ORD_AUDIO`, `ORD_VIDEO`, `ORD_DOC` | ❌ | `getProperties`, `importFrom`, `export` als Überladungen in `ORDX_IMAGE` … ✅ (4a); `ORD_IMAGE.process`, `processCopy`, `convert`, `crop`, `flip`, `grayscale`, `mirror`, `page`, `rotate`, `scale` je für BLOB an Ort und Stelle, BFILE → BLOB und BLOB → BLOB (5a), `applyWatermark` (BLOB/Text, BLOB/BLOB, BFILE/Text, BFILE/BFILE) und `thumbnail` in drei Formen (5b), `getMetadata`, `putMetadata` mit Stufe 7 | 4a / 5 / 7 |
+| `process`, `processCopy` | ❌ | `ordx_image.process` (lokale Daten), `process_copy` (LOCAL und FILE → neues oder vorhandenes ORDImage), statisch mit und ohne Angaben zur Quelle; Process-Sprache vollständig bis auf die Rohpixel-Operatoren (`channelOrder`, `pixelOrder`, `inputChannels` → ORA-20706); `ordx_format.bearbeiten` wirft nie, `ordx_format.befehl_pruefen`/`ordx_image.befehl` zeigen die kanonische Form (5a) | 5a |
+| `applyWatermark` (Methode und statisch, Text und Bild) | ❌ | `ordx_image.apply_watermark` in allen sechs Formen mit `logging` und `ORD_STR_LIST`; alle Eigenschaften aus Tabelle D-2, ungültige werden ignoriert (logging); Text in Hershey-Strichschrift (die OJVM hat keine Schriften), Bild mit Alphakanal; nie werfend `ordx_format.wasserzeichen`/`wasserzeichen_bild` (5b) | 5b |
 | `SI_StillImage(BLOB)`, `SI_MkStillImage1/2`, `SI_MkRGBClr` | ❌ | Fabrikfunktionen | 6 |
 | Merkmale `SI_AverageColor`, `SI_ColorHistogram`, `SI_PositionalColor`, `SI_Texture` | ❌ | Merkmalsberechnung in Java | 6 |
-| Thumbnails `SI_GetThmbnl`, `SI_GetSizedThmbnl` | ❌ / ◻ | Thumbnail-Erzeugung | 5 |
+| Thumbnails `SI_GetThmbnl`, `SI_GetSizedThmbnl` | ❌ / ◻ | `ordx_si.si_get_thmbnl`, `si_get_sized_thmbnl(image, height, width)` für BLOB, BFILE und ORDImage (5b), auch in SQL; für `SI_StillImage` in Stufe 6 | 5b / 6 |
 | Ähnlichkeit `SI_ScoreBy*` | ◻ | Ähnlichkeitsmaße | 6 |
 | `getMetadata`, `putMetadata` (EXIF, IPTC, XMP) | ❌ | Metadaten lesen; Schreiben offen | 7 |
-| SQL/MM-Informationsschema (`SI_VALUES`, Formate, Wandlungen, Merkmale, Thumbnail-Formate) | ✅ | als Katalog genutzt: Sicht `ORDX_FORMATE` gleicht die Bildformate ab | 3a |
+| SQL/MM-Informationsschema (`SI_VALUES`, Formate, Wandlungen, Merkmale, Thumbnail-Formate) | ✅ | als Katalog genutzt: Sicht `ORDX_FORMATE` gleicht die Bildformate ab; `SI_IMAGE_FORMAT_CONVERSIONS` (240 Paare): 132 Paare zwischen den 12 Formaten von ORDX kann die Werkstatt, 36 haben ein Ziel, das ORDX nicht schreibt (CALS, PICT, RPIX), 72 eine Quelle, die ORDX nicht liest; `SI_THUMBNAIL_FORMATS` (15): aus 12 macht ORDX Thumbnails, CALS, PICT, RPIX ohne Ersatz (Teil 98) | 3a / 5a / 5b |
 | OJVM: JDK 1.8.0_301, headless, ImageIO, Java Sound, XML | ✅ | Grundlage der Engine; Rauchtest 3a: ImageIO lesen/schreiben, Graphics2D, Java Sound, BLOB/BFILE, Java 8 ohne Default-Methoden | 3a |
 | Java-Klassen mit Aufruferrechten (`AUTHID CURRENT_USER`) | – | Einstiegsklasse über öffentliches Synonym sichtbar (sonst ORA-29540) | 3a |
 | Prüfsumme | – | `ordx_source.pruefsumme` über `DBMS_CRYPTO` (SHA-256); Java-SHA-256 in der OJVM zu langsam | 3a |
@@ -53,26 +53,30 @@ Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht gepr
 | `ORDX_FEHLER` | Ausnahmen von `ORDImageExceptions` … | ORA-20701 leer · 20702 unbekannt · 20703 falsche Art · 20704 beschädigt · 20705 Quelle · 20706 nicht unterstützt · 20707 Aufruf · 20709 Engine; `pruefen(ergebnis)` löst aus, ab 4a `ausloesen(nummer, text)` |
 | Sicht `ORDX_FORMATE` | `SI_IMAGE_FORMATS` | 27 Formate der Engine (Spalte `NAME` eindeutig, `FORMAT` = Kennung; MP4 als Ton und als Film) mit Abgleich gegen den SQL/MM-Katalog |
 
-Intern (ohne Recht für Anwendungen): `ORDX_ENGINE` (Aufrufe der Java-Engine), `ORDX_INTERN` (SHA-256 über `DBMS_CRYPTO`), `ORDX_KOMMENTAR` (comments-CLOB). Seit 4a fehlen gegenüber ORDSYS nur noch `process`, `processCopy`, `applyWatermark` und die Bildbefehle von `ORD_IMAGE` (Stufe 5) sowie `getMetadata`, `putMetadata` (Stufe 7); `ORDVideo.getSourceObject` (undokumentiert) liefert die Quelle. Den Abgleich aller fünf Typen und der vier Pakete `ORD_*` mit dem Dictionary macht Teil 95 des Selbsttests (UMFANG).
+Ab 5b: `ORDX_FORMAT.wasserzeichen` und `wasserzeichen_bild` (werfen nie, JSON mit `wasserzeichen`, `schrift`, `logging`), `eigenschaften(ORD_STR_LIST)`; `ORDX_IMAGE.apply_watermark` (6 Formen) und `thumbnail` (3 Formen); neues Paket `ORDX_SI` mit `si_get_thmbnl` und `si_get_sized_thmbnl` (BLOB, BFILE, ORDImage).
 
-## Bildformate (Stand 3b)
+Ab 5a (Bildwerkstatt): `ORDX_FORMAT.bearbeiten` (ORDSource, BLOB, BFILE; Ergebnis in einem temporären BLOB, JSON mit `befehl` in kanonischer Form und Hinweisen ORDX-061x, wirft nie), `befehl_pruefen`; `ORDX_IMAGE.process`, `process_copy`, `befehl` und die statischen Formen samt `convert`, `crop`, `flip`, `grayscale`, `mirror`, `page`, `rotate`, `scale` (siehe API oben).
 
-Oracle führt 17 Formate. ORDX liest 12 davon mit eigenem Strukturleser (Kopf, Blockfolge, Endmarke, Prüfsumme); dekodiert wird mit ImageIO oder einem eigenen Dekoder. Prüffälle: Archivbilder (B), Prüfbilder (P, `media/varianten/`), Fehlerfälle (F).
+Intern (ohne Recht für Anwendungen): `ORDX_ENGINE` (Aufrufe der Java-Engine), `ORDX_INTERN` (SHA-256 über `DBMS_CRYPTO`), `ORDX_KOMMENTAR` (comments-CLOB). Seit 4a fehlen gegenüber ORDSYS nur noch `process`, `processCopy`, `applyWatermark` und die Bildbefehle von `ORD_IMAGE` (Stufe 5; seit 5b vollständig) sowie `getMetadata`, `putMetadata` (Stufe 7); `ORDVideo.getSourceObject` (undokumentiert) liefert die Quelle. Den Abgleich aller fünf Typen und der vier Pakete `ORD_*` mit dem Dictionary macht Teil 95 des Selbsttests (UMFANG).
 
-| Format | Oracle | ORDX | Dekoder | Varianten mit Prüffall |
-|---|:---:|:---:|---|---|
-| JFIF (JPEG) | ✅ Katalog | ✅ 3b | ImageIO | Baseline mit EXIF/GPS/XMP (B), progressiv, Graustufen (P), ohne EOI (F02) |
-| PNGF | ✅ Katalog | ✅ 3b | ImageIO; tRNS selbst | RGB mit XMP (B), Zeilensprung, 16 Bit, Palette + tRNS, RGBA (P), falsche CRC (F05) |
-| GIFF | ✅ Katalog | ✅ 3b | ImageIO | mit Zeilensprung, animiert (B), transparent ohne Zeilensprung (P), nur Kopf (F11) |
-| BMPF | ✅ Katalog | ✅ 3b | ImageIO | 24 Bit (B), 8-Bit-Palette, RLE8, von oben nach unten (P), falsche Höhe (F12) |
-| WBMP | ✅ Katalog | ✅ 3b | eigener | P17 |
-| TIFF | ✅ Katalog | ✅ 3b | eigener: ohne Kompression, PackBits, LZW (+ Prädiktor), Deflate | RGB, PackBits, Graustufen (B), LZW mit Prädiktor, mehrseitig mit EXIF/GPS/XMP, 16 Bit (P); CCITT, JPEG, Kacheln, CMYK nur Eigenschaften |
-| PBMF, PGMF, PPMF, PNMF (Netpbm) | ✅ Katalog | ✅ 3b | eigener | binär (B), Text P1–P3 (P), mehrere Bilder |
-| TGAF | ✅ Katalog | ✅ 3b | eigener | roh, RLE (B), Graustufen ohne Fußzeile, Farbtabelle RLE (P) |
-| RASF (Sun Raster) | ✅ Katalog | ✅ 3b | eigener | roh, RLE (B), Farbtabelle (P) |
-| PCXF | ✅ Katalog | ◻ | – | erkannt, nicht unterstützt (ORDX-0103) |
-| RPIX (Oracle Raw Pixel) | ✅ Katalog | ◻ | – | optional, Oracles eigenes Rohformat |
-| CALS, FPIX, PICT | ✅ Katalog | – | – | nicht vorgesehen |
+## Bildformate (Stand 3b, Schreiben ab 5a)
+
+Oracle führt 17 Formate. ORDX liest 12 davon mit eigenem Strukturleser (Kopf, Blockfolge, Endmarke, Prüfsumme); dekodiert wird mit ImageIO oder einem eigenen Dekoder. Prüffälle: Archivbilder (B), Prüfbilder (P, `media/varianten/`), Fehlerfälle (F). Ab 5a schreibt die Werkstatt alle 12 Formate (Spalte „Schreiben“).
+
+| Format | Oracle | ORDX | Dekoder | Schreiben (5a): Kompressionen, Vorgabe zuerst | Varianten mit Prüffall |
+|---|:---:|:---:|---|---|---|
+| JFIF (JPEG) | ✅ Katalog | ✅ 3b | ImageIO | ImageIO: JPEG, JPEG-PROGRESSIVE; `compressionQuality` | Baseline mit EXIF/GPS/XMP (B), progressiv, Graustufen (P), ohne EOI (F02) |
+| PNGF | ✅ Katalog | ✅ 3b | ImageIO; tRNS selbst | ImageIO: DEFLATE, DEFLATE-ADAM7 | RGB mit XMP (B), Zeilensprung, 16 Bit, Palette + tRNS, RGBA (P), falsche CRC (F05) |
+| GIFF | ✅ Katalog | ✅ 3b | ImageIO | ImageIO: GIFLZW, GIFLZW-INTERLACED | mit Zeilensprung, animiert (B), transparent ohne Zeilensprung (P), nur Kopf (F11) |
+| BMPF | ✅ Katalog | ✅ 3b | ImageIO (in der DB das von JDK 8) | eigener: NONE, BMPRLE (4/8-Bit-Palette, so geschrieben, dass auch JDK 8 es richtig liest); `scanlineOrder` | 24 Bit (B), 8-Bit-Palette, RLE8, von oben nach unten (P), falsche Höhe (F12) |
+| WBMP | ✅ Katalog | ✅ 3b | eigener | ImageIO: NONE | P17 |
+| TIFF | ✅ Katalog | ✅ 3b | eigener: ohne Kompression, PackBits, LZW (+ Prädiktor), Deflate; ab 5a Kacheln und CMYK | eigener: NONE, PACKBITS, LZW, LZWHDIFF, DEFLATE; Streifen oder Kacheln (`tiled`) | RGB, PackBits, Graustufen (B), LZW mit Prädiktor, mehrseitig mit EXIF/GPS/XMP, 16 Bit (P); CCITT und JPEG nur Eigenschaften |
+| PBMF, PGMF, PPMF, PNMF (Netpbm) | ✅ Katalog | ✅ 3b | eigener | eigener: RAW, ASCII | binär (B), Text P1–P3 (P), mehrere Bilder |
+| TGAF | ✅ Katalog | ✅ 3b | eigener | eigener: NONE, TARGARLE | roh, RLE (B), Graustufen ohne Fußzeile, Farbtabelle RLE (P) |
+| RASF (Sun Raster) | ✅ Katalog | ✅ 3b | eigener | eigener: NONE, SUNRLE | roh, RLE (B), Farbtabelle (P) |
+| PCXF | ✅ Katalog | ◻ | – | – | erkannt, nicht unterstützt (ORDX-0103) |
+| RPIX (Oracle Raw Pixel) | ✅ Katalog | ◻ | – | – (ORDX-0605) | optional, Oracles eigenes Rohformat |
+| CALS, FPIX, PICT | ✅ Katalog | – | – | – (ORDX-0605) | nicht vorgesehen |
 
 ## Audioformate (Stand 3c)
 

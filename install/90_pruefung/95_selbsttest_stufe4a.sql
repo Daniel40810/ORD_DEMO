@@ -2,7 +2,7 @@
 -- ORD_DEMO - Stufe 4a / 95: Selbsttest import, export, Zugriff auf die Quelle
 -- und relationale Schnittstelle (ORDX 0.4.0) als ORD_DEMO
 --
--- ENGINE   Version 0.4.x (ab 4c: 0.4.1), Directory ORD_DEMO_EXPORT (READ, WRITE), Manifest
+-- ENGINE   Version 0.4.x (ab 4c: 0.4.1, ab 5a: 0.5.x), Directory ORD_DEMO_EXPORT (READ, WRITE), Manifest
 -- QUELLE   ORDX_SOURCE: import (Quellangaben und updateTime bleiben), import
 --          mit Ziel-LOB, import_from (setzt updateTime), Fehler (20705-20707,
 --          Objekt bleibt unveraendert), export mit Rundreise und Ueberschreiben,
@@ -31,7 +31,8 @@
 -- UMFANG   alle Methoden von ORDSource, ORDImage, ORDAudio, ORDVideo, ORDDoc und
 --          die Prozeduren der Pakete ORD_IMAGE, ORD_AUDIO, ORD_VIDEO, ORD_DOC
 --          gegen die ORDX-Pakete; erlaubt fehlen nur, was spaeter kommt
---          (Stufe 5: process ..., Stufe 7: Metadaten)
+--          (Stufe 5: process ..., Stufe 7: Metadaten; ab 5a ist process da,
+--          es zaehlt dann von selbst als vorhanden)
 -- ENDE     Exportdateien (selbsttest_*) entfernen, zurueckrollen
 --
 -- Schreibt nur in export/ (und entfernt die Dateien wieder) und kurz in die
@@ -430,15 +431,17 @@ DECLARE
 BEGIN
   -- ============================================================== ENGINE
   BEGIN
-    -- ab 4c: 0.4.x (die dritte Stelle aendert keine Ergebnisse), Teilstufe 4a oder spaeter
-    melde('ENGINE', 'Version 0.4.x, Teilstufe ab 4a, Java = PL/SQL',
-          ja(ordx.ordx_info.version LIKE '0.4.%' AND ordx.ordx_info.teilstufe >= '4a'
+    -- ab 4c: 0.4.x (die dritte Stelle aendert keine Ergebnisse), ab 5a auch 0.5.x;
+    -- Teilstufe 4a oder spaeter
+    melde('ENGINE', 'Version 0.4.x/0.5.x, Teilstufe ab 4a, Java = PL/SQL',
+          ja((ordx.ordx_info.version LIKE '0.4.%' OR ordx.ordx_info.version LIKE '0.5.%')
+             AND ordx.ordx_info.teilstufe >= '4a'
              AND ordx.ordx_info.engine_version = ordx.ordx_info.version),
           'PL/SQL ' || ordx.ordx_info.version || ', Java ' || ordx.ordx_info.engine_version ||
           ', Teilstufe ' || ordx.ordx_info.teilstufe);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('ENGINE', 'Version 0.4.x, Teilstufe ab 4a, Java = PL/SQL', FALSE, SQLERRM);
+      melde('ENGINE', 'Version 0.4.x/0.5.x, Teilstufe ab 4a, Java = PL/SQL', FALSE, SQLERRM);
   END;
 
   BEGIN

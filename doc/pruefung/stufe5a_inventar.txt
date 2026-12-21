@@ -1,0 +1,120 @@
+
+ORD_DEMO - Inventar Stufe 5a
+============================
+
+CONTAINER
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BENUTZER
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT
+-------------------
+PDBORCL
+ORD_DEMO
+21.12.2026 06:38:20
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== 1 Testklasse anlegen (der erste Kompilerlauf kann dauern) ===
+
+Java wurde erstellt.
+
+
+Es wurden keine Zeilen ausgewählt
+
+
+Funktion wurde erstellt.
+
+
+=== 2 Proben ===
+BEREICH   TEST                                          STATUS  MELDUNG
+------------------------------------------------------------------------------------------------------------------------
+UMGEBUNG  Java-Umgebung                                 OK      java.version=1.8.0_301; java.vm.name=JServer VM; headless=true; os.name=Windows NT (unknown); os.arch=amd64; prozessoren=1;
+                                                                imageio_cache=false
+UMGEBUNG  Speichergrenzen der OJVM                      INFO    Runtime.max=9223372036854775807; total=4 MB; frei=1 MB; MaxMemorySize=2048 MB; MaxRunspaceSize=4095 MB; JavaPoolSize=256 MB;
+                                                                SessionSize=1 MB; NewspaceSize=1 MB; SessionGCThreshold=1 MB
+SCHREIBEN ImageIO-Schreiber und Parameter               OK      Formatnamen: [bmp, gif, jpeg, jpg, png, wbmp];
+                                                                jpeg=JPEGImageWriter progressiv=true komprimiert=true typen=JPEG param=JPEGImageWriteParam;
+                                                                png=PNGImageWriter progressiv=true komprimiert=false param=PNGImageWriteParam;
+                                                                gif=GIFImageWriter progressiv=true komprimiert=true typen=LZW/lzw param=GIFImageWriteParam;
+                                                                bmp=BMPImageWriter progressiv=false komprimiert=true typen=BI_RGB/BI_RLE8/BI_RLE4/BI_BITFIELDS/BI_JPEG/BI_PNG param=BMPImageWriteParam;
+                                                                wbmp=WBMPImageWriter progressiv=false komprimiert=false param=ImageWriteParam
+SCHREIBEN JPEG 1280x720, Qualitaet 0.25 bis 0.95        OK      q=0.25: 19246 Byte, 68 ms, Abw=4.5; q=0.5: 41016 Byte, 92 ms, Abw=4.04; q=0.75: 90305 Byte, 94 ms, Abw=3.56;
+                                                                q=0.95: 342881 Byte, 116 ms, Abw=1.74; (mittlere Abweichung je Kanal)
+SCHREIBEN JPEG progressiv                               OK      27471 Byte, SOF2=true, Abw=3.74
+SCHREIBEN JPEG Grau (eine Komponente)                   OK      28364 Byte, Komponenten im SOF=1, gelesen Baender=1, typ=10
+SCHREIBEN PNG RGBA, pixelgleich zurueck                 OK      900480 Byte, 101 ms, Farbtyp=6, pixelgleich=true
+SCHREIBEN PNG Grau und Grau+Alpha                       OK      Grau: 198546 Byte, Farbtyp=0, gleich=true; Grau+Alpha: 481921 Byte, Farbtyp=4, gleich=true
+SCHREIBEN PNG Palette mit Alpha (tRNS)                  OK      2262 Byte, Farbtyp=3, tRNS=true, gelesen typ=13, farbgleich=true
+SCHREIBEN PNG Adam7 (progressiv)                        OK      284315 Byte, Interlace-Byte=1, pixelgleich=true
+SCHREIBEN PNG Palette 1, 2 und 4 Bit                    OK      1 Bit: 113 Byte, Tiefe im IHDR=1, gleich=true; 2 Bit: 132 Byte, Tiefe im IHDR=2, gleich=true;
+                                                                4 Bit: 233 Byte, Tiefe im IHDR=4, gleich=true;
+SCHREIBEN GIF Palette, transparenter Index              OK      15614 Byte, Zeilensprung=false, transparenter Index=true, farbgleich=true
+SCHREIBEN GIF mit Zeilensprung                          OK      15596 Byte, Zeilensprung=true, transparenter Index=true, farbgleich=true
+SCHREIBEN GIF aus RGB (ImageIO quantisiert)             INFO    ImageIO quantisiert selbst: 30234 Byte, gelesen typ=13, Farben=256, Abw=4.07
+SCHREIBEN BMP 24, 8, 4, 1 Bit und ARGB                  OK      24 Bit: 20422 Byte, gleich=true; 1 Bit: 1134 Byte, biBitCount=1, gleich=true; 4 Bit: 3602 Byte, biBitCount=4, gleich=true;
+                                                                8 Bit: 8046 Byte, biBitCount=8, gleich=true; ARGB: java.io.IOException: Image can not be encoded with compression type BI_RGB
+SCHREIBEN BMP RLE4 und RLE8                             OK      BI_RLE4: 3180 Byte, biCompression=2, gleich=true; BI_RLE8: 4140 Byte, biCompression=1, gleich=true;
+SCHREIBEN BMP von oben (topDown)                        OK      20422 Byte, biHeight=-67, gleich=true
+SCHREIBEN WBMP                                          OK      724 Byte, gleich=true
+SCHREIBEN Deflater (java.util.zip) 2,7 MB               OK      Stufe 1: 2764800 -> 1759075 Byte, 82 ms; Stufe 6: 2764800 -> 1916800 Byte, 154 ms; Stufe 9: 2764800 -> 1910417 Byte, 139 ms;
+RECHNEN   Flaechenmittel                                OK      1920x1080 -> 160x90 und -> 1280x720 (Flaechenmittel): Lauf 1: 5079 ms; Lauf 2: 5205 ms; Lauf 3: 5159 ms; Pruefwert 29433
+RECHNEN   Drehung bilinear                              OK      1280x720 um 17 Grad (bilinear): Lauf 1: 2930 ms; Lauf 2: 2993 ms; Lauf 3: 3157 ms; Pruefwert 46433
+RECHNEN   Fehlerdiffusion                               OK      640x480 Fehlerdiffusion auf 256 Farben: Lauf 1: 25511 ms; Lauf 2: 247 ms; Lauf 3: 239 ms; Pruefwert 29311
+RECHNEN   Faltung 3x3                                   OK      1280x720 Faltung 3x3: Lauf 1: 6164 ms; Lauf 2: 5908 ms; Lauf 3: 109 ms; Pruefwert 24211
+RECHNEN   Flaechenmittel, 2. Aufruf                     OK      1920x1080 -> 160x90 und -> 1280x720 (Flaechenmittel): Lauf 1: 83 ms; Lauf 2: 86 ms; Lauf 3: 87 ms; Pruefwert 29433
+SCHRIFT   Schriften der OJVM                            INFO    Liste: java.lang.Error: Probable fatal error:No fonts found.; drawString: java.lang.Error: Probable fatal error:No fonts found.
+SPEICHER  Speicherprobe bis 64 Mio. Pixel               OK      groesstes Feld 64 Mpx; 4 Mpx (16 MB) ok, 2 ms; 16 Mpx (64 MB) ok, 13 ms; 32 Mpx (128 MB) ok, 26 ms; 48 Mpx (192 MB) ok, 53 ms;
+                                                                64 Mpx (256 MB) ok, 87 ms; zwei zugleich je 64 Mpx ok; danach frei=28 MB
+------------------------------------------------------------------------------------------------------------------------
+Proben: 26   OK: 23   FEHLER: 0   INFO: 3   Dauer: 75 s   -> Inventar bestanden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 3 Archiv: Bildgroessen (leer, wenn das Archiv nicht geladen ist) ===
+
+QUELLE     FORMAT   ANZAHL BREITE  HOEHE     MPX
+---------- -------- ------ ------ ------ -------
+KA_BILD    BMPF          2    800    600    0.48
+KA_BILD    GIFF          3    640    480    0.31
+KA_BILD    JFIF         22   1920   1080    2.07
+KA_BILD    PBMF          1    640    480    0.31
+KA_BILD    PGMF          1    640    480    0.31
+KA_BILD    PNGF          7   1280    768    0.92
+KA_BILD    PNMF          1    640    480    0.31
+KA_BILD    PPMF          1    640    480    0.31
+KA_BILD    RASF          2    640    480    0.31
+KA_BILD    TGAF          2    640    480    0.31
+KA_BILD    TIFF          3    800    600    0.48
+KA_BILD                  6
+KA_VIDEO   BMPF          1    210    118    0.02
+KA_VIDEO   JFIF          6    640    360    0.23
+
+14 Zeilen ausgewählt.
+
+
+=== 4 Aufraeumen ===
+Erst die Java-Sitzung beenden: eine Klasse, die in der Sitzung geladen
+ist, laesst sich nicht entfernen (ORA-29553, erster Lauf am 21.12.2026).
+
+Funktion wurde gelöscht.
+
+
+JAVA_SITZUNG
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+java session and permanent state ended
+
+1 Zeile wurde ausgewählt.
+
+
+Java wurde gelöscht.
+
+
+JAVA_RESTE
+----------
+         0
+
+1 Zeile wurde ausgewählt.
+

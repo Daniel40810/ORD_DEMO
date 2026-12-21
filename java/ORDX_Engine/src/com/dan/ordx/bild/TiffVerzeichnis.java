@@ -30,6 +30,7 @@ final class TiffVerzeichnis {
     static final int KACHEL_HOEHE = 323;
     static final int KACHELN = 324;
     static final int KACHEL_BYTES = 325;
+    static final int TINTENSATZ = 332;
     static final int ZUSATZKANAL = 338;
     static final int ZAHLENFORMAT = 339;
     static final int XMP = 700;

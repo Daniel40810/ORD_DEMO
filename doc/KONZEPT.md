@@ -274,6 +274,68 @@ Festlegungen beim Bau:
 - Ein hinzugefügter Inhalt wird als `IN`-Parameter übergeben und direkt in den LOB der Zeile kopiert (`DBMS_LOB.COPY`); eine Zuweisung an eine Paketvariable hätte eine tiefe Kopie im temporären Tablespace erzeugt.
 - Sammlung und Ort eines hinzugefügten Mediums sind Kürzel aus `KA_SAMMLUNG` und `KA_ORT`; ein unbekanntes Kürzel scheitert vor dem Lauf (ORA-20802, ORA-20803), ein leerer Inhalt mit ORA-20807, eine unbekannte Tiefe mit ORA-20800.
 
+### Stufe 5 – Bildwerkstatt (21.12.2026)
+
+Ersatz für `process`, `processCopy`, die Prozeduren von `ORD_IMAGE` (convert, crop, flip, grayscale, mirror, page, rotate, scale), `thumbnail`, `applyWatermark` und `SI_GetThmbnl`/`SI_GetSizedThmbnl`; im Küstenarchiv ein Ableitungsbaum. Grundlage ist das Inventar der OJVM ([stufe5a.md](pruefung/stufe5a.md)).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Teilstufen | 5a Werkstatt in der Engine, `process`/`processCopy`/`ORD_IMAGE`, Teil 98; 5b Wasserzeichen, Thumbnails, SI-Thumbnails; 5c Küstenarchiv: `KA_ABLEITUNG`, Vorschaubilder, Demo-Ableitungen. Jede Teilstufe mit eigenem Prüfdokument, Lauf und Push |
+| 2 | Rasterkern | eigener, ganzzahliger Kern ohne `Graphics2D` (die OJVM hat keine Schriften, Java2D rechnet je JVM anders); höchstens 40 Mio. Pixel je Bild (ORDX-0607) |
+| 3 | Operatoren | alle von Oracle; `channelOrder`, `pixelOrder`, `inputChannels` und die BSQ/BIL/BIP-Anordnung gibt es nur bei Raw Pixel (RPIX) → ORDX-0605; `scanlineOrder` nur bei BMPF |
+| 4 | Syntax | streng nach Oracle (Trenner Leerraum oder Komma, Anführungszeichen, Namen ohne Groß-/Kleinschreibung); jeder Befehl hat eine kanonische Form, die im Ergebnis steht |
+| 5 | Reihenfolge | fest: page → cut → Skalieren → rotate → mirror → flip → gamma → contrast → sharpen → transparencyFillColor → Inhaltsformat/quantize → Schreiben. Verkleinern mittelt Flächen (Oracles Regel), Vergrößern tastet ab; rotate 90/180/270 exakt, sonst bilinear mit schwarzem Rand |
+| 6 | Schreiber | alle 12 Formate, die ORDX liest (BMPF, GIFF, JFIF, PBMF, PGMF, PNGF, PNMF, PPMF, RASF, TGAF, TIFF, WBMP); CALS, FPIX, PCXF, PICT, RPIX sowie FAX3/FAX4/JPEG in TIFF nicht → ORDX-0605 |
+| 7 | Katalog | Abgleich mit `SI_IMAGE_FORMAT_CONVERSIONS` (240 Paare): 132 kann ORDX, 36 mit Ziel CALS/PICT/RPIX, 72 mit Quelle, die ORDX nicht liest |
+| 8 | Inhaltsformate | eigene, deterministische Farbreduktion: Floyd-Steinberg als Vorgabe, `ORDEREDDITHER` (Bayer), `THRESHOLD` (nur Schwarzweiß), `MEDIANCUT` (Palette durch Median Cut); was ein Format nicht kann, wird ersetzt (ORDX-0614) |
+| 9 | Quellen | `page` nur bei TIFF; animiertes GIF: das erste Bild (ORDX-0613); Metadaten gehen in Stufe 5 nie mit (ORDX-0611, Stufe 7); CMYK nach Oracles Formel; `process` braucht lokale Daten, `processCopy` liest LOCAL und FILE, HTTP gibt einen Befund |
+| 10 | Wasserzeichen | Text mit eingebauter Strichschrift (Hershey), weil die OJVM keine Schriften hat; Protokoll (`logging`) wie bei Oracle |
+| 11 | Thumbnails | `thumbnail` 80×80 im Format der Quelle; `SI_GetThmbnl`/`SI_GetSizedThmbnl` jetzt für ORDImage und BLOB, die Form für `SI_StillImage` in Stufe 6 |
+| 12 | Ableitungen | eine Tabelle `KA_ABLEITUNG` mit Baum über `ELTERN_ID`, Art VORSCHAU, STANDBILD, VARIANTE, WASSERZEICHEN; Sicht `KA_ABLEITUNGSBAUM` |
+| 13 | Laden | `KA_LADEN` bekommt die Schritte VORSCHAU (`maxScale=160 160`, JFIF, bei Transparenz PNGF) und ABLEITEN (etwa 12 Demo-Ableitungen); Paket `KA_ABLEITEN` |
+| 14 | Prüfung | ein Probenlauf außerhalb der Datenbank schreibt die Sollwerte (`media/bearbeitung.json`); neuer Teil 98 (nur lesend); `install/stufe5_aktualisieren.sql`; Engine 0.5.0; die Kompatibilitätsmatrix nennt die Ersatzwege |
+
+#### Stufe 5a – Werkstatt, process, processCopy, ORD_IMAGE (21.12.2026)
+
+Festlegungen beim Bau:
+
+- **Lesen:** Die Werkstatt liest das Bild über den Leser der Analyse (`tiefe=voll`) in eine `RasterSenke` (ARGB). JPEG wird dafür auch dann dekodiert, wenn die Analyse sonst keine Pixel braucht; TIFF bekommt dabei Kacheln und CMYK (8 und 16 Bit, Oracles Formel ohne Farbprofil). Fehlerfolge: zu groß (0607) → Fehler der Analyse → `page` bei Nicht-TIFF (0604) → Seite fehlt (0608) → nicht dekodierbar (0606).
+- **Codes 06xx:** 0601 Befehl ungültig, 0602 Operator unbekannt, 0603 Wert ungültig, 0604 Operatoren widersprechen sich, 0608 Seite fehlt (alle ORA-20707); 0605 Ziel nicht unterstützt, 0606 Quelle nicht bearbeitbar, 0607 zu groß (ORA-20706). Hinweise mit Status OK: 0611 Metadaten nicht übernommen, 0612 Transparenz reduziert, 0613 nicht das erste Einzelbild bzw. die erste Seite, 0614 Inhaltsformat ersetzt.
+- **Kompression:** bleibt das Format gleich, bleibt die Kompression der Quelle, wenn das Ziel sie schreiben kann; sonst die Vorgabe des Formats (die erste in `BildSchreiber.kompressionen`). `BMPRLE` nur bei 4- und 8-Bit-Palette, `LZWHDIFF` nur bei 8 Bit je Kanal.
+- **Schreiber:** JPEG, PNG, GIF und WBMP über ImageIO (in der OJVM laut Inventar byteweise gleich bzw. pixelgleich); BMP, TIFF, Netpbm, TGA und Sun Raster eigen. Den BMP-Schreiber von ImageIO ersetzt ein eigener, weil dessen RLE4 fehlerhafte Daten schreibt. BMP mit RLE schließt jede Zeile mit `00 00` ab und schreibt bei RLE4 nur gerade absolute Läufe, weil der BMP-Leser von JDK 8 (OJVM) sonst die oberste Zeile verwirft bzw. sich verzählt.
+- **WBMP** hat keine Signatur: das Ergebnis wird mit dem Namen `ergebnis.wbmp` analysiert.
+- **PL/SQL:** `ordx_format.bearbeiten` (ORDSource, BLOB, BFILE) wirft nie und gibt das Ergebnis in einem temporären BLOB zurück; `ordx_image.process`/`process_copy` (ORDImage) und die statischen Formen werfen ORA-2070x. Ein beschreibbarer `localData` wird überschrieben, sonst ersetzt (Regel aus Stufe 4); ein relationaler Ziel-LOB NULL wird zum temporären LOB, sonst geleert und beschrieben. Die statischen Formen mit Angaben zur Quelle prüfen jede Angabe, die nicht NULL ist, gegen den Inhalt. `ordx_image.befehl(cmd)` liefert die kanonische Form oder wirft.
+- **ORD_IMAGE:** `convert` nimmt nur ein Formatwort (kein zweiter Operator im Befehl), `crop` und `page` nur ganze Zahlen ab 0, `scale(w, h)` ist `maxScale=w h` (Seitenverhältnis bleibt), `scale(f)` ist `scale=f`, `grayscale` ist `contentFormat=8bitgray`.
+
+#### Stufe 5b – Wasserzeichen und Thumbnails, ORDX 0.5.1 (21.12.2026)
+
+Grundlage: die Signaturen aus dem Inventar 4a (sechsmal `applyWatermark`, dreimal `ORD_IMAGE.thumbnail`) und Oracles Tabelle D-2 der Wasserzeichen-Eigenschaften.
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Umfang | Wasserzeichen als Text und Bild in allen sechs Formen, `thumbnail` in drei, SI-Thumbnails für BLOB, BFILE und ORDImage; nie werfende Gegenstücke in `ORDX_FORMAT` für das Studio |
+| 2 | Eigenschaften | alle aus Tabelle D-2 mit Oracles Vorgaben; ungültige oder unbekannte werden ignoriert, die Vorgabe gilt, Eintrag im logging, Hinweis ORDX-0615 |
+| 3 | Schrift | Hershey Roman Simplex (serifenlos) und Complex (Serifen) mit der vorgeschriebenen Danksagung; font_name entscheidet (Times/Serif/… → Complex, Courier/Mono → feste Laufweite); BOLD dicker, ITALIC 12° geneigt; ASCII, ÄÖÜäöüß, ©, °; andere Zeichen → „?“ (0617); font_size = Pixel pro Geviert |
+| 4 | Zeichnen | eigener Rasterer (Kapseln, 4 × 4 Proben je Pixel, ganzzahlig), Deckkraft = transparency × Abdeckung (× Alpha) in 1/256 |
+| 5 | Lage und Rahmen | position an neun Stellen ohne Rand, position_x/y = linke obere Ecke; Rahmen aus dem Text oder aus width/height mit Umbruch an Wortgrenzen; Überstehendes entfällt mit `WARNING: text is too long and truncated.` und 0616 |
+| 6 | Bild | width und height genau, einer davon mit Seitenverhältnis, sonst Originalgröße; Alpha zählt; erstes Einzelbild; über den Rand abgeschnitten mit `WARNING: watermark image is clipped.` und 0618 |
+| 7 | Ergebnis | Format, Inhalts- und Kompressionsformat der Quelle wie process ohne Befehl, Metadaten nicht (0611); `dest` wie bei process_copy; logging leer ohne Auffälligkeit |
+| 8 | Thumbnails | `thumbnail` = `SI_GetThmbnl` = `maxScale=80 80`, `SI_GetSizedThmbnl(h, w)` = `fixedScale=w h`; Abgleich mit `SI_THUMBNAIL_FORMATS` (15: 12 ORDX, ohne Ersatz CALS, PICT, RPIX) |
+| 9 | Ort | neues Paket `ORDX_SI`, das Stufe 6 fortsetzt |
+| 10 | Version | 0.5.1, Teilstufe 5b (bisherige Ergebnisse bleiben gleich) |
+| 11 | Prüfung | `WerkstattFaelle` mit Wasserzeichen und Thumbnails, Probenlauf mit 14 weiteren Proben (Arten TEXT, BILD, THUMBNAIL, SI), Teil 98 erweitert |
+| 12 | Doku | `stufe5b.md`, Konzept, Matrix, README |
+
+Festlegungen beim Bau:
+
+- **Logging englisch wie bei Oracle**, je Auffälligkeit ein Satz mit `WARNING:`; die Befunde im JSON bleiben deutsch.
+- **Farben** wie bei `transparencyFillColor` (dieselbe Tabelle für die 13 Namen).
+- **Rahmen ohne Angaben:** Ränder für Strich, Neigung und den Überhang der Glyphen (Umlautpunkte, Klammern) – ein Rahmen oben links bleibt so ganz im Bild.
+- **Umbruch:** ein Wort, das allein nicht in die Breite passt, wird zwischen Zeichen getrennt; nur Zeilen, die ganz in `height` passen, werden gezeichnet.
+- **Bild-Wasserzeichen aus einer Datei** liest `ORDX_FORMAT` in einen temporären BLOB; die Engine bekommt das Wasserzeichen immer als BLOB.
+- **Leerer Text** ist ein Aufruffehler (ORDX-0609, ORA-20707).
+- **Rechte:** `ORDSYS.ORD_STR_LIST` bekommen ORDX und ORD_DEMO ausdrücklich (EXECUTE), unabhängig von PUBLIC.
+
 ## Architektur
 
 ```
@@ -405,4 +467,6 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 4 abgeschlossen: 4a (ORDX 0.4.0, [stufe4a.md](pruefung/stufe4a.md)), 4b (Küstenarchiv mit 92 Medien geladen, Teil 96 29/29, [stufe4b.md](pruefung/stufe4b.md)). Als Nächstes der Stufenplan für ORD_Studio.
 - Nachtrag 4c (ORDX 0.4.1, Struktur-Beobachter, [stufe4c.md](pruefung/stufe4c.md)): am 21.12.2026 mit `@install/ordx_aktualisieren.sql` eingespielt; ORD_Studio `C3Check` 15/0.
 - Nachtrag 4d (KA_LADEN für den Lade-Leitstand, [stufe4d.md](pruefung/stufe4d.md)): am 21.12.2026 mit `@install/stufe4d_aktualisieren.sql` eingespielt (zweiter Lauf; der erste scheiterte an ORA-00937 in der Zählung, ohne etwas zu ändern); Selbsttest 0 Fehler, Teil 96 29/29, Teil 97 22/22. ORD_Studio `DCheck` 34/0 (Läufe aus dem Studio, Abbruchwunsch, ein Lauf zur Zeit mit ORA-20805). Schönheitsfehler für den nächsten Nachtrag: die Kennungsspalte der DBMS_OUTPUT-Zeilen von `KA_LADEN` ist für `M<id>` zu schmal.
+- Stufe 5a (ORDX 0.5.0, Bildwerkstatt, [stufe5a.md](pruefung/stufe5a.md)): außerhalb der Datenbank fertig geprüft; am 21.12.2026 eingespielt, Teil 98 im ersten Lauf 115 OK, 1 Fehler (W11: BMP mit RLE, das der BMP-Leser von Java 8 in der OJVM anders liest – der Schreiber ist angepasst, `WerkstattFaelle` liest jedes BMP mit RLE zusätzlich wie JDK 8). Im zweiten Lauf Selbsttest 0 Fehler, Teil 98 116 OK.
+- Stufe 5b (ORDX 0.5.1, Wasserzeichen und Thumbnails, Paket `ORDX_SI`, [stufe5b.md](pruefung/stufe5b.md)): außerhalb der Datenbank fertig geprüft (`WerkstattFaelle` 230/230, Probenlauf 60/60); einspielen mit `@install/stufe5_aktualisieren.sql`. Danach 5c, dann ORD_Studio Stufe F. Danach 5b und 5c, dann ORD_Studio Stufe F (Werkstatt).
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).

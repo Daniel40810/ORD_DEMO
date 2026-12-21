@@ -1,6 +1,6 @@
-ORDX Prueflauf - Engine 0.4.1, Teilstufe 4c
-Lauf 21.12.2026 00:05:38 - Java 21.0.13.1
-Manifest 3c - 134 Medien - /home/claude/w/ORD_DEMO/media
+ORDX Prueflauf - Engine 0.5.1, Teilstufe 5b
+Lauf 21.12.2026 13:55:11 - Java 21.0.8
+Manifest 3c - 134 Medien - C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
 
 ID   Datei                                        Art   Format   MIME                       Status   Ergebnis
 ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -113,7 +113,7 @@ F17  f17_aiff_ohne_ssnd.aif                       AUDIO AIFF     audio/x-aiff   
 F18  f18_au_versatz_hinter_ende.au                AUDIO AUFF     audio/basic                FEHLER   ok
        ORDX-0304 FEHLER: Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte)
 F19  f19_xml_nicht_wohlgeformt.xml                DOKUM XML      application/xml            WARNUNG  ok
-       ORDX-0508 WARNUNG: XML nicht wohlgeformt: Zeile 352, Spalte 3: The element type "hinweis" must be terminated by the matching end-tag "</hinweis>".
+       ORDX-0508 WARNUNG: XML nicht wohlgeformt: Zeile 352, Spalte 3: Elementtyp "hinweis" muss mit dem entsprechenden Endtag "</hinweis>" beendet werden.
 P01  p01_jpeg_progressiv.jpg                      BILD  JFIF     image/jpeg                 OK       ok
 P02  p02_jpeg_grau.jpg                            BILD  JFIF     image/jpeg                 OK       ok
 P03  p03_png_zeilensprung.png                     BILD  PNGF     image/png                  OK       ok

@@ -113,6 +113,10 @@ final class JpegLeser {
             BufferedImage b = ImageIoDekoder.lesen(k, "jpeg", 1);
             if (b != null) {
                 ImageIoDekoder.massePruefen(k, b, k.breite(), k.hoehe());
+                // nur fuer die Bildwerkstatt (ab 0.5.0): JPEG hat keine Pixel-Pruefsumme
+                if (k.pixelGewuenscht()) {
+                    Pixelwandler.zeilen(b, k, null);
+                }
             }
             k.imDekoder = false;
         }
