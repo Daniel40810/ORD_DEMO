@@ -1,6 +1,6 @@
 # Stufe 9b – Version 1.0
 
-Stand 22.12.2026: **gebaut, Abnahme steht aus.** Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 9“ (8 bis 11).
+Stand 22.12.2026: **abgeschlossen** – Abnahme im ersten Lauf bestanden, Selbsttest 1314 Tests, 0 Fehler. Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 9“ (8 bis 11).
 
 ## Was sich ändert
 
@@ -93,4 +93,12 @@ SELECT paket, stand, status, fehler FROM TABLE(ka_info.pakete);
 
 ## Ergebnis
 
-Steht nach der Abnahme hier.
+### Abnahme (22.12.2026, 22:43 bis 22:49), erster Lauf
+
+- **Installation** ohne Fehler ([Protokoll](install.txt)): Das Aufräumen entfernte Synonym, ORD_DEMO, das XML-Schema `urn:ordx:medium:1`, ORDX, beide Directories und den Tablespace. „0 Objekte waren nach dem Anlegen ungueltig.“ – die Reihenfolge der Skripte stimmt also auch in der Datenbank. Am Ende „Installation in Ordnung: ORD_DEMO 1.0.0, ORDX 1.0.0 (Java 1.0.0).“, 23 Tabellen, 18 Testprozeduren, 119 Java-Quellen.
+- **Laden** ([Protokoll](laden.txt)): Lauf 1 `FERTIG` mit ORDX 1.0.0, 92 Medien, 82 analysiert (8 mit Warnung), 10 Fehler (die Fehlerfälle), 4 Dubletten; 52 Vorschaubilder, 52 Merkmale, 92 Metadaten, 13 Texte, 12 Demo-Ableitungen, 92 Zeilen in `KA_MODERN`, alles aktuell. Dauer 64,4 s – der erste Lauf nach einer Installation, in dem die OJVM alle Klassen der Engine zum ersten Mal lädt.
+- **Selbsttest** ([Protokoll](selbsttest.txt)): ORD_DEMO 1.0.0, Teilstufe 9b, ORDX 1.0.0, Java 1.0.0. 18 Teile, **1314 Tests, 1304 OK, 0 Fehler**, 10 INFO, kein Teil nicht OK. Teil 91 25/25, die neue Zeile: „ORD_DEMO 1.0.0, Stufe 9 (9b), 11 von 11 Paketen“ mit dem Stand jedes Pakets. Die sechs Teile mit geänderter Versionsprüfung sind OK. Trockenlauf: 55 von 108 Objekten hängen an Oracle Multimedia (eines mehr als in 9a: `KA_INFO`, es bleibt).
+- **Matrix** ([Zahlen](matrix.txt)): 315 Methoden in 412 Fassungen, alle werfen, alle ersetzt, alle in einem Test; „Was auffällt“ ist leer. `KOMPATIBILITAET_METHODEN.md` nennt ORDX 1.0.0.
+- **ORD_Studio 0.18.1** gegen diese Datenbank: `A1Check` 49/0, `E2Check` 36/0 (Selbsttest aus dem Studio: 1314 Tests, 0 FEHLER), `E1Check` 42/0, `I2Check` 39/0, `DCheck` 34/0.
+
+Damit ist Stufe 9 fertig und ORD_DEMO in Version 1.0.0. Als Nächstes ORD_Studio J (Dashboard).
