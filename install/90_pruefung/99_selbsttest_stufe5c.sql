@@ -5,7 +5,7 @@
 -- VORSCHAU und ABLEITEN von KA_LADEN gegen die Sollwerte aus
 -- media/ableitungen.json (Rezeptlauf der Engine ausserhalb der Datenbank).
 --
--- SCHEMA    Tabelle, Sicht, Sequenz, Paket gueltig mit Stand 5c
+-- SCHEMA    Tabelle, Sicht, Sequenz, Paket gueltig mit Stand 7b (ab 7b mit Art METADATEN)
 -- SOLL      media/ableitungen.json gelesen
 -- VORSCHAU  jedes lesbare Bild und jeder Film hat genau ein Vorschaubild, aus
 --           den aktuellen Originalen, Format, Masse und SHA-256 wie ausserhalb;
@@ -230,11 +230,11 @@ BEGIN
                                           ('KA_ABLEITEN', 'PACKAGE'), ('KA_ABLEITEN', 'PACKAGE BODY'))
        AND status = 'VALID';
     l_text := ka_ableiten.stand;
-    melde('SCHEMA', 'Tabelle, Sicht, Paket KA_ABLEITEN (Stand 5c)', l_n = 6 AND gleich(l_text, '5c'),
+    melde('SCHEMA', 'Tabelle, Sicht, Paket KA_ABLEITEN (Stand 7b)', l_n = 6 AND gleich(l_text, '7b'),
           l_n || ' von 6 Objekten gueltig, Stand ' || l_text);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('SCHEMA', 'Tabelle, Sicht, Paket KA_ABLEITEN (Stand 5c)', FALSE, SQLERRM);
+      melde('SCHEMA', 'Tabelle, Sicht, Paket KA_ABLEITEN (Stand 7b)', FALSE, SQLERRM);
   END;
 
   -- --------------------------------------------------------------- SOLL
@@ -619,7 +619,7 @@ BEGIN
         FROM ka_ladeprotokoll WHERE lauf_id = l_lauf AND kennung = 'B41';
       melde('LADEN', 'B41 neu laden: Vorschau in derselben Zeile',
             l_vorher = l_nachher AND gleich(aktuell(l_nachher), 'JA')
-            AND gleich(l_sch, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,ROH,SPEICHERN'),
+            AND gleich(l_sch, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN'),
             'ABLEITUNG_ID ' || l_vorher || ' -> ' || l_nachher || ', Schritte ' || l_sch);
       melde('LADEN', 'eigene Ableitung bleibt beim Neuladen stehen', gleich(aktuell(id_b41), 'JA'),
             'Ableitung ' || id_b41 || ' aktuell: ' || aktuell(id_b41));
@@ -633,7 +633,7 @@ BEGIN
         FROM ka_ladeprotokoll WHERE lauf_id = l_lauf AND kennung = 'B06';
       melde('LADEN', 'B06 neu laden: Demo-Ableitung R09 in derselben Zeile',
             l_demo_v = l_demo_n AND gleich(l_sha_v, l_sha_n) AND gleich(aktuell(l_demo_n), 'JA')
-            AND gleich(l_sch, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,ROH,SPEICHERN,ABLEITEN'),
+            AND gleich(l_sch, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN,ABLEITEN'),
             'ABLEITUNG_ID ' || l_demo_v || ' -> ' || l_demo_n || ', Schritte ' || l_sch);
     EXCEPTION
       WHEN OTHERS THEN

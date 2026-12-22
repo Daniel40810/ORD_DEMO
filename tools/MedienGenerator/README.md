@@ -1,6 +1,6 @@
 # MedienGenerator
 
-Erzeugt die Medien des Küstenarchivs (ORD_DEMO, Stufe 2: Bilder, Audio, Video, Dokumente, Fehlerfälle; Nachtrag 3b: Prüfbilder; Nachtrag 3c: Prüftöne, Prüffilme, Prüfdokumente, Fehlerfälle F15–F19; Nachtrag 7a: Prüfbilder für die Metadaten und die Sollwerte von getMetadata) – reproduzierbar: gleicher Stand, Byte für Byte gleiche Dateien. Dazu das Manifest `media/manifest.json` mit den Sollwerten jeder Datei.
+Erzeugt die Medien des Küstenarchivs (ORD_DEMO, Stufe 2: Bilder, Audio, Video, Dokumente, Fehlerfälle; Nachtrag 3b: Prüfbilder; Nachtrag 3c: Prüftöne, Prüffilme, Prüfdokumente, Fehlerfälle F15–F19; Nachtrag 7a: Prüfbilder für die Metadaten und die Sollwerte von getMetadata; Nachtrag 7b: GPX-Zeiten berichtigt, Sollwerte der Spur) – reproduzierbar: gleicher Stand, Byte für Byte gleiche Dateien. Dazu das Manifest `media/manifest.json` mit den Sollwerten jeder Datei.
 
 NetBeans-Projekt (Ant), Paket `com.dan.orddemo.generator`, Java-8-kompatibel, ohne fremde Bibliotheken.
 
@@ -127,3 +127,16 @@ Die 107 Medien aus Stufe 2 und Nachtrag 3b bleiben Byte für Byte gleich. Den Ka
 `dokumente` in Oracles Folge (ohne `ordImageAttributes`), `felder` je Element ohne Namensraum das `nr`-te mit seinem Text, `ausgelassen` die Felder, deren Wert Oracles Schema nicht zulässt (ORDX-0810), `kaputt` die unlesbaren Blöcke (ORDX-0210). Regeln von Oracles Schemata, die dabei eingehen: EXIF-Zeiten als `xsd:dateTime`, GPS als Dezimalgrad (höchstens 6 Stellen), Aufzählungen als Wort; `BitsPerSample` nur 8,8,8 oder 16,16,16, `Compression` nur uncompressed oder JPEG, `PhotometricInterpretation` nur RGB oder YCbCr; IPTC-Dringlichkeit 2 bis 8, Datum JJJJMMTT als `xsd:date`, 2:100 heißt `country`, 2:101 `location`. Prüft: der Metadatenlauf der Engine (F6), `MetadatenFaelle` und der Selbsttest Teil 102.
 
 Die 134 Medien bis Nachtrag 3c bleiben Byte für Byte gleich; im Manifest kommen bei den Bildern nur `metadaten` und bei den Prüfbildern die Flags `exif`, `xmp`, `gps` je Format dazu (Stand `7a`). P49 trägt `"erwartung": "WARNUNG"`: Bei einem Medium ohne Fehlerfall gilt `erwartung` in jeder Tiefe (das kaputte EXIF fällt schon beim Lesen der Struktur auf), `erwartung_voll` nur beim Dekodieren (P25). Den Katalog ändern: `Katalog.metadatenbilder()`. Ein Lauf erzeugt jetzt **143 Medien**.
+
+## Nachtrag 7b: GPX-Spur berichtigt, Sollwerte der Spur
+
+**D08** (`d08_leuchtturm_westerhever_wanderung.gpx`): Bis 7a standen bei jedem zweiten Spurpunkt ungültige Zeiten wie `2026-06-25T05:28:30:00Z` – der Generator hängte `:00Z` an `LocalDateTime.toString()`, und das lässt die Sekunden nur bei vollen Minuten weg. Jetzt schreibt er alle Zeiten als `yyyy-MM-dd'T'HH:mm:ss'Z'`. Nur die 39 Zeitzeilen ändern sich (9145 → 9028 Byte); alle anderen 142 Medien bleiben Byte für Byte gleich.
+
+**Sollwerte der Spur:** Neben `soll` steht bei D08 ein Objekt `spur` – Name, Zahl der Spur- und Wegpunkte, Länge in Metern, Beginn und Ende (UTC):
+
+```json
+"spur": {"name": "Deichwanderung", "punkte": 79, "wegpunkte": 2, "laenge_m": 3261.9,
+         "beginn": "2026-06-25T05:28:00Z", "ende": "2026-06-25T06:07:00Z"}
+```
+
+Die Länge rechnet `Spursoll` aus den Koordinaten, wie sie in der Datei stehen, Abschnitt für Abschnitt nach Vincenty auf dem WGS84-Ellipsoid – wie Oracle Spatial mit SRID 8307 (zur Probe: GeographicLib 3261,94 m). Prüft der Selbsttest Teil 103. Stand `7b`.

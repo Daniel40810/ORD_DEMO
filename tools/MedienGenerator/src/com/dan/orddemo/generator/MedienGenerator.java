@@ -40,6 +40,8 @@ import com.dan.orddemo.generator.video.MovSchreiber;
  * Fehlerfaelle, Ton-Pruefsumme, Bitrate und Kennungen nach Oracle.
  * Nachtrag 7a: neun Pruefbilder fuer die Metadaten (P43 ... P51) und je Bild
  * die Sollwerte von getMetadata ("metadaten" im Manifest).
+ * Nachtrag 7b: Zeitstempel der GPX-Spur (D08) berichtigt, ihre Sollwerte
+ * ("spur" im Manifest).
  *
  * Erzeugt alle Medien reproduzierbar - gleicher Stand, gleiche Dateien - und
  * schreibt das Manifest media/manifest.json mit den Sollwerten jeder Datei.
@@ -54,7 +56,7 @@ import com.dan.orddemo.generator.video.MovSchreiber;
 public final class MedienGenerator {
 
     /** Stand des Generators; steht im Manifest. */
-    public static final String VERSION = "7a";
+    public static final String VERSION = "7b";
 
     /**
      * Software-Angabe in den Medien - ohne Stand, damit sich die Dateien nicht
@@ -360,6 +362,17 @@ public final class MedienGenerator {
             j.objektZu();
             if (a.getMetadatensoll() != null) {
                 schreibeMetadaten(j, a.getMetadatensoll());
+            }
+            if (a instanceof DokumentAuftrag && ((DokumentAuftrag) a).getSpursoll() != null) {
+                Spursoll s = ((DokumentAuftrag) a).getSpursoll();
+                j.feld("spur").objektAuf();
+                j.feld("name").wert(s.getName());
+                j.feld("punkte").wert(s.getPunkte());
+                j.feld("wegpunkte").wert(s.getWegpunkte());
+                j.feld("laenge_m").wert(s.getLaengeM());
+                j.feld("beginn").wert(s.getBeginn());
+                j.feld("ende").wert(s.getEnde());
+                j.objektZu();
             }
             j.objektZu();
         }

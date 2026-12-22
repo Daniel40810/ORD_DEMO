@@ -5,9 +5,9 @@
 --   sqlplus ord_demo@pdborcl
 --   @install/selbsttest.sql
 --
--- Arbeitet in einer Transaktion und rollt am Ende alles zurueck (die Teile 97
--- und 99 schreiben ueber KA_LADEN und KA_ABLEITEN fest und raeumen selbst
--- wieder auf).
+-- Arbeitet in einer Transaktion und rollt am Ende alles zurueck (die Teile 97,
+-- 99 und 103 schreiben ueber KA_LADEN, KA_ABLEITEN und KA_META fest und
+-- raeumen selbst wieder auf).
 -- Teile: 91 Fundament (Stufe 1), 92 ORDX-Kern mit Manifest-Abgleich (Stufe 3a-3c),
 -- 93 Bilder: ORDX_IMAGE und volle Pruefung mit Pixel-Pruefsumme (Stufe 3b),
 -- 94 Ton, Film, Dokument: ORDX_AUDIO, ORDX_VIDEO, ORDX_DOC, comments als XML,
@@ -37,7 +37,12 @@
 -- 102 Metadaten: getMetadata an allen Bildern gegen media/metadaten.json, die
 -- Sollwerte des Generators (manifest.json, ab Nachtrag 7a) und Oracles
 -- Schemata, putMetadata in JPEG, PNG, GIF und TIFF, process mit und ohne
--- Metadaten, comments nach urn:ordx:medium:1 (Stufe 7a).
+-- Metadaten, comments nach urn:ordx:medium:1 (Stufe 7a),
+-- 103 Metadaten im Archiv: KA_METADATEN gegen media/metadaten.json und die
+-- Sollwerte des Generators, Positionen, die Spur von D08 (manifest.json ab
+-- 7b), Umkreis, naechste und entlang mit Oracle Spatial, die Fassung des XMP
+-- als Ableitung (Stufe 7b; legt eine Kopie von B01 an und entfernt sie
+-- wieder; ohne Metadaten eine INFO-Zeile - vorher @install/metadaten.sql).
 -- Protokoll: doc/pruefung/stufe7a_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
@@ -65,5 +70,6 @@ SPOOL doc/pruefung/stufe7a_selbsttest.txt
 @install/90_pruefung/100_selbsttest_stufe6a.sql
 @install/90_pruefung/101_selbsttest_stufe6b.sql
 @install/90_pruefung/102_selbsttest_stufe7a.sql
+@install/90_pruefung/103_selbsttest_stufe7b.sql
 
 SPOOL OFF

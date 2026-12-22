@@ -18,6 +18,7 @@ public final class DokumentAuftrag extends Auftrag {
     private final String zeilenende;
     private final int seiten;
     private final List<String> suchbegriffe;
+    private Spursoll spursoll;
 
     DokumentAuftrag(int nummer, Sammlung sammlung, Ort ort, Tageszeit tageszeit, Schriftstueck inhalt,
                     Dokumentformat format, String zeichensatz, boolean bom, String zeilenende, int seiten,
@@ -102,6 +103,16 @@ public final class DokumentAuftrag extends Auftrag {
         s.add("Dokument");
         s.add(format.getKennung());
         return s;
+    }
+
+    /** Vom Generator beim Schreiben einer GPX-Spur gesetzt (Nachtrag 7b). */
+    public void setSpursoll(Spursoll spursoll) {
+        this.spursoll = spursoll;
+    }
+
+    /** Sollwerte der Spur (GPX), sonst null. */
+    public Spursoll getSpursoll() {
+        return spursoll;
     }
 
     @Override

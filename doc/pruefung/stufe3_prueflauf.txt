@@ -1,6 +1,6 @@
 ORDX Prueflauf - Engine 0.7.0, Teilstufe 7a
-Lauf 22.12.2026 02:43:37 - Java 21.0.8
-Manifest 7a - 143 Medien - C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
+Lauf 22.12.2026 03:34:46 - Java 21.0.8
+Manifest 7b - 143 Medien - C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
 
 ID   Datei                                        Art   Format   MIME                       Status   Ergebnis
 ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -172,7 +172,7 @@ P49  p49_jpeg_metadaten_kaputt.jpg                BILD  JFIF     image/jpeg     
 P50  p50_png_exif_xmp.png                         BILD  PNGF     image/png                  OK       ok
 P51  p51_gif_xmp_kaputt.gif                       BILD  GIFF     image/gif                  OK       ok
 ------------------------------------------------------------------------------------------------------------------------------------------------------
-Medien 143  bestanden 143  abweichend 0  Vergleiche 2025  Zeit 1865 ms
+Medien 143  bestanden 143  abweichend 0  Vergleiche 2025  Zeit 1772 ms
 Status-Erwartung spaeter geprueft: 1 Fehlerfaelle {F14=4}
 Erst in einer spaeteren Stufe verglichen: {sprache (Stufe 7)=8}
 -> Prueflauf bestanden

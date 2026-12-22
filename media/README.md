@@ -11,7 +11,8 @@ media/
   ableitungen.json  ab 5c: Rezepte der Demo-Ableitungen, Sollwerte aller Ableitungen (vom Prüflauf der Engine)
   merkmale.json  ab 6a: Merkmale und Scores (vom Prüflauf der Engine)
   metadaten.json ab 7a: Metadaten aller Bilder, SHA-256 des XML (vom Prüflauf der Engine); die Sollwerte des
-                 Generators stehen im Manifest je Bild unter "metadaten"
+                 Generators stehen im Manifest je Bild unter "metadaten"; ab 7b je GPX-Dokument unter
+                 "spur" (Name, Punkte, Wegpunkte, Länge in Metern, Beginn, Ende)
   bilder/        JPEG (EXIF/GPS, XMP), PNG (XMP), GIF, BMP, TIFF, PBM/PGM/PPM/PNM, TGA, Sun Raster
   audio/         WAV (PCM 8/16 Bit, RIFF-INFO), AU (PCM, µ-law), AIFF
   video/         AVI (Motion-JPEG, unkomprimiert, mit Ton), QuickTime (MOV)

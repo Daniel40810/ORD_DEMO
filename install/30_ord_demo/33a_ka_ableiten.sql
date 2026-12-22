@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 5c / 33a: Paket KA_ABLEITEN (Ableitungsbaum)
+-- ORD_DEMO - Stufe 5c / 33a: Paket KA_ABLEITEN (Ableitungsbaum), Stand 7b
 --
 -- Rechnet Bilder des Kuestenarchivs mit der Bildwerkstatt von ORDX und haelt
 -- in KA_ABLEITUNG fest, woraus und womit. Aufruf als ORD_DEMO:
@@ -22,7 +22,10 @@
 --          vorschau_anlegen im Schritt VORSCHAU
 --   DEMO   Rezepte aus media/ableitungen.json (schreibt der Rezeptlauf der
 --          Engine, NetBeans ORDX_Engine, Run), Schritt ABLEITEN von KA_LADEN
---   EIGEN  ableiten, wasserzeichen_text, wasserzeichen_bild
+--   EIGEN  ableiten, wasserzeichen_text, wasserzeichen_bild; ab 7b metadaten:
+--          das Original mit der bearbeiteten Fassung des XMP (KA_META,
+--          Spalte KA_METADATEN.XMP_BEARBEITET), Art METADATEN - je Medium
+--          hoechstens eine, aktuell solange Original und Fassung gleich sind
 --
 -- Neu laden: Vorschau, Standbild und Demo werden in ihrer Zeile neu
 -- gerechnet (die ABLEITUNG_ID bleibt), eigene Ableitungen bleiben stehen. Hat
@@ -35,7 +38,8 @@
 --
 -- Fehler: ORA-20810 Medium gibt es nicht, 20811 kein (lesbares) Bild, 20812
 -- Ableitung gibt es nicht oder gehoert zu einem anderen Medium, 20813 Angabe
--- fehlt, 20814 media/ableitungen.json nicht lesbar, 20815 Rezept nicht
+-- fehlt (ab 7b auch: keine bearbeitete Fassung des XMP), 20814
+-- media/ableitungen.json nicht lesbar, 20815 Rezept nicht
 -- rechenbar, 20816 Vorschau und Standbild gehoeren dem Lader, 20817
 -- Wasserzeichenbild fehlt. Fehler der Werkstatt kommen unveraendert als
 -- ORA-207xx durch (z. B. ORA-20707 bei einem ungueltigen Befehl).
@@ -51,7 +55,7 @@ ALTER SESSION SET CURRENT_SCHEMA = ORD_DEMO;
 
 CREATE OR REPLACE PACKAGE ka_ableiten AUTHID DEFINER AS
 
-  -- Stand des Pakets: '5c'
+  -- Stand des Pakets: '7b' (vorher '5c')
   FUNCTION stand RETURN VARCHAR2;
 
   -- Neue Ableitung mit einem Befehl der Process-Sprache. p_eltern: Ableitung
@@ -76,6 +80,12 @@ CREATE OR REPLACE PACKAGE ka_ableiten AUTHID DEFINER AS
                               p_eigenschaften VARCHAR2 DEFAULT NULL,
                               p_bezeichnung   VARCHAR2 DEFAULT NULL,
                               p_eltern        NUMBER   DEFAULT NULL) RETURN NUMBER;
+
+  -- ab 7b: das Original eines Bildes mit der bearbeiteten Fassung seines XMP
+  -- (KA_META.xmp_setzen) als Ableitung METADATEN; ersetzt die vorige. ORDX
+  -- schreibt das XMP (putMetadata), alles andere der Datei bleibt. Liefert die
+  -- ABLEITUNG_ID; ohne Fassung ORA-20813
+  FUNCTION metadaten(p_kennung VARCHAR2, p_bezeichnung VARCHAR2 DEFAULT NULL) RETURN NUMBER;
 
   -- Rechnet eine Ableitung und alles neu, was darunter veraltet ist; ohne
   -- Angabe alle veralteten. Liefert die Zahl der neu gerechneten. Ohne Angabe
@@ -154,8 +164,10 @@ CREATE OR REPLACE PACKAGE BODY ka_ableiten AS
     breite     NUMBER,
     hoehe      NUMBER);
 
-  -- Was gerechnet werden soll: Befehl, Text- oder Bild-Wasserzeichen
+  -- Was gerechnet werden soll: Befehl, Text- oder Bild-Wasserzeichen, ab 7b
+  -- bearbeitetes XMP (Art METADATEN, dafuer MEDIUM_ID)
   TYPE t_auftrag IS RECORD (
+    medium_id     NUMBER,
     art           VARCHAR2(13),
     bezeichnung   VARCHAR2(200),
     herkunft      VARCHAR2(6),
@@ -180,6 +192,7 @@ CREATE OR REPLACE PACKAGE BODY ka_ableiten AS
     hinweise      VARCHAR2(4000),
     logging       VARCHAR2(4000),
     wz_pruefsumme VARCHAR2(64),
+    fassung       NUMBER,
     dauer_ms      NUMBER);
 
   TYPE t_ids IS TABLE OF NUMBER INDEX BY VARCHAR2(30);
@@ -394,12 +407,29 @@ CREATE OR REPLACE PACKAGE BODY ka_ableiten AS
     l_bef    JSON_ARRAY_T;
     l_b      JSON_OBJECT_T;
     l_wz     BLOB;
+    l_xmp    CLOB;
     l_status VARCHAR2(12);
     l_t0     TIMESTAMP := SYSTIMESTAMP;
   BEGIN
     frei(e.inhalt);
     e := l_leer;
-    IF a.art <> 'WASSERZEICHEN' THEN
+    IF a.art = 'METADATEN' THEN
+      -- ab 7b: die bearbeitete Fassung des XMP in eine Kopie des Originals
+      BEGIN
+        SELECT XMLSERIALIZE(DOCUMENT x.xmp_bearbeitet AS CLOB), x.xmp_fassung
+          INTO l_xmp, e.fassung
+          FROM ka_metadaten x
+         WHERE x.medium_id = a.medium_id AND x.bearbeitet_am IS NOT NULL;
+      EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+          RAISE_APPLICATION_ERROR(-20813, 'KA_ABLEITEN: keine bearbeitete Fassung des XMP' ||
+                                          ' (ka_meta.xmp_setzen)');
+      END;
+      l_json := ordx.ordx_format.xmp_schreiben(q.inhalt, q.name, l_xmp, 'UTF-8', e.inhalt);
+      IF DBMS_LOB.ISTEMPORARY(l_xmp) = 1 THEN
+        DBMS_LOB.FREETEMPORARY(l_xmp);
+      END IF;
+    ELSIF a.art <> 'WASSERZEICHEN' THEN
       l_json := ordx.ordx_format.bearbeiten(q.inhalt, q.name, a.befehl, e.inhalt);
     ELSIF a.wz_text IS NOT NULL THEN
       l_json := ordx.ordx_format.wasserzeichen(q.inhalt, q.name, a.wz_text, a.eigenschaften, e.inhalt);
@@ -433,7 +463,7 @@ CREATE OR REPLACE PACKAGE BODY ka_ableiten AS
     e.mime          := l_o.get_string('mime');
     IF a.art = 'WASSERZEICHEN' THEN
       e.logging := kurz(l_o.get_string('logging'));
-    ELSE
+    ELSIF a.art <> 'METADATEN' THEN
       e.befehl  := l_o.get_string('befehl');
     END IF;
     l_bef := l_o.get_array('befunde');
@@ -463,9 +493,9 @@ CREATE OR REPLACE PACKAGE BODY ka_ableiten AS
     IF l_id IS NULL THEN
       l_id := ka_ableitung_seq.NEXTVAL;
       INSERT INTO ka_ableitung (ableitung_id, medium_id, eltern_id, art, bezeichnung, herkunft, rezept,
-                                befehl, wz_text, wz_medium_id, wz_eigenschaften, wz_pruefsumme, ablage)
+                                befehl, wz_text, wz_medium_id, wz_eigenschaften, wz_pruefsumme, ablage, fassung)
       VALUES (l_id, m.medium_id, q.eltern_id, a.art, a.bezeichnung, a.herkunft, a.rezept,
-              e.befehl, a.wz_text, a.wz_medium_id, a.eigenschaften, e.wz_pruefsumme, a.ablage);
+              e.befehl, a.wz_text, a.wz_medium_id, a.eigenschaften, e.wz_pruefsumme, a.ablage, e.fassung);
     ELSE
       UPDATE ka_ableitung
          SET eltern_id        = q.eltern_id,
@@ -476,13 +506,15 @@ CREATE OR REPLACE PACKAGE BODY ka_ableiten AS
              wz_medium_id     = a.wz_medium_id,
              wz_eigenschaften = a.eigenschaften,
              wz_pruefsumme    = e.wz_pruefsumme,
-             ablage           = a.ablage
+             ablage           = a.ablage,
+             fassung          = e.fassung
        WHERE ableitung_id = l_id;
     END IF;
 
     l_name := LOWER(m.kennung) || '_' ||
               CASE WHEN a.rezept IS NOT NULL THEN LOWER(a.rezept)
                    WHEN a.art = 'VORSCHAU'   THEN 'vorschau'
+                   WHEN a.art = 'METADATEN'  THEN 'xmp' || e.fassung
                    ELSE 'a' || l_id END || '.' || endung(e.format);
 
     -- source (localData, srcType, srcLocation, srcName, updateTime, local), height, width,
@@ -889,6 +921,46 @@ CREATE OR REPLACE PACKAGE BODY ka_ableiten AS
     RETURN neue(p_kennung, a, p_eltern);
   END wasserzeichen_bild;
 
+  -- ab 7b: bearbeitetes XMP in die Datei
+  FUNCTION metadaten(p_kennung VARCHAR2, p_bezeichnung VARCHAR2 DEFAULT NULL) RETURN NUMBER IS
+    m    t_medium;
+    a    t_auftrag;
+    l_id NUMBER;
+    l_n  PLS_INTEGER;
+  BEGIN
+    SAVEPOINT ka_metadaten;
+    m := medium_von(p_kennung);
+    bildfaehig(m);
+    IF m.art <> 'BILD' THEN
+      RAISE_APPLICATION_ERROR(-20811, 'KA_ABLEITEN: ' || m.kennung || ' ist ein Film - XMP nur in Bildern');
+    END IF;
+    SELECT COUNT(*) INTO l_n FROM ka_metadaten x WHERE x.medium_id = m.medium_id AND x.bearbeitet_am IS NOT NULL;
+    IF l_n = 0 THEN
+      RAISE_APPLICATION_ERROR(-20813, 'KA_ABLEITEN: ' || m.kennung || ' hat keine bearbeitete Fassung des XMP' ||
+                                      ' (ka_meta.xmp_setzen)');
+    END IF;
+    a.medium_id   := m.medium_id;
+    a.art         := 'METADATEN';
+    a.herkunft    := 'EIGEN';
+    a.bezeichnung := kurz(NVL(p_bezeichnung, 'Bearbeitetes XMP'), 200);
+    a.ablage      := c_hier;
+    BEGIN
+      SELECT x.ableitung_id INTO l_id
+        FROM ka_ableitung x
+       WHERE x.medium_id = m.medium_id AND x.art = 'METADATEN';
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        l_id := NULL;
+    END;
+    l_id := rechnen_und_ablegen(m, a, NULL, l_id);
+    COMMIT;
+    RETURN l_id;
+  EXCEPTION
+    WHEN OTHERS THEN
+      ROLLBACK TO SAVEPOINT ka_metadaten;
+      RAISE;
+  END metadaten;
+
   -- ------------------------------------------------- erneuern, entfernen
 
   -- eine Zeile mit ihren gespeicherten Angaben neu rechnen; schreibt nicht fest
@@ -914,6 +986,7 @@ CREATE OR REPLACE PACKAGE BODY ka_ableiten AS
     END;
     m := medium_zu(l_medium);
     bildfaehig(m);
+    a.medium_id := l_medium;
     IF a.art = 'STANDBILD' THEN
       l_id := standbild_eintragen(m);
     ELSIF a.art = 'VORSCHAU' THEN
@@ -1106,7 +1179,7 @@ CREATE OR REPLACE PACKAGE BODY ka_ableiten AS
 
   FUNCTION stand RETURN VARCHAR2 IS
   BEGIN
-    RETURN '5c';
+    RETURN '7b';
   END stand;
 
 END ka_ableiten;

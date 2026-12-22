@@ -4,7 +4,9 @@
 -- seit Stufe 5a, Wasserzeichen und Thumbnails seit 5b, Ableitungsbaum mit
 -- KA_ABLEITEN seit 5c: 0.5.2; SQL/MM Still Image mit ORDX_SI seit 6a: 0.6.0;
 -- Aehnlichkeitssuche KA_AEHNLICH und KA_LADEN 6b seit 6b; Metadaten mit
--- getMetadata, putMetadata und dem Schema urn:ordx:medium:1 seit 7a: 0.7.0)
+-- getMetadata, putMetadata und dem Schema urn:ordx:medium:1 seit 7a: 0.7.0;
+-- Metadaten, Positionen und Spuren im Archiv mit KA_META, KA_RAUM und
+-- Oracle Spatial seit 7b)
 --
 -- Aufruf als SYS AS SYSDBA direkt in der PDB, aus dem Repo-Verzeichnis:
 --   sqlplus sys@pdborcl as sysdba
@@ -28,6 +30,8 @@
 --   @install/stufe6_aktualisieren.sql   (von 6a: @install/stufe6b_aktualisieren.sql)
 -- Stufe 7a auf einer Installation mit Stand 6b:
 --   @install/stufe7a_aktualisieren.sql
+-- Stufe 7b auf einer Installation mit Stand 7a:
+--   @install/stufe7b_aktualisieren.sql
 --
 -- Alle Unterskripte werden relativ zum Repo-Verzeichnis aufgerufen
 -- (@install/...); SQL*Plus muss deshalb dort gestartet werden. Fehlt ein
@@ -44,7 +48,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT ORD_DEMO - Installation Stufe 7a (Fundament + ORDX 0.7.0 + KA_LADEN, KA_ABLEITEN, KA_AEHNLICH)
+PROMPT ORD_DEMO - Installation Stufe 7b (Fundament + ORDX 0.7.0 + KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META)
 PROMPT ===========================================
 PROMPT Vorhandene Benutzer ORD_DEMO und ORDX, die oeffentlichen Synonyme auf ORDX,
 PROMPT die Directories ORD_DEMO_MEDIEN und ORD_DEMO_EXPORT und der Tablespace
@@ -62,7 +66,7 @@ WHENEVER OSERROR EXIT FAILURE ROLLBACK
 SPOOL doc/pruefung/stufe4b_install.txt
 
 PROMPT
-PROMPT Start: Installation Stufe 7a
+PROMPT Start: Installation Stufe 7b
 SELECT SYS_CONTEXT('USERENV', 'CON_NAME') AS container,
        TO_CHAR(SYSDATE, 'DD.MM.YYYY HH24:MI:SS') AS zeitpunkt,
        '&ord_medien' AS medienordner,
@@ -99,10 +103,13 @@ SET DEFINE OFF
 @install/30_ord_demo/31_tabellen.sql
 @install/30_ord_demo/31a_ka_ableitung.sql
 @install/30_ord_demo/31b_ka_merkmal.sql
+@install/30_ord_demo/31c_ka_metadaten.sql
 @install/30_ord_demo/32_trigger.sql
 @install/30_ord_demo/33_sichten.sql
 @install/30_ord_demo/33a_ka_ableiten.sql
 @install/30_ord_demo/33b_ka_aehnlich.sql
+@install/30_ord_demo/33c_ka_raum.sql
+@install/30_ord_demo/33d_ka_meta.sql
 @install/30_ord_demo/34_ka_laden.sql
 
 ALTER SESSION SET CURRENT_SCHEMA = SYS;
@@ -110,7 +117,7 @@ ALTER SESSION SET CURRENT_SCHEMA = SYS;
 @install/90_pruefung/90_install_pruefen.sql
 
 PROMPT
-PROMPT Installation Stufe 7a abgeschlossen.
+PROMPT Installation Stufe 7b abgeschlossen.
 PROMPT Naechste Schritte als ORD_DEMO:  @install/laden.sql  und dann  @install/selbsttest.sql
 
 SPOOL OFF

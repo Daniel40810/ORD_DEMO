@@ -4,8 +4,11 @@
 -- ab Stufe 3; DROP USER CASCADE entfernt sie nicht), das Directory
 -- ORD_DEMO_MEDIEN, ab Stufe 4 ORD_DEMO_EXPORT, die Hilfs-Directories
 -- ORD_DEMO_RT_* aus dem Rauchtest Stufe 3a, ab 7a das XML-Schema
--- urn:ordx:medium:1 und den Tablespace ORD_DEMO_DATA, soweit vorhanden. Wird von install.sql (vor dem Neuanlegen) und von
--- deinstall.sql aufgerufen. Die Dateien in media/ und export/ bleiben.
+-- urn:ordx:medium:1, ab 7b die Spatial-Metadaten von ORD_DEMO und den
+-- Tablespace ORD_DEMO_DATA, soweit vorhanden. Wird von install.sql (vor dem
+-- Neuanlegen) und von deinstall.sql aufgerufen. Die Dateien in media/ und
+-- export/ bleiben. Ab 7b: erst ORD_DEMO (KA_METADATEN haengt am Schema),
+-- dann das Schema, dann ORDX (ihm gehoert es).
 -- ===========================================================================
 
 PROMPT
@@ -28,6 +31,25 @@ BEGIN
     ddl('DROP PUBLIC SYNONYM "' || s.synonym_name || '"');
   END LOOP;
 
+  -- ORD_DEMO zuerst: es haengt an ORDX (Rechte) und am Schema, nicht umgekehrt
+  FOR u IN (SELECT username FROM dba_users WHERE username = 'ORD_DEMO') LOOP
+    ddl('DROP USER ' || u.username || ' CASCADE');
+  END LOOP;
+
+  -- ab 7b: Spatial-Metadaten von ORD_DEMO (USER_SDO_GEOM_METADATA), falls
+  -- DROP USER sie nicht mitnimmt
+  BEGIN
+    EXECUTE IMMEDIATE 'DELETE FROM mdsys.sdo_geom_metadata_table WHERE sdo_owner = ''ORD_DEMO''';
+    IF SQL%ROWCOUNT > 0 THEN
+      DBMS_OUTPUT.PUT_LINE('  Spatial-Metadaten von ORD_DEMO: ' || SQL%ROWCOUNT || ' Zeilen entfernt');
+      l_anzahl := l_anzahl + 1;
+    END IF;
+    COMMIT;
+  EXCEPTION
+    WHEN OTHERS THEN
+      DBMS_OUTPUT.PUT_LINE('  Spatial-Metadaten nicht geprueft: ' || SQLERRM);
+  END;
+
   -- ab 7a: das Schema urn:ordx:medium:1 (global, Eigentuemer ORDX)
   FOR x IN (SELECT schema_url
               FROM dba_xml_schemas
@@ -37,11 +59,7 @@ BEGIN
     l_anzahl := l_anzahl + 1;
   END LOOP;
 
-  -- ORD_DEMO zuerst: es haengt an ORDX (Rechte), nicht umgekehrt
-  FOR u IN (SELECT username
-              FROM dba_users
-             WHERE username IN ('ORD_DEMO', 'ORDX')
-             ORDER BY DECODE(username, 'ORD_DEMO', 1, 2)) LOOP
+  FOR u IN (SELECT username FROM dba_users WHERE username = 'ORDX') LOOP
     ddl('DROP USER ' || u.username || ' CASCADE');
   END LOOP;
 

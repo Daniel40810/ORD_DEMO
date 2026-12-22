@@ -449,6 +449,31 @@ Einzelheiten in [stufe7a.md](pruefung/stufe7a.md).
 - **Teil 2 (Generator-Nachtrag 7a):** Prüfbilder P43–P51 als Varianten im Manifest wie in 3b/3c (das Manifest hat damit 143 Medien, Teile 92–94 zählen nach); Sollwerte von getMetadata für **alle** Bilder ohne Fehlerfall, nicht nur die Prüfbilder (`metadaten` im Manifest neben `soll`: Dokumente, Felder, ausgelassen, kaputt). Dazu ein PNG mit `eXIf` (P50), das Entscheidung 6 nicht nennt, das aber den Leser aus Entscheidung 3 erst prüft. Der Metadatenlauf liest jetzt auch die Prüfbilder. Die Schemata von ORDSYS liegen in `doc/pruefung/lokal/` (Quelltext von Oracle, nicht eingecheckt); `MetadatenFaelle` prüft mit ihnen, wenn sie da sind.
 - **ORD_Studio:** Seine Prüfungen zählen das Manifest (C1aSmokeTest: 71 Bilder gelesen, 20 Prüfvarianten, 41 Pixel-Prüfsummen; A0SmokeTest: 134 Medien). Mit dem Manifest 7a stimmen diese Zahlen nicht mehr; nachgezogen wird mit dem Studio-Nachtrag nach Stufe 7.
 
+#### Stufe 7b – Bauplan (22.12.2026)
+
+Fund vorab: In D08 sind 40 der 79 Zeitstempel ungültig (`05:28:30:00Z`) – der Generator hängte `:00Z` an `LocalDateTime.toString()`. Sieben Entscheidungen, alle wie empfohlen („1–7 A“):
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zeiten in D08 | Generator berichtigen (nur D08 ändert sich, im Archiv neu laden mit `ka_laden.laden('D08')`); der Generator schreibt Sollwerte der Spur ins Manifest (`spur`: Punkte, Wegpunkte, Länge, Beginn, Ende) |
+| 2 | `KA_METADATEN` | eine Zeile je Medium wie Oracles Tabelle `photos`: `ordimage`, `exif`, `iptc`, `xmp` objektrelational an Oracles Schemata, je `CHECK (XMLIsValid(…) = 1)`, `medium` binär an `urn:ordx:medium:1` (Ton, Film, Dokument); dazu Prüfsumme des Originals, ORDX-Version, Befunde, Lesezeit |
+| 3 | Bearbeitetes XMP | Spalte `xmp_bearbeitet` (gleich gebunden) mit Fassungsnummer, Zeit und Benutzer in derselben Zeile; in die Datei als neue Ableitungsart `METADATEN` (Original mit bearbeitetem XMP per `putMetadata`), aktuell, solange Original und Fassung gleich sind |
+| 4 | Positionen | Tabelle `KA_POSITION`, eine Zeile je Medium (Punkt SRID 8307, Quelle EXIF, XMP, QUICKTIME oder AU), in PL/SQL aus den gespeicherten Dokumenten; Vorrang EXIF vor XMP vor Film vor Ton; EXIF und XMP mehr als 10 m auseinander: Hinweis; Sicht `KA_POSITIONEN` mit Ort und Abstand in Metern. Die GPX-Datei bekommt ihre Linie, keinen Punkt |
+| 5 | Spur | `KA_SPUR` (Linie, Name, Länge, Beginn, Ende) und `KA_SPURPUNKT` (SPUR oder WEGPUNKT, Nr., Punkt, Höhe, Zeit, Name, Meter ab Start) per `XMLTABLE` aus jeder GPX-Datei, auch aus hinzugefügten |
+| 6 | Spatial | Metadaten (Toleranz 0,05 m) und Indizes (`SPATIAL_INDEX_V2`) auf `KA_ORT`, `KA_POSITION`, `KA_SPUR`, `KA_SPURPUNKT`; Paket `KA_RAUM`: Umkreis um Punkt, Ort oder Medium, die nächsten ohne das Medium selbst, Medien entlang einer Spur mit Abstand und Meter ab Start |
+| 7 | Laden | neuer Schritt `METADATEN` in `KA_LADEN` nach `MERKMALE` (Dokumente, Position, bei GPX die Spur), Stand 7b; für das geladene Archiv `stufe7b_nachholen.sql` (gebaut als `metadaten.sql`) |
+
+ORDX bleibt 0.7.0. Pakete `KA_META` (Ablage, Fassung, Ableitung) und `KA_RAUM` (Positionen, Spur, Suche); Fehler ORA-20830 … 20839 und 20840 … 20849. Selbsttest Teil 103.
+
+#### Stufe 7b – Festlegungen beim Bau
+
+- **Dateien:** `31c_ka_metadaten.sql` (Tabellen, `KA_ABLEITUNG` mit Art `METADATEN` und Spalte `FASSUNG`, Schritt `METADATEN`), `33c_ka_raum.sql` vor `33d_ka_meta.sql` (KA_META ruft KA_RAUM), `stufe7b_aktualisieren.sql` (SYS) und `metadaten.sql` (ORD_DEMO; lädt Medien neu, deren Datei sich geändert hat – bei 7b D08 –, und holt die Metadaten nach). Sichten `KA_METADATENSTAND` und `KA_POSITIONEN` in `33_sichten.sql`.
+- **Rechte:** `KA_METADATEN` legt eine kurzlebige Prozedur von ORD_DEMO an (wie im Inventar als ORD_DEMO erprobt). Spatial-Metadaten und Indizes legt `ka_raum.einrichten` an (Definer-Rechte; prüft, dass die Metadaten bei ORD_DEMO landen, sonst ORA-20845). Aufgerufen von 33c, `laden.sql` und `metadaten.sql`.
+- **Laden:** Der Schritt `METADATEN` läuft bei jedem Medium mit Inhalt, auch bei Fehlerfällen; seine Befunde stehen nur im Protokoll und in `KA_METADATEN` – Status und Meldung der Medien bleiben wie in 7a. Beim Neuladen bleibt eine bearbeitete Fassung des XMP stehen.
+- **Zahlen aus Text** (XMP, `comments`, GPX) ohne NLS: nur Ziffern gehen an `TO_NUMBER`. EXIF-Werte kommen typisiert aus der objektrelationalen Spalte.
+- **Aufräumen** (`11_aufraeumen.sql`): erst ORD_DEMO (KA_METADATEN hängt am Schema), dann die Spatial-Metadaten von ORD_DEMO, das Schema `urn:ordx:medium:1`, zuletzt ORDX.
+- **Ältere Selbsttest-Teile:** Schritt `METADATEN` in 96, 97, 99; Stand 7b in 97, 99, 101 und `90_install_pruefen` (16 Tabellen, fünf Pakete).
+
 ## Architektur
 
 ```
@@ -547,6 +572,11 @@ KA_SAMMLUNG 1 ──< KA_MEDIUM >── 0..1 KA_ORT
 | `KA_MERKMAL` (6b) | Herkunft der Merkmale je Medium: Quelle, Prüfsumme, ORDX-Version, Dauer |
 | Sicht `KA_BILDMERKMALE` (6b) | Merkmale je Bild und Film als Zahlen und Text, mit `AKTUELL` |
 | Paket `KA_AEHNLICH` (6b) | Ähnlichkeitssuche, Farben und Paletten, Merkmale rechnen |
+| `KA_METADATEN` (7b) | je Medium ORDIMAGE, EXIF, IPTC, XMP (objektrelational an Oracles Schemata) bzw. das `comments`-XML (binär an `urn:ordx:medium:1`), dazu eine bearbeitete Fassung des XMP |
+| `KA_POSITION` (7b) | Position je Medium aus seiner Datei (Punkt, SRID 8307), Quelle EXIF, XMP, QUICKTIME oder AU |
+| `KA_SPUR`, `KA_SPURPUNKT` (7b) | Spuren aus GPX-Dokumenten als Linie, ihre Punkte (mit Metern ab Start) und Wegpunkte |
+| Sichten `KA_METADATENSTAND`, `KA_POSITIONEN` (7b) | abgelegte Metadaten je Medium mit `AKTUELL`; Punkte und Linien mit Fundort und Abstand |
+| Pakete `KA_META`, `KA_RAUM` (7b) | Metadaten ablegen und bearbeiten; Positionen, Spuren, Umkreis, nächste, entlang (Oracle Spatial) |
 
 Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 
@@ -554,7 +584,6 @@ Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 
 | Tabelle | Inhalt | Stufe |
 |---|---|:---:|
-| `KA_METADATEN` | EXIF, IPTC, XMP als `XMLType` | 7 |
 | `KA_MODERN` | SecureFile-BLOB + `JSON` (Migrationsspur) | 8 |
 
 `KA_BILD.STILLIMAGE` und `KA_VIDEO.STILLIMAGE` enthalten seit 6b nur Merkmale und Kenndaten, keine Kopie des Bildes (Stufe 6, Entscheidung 7).

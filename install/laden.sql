@@ -13,8 +13,11 @@
 --   EXEC ka_laden.laden(p_tiefe => 'voll')
 -- Protokoll: doc/pruefung/stufe4b_laden.txt
 -- Danach den Selbsttest ausfuehren: @install/selbsttest.sql (Teil 96 prueft
--- das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit).
--- Ab 6b rechnet der Lauf auch die Merkmale fuer die Aehnlichkeitssuche.
+-- das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit,
+-- Teil 103 Metadaten, Positionen und Spur).
+-- Ab 6b rechnet der Lauf auch die Merkmale fuer die Aehnlichkeitssuche, ab
+-- 7b legt er die Metadaten ab (KA_METADATEN) und rechnet Positionen und
+-- Spuren (KA_POSITION, KA_SPUR); vorher richtet er die Spatial-Indizes ein.
 -- Ab 5c entstehen dabei auch die Vorschaubilder und die Demo-Ableitungen
 -- (Rezepte aus media/ableitungen.json, vom Prueflauf der Engine).
 -- ===========================================================================
@@ -31,6 +34,13 @@ WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
 SPOOL doc/pruefung/stufe4b_laden.txt
+
+PROMPT
+PROMPT === Spatial-Metadaten und Indizes (ab 7b, KA_RAUM.einrichten; schon da: bleibt) ===
+BEGIN
+  ka_raum.einrichten;
+END;
+/
 
 PROMPT
 PROMPT === Kuestenarchiv laden (KA_LADEN) ===
@@ -123,6 +133,15 @@ SELECT k.quelle, COUNT(*) AS anzahl, SUM(CASE WHEN x.aktuell = 'JA' THEN 1 ELSE 
  ORDER BY k.quelle;
 
 PROMPT
+PROMPT === Metadaten, Positionen und Spuren (KA_METADATEN, KA_POSITION, KA_SPUR, ab 7b) ===
+SELECT x.art, COUNT(*) AS medien, SUM(x.dokumente) AS dokumente,
+       SUM(CASE WHEN x.position IS NOT NULL THEN 1 ELSE 0 END) AS positionen,
+       SUM(x.spuren) AS spuren, SUM(x.dauer_ms) AS ms
+  FROM ka_metadatenstand x
+ GROUP BY x.art
+ ORDER BY x.art;
+
+PROMPT
 PROMPT === Platz in ORD_DEMO_DATA ===
 SELECT NVL(seg, 'gesamt') AS segment, mb
   FROM (SELECT seg, ROUND(SUM(bytes) / 1024 / 1024, 1) AS mb
@@ -136,6 +155,6 @@ SELECT NVL(seg, 'gesamt') AS segment, mb
  ORDER BY mb DESC;
 
 PROMPT
-PROMPT Naechster Schritt:  @install/selbsttest.sql  (Teil 96 prueft das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit)
+PROMPT Naechster Schritt:  @install/selbsttest.sql  (Teil 96 prueft das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit, Teil 103 die Metadaten)
 
 SPOOL OFF

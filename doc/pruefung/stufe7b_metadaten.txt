@@ -1,0 +1,366 @@
+
+=== Spatial-Metadaten und Indizes (KA_RAUM.einrichten) ===
+Spatial-Metadaten KA_ORT.GEOMETRIE (8307, 0.05 m)
+Spatial-Metadaten KA_POSITION.PUNKT (8307, 0.05 m)
+Spatial-Metadaten KA_SPUR.LINIE (8307, 0.05 m)
+Spatial-Metadaten KA_SPURPUNKT.PUNKT (8307, 0.05 m)
+Spatial-Index KA_ORT_SX (POINT)
+Spatial-Index KA_POSITION_SX (POINT)
+Spatial-Index KA_SPUR_SX
+Spatial-Index KA_SPURPUNKT_SX (POINT)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Medien mit geaenderter Datei neu laden (Manifest gegen Archiv) ===
+D08      Archiv 6d83fe7f7c69..., Manifest 77c4be6cd7db... - neu laden
+KA_LADEN: Lauf 180, Filter D08, Tiefe struktur
+ID       ART      STATUS     FORMAT     BYTE      ZEIT  MELDUNG
+D08      DOKUMENT ANALYSIERT GPX        9028   1427 ms
+--------------------------------------------------------------------------------------------------------------
+Medien: 1   ANALYSIERT: 1 (davon mit Warnung 0)   FEHLER: 0   Dubletten: 0   Dauer: 1,5 s
+Vorschaubilder: 0   Merkmale: 0   Metadaten: 1   Demo-Ableitungen: 0
+1 Medien neu geladen
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Metadaten, Positionen und Spuren (KA_META.nachholen) ===
+A01      METADATEN RIFF-INFO (1 Dokument)
+A02      METADATEN AIFF-TEXT (1 Dokument)
+A03      METADATEN RIFF-INFO (1 Dokument)
+A04      METADATEN AU-ANMERKUNG (1 Dokument), Position AU 54.373 8.641
+A05      METADATEN AIFF-TEXT (1 Dokument)
+A06      METADATEN RIFF-INFO (1 Dokument)
+A07      METADATEN AU-ANMERKUNG (1 Dokument), Position AU 54.186 7.913
+A08      METADATEN RIFF-INFO (1 Dokument)
+A09      METADATEN RIFF-INFO (1 Dokument)
+A10      METADATEN AIFF-TEXT (1 Dokument)
+A11      METADATEN RIFF-INFO (1 Dokument)
+A12      METADATEN AU-ANMERKUNG (1 Dokument), Position AU 53.993 10.811
+A13      METADATEN RIFF-INFO (1 Dokument)
+A14      METADATEN AIFF-TEXT (1 Dokument)
+A15      METADATEN AU-ANMERKUNG (1 Dokument), Position AU 53.995 10.778
+B01      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.373 8.641 (XMP 0 m daneben)
+B02      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.373 8.641 (XMP 0 m daneben)
+B03      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.373 8.641 (XMP 0 m daneben)
+B04      METADATEN XMP (2 Dokumente), Position XMP 53.962 10.871
+B05      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.212 11.086 (XMP 0 m daneben)
+B06      METADATEN EXIF (2 Dokumente)
+B07      METADATEN keine Metadaten (1 Dokument)
+B08      METADATEN keine Metadaten (1 Dokument)
+B09      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.031 8.881 (XMP 0 m daneben)
+B10      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.186 7.913 (XMP 0 m daneben)
+B11      METADATEN XMP (2 Dokumente), Position XMP 54.031 8.881
+B12      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.186 7.913 (XMP 0 m daneben)
+B13      METADATEN keine Metadaten (1 Dokument)
+B14      METADATEN keine Metadaten (1 Dokument)
+B15      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.186 7.913 (XMP 0 m daneben)
+B16      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.127 8.859 (XMP 0 m daneben)
+B17      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 53.993 10.811 (XMP 0 m daneben)
+B18      METADATEN XMP (2 Dokumente), Position XMP 53.993 10.811
+B19      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.127 8.859 (XMP 0 m daneben)
+B20      METADATEN keine Metadaten (1 Dokument)
+B21      METADATEN keine Metadaten (1 Dokument)
+B22      METADATEN EXIF (2 Dokumente); ORDX-0810: Metadatum ausgelassen: EXIF Compression: 32773 (das Schema kennt uncompressed, JPEG)
+B23      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 53.995 10.778 (XMP 0 m daneben)
+B24      METADATEN XMP (2 Dokumente), Position XMP 53.995 10.778
+B25      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 53.995 10.778 (XMP 0 m daneben)
+B26      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.373 8.641 (XMP 0 m daneben)
+B27      METADATEN keine Metadaten (1 Dokument)
+B28      METADATEN keine Metadaten (1 Dokument)
+B29      METADATEN keine Metadaten (1 Dokument)
+B30      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.373 8.641 (XMP 0 m daneben)
+B31      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.186 7.913 (XMP 0 m daneben)
+B32      METADATEN XMP (2 Dokumente), Position XMP 54.212 11.086
+B33      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 53.995 10.778 (XMP 0 m daneben)
+B34      METADATEN EXIF (2 Dokumente); ORDX-0810: Metadatum ausgelassen: EXIF BitsPerSample: 8 (das Schema kennt 8,8,8 und 16,16,16); ORDX-0810: Metadatum ausgelassen: EXIF PhotometricInterpretation: 1 (das Schema kennt
+B35      METADATEN keine Metadaten (1 Dokument)
+B36      METADATEN keine Metadaten (1 Dokument)
+B37      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 53.993 10.811 (XMP 0 m daneben)
+B38      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.373 8.641 (XMP 0 m daneben)
+B39      METADATEN XMP (2 Dokumente), Position XMP 53.962 10.871
+B40      METADATEN keine Metadaten (1 Dokument)
+B41      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 53.995 10.778 (XMP 0 m daneben)
+B42      METADATEN keine Metadaten (1 Dokument)
+D01      METADATEN comments-XML (1 Dokument)
+D02      METADATEN comments-XML (1 Dokument)
+D03      METADATEN comments-XML (1 Dokument)
+D04      METADATEN comments-XML (1 Dokument)
+D05      METADATEN comments-XML (1 Dokument)
+D06      METADATEN comments-XML (1 Dokument)
+D07      METADATEN comments-XML (1 Dokument)
+D09      METADATEN PDF-INFO (1 Dokument)
+D10      METADATEN PDF-INFO, XMP (1 Dokument)
+F01      METADATEN keine Metadaten (0 Dokumente); ORDX-0101: Inhalt ist leer (0 Byte); ORDX: ORDX-0101: Inhalt ist leer (0 Byte)
+F02      METADATEN EXIF, XMP (2 Dokumente), Position EXIF 54.212 11.086 (XMP 0 m daneben)
+F03      METADATEN XMP (2 Dokumente), Position XMP 53.962 10.871; ORDX-0110: Dateiendung .jpg passt nicht zum Inhalt (PNGF)
+F04      METADATEN RIFF-INFO (1 Dokument)
+F05      METADATEN XMP (1 Dokument), Position XMP 54.031 8.881
+F06      METADATEN keine Metadaten (0 Dokumente); ORDX-0102: Format nicht erkannt: keine bekannte Signatur und kein Text; ORDX: ORDX-0102: Format nicht erkannt: keine bekannte Signatur und kein Text
+F07      METADATEN AIFF-TEXT (1 Dokument)
+F08      METADATEN RIFF-INFO (1 Dokument)
+F09      METADATEN keine Metadaten (0 Dokumente); ohne comments (nicht analysiert)
+F10      METADATEN AVI-STRN, RIFF-INFO (1 Dokument)
+F11      METADATEN keine Metadaten (0 Dokumente)
+F12      METADATEN keine Metadaten (0 Dokumente)
+F13      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 53.995 10.778 (XMP 0 m daneben); ORDX-0111: Datei ohne Endung; Format JFIF am Inhalt erkannt
+F14      METADATEN EXIF, XMP (3 Dokumente), Position EXIF 54.373 8.641 (XMP 0 m daneben)
+F15      METADATEN PDF-INFO (1 Dokument)
+F16      METADATEN keine Metadaten (0 Dokumente); ohne comments (nicht analysiert)
+F17      METADATEN keine Metadaten (0 Dokumente); ohne comments (nicht analysiert)
+F18      METADATEN keine Metadaten (0 Dokumente); ohne comments (nicht analysiert)
+F19      METADATEN comments-XML (1 Dokument)
+V01      METADATEN AVI-STRN, RIFF-INFO (1 Dokument)
+V02      METADATEN AVI-STRN, RIFF-INFO (1 Dokument)
+V03      METADATEN QT-UDTA (1 Dokument), Position QUICKTIME 53.993 10.811
+V04      METADATEN QT-UDTA (1 Dokument), Position QUICKTIME 54.127 8.859
+V05      METADATEN AVI-STRN, RIFF-INFO (1 Dokument)
+V06      METADATEN AVI-STRN, RIFF-INFO (1 Dokument)
+--------------------------------------------------------------------------------------------------------------
+Metadaten: 91 gelesen (0 mit Warnung), 1 waren aktuell   Fehler: 0   Archiv: 139 Dokumente, 37 Positionen, 1 Spuren   Dauer: 3,2 s
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Metadaten je Medium (KA_METADATENSTAND) ===
+
+KENNUNG  ART      STATUS     ARTEN                   DOK O E I X M POSITION      SPUREN AKTUELL         MS BEFUNDE
+-------- -------- ---------- ---------------- ---------- - - - - - --------- ---------- ------- ---------- ------------------------------------------------------------
+A01      AUDIO    ANALYSIERT RIFF-INFO                 1 N N N N J                    0 JA               8
+A02      AUDIO    ANALYSIERT AIFF-TEXT                 1 N N N N J                    0 JA               6
+A03      AUDIO    ANALYSIERT RIFF-INFO                 1 N N N N J                    0 JA               4
+A04      AUDIO    ANALYSIERT AU-ANMERKUNG              1 N N N N J AU                 0 JA               5
+A05      AUDIO    ANALYSIERT AIFF-TEXT                 1 N N N N J                    0 JA              12
+A06      AUDIO    ANALYSIERT RIFF-INFO                 1 N N N N J                    0 JA               7
+A07      AUDIO    ANALYSIERT AU-ANMERKUNG              1 N N N N J AU                 0 JA               6
+A08      AUDIO    ANALYSIERT RIFF-INFO                 1 N N N N J                    0 JA               8
+A09      AUDIO    ANALYSIERT RIFF-INFO                 1 N N N N J                    0 JA               6
+A10      AUDIO    ANALYSIERT AIFF-TEXT                 1 N N N N J                    0 JA               6
+A11      AUDIO    ANALYSIERT RIFF-INFO                 1 N N N N J                    0 JA               6
+A12      AUDIO    ANALYSIERT AU-ANMERKUNG              1 N N N N J AU                 0 JA               4
+A13      AUDIO    ANALYSIERT RIFF-INFO                 1 N N N N J                    0 JA               4
+A14      AUDIO    ANALYSIERT AIFF-TEXT                 1 N N N N J                    0 JA               4
+A15      AUDIO    ANALYSIERT AU-ANMERKUNG              1 N N N N J AU                 0 JA               4
+B01      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              42
+B02      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              25
+B03      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              37
+B04      BILD     ANALYSIERT XMP                       2 J N N J N XMP                0 JA              16
+B05      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              31
+B06      BILD     ANALYSIERT EXIF                      2 J J N N N                    0 JA              23
+B07      BILD     ANALYSIERT                           1 J N N N N                    0 JA               6
+B08      BILD     ANALYSIERT                           1 J N N N N                    0 JA              12
+B09      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              33
+B10      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              31
+B11      BILD     ANALYSIERT XMP                       2 J N N J N XMP                0 JA              16
+B12      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              30
+B13      BILD     ANALYSIERT                           1 J N N N N                    0 JA               6
+B14      BILD     ANALYSIERT                           1 J N N N N                    0 JA               6
+B15      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              20
+B16      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              30
+B17      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              30
+B18      BILD     ANALYSIERT XMP                       2 J N N J N XMP                0 JA              11
+B19      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              20
+B20      BILD     ANALYSIERT                           1 J N N N N                    0 JA              13
+B21      BILD     ANALYSIERT                           1 J N N N N                    0 JA              11
+B22      BILD     ANALYSIERT EXIF                      2 J J N N N                    0 JA              33 ORDX-0810: Metadatum ausgelassen: EXIF Compression: 32773 (d
+B23      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              28
+B24      BILD     ANALYSIERT XMP                       2 J N N J N XMP                0 JA              26
+B25      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              22
+B26      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              34
+B27      BILD     ANALYSIERT                           1 J N N N N                    0 JA               8
+B28      BILD     ANALYSIERT                           1 J N N N N                    0 JA               8
+B29      BILD     ANALYSIERT                           1 J N N N N                    0 JA               7
+B30      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              34
+B31      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              33
+B32      BILD     ANALYSIERT XMP                       2 J N N J N XMP                0 JA              14
+B33      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              34
+B34      BILD     ANALYSIERT EXIF                      2 J J N N N                    0 JA              44 ORDX-0810: Metadatum ausgelassen: EXIF BitsPerSample: 8 (das
+B35      BILD     ANALYSIERT                           1 J N N N N                    0 JA              16
+B36      BILD     ANALYSIERT                           1 J N N N N                    0 JA              18
+B37      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              29
+B38      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              30
+B39      BILD     ANALYSIERT XMP                       2 J N N J N XMP                0 JA              18
+B40      BILD     ANALYSIERT                           1 J N N N N                    0 JA               6
+B41      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              31
+B42      BILD     ANALYSIERT                           1 J N N N N                    0 JA              16
+D01      DOKUMENT ANALYSIERT                           1 N N N N J                    0 JA              16
+D02      DOKUMENT ANALYSIERT                           1 N N N N J                    0 JA               0
+D03      DOKUMENT ANALYSIERT                           1 N N N N J                    0 JA               0
+D04      DOKUMENT ANALYSIERT                           1 N N N N J                    0 JA               0
+D05      DOKUMENT ANALYSIERT                           1 N N N N J                    0 JA               2
+D06      DOKUMENT ANALYSIERT                           1 N N N N J                    0 JA               4
+D07      DOKUMENT ANALYSIERT                           1 N N N N J                    0 JA               2
+D08      DOKUMENT ANALYSIERT                           1 N N N N J                    1 JA              12
+D09      DOKUMENT ANALYSIERT PDF-INFO                  1 N N N N J                    0 JA               4
+D10      DOKUMENT ANALYSIERT PDF-INFO, XMP             1 N N N N J                    0 JA               2
+F01      BILD     FEHLER                               0 N N N N N                    0 JA               0 ORDX-0101: Inhalt ist leer (0 Byte)
+                                                                                                           ORDX: ORDX-0101: Inhalt
+
+F02      BILD     FEHLER     EXIF, XMP                 2 N J N J N EXIF               0 JA              17
+F03      BILD     ANALYSIERT XMP                       2 J N N J N XMP                0 JA              12 ORDX-0110: Dateiendung .jpg passt nicht zum Inhalt (PNGF)
+F04      AUDIO    ANALYSIERT RIFF-INFO                 1 N N N N J                    0 JA              16
+F05      BILD     FEHLER     XMP                       1 N N N J N XMP                0 JA               8
+F06      BILD     FEHLER                               0 N N N N N                    0 JA               1 ORDX-0102: Format nicht erkannt: keine bekannte Signatur und
+F07      AUDIO    ANALYSIERT AIFF-TEXT                 1 N N N N J                    0 JA               5
+F08      AUDIO    ANALYSIERT RIFF-INFO                 1 N N N N J                    0 JA               6
+F09      DOKUMENT FEHLER                               0 N N N N N                    0 JA               0 ohne comments (nicht analysiert)
+F10      VIDEO    ANALYSIERT AVI-STRN, RIFF-I          1 N N N N J                    0 JA              10
+                             NFO
+
+F11      BILD     FEHLER                               0 N N N N N                    0 JA               2
+F12      BILD     FEHLER                               0 N N N N N                    0 JA               2
+F13      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              29 ORDX-0111: Datei ohne Endung; Format JFIF am Inhalt erkannt
+F14      BILD     ANALYSIERT EXIF, XMP                 3 J J N J N EXIF               0 JA              24
+F15      DOKUMENT ANALYSIERT PDF-INFO                  1 N N N N J                    0 JA               4
+F16      VIDEO    FEHLER                               0 N N N N N                    0 JA               0 ohne comments (nicht analysiert)
+F17      AUDIO    FEHLER                               0 N N N N N                    0 JA               0 ohne comments (nicht analysiert)
+F18      AUDIO    FEHLER                               0 N N N N N                    0 JA               0 ohne comments (nicht analysiert)
+F19      DOKUMENT ANALYSIERT                           1 N N N N J                    0 JA               6
+V01      VIDEO    ANALYSIERT AVI-STRN, RIFF-I          1 N N N N J                    0 JA               8
+                             NFO
+
+V02      VIDEO    ANALYSIERT AVI-STRN, RIFF-I          1 N N N N J                    0 JA               6
+                             NFO
+
+V03      VIDEO    ANALYSIERT QT-UDTA                   1 N N N N J QUICKTIME          0 JA               6
+V04      VIDEO    ANALYSIERT QT-UDTA                   1 N N N N J QUICKTIME          0 JA               6
+V05      VIDEO    ANALYSIERT AVI-STRN, RIFF-I          1 N N N N J                    0 JA               2
+                             NFO
+
+V06      VIDEO    ANALYSIERT AVI-STRN, RIFF-I          1 N N N N J                    0 JA               0
+                             NFO
+
+
+92 Zeilen ausgewählt.
+
+
+=== Medien mit Inhalt ohne Metadaten (erwartet: keine) ===
+
+Es wurden keine Zeilen ausgewählt
+
+
+=== Positionen und Spuren mit Abstand zum Fundort (KA_POSITIONEN) ===
+
+KENNUNG  FORM  QUELLE        BREITE     LAENGE SPUR_LAENGE_M ORT            ORT_ABSTAND_M ABWEICHUNG_M HINWEIS
+-------- ----- --------- ---------- ---------- ------------- -------------- ------------- ------------ ----------------------------------------
+A04      PUNKT AU            54,373      8,641               WESTERHEVER                0
+A07      PUNKT AU            54,186      7,913               HELGOLAND                  0
+A12      PUNKT AU            53,993     10,811               NIENDORF                   0
+A15      PUNKT AU            53,995     10,778               TIMMENDORF                 0
+B01      PUNKT EXIF          54,373      8,641               WESTERHEVER                0            0
+B02      PUNKT EXIF          54,373      8,641               WESTERHEVER                0            0
+B03      PUNKT EXIF          54,373      8,641               WESTERHEVER                0            0
+B04      PUNKT XMP           53,962     10,871               TRAVEMUENDE                0
+B05      PUNKT EXIF          54,212     11,086               DAHMESHOEVED               0            0
+B09      PUNKT EXIF          54,031      8,881               FRIEDRICHSKOOG             0            0
+B10      PUNKT EXIF          54,186      7,913               HELGOLAND                  0            0
+B11      PUNKT XMP           54,031      8,881               FRIEDRICHSKOOG             0
+B12      PUNKT EXIF          54,186      7,913               HELGOLAND                  0            0
+B15      PUNKT EXIF          54,186      7,913               HELGOLAND                  0            0
+B16      PUNKT EXIF          54,127      8,859               BUESUM                     0            0
+B17      PUNKT EXIF          53,993     10,811               NIENDORF                   0            0
+B18      PUNKT XMP           53,993     10,811               NIENDORF                   0
+B19      PUNKT EXIF          54,127      8,859               BUESUM                     0            0
+B23      PUNKT EXIF          53,995     10,778               TIMMENDORF                 0            0
+B24      PUNKT XMP           53,995     10,778               TIMMENDORF                 0
+B25      PUNKT EXIF          53,995     10,778               TIMMENDORF                 0            0
+B26      PUNKT EXIF          54,373      8,641               WESTERHEVER                0            0
+B30      PUNKT EXIF          54,373      8,641               WESTERHEVER                0            0
+B31      PUNKT EXIF          54,186      7,913               HELGOLAND                  0            0
+B32      PUNKT XMP           54,212     11,086               DAHMESHOEVED               0
+B33      PUNKT EXIF          53,995     10,778               TIMMENDORF                 0            0
+B37      PUNKT EXIF          53,993     10,811               NIENDORF                   0            0
+B38      PUNKT EXIF          54,373      8,641               WESTERHEVER                0            0
+B39      PUNKT XMP           53,962     10,871               TRAVEMUENDE                0
+B41      PUNKT EXIF          53,995     10,778               TIMMENDORF                 0            0
+D08      LINIE GPX                                    3261,9 WESTERHEVER                0
+F02      PUNKT EXIF          54,212     11,086               DAHMESHOEVED               0            0
+F03      PUNKT XMP           53,962     10,871               TRAVEMUENDE                0
+F05      PUNKT XMP           54,031      8,881               FRIEDRICHSKOOG             0
+F13      PUNKT EXIF          53,995     10,778               TIMMENDORF                 0            0
+F14      PUNKT EXIF          54,373      8,641               WESTERHEVER                0            0
+V03      PUNKT QUICKTIME     53,993     10,811               NIENDORF                   0
+V04      PUNKT QUICKTIME     54,127      8,859               BUESUM                     0
+
+38 Zeilen ausgewählt.
+
+
+=== Positionen je Quelle ===
+
+QUELLE        ANZAHL MAX_ABSTAND_M
+--------- ---------- -------------
+AU                 4             0
+EXIF              23             0
+GPX                1             0
+QUICKTIME          2             0
+XMP                8             0
+
+5 Zeilen ausgewählt.
+
+
+=== Spur von D08 und ihre Wegpunkte ===
+
+        NR NAME                           TYP                                                                                                      PUNKTE   LAENGE_M BEGINN                     ENDE
+---------- ------------------------------ ---------------------------------------------------------------------------------------------------- ---------- ---------- -------------------------- --------------------------
+HINWEIS
+----------------------------------------
+         1 Deichwanderung                 Wanderung                                                                                                    79     3261,9 2026-06-25 05:28:00 +00:00 2026-06-25 06:07:00 +00:00
+
+
+
+1 Zeile wurde ausgewählt.
+
+
+ART              NR NAME                                HOEHE     BREITE     LAENGE
+-------- ---------- ------------------------------ ---------- ---------- ----------
+WEGPUNKT          1 Parkplatz am Deich (fiktiv)             3    54,3772     8,6905
+WEGPUNKT          2 Leuchtturm Westerheversand              2     54,373      8,641
+
+2 Zeilen ausgewählt.
+
+
+=== Im Umkreis von 30 km um Buesum (KA_RAUM.umkreis_ort) ===
+
+KENNUNG  ART      TITEL                                        ORT            QUELLE     ABSTAND_M
+-------- -------- -------------------------------------------- -------------- --------- ----------
+B16      BILD     Kutter im Büsumer Hafen am Morgen            BUESUM         EXIF               0
+B19      BILD     Sturm über dem Büsumer Hafen                 BUESUM         EXIF               0
+V04      VIDEO    Kutter läuft aus (Büsum)                     BUESUM         QUICKTIME          0
+B09      BILD     Seehunde auf der Sandbank vor Friedrichskoog FRIEDRICHSKOOG EXIF           10782
+B11      BILD     Seehunde im Abendlicht                       FRIEDRICHSKOOG XMP            10782
+F05      BILD     PNG mit falscher Prüfsumme                   FRIEDRICHSKOOG XMP            10782
+
+6 Zeilen ausgewählt.
+
+
+=== Die fuenf naechsten zu V03 (KA_RAUM.naechste, SDO_NN) ===
+  FROM TABLE(ka_raum.naechste('V03', 5))
+             *
+FEHLER in Zeile 2:
+ORA-29902: Fehler bei der Ausführung von Routine ODCIIndexStart()
+ORA-13207: Falsche Verwendung des Operators [SDO_NN: INVALID UNITS]
+ORA-06512: in "MDSYS.SDO_INDEX_METHOD_10I", Zeile 588
+ORA-06512: in "ORD_DEMO.KA_RAUM", Zeile 244
+ORA-06512: in "ORD_DEMO.KA_RAUM", Zeile 244
+ORA-06512: in Zeile 1
+
+
+
+=== Bis 500 m neben der Deichwanderung D08 (KA_RAUM.entlang) ===
+
+KENNUNG  ART      TITEL                                        ORT            QUELLE     ABSTAND_M  STRECKE_M
+-------- -------- -------------------------------------------- -------------- --------- ---------- ----------
+A04      AUDIO    Zweiton-Nebelsignal Westerheversand          WESTERHEVER    AU                 0       3262
+B01      BILD     Leuchtturm Westerheversand im Morgenlicht    WESTERHEVER    EXIF               0       3262
+B02      BILD     Leuchtfeuer Westerheversand bei Nacht        WESTERHEVER    EXIF               0       3262
+B03      BILD     Westerheversand, Wolken am Abend (Hochformat WESTERHEVER    EXIF               0       3262
+B26      BILD     Dünen bei Westerhever                        WESTERHEVER    EXIF               0       3262
+B30      BILD     Sonnenuntergang über dem Wattenmeer          WESTERHEVER    EXIF               0       3262
+B38      BILD     Möwenschwarm im Abendlicht                   WESTERHEVER    EXIF               0       3262
+F14      BILD     Dublette von B01                             WESTERHEVER    EXIF               0       3262
+
+8 Zeilen ausgewählt.
+
+
+Naechster Schritt:  @install/selbsttest.sql  (Teil 103 prueft Metadaten, Positionen, Spur und Suche)

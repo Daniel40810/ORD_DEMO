@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 33: Sichten (Stand 6b)
+-- ORD_DEMO - Stufe 1 / 33: Sichten (Stand 7b)
 --
 -- KA_MEDIUM_UEBERSICHT  flache Liste aller Medien ohne LOBs - die Kenndaten
 --                       werden direkt aus den Attributen der ORDSYS-Objekte
@@ -18,6 +18,10 @@
 --                       und der Angabe, ob eine Ableitung noch aktuell ist
 -- KA_BILDMERKMALE       ab 6b: Merkmale je Bild und Film als Zahlen und als
 --                       Text, mit der Angabe, ob sie noch aktuell sind
+-- KA_METADATENSTAND     ab 7b: je Medium, welche Metadaten abgelegt sind,
+--                       Fassung des XMP, Position, Spur und AKTUELL
+-- KA_POSITIONEN         ab 7b: Positionen (Punkte) und Spuren (Linien) der
+--                       Medien mit Fundort und Abstand zu ihm in Metern
 -- ===========================================================================
 
 PROMPT
@@ -191,7 +195,8 @@ COMMENT ON TABLE ka_ladestand IS
 --     FROM ka_ableitungsbaum WHERE kennung = 'B01' ORDER BY folge
 -- AKTUELL ist JA, wenn der Inhalt da ist und aus genau dem gerechnet wurde,
 -- was heute in den Eltern (und im Wasserzeichenbild) steht - auch die Eltern
--- muessen aktuell sein. Sonst NEIN: ka_ableiten.erneuern rechnet neu.
+-- muessen aktuell sein; ab 7b bei der Art METADATEN auch aus der Fassung des
+-- XMP, die heute gilt. Sonst NEIN: ka_ableiten.erneuern rechnet neu.
 CREATE OR REPLACE VIEW ka_ableitungsbaum AS
 WITH baum (medium_id, ableitung_id, ebene, pfad, aktuell, inhalt_sha) AS (
   SELECT m.medium_id,
@@ -211,12 +216,14 @@ WITH baum (medium_id, ableitung_id, ebene, pfad, aktuell, inhalt_sha) AS (
                AND a.pruefsumme IS NOT NULL
                AND a.eltern_pruefsumme = b.inhalt_sha
                AND (a.wz_pruefsumme IS NULL OR a.wz_pruefsumme = w.pruefsumme)
+               AND (a.art <> 'METADATEN' OR (md.bearbeitet_am IS NOT NULL AND a.fassung = md.xmp_fassung))
               THEN 'JA' ELSE 'NEIN' END,
          a.pruefsumme
     FROM baum b
-    JOIN ka_ableitung a   ON a.medium_id = b.medium_id
-                         AND NVL(a.eltern_id, 0) = b.ableitung_id
-    LEFT JOIN ka_medium w ON w.medium_id = a.wz_medium_id
+    JOIN ka_ableitung a      ON a.medium_id = b.medium_id
+                            AND NVL(a.eltern_id, 0) = b.ableitung_id
+    LEFT JOIN ka_medium w    ON w.medium_id = a.wz_medium_id
+    LEFT JOIN ka_metadaten md ON md.medium_id = a.medium_id
 )
 SEARCH DEPTH FIRST BY medium_id, ableitung_id SET folge
 SELECT b.folge,
@@ -232,6 +239,7 @@ SELECT b.folge,
        CASE WHEN a.wz_text IS NOT NULL       THEN 'Wasserzeichen "' || a.wz_text || '"'
             WHEN a.wz_pruefsumme IS NOT NULL THEN 'Wasserzeichen ' || NVL(w.kennung, '(Bild geloescht)')
             WHEN a.art = 'STANDBILD'         THEN 'Bild 1 des Films'
+            WHEN a.art = 'METADATEN'         THEN 'XMP-Fassung ' || a.fassung
             ELSE a.befehl END                             AS rechenweg,
        a.wz_eigenschaften,
        CASE a.ablage WHEN 'KA_ABLEITUNG'       THEN a.bild.fileFormat
@@ -359,5 +367,90 @@ SELECT m.medium_id,
 
 COMMENT ON TABLE ka_bildmerkmale IS
   'Kuestenarchiv: Merkmale nach SQL/MM Still Image je Bild und Film (Farbe, Histogramm, Position, Textur), mit AKTUELL, ab 6b';
+
+-- ------------------------------------------------------- KA_METADATENSTAND
+-- Je Medium mit einer Zeile in KA_METADATEN: welche Dokumente abgelegt sind
+-- (J/N), die Bloecke der Datei (ARTEN), die Fassung des XMP, die Position und
+-- die Spur. AKTUELL ist JA, wenn das Original heute noch dieselbe SHA-256 hat
+-- und ORDX in den ersten beiden Stellen dieselbe Version; sonst liest
+-- ka_meta.nachholen neu.
+CREATE OR REPLACE VIEW ka_metadatenstand AS
+SELECT m.medium_id,
+       m.kennung,
+       m.art,
+       m.status,
+       x.arten,
+       x.dokumente,
+       CASE WHEN x.ordimage IS NOT NULL THEN 'J' ELSE 'N' END        AS ordimage,
+       CASE WHEN x.exif     IS NOT NULL THEN 'J' ELSE 'N' END        AS exif,
+       CASE WHEN x.iptc     IS NOT NULL THEN 'J' ELSE 'N' END        AS iptc,
+       CASE WHEN x.xmp      IS NOT NULL THEN 'J' ELSE 'N' END        AS xmp,
+       CASE WHEN x.medium   IS NOT NULL THEN 'J' ELSE 'N' END        AS medium,
+       CASE WHEN x.bearbeitet_am IS NOT NULL THEN x.xmp_fassung END   AS xmp_fassung,
+       x.bearbeitet_von,
+       x.bearbeitet_am,
+       p.quelle                                                      AS position,
+       (SELECT COUNT(*) FROM ka_spur s WHERE s.medium_id = m.medium_id) AS spuren,
+       CASE WHEN x.pruefsumme = m.pruefsumme
+             AND REGEXP_SUBSTR(x.ordx_version, '^[0-9]+[.][0-9]+')
+                 = REGEXP_SUBSTR(ordx.ordx_info.version, '^[0-9]+[.][0-9]+')
+            THEN 'JA' ELSE 'NEIN' END                                AS aktuell,
+       x.befunde,
+       x.ordx_version,
+       x.dauer_ms,
+       x.gelesen_am
+  FROM ka_metadaten x
+  JOIN ka_medium m        ON m.medium_id = x.medium_id
+  LEFT JOIN ka_position p ON p.medium_id = x.medium_id;
+
+COMMENT ON TABLE ka_metadatenstand IS
+  'Kuestenarchiv: je Medium die abgelegten Metadaten (J/N), Fassung des XMP, Position, Spuren und AKTUELL, ab 7b';
+
+-- ----------------------------------------------------------- KA_POSITIONEN
+-- Eine Zeile je Position (FORM PUNKT, aus KA_POSITION) und je Spur eines
+-- GPX-Dokuments (FORM LINIE, aus KA_SPUR), mit dem Fundort laut Manifest und
+-- dem Abstand zu ihm in Metern (geodaetisch, Toleranz 0,05 m):
+--   SELECT kennung, quelle, ort, ort_abstand_m FROM ka_positionen ORDER BY kennung
+CREATE OR REPLACE VIEW ka_positionen AS
+SELECT m.medium_id,
+       m.kennung,
+       m.art,
+       m.titel,
+       'PUNKT'                                                       AS form,
+       p.quelle,
+       p.breite,
+       p.laenge,
+       p.hoehe,
+       CAST(NULL AS NUMBER)                                          AS spur_laenge_m,
+       o.kuerzel                                                     AS ort,
+       ROUND(SDO_GEOM.SDO_DISTANCE(p.punkt, o.geometrie, 0.05, 'unit=M'), 2) AS ort_abstand_m,
+       p.abweichung_m,
+       p.hinweis,
+       p.punkt                                                       AS geometrie
+  FROM ka_position p
+  JOIN ka_medium m   ON m.medium_id = p.medium_id
+  LEFT JOIN ka_ort o ON o.ort_id    = m.ort_id
+UNION ALL
+SELECT m.medium_id,
+       m.kennung,
+       m.art,
+       m.titel,
+       'LINIE',
+       'GPX',
+       NULL,
+       NULL,
+       NULL,
+       s.laenge_m,
+       o.kuerzel,
+       ROUND(SDO_GEOM.SDO_DISTANCE(s.linie, o.geometrie, 0.05, 'unit=M'), 2),
+       NULL,
+       s.hinweis,
+       s.linie
+  FROM ka_spur s
+  JOIN ka_medium m   ON m.medium_id = s.medium_id
+  LEFT JOIN ka_ort o ON o.ort_id    = m.ort_id;
+
+COMMENT ON TABLE ka_positionen IS
+  'Kuestenarchiv: Positionen (Punkte) und Spuren (Linien) der Medien mit Fundort und Abstand zu ihm in Metern, ab 7b';
 
 ALTER SESSION SET CURRENT_SCHEMA = SYS;

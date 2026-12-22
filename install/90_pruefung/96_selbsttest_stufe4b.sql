@@ -642,10 +642,10 @@ DECLARE
           l_soll_sch := 'KOPF,LADEN,PRUEFSUMME,ANALYSE' ||
                         CASE WHEN k_art = 'VIDEO' AND k_status = 'ANALYSIERT' THEN ',STANDBILD' END ||
                         ',ROH,SPEICHERN';
-          -- MERKMALE gibt es ab 6b, VORSCHAU und ABLEITEN ab 5c; vorher geladene Medien haben sie
-          -- nicht im Protokoll (nachgeholt mit ableiten.sql) - Teil 99 prueft sie
-          IF NOT gleich(REPLACE(REPLACE(REPLACE(REPLACE(l_schritte, ',VOLL'), ',VORSCHAU'), ',MERKMALE'),
-                                ',ABLEITEN'), l_soll_sch) THEN
+          -- METADATEN gibt es ab 7b, MERKMALE ab 6b, VORSCHAU und ABLEITEN ab 5c; vorher geladene
+          -- Medien haben sie nicht im Protokoll (nachgeholt) - Teile 99, 101 und 103 pruefen sie
+          IF NOT gleich(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(l_schritte, ',VOLL'), ',VORSCHAU'), ',MERKMALE'),
+                                        ',METADATEN'), ',ABLEITEN'), l_soll_sch) THEN
             dazu(a_schritte, m.id || ': ' || NVL(l_schritte, 'kein Protokoll'));
           END IF;
         EXCEPTION
@@ -758,7 +758,7 @@ DECLARE
 
     -- ---------------------------------------------------------- PROTOKOLL
     melde('PROTOKOLL', 'Schritte je Medium im letzten Lauf', n_da > 0 AND a_schritte IS NULL,
-          NVL(a_schritte, n_da || ' Medien: KOPF, LADEN, PRUEFSUMME, ANALYSE, (STANDBILD), (VORSCHAU), (MERKMALE), ROH, SPEICHERN'));
+          NVL(a_schritte, n_da || ' Medien: KOPF, LADEN, PRUEFSUMME, ANALYSE, (STANDBILD), (VORSCHAU), (MERKMALE), (METADATEN), ROH, SPEICHERN'));
 
     BEGIN
       SELECT COUNT(*), LISTAGG(kennung || ' (Lauf ' || lauf_id || ')', ', ') WITHIN GROUP (ORDER BY protokoll_id)

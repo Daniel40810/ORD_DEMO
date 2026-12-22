@@ -1,0 +1,262 @@
+
+ORD_DEMO - Stufe 7b einspielen (Metadaten im Archiv, KA_META, KA_RAUM)
+========================================================================
+
+Vorher
+
+CONTAINER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BENUTZER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT
+-------------------
+PDBORCL
+SYS
+22.12.2026 03:41:43
+
+
+1 Zeile wurde ausgewählt.
+
+ORDX 0.7.0 (Teilstufe 7a), KA_LADEN Stand 7b
+keine offene Sitzung von ORD_DEMO
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+MEDIEN_VORHER
+-------------
+           92
+
+1 Zeile wurde ausgewählt.
+
+
+=== 31c ORD_DEMO: KA_METADATEN, KA_POSITION, KA_SPUR, KA_SPURPUNKT ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+KA_METADATEN schon da
+KA_POSITION schon da
+KA_SPUR schon da
+KA_SPURPUNKT schon da
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Prozedur wurde gelöscht.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 33 ORD_DEMO: Sichten ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 33a ORD_DEMO: Paket KA_ABLEITEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33c ORD_DEMO: Paket KA_RAUM ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+Spatial-Metadaten KA_ORT.GEOMETRIE (8307, 0.05 m)
+HINWEIS: ORA-20845: KA_RAUM: Spatial-Metadaten fuer KA_ORT sind nicht bei ORD_DEMO eingetragen - ka_raum.einrichten als ORD_DEMO aufrufen
+-> als ORD_DEMO: EXEC ka_raum.einrichten  (macht auch @install/metadaten.sql)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Session wurde geändert.
+
+
+=== 33d ORD_DEMO: Paket KA_META ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 34 ORD_DEMO: Paket KA_LADEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+Session wurde geändert.
+
+
+=== Neu uebersetzen und pruefen ===
+ORDX und ORD_DEMO: alle Objekte gueltig.
+KA_LADEN 7b, KA_ABLEITEN 7b, KA_META 7b, KA_RAUM 7b; 4 von 4 neuen Tabellen, 0 von 4 Spatial-Indizes
+Spatial-Indizes fehlen noch - @install/metadaten.sql (als ORD_DEMO) legt sie an.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+MEDIEN_NACHHER
+--------------
+            92
+
+1 Zeile wurde ausgewählt.
+
+
+Stufe 7b eingespielt: KA_METADATEN, KA_POSITION, KA_SPUR, KA_SPURPUNKT, KA_META, KA_RAUM, KA_LADEN 7b.
+Das Archiv ist unveraendert. Naechste Schritte als ORD_DEMO:
+@install/metadaten.sql   D08 neu laden, Metadaten, Positionen und Spuren nachholen
+@install/selbsttest.sql  (Teil 103 neu)

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.Charset;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +15,7 @@ import com.dan.orddemo.generator.Auftrag;
 import com.dan.orddemo.generator.DokumentAuftrag;
 import com.dan.orddemo.generator.Ort;
 import com.dan.orddemo.generator.Sammlung;
+import com.dan.orddemo.generator.Spursoll;
 
 /**
  * Erzeugt die Begleitdokumente des K\u00fcstenarchivs. Alle Inhalte sind erfunden
@@ -26,6 +28,8 @@ public final class Dokumente {
     private static final String ARCHIV = "K\u00fcstenarchiv ORD_DEMO";
     private static final String SOFTWARE = "ORD_DEMO MedienGenerator";
     private static final Locale DE = Locale.GERMANY;
+    /** Zeit in GPX: UTC mit Sekunden (Nachtrag 7b). */
+    private static final DateTimeFormatter UTC = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT);
 
     private final DokumentAuftrag d;
     private final List<Auftrag> archiv;
@@ -532,7 +536,7 @@ public final class Dokumente {
         z.add("    <desc>" + sicht("Fiktive Deichwanderung vom Parkplatz \u00fcber den Deich und durch die Salzwiesen "
               + "zum Leuchtturm. Koordinaten ungef\u00e4hr.") + "</desc>");
         z.add("    <author><name>" + ARCHIV + "</name></author>");
-        z.add("    <time>" + start + ":00Z</time>");
+        z.add("    <time>" + UTC.format(start) + "</time>");
         z.add("    <keywords>Deichwanderung, Leuchtturm, Westerhever, Eiderstedt</keywords>");
         z.add(String.format(Locale.ROOT, "    <bounds minlat=\"%.6f\" minlon=\"%.6f\" maxlat=\"%.6f\" maxlon=\"%.6f\"/>",
                             minB, minL, maxB, maxL));
@@ -545,11 +549,19 @@ public final class Dokumente {
         z.add("    <name>" + sicht("Deichwanderung") + "</name>");
         z.add("    <type>Wanderung</type>");
         z.add("    <trkseg>");
+        // Nachtrag 7b: bis 7a stand hier start.plusSeconds(30 * i) + ":00Z" - LocalDateTime
+        // laesst bei vollen Minuten die Sekunden weg, bei halben stand "05:28:30:00Z" (ungueltig)
+        List<double[]> geschrieben = new ArrayList<double[]>();
         for (int i = 0; i < punkte.size(); i++) {
             double[] p = punkte.get(i);
-            z.add(String.format(Locale.ROOT, "      <trkpt lat=\"%.6f\" lon=\"%.6f\"><ele>%.1f</ele><time>%s:00Z</time></trkpt>",
-                                p[0], p[1], p[2], start.plusSeconds(30L * i)));
+            String breite = String.format(Locale.ROOT, "%.6f", p[0]);
+            String laenge = String.format(Locale.ROOT, "%.6f", p[1]);
+            z.add(String.format(Locale.ROOT, "      <trkpt lat=\"%s\" lon=\"%s\"><ele>%.1f</ele><time>%s</time></trkpt>",
+                                breite, laenge, p[2], UTC.format(start.plusSeconds(30L * i))));
+            geschrieben.add(new double[] {Double.parseDouble(breite), Double.parseDouble(laenge)});
         }
+        d.setSpursoll(new Spursoll("Deichwanderung", geschrieben, 2, UTC.format(start),
+                                   UTC.format(start.plusSeconds(30L * (punkte.size() - 1)))));
         z.add("    </trkseg>");
         z.add("  </trk>");
         z.add("</gpx>");
