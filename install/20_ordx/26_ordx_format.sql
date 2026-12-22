@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 26: Paket ORDX_FORMAT (Stand 6a)
+-- ORD_DEMO - Stufe 3 / 26: Paket ORDX_FORMAT (Stand 7a)
 --
 -- Formaterkennung und Pruefung fuer BLOB, BFILE und ORDSource. Liefert das
 -- Ergebnis als JSON (reines ASCII, hoechstens 32000 Zeichen) und wirft nie;
@@ -56,6 +56,11 @@
 --   textur       Grobheit Kontrast Gerichtetheit (0-100) Richtung (Grad, 0 bis
 --                unter 180) Kanten (Prozent)
 -- Regeln: doc/pruefung/stufe6a.md. Die Typen dazu fuehrt ORDX_SI.
+--
+-- Metadaten (ab 7a): metadaten liest EXIF, IPTC und XMP als Dokumente nach
+-- Oracles Schemata exif, iptc und xmp; xmp_schreiben setzt XMP in ein Bild
+-- (getMetadata, putMetadata - die oeffentliche API mit Ausnahmen ist ORDX_IMAGE).
+-- Regeln: doc/pruefung/stufe7a.md.
 --
 -- AUTHID CURRENT_USER: Dateien oeffnet dieses Paket mit den Rechten des
 -- Aufrufers, bevor die Engine sie liest.
@@ -152,6 +157,27 @@ CREATE OR REPLACE PACKAGE ordx_format AUTHID CURRENT_USER AS
   -- 100 mit Punkt, leer = nicht vergleichbar. Bei einem Fehler das JSON mit dem
   -- Befund (beginnt mit {); wirft nicht
   FUNCTION aehnlichkeit(p_gesucht VARCHAR2, p_bild VARCHAR2) RETURN VARCHAR2;
+
+  -- Metadaten (ab 7a, getMetadata): die Dokumente nach Oracles Schemata xmp, exif
+  -- und iptc in einem Element metadaten in p_xml (neuer temporaerer CLOB; NULL bei
+  -- FEHLER). p_typ: ALL, ORDIMAGE, EXIF, IPTC, IPTC-IIM oder XMP. JSON mit format,
+  -- metadatentyp, metadaten (was die Datei hat), dokumente und den Befunden
+  -- (ORDX-0210 kaputter Block, 0810 ausgelassener Wert, 0801 Typ). Wirft nicht.
+  FUNCTION metadaten(p_quelle ORDSYS.ORDSource, p_typ VARCHAR2, p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2;
+  FUNCTION metadaten(p_inhalt BLOB, p_name VARCHAR2, p_typ VARCHAR2, p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2;
+  FUNCTION metadaten(p_datei BFILE, p_name VARCHAR2, p_typ VARCHAR2, p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2;
+
+  -- XMP schreiben (ab 7a, putMetadata): p_xmp ein Dokument xmpMetadata nach
+  -- Oracles Schema, p_kodierung UTF-8 (NULL), UTF-16, UTF-16BE oder UTF-16LE. Das
+  -- Ergebnis als neuer temporaerer BLOB in p_ziel wie bei bearbeiten; JSON die
+  -- Analyse des Ergebnisses mit xmp_bytes und kodierung, oder ein Befund (ORDX-0802
+  -- bis 0805); bei FEHLER bleibt p_ziel NULL. Wirft nicht.
+  FUNCTION xmp_schreiben(p_quelle ORDSYS.ORDSource, p_xmp CLOB, p_kodierung VARCHAR2,
+                         p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+  FUNCTION xmp_schreiben(p_inhalt BLOB, p_name VARCHAR2, p_xmp CLOB, p_kodierung VARCHAR2,
+                         p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+  FUNCTION xmp_schreiben(p_datei BFILE, p_name VARCHAR2, p_xmp CLOB, p_kodierung VARCHAR2,
+                         p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
 
   -- Ergebnis des letzten Aufrufs in dieser Sitzung (auch nach ORDX_IMAGE.set_properties)
   FUNCTION letztes_ergebnis RETURN VARCHAR2;
@@ -955,6 +981,182 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
     WHEN OTHERS THEN
       RETURN ordx_engine.fehler_json('aehnlichkeit: ' || SQLERRM);
   END aehnlichkeit;
+
+  -- ------------------------------------------------------- Metadaten (ab 7a)
+
+  PROCEDURE frei_clob(p_lob IN OUT NOCOPY CLOB) IS
+  BEGIN
+    IF p_lob IS NOT NULL AND DBMS_LOB.ISTEMPORARY(p_lob) = 1 THEN
+      DBMS_LOB.FREETEMPORARY(p_lob);
+    END IF;
+    p_lob := NULL;
+  END frei_clob;
+
+  FUNCTION metadaten(p_inhalt BLOB, p_name VARCHAR2, p_typ VARCHAR2, p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
+    l_json VARCHAR2(32767);
+    l_leer BLOB;
+  BEGIN
+    p_xml := NULL;
+    DBMS_LOB.CREATETEMPORARY(p_xml, TRUE, DBMS_LOB.SESSION);
+    BEGIN
+      IF p_inhalt IS NULL THEN
+        l_json := ordx_engine.fehler_json('metadaten: BLOB ist NULL');
+      ELSIF DBMS_LOB.GETLENGTH(p_inhalt) = 0 THEN
+        l_leer := neu_blob;
+        l_json := ordx_engine.metadaten_blob(l_leer, p_name, p_typ, p_xml);
+        frei(l_leer);
+      ELSE
+        l_json := ordx_engine.metadaten_blob(p_inhalt, p_name, p_typ, p_xml);
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        frei(l_leer);
+        l_json := ordx_engine.fehler_json('metadaten: ' || SQLERRM);
+    END;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei_clob(p_xml);
+    END IF;
+    RETURN merken(l_json);
+  END metadaten;
+
+  FUNCTION metadaten(p_datei BFILE, p_name VARCHAR2, p_typ VARCHAR2, p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
+    l_datei BFILE := p_datei;
+    l_dir   VARCHAR2(128);
+    l_name  VARCHAR2(4000);
+    l_offen BOOLEAN := FALSE;
+    l_json  VARCHAR2(32767);
+  BEGIN
+    p_xml := NULL;
+    IF l_datei IS NULL THEN
+      RETURN merken(ordx_engine.fehler_json('metadaten: BFILE ist NULL'));
+    END IF;
+    DBMS_LOB.FILEGETNAME(l_datei, l_dir, l_name);
+    BEGIN
+      IF DBMS_LOB.FILEISOPEN(l_datei) = 0 THEN
+        DBMS_LOB.FILEOPEN(l_datei, DBMS_LOB.FILE_READONLY);
+        l_offen := TRUE;
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        RETURN merken(ordx_engine.fehler_json(l_dir || '/' || l_name || ': ' || SQLERRM));
+    END;
+    DBMS_LOB.CREATETEMPORARY(p_xml, TRUE, DBMS_LOB.SESSION);
+    BEGIN
+      l_json := ordx_engine.metadaten_bfile(l_datei, NVL(p_name, l_name), p_typ, p_xml);
+    EXCEPTION
+      WHEN OTHERS THEN
+        l_json := ordx_engine.fehler_json('metadaten: ' || SQLERRM);
+    END;
+    IF l_offen THEN
+      DBMS_LOB.FILECLOSE(l_datei);
+    END IF;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei_clob(p_xml);
+    END IF;
+    RETURN merken(l_json);
+  END metadaten;
+
+  FUNCTION metadaten(p_quelle ORDSYS.ORDSource, p_typ VARCHAR2, p_xml IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
+    l_art VARCHAR2(10) := ordx_source.quellart(p_quelle);
+  BEGIN
+    CASE l_art
+      WHEN 'LOCAL' THEN
+        RETURN metadaten(p_quelle.localData, p_quelle.srcName, p_typ, p_xml);
+      WHEN 'FILE' THEN
+        RETURN metadaten(ordx_source.get_bfile(p_quelle), p_quelle.srcName, p_typ, p_xml);
+      WHEN 'HTTP' THEN
+        p_xml := NULL;
+        RETURN merken(ordx_engine.fehler_json('HTTP-Quellen liest ORDX nicht ('
+               || ordx_source.get_source_information(p_quelle) || ')'));
+      ELSE
+        p_xml := NULL;
+        RETURN merken(ordx_engine.fehler_json('metadaten: Quelle ohne lesbaren Inhalt (' || l_art || ')'));
+    END CASE;
+  END metadaten;
+
+  FUNCTION xmp_schreiben(p_inhalt BLOB, p_name VARCHAR2, p_xmp CLOB, p_kodierung VARCHAR2,
+                         p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_json VARCHAR2(32767);
+    l_leer BLOB;
+  BEGIN
+    p_ziel := neu_blob;
+    BEGIN
+      IF p_inhalt IS NULL THEN
+        l_json := ordx_engine.fehler_json('xmp_schreiben: BLOB ist NULL');
+      ELSIF DBMS_LOB.GETLENGTH(p_inhalt) = 0 THEN
+        l_leer := neu_blob;
+        l_json := ordx_engine.xmp_schreiben_blob(l_leer, p_name, p_xmp, p_kodierung, p_ziel);
+        frei(l_leer);
+      ELSE
+        l_json := ordx_engine.xmp_schreiben_blob(p_inhalt, p_name, p_xmp, p_kodierung, p_ziel);
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        frei(l_leer);
+        l_json := ordx_engine.fehler_json('xmp_schreiben: ' || SQLERRM);
+    END;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei(p_ziel);
+    END IF;
+    RETURN merken(l_json);
+  END xmp_schreiben;
+
+  FUNCTION xmp_schreiben(p_datei BFILE, p_name VARCHAR2, p_xmp CLOB, p_kodierung VARCHAR2,
+                         p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_datei BFILE := p_datei;
+    l_dir   VARCHAR2(128);
+    l_name  VARCHAR2(4000);
+    l_offen BOOLEAN := FALSE;
+    l_json  VARCHAR2(32767);
+  BEGIN
+    p_ziel := NULL;
+    IF l_datei IS NULL THEN
+      RETURN merken(ordx_engine.fehler_json('xmp_schreiben: BFILE ist NULL'));
+    END IF;
+    DBMS_LOB.FILEGETNAME(l_datei, l_dir, l_name);
+    BEGIN
+      IF DBMS_LOB.FILEISOPEN(l_datei) = 0 THEN
+        DBMS_LOB.FILEOPEN(l_datei, DBMS_LOB.FILE_READONLY);
+        l_offen := TRUE;
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        RETURN merken(ordx_engine.fehler_json(l_dir || '/' || l_name || ': ' || SQLERRM));
+    END;
+    p_ziel := neu_blob;
+    BEGIN
+      l_json := ordx_engine.xmp_schreiben_bfile(l_datei, NVL(p_name, l_name), p_xmp, p_kodierung, p_ziel);
+    EXCEPTION
+      WHEN OTHERS THEN
+        l_json := ordx_engine.fehler_json('xmp_schreiben: ' || SQLERRM);
+    END;
+    IF l_offen THEN
+      DBMS_LOB.FILECLOSE(l_datei);
+    END IF;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei(p_ziel);
+    END IF;
+    RETURN merken(l_json);
+  END xmp_schreiben;
+
+  FUNCTION xmp_schreiben(p_quelle ORDSYS.ORDSource, p_xmp CLOB, p_kodierung VARCHAR2,
+                         p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2 IS
+    l_art VARCHAR2(10) := ordx_source.quellart(p_quelle);
+  BEGIN
+    CASE l_art
+      WHEN 'LOCAL' THEN
+        RETURN xmp_schreiben(p_quelle.localData, p_quelle.srcName, p_xmp, p_kodierung, p_ziel);
+      WHEN 'FILE' THEN
+        RETURN xmp_schreiben(ordx_source.get_bfile(p_quelle), p_quelle.srcName, p_xmp, p_kodierung, p_ziel);
+      WHEN 'HTTP' THEN
+        p_ziel := NULL;
+        RETURN merken(ordx_engine.fehler_json('HTTP-Quellen liest ORDX nicht ('
+               || ordx_source.get_source_information(p_quelle) || ')'));
+      ELSE
+        p_ziel := NULL;
+        RETURN merken(ordx_engine.fehler_json('xmp_schreiben: Quelle ohne lesbaren Inhalt (' || l_art || ')'));
+    END CASE;
+  END xmp_schreiben;
 
   FUNCTION letztes_ergebnis RETURN VARCHAR2 IS
   BEGIN

@@ -54,7 +54,7 @@ final class Xmp {
     }
 
     /** XMP-GPS-Schreibweise "GGG,MM.mmmmmmR", z. B. 54,22.380000N */
-    private static String gps(double grad, char positiv, char negativ) {
+    static String gps(double grad, char positiv, char negativ) {
         double a = Math.abs(grad);
         int g = (int) Math.floor(a);
         double min = (a - g) * 60.0;

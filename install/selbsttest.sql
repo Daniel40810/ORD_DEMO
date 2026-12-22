@@ -33,8 +33,12 @@
 -- ORDSYS (Stufe 6a; schreibt kurz in KA_BILD.STILLIMAGE und rollt zurueck),
 -- 101 Aehnlichkeit im Archiv: gespeicherte Merkmale, KA_AEHNLICH, Farbnamen
 -- und Paletten aus COLOR_ADMIN (Stufe 6b; ohne Merkmale eine INFO-Zeile -
--- vorher @install/merkmale.sql).
--- Protokoll: doc/pruefung/stufe6b_selbsttest.txt
+-- vorher @install/merkmale.sql),
+-- 102 Metadaten: getMetadata an allen Bildern gegen media/metadaten.json, die
+-- Sollwerte des Generators (manifest.json, ab Nachtrag 7a) und Oracles
+-- Schemata, putMetadata in JPEG, PNG, GIF und TIFF, process mit und ohne
+-- Metadaten, comments nach urn:ordx:medium:1 (Stufe 7a).
+-- Protokoll: doc/pruefung/stufe7a_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -47,7 +51,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe6b_selbsttest.txt
+SPOOL doc/pruefung/stufe7a_selbsttest.txt
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
 @install/90_pruefung/92_selbsttest_stufe3.sql
@@ -60,5 +64,6 @@ SPOOL doc/pruefung/stufe6b_selbsttest.txt
 @install/90_pruefung/99_selbsttest_stufe5c.sql
 @install/90_pruefung/100_selbsttest_stufe6a.sql
 @install/90_pruefung/101_selbsttest_stufe6b.sql
+@install/90_pruefung/102_selbsttest_stufe7a.sql
 
 SPOOL OFF

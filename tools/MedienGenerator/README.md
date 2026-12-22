@@ -1,6 +1,6 @@
 # MedienGenerator
 
-Erzeugt die Medien des Küstenarchivs (ORD_DEMO, Stufe 2: Bilder, Audio, Video, Dokumente, Fehlerfälle; Nachtrag 3b: Prüfbilder; Nachtrag 3c: Prüftöne, Prüffilme, Prüfdokumente, Fehlerfälle F15–F19) – reproduzierbar: gleicher Stand, Byte für Byte gleiche Dateien. Dazu das Manifest `media/manifest.json` mit den Sollwerten jeder Datei.
+Erzeugt die Medien des Küstenarchivs (ORD_DEMO, Stufe 2: Bilder, Audio, Video, Dokumente, Fehlerfälle; Nachtrag 3b: Prüfbilder; Nachtrag 3c: Prüftöne, Prüffilme, Prüfdokumente, Fehlerfälle F15–F19; Nachtrag 7a: Prüfbilder für die Metadaten und die Sollwerte von getMetadata) – reproduzierbar: gleicher Stand, Byte für Byte gleiche Dateien. Dazu das Manifest `media/manifest.json` mit den Sollwerten jeder Datei.
 
 NetBeans-Projekt (Ant), Paket `com.dan.orddemo.generator`, Java-8-kompatibel, ohne fremde Bibliotheken.
 
@@ -17,7 +17,7 @@ Vorhandene Dateien gleichen Namens werden überschrieben, andere bleiben unberü
 |---|---|
 | `com.dan.orddemo.generator` | `MedienGenerator` (Hauptprogramm, Manifest), `Katalog` (was erzeugt wird), `Sammlung`, `Ort`, `Tageszeit`, `Wetter`, `Auftrag` (gemeinsame Grundlage), `BildAuftrag`/`Bildformat`, `AudioAuftrag`/`Audioformat`/`Klang`, `VideoAuftrag`/`Videoformat`/`Film`, `DokumentAuftrag`/`Dokumentformat`/`Schriftstueck`, `FehlerAuftrag`/`Fehlerart`/`Eingriff`, `PruefbildAuftrag`/`Pruefformat`; Nachtrag 3c: `PrueftonAuftrag`/`Pruefton`, `PruefFilmAuftrag`/`Prueffilm`, `PruefdokumentAuftrag`/`Pruefdokument`, `Filmsoll` (Sollwerte aller Filme) |
 | `…generator.bild` | `SzenenMaler` (sechs Motive), `FilmMaler` (Bewegung je Einzelbild), `Landschaft` (Himmel, Meer, Wolken, Wetter), `Figuren` (Leuchtturm, Robben, Kutter, Strandkorb, Möwen), `Stimmung` (Licht und Farben) |
-| `…generator.format` | `BildSchreiber` (Einstieg), `ImageIoSchreiber` (JPEG, PNG, GIF, BMP), `RohSchreiber` (TIFF, Netpbm, TGA, Sun Raster), `Exif`, `Xmp`, `Ifd`, `PixelSumme` (Pixel-Prüfsumme), `PruefbildSchreiber` (Prüfbilder, Nachtrag 3b) |
+| `…generator.format` | `BildSchreiber` (Einstieg), `ImageIoSchreiber` (JPEG, PNG, GIF, BMP), `RohSchreiber` (TIFF, Netpbm, TGA, Sun Raster), `Exif`, `Xmp`, `Ifd`, `PixelSumme` (Pixel-Prüfsumme), `PruefbildSchreiber` (Prüfbilder, Nachtrag 3b); Nachtrag 7a: `Metadatenbilder` (Prüfbilder P43–P51), `Iim` (IPTC-IIM und Photoshop-Ressource), `Metadatensoll` (Sollwerte von getMetadata) |
 | `…generator.audio` | `KlangSynth` (15 Klänge und Filmton), `Dsp` (Filter, Hüllkurven, Schwankungen), `AudioSchreiber` (WAV, AU, AIFF samt µ-law, RIFF-INFO), `AudioMetadaten`, `PrueftonSchreiber` (Prüftöne, 3c), `TonSumme` (Ton-Prüfsumme, G.711) |
 | `…generator.video` | `AviSchreiber` (MJPEG, DIB 24/8 Bit mit Palette, PCM-Ton, `idx1` oder OpenDML-Index, Bildrate als Bruch), `MovSchreiber` (QuickTime Photo-JPEG, Benutzerdaten), `AtomSchreiber` (QuickTime und MP4 für die Prüffilme: `mdat` vorn, `co64`, Edit-Liste, Ton `twos`, `esds`, iTunes-Metadaten) |
 | `…generator.dokument` | `Dokumente` (Inhalte), `PdfSchreiber` (PDF 1.4 mit Text, JPEG, XMP), `Pruefdokumente` (PDF 1.5 mit Objektströmen, inkrementelles PDF, Textdokumente der Prüfdateien), `Flate` (eigener zlib-Kodierer, damit jeder Rechner dieselben Bytes schreibt) |
@@ -96,3 +96,34 @@ Den Katalog ändern: `Katalog.pruefbilder()`. Ein Lauf erzeugt jetzt 107 Medien.
 **Neue und berichtigte Sollwerte:** `kompression` der Archivklänge mit Oracles Kennung (WAV `MS_PCM`, AIFF `TWOS`, AU `MULAW`/`LINEAR` statt `NONE`/`ULAW`); bei Filmen `bildrate_genau`, `farben`, `bitrate`, `ton_kompression`, `aufloesung`; bei PDF `pdf_version`, `fassungen`. Ein Prüfton ohne Dekoder (P25) trägt `"erwartung_voll": "WARNUNG"`.
 
 Die 107 Medien aus Stufe 2 und Nachtrag 3b bleiben Byte für Byte gleich. Den Katalog ändern: `Katalog.prueftoene()`, `Katalog.prueffilme()`, `Katalog.pruefdokumente()`, `Katalog.fehlerfaelle()`. Ein Lauf erzeugt jetzt **134 Medien** (46 MB).
+
+## Nachtrag 7a: Prüfbilder für die Metadaten, Sollwerte von getMetadata
+
+**9 Prüfbilder** in `varianten/` (Kennungen P43 … P51, `"variante": true`) für das, was das Archiv nicht hat:
+
+| Kennung | Datei | Metadaten |
+|---|---|---|
+| P43 | `p43_jpeg_exif_iptc_xmp.jpg` | EXIF, IPTC (UTF-8, angesagt in 1:90; Beschriftung mit langer Längenangabe), XMP |
+| P44 | `p44_jpeg_iptc_latin1.jpg` | nur IPTC in ISO-8859-1, auf zwei APP13-Segmente verteilt; zwei Autoren; Dringlichkeit 1 und ein Datum mit Monat 13, die Oracles Schema nicht zulässt |
+| P45 | `p45_tiff_iptc_xmp.tif` | TIFF mit IPTC unter Tag 33723 als LONG, XMP unter Tag 700, EXIF-Verzeichnis |
+| P46 | `p46_gif_xmp.gif` | GIF mit XMP in der Anwendungserweiterung `XMP DataXMP` (mit dem 258 Byte langen Anhang) |
+| P47 | `p47_jpeg_xmp_utf16.jpg` | XMP in UTF-16 (Big-Endian) |
+| P48 | `p48_jpeg_xmp_grenze.jpg` | XMP-Paket von genau 65504 Byte – das größte, das in ein APP1-Segment passt (Leerraum vor dem Paketende) |
+| P49 | `p49_jpeg_metadaten_kaputt.jpg` | EXIF, dessen erstes Verzeichnis hinter dem Blockende läge, IPTC mit einem Datensatz länger als der Block, XMP heil |
+| P50 | `p50_png_exif_xmp.png` | PNG mit EXIF im `eXIf`-Block und komprimiertem XMP im `iTXt`-Block |
+| P51 | `p51_gif_xmp_kaputt.gif` | GIF mit nicht wohlgeformtem XMP |
+
+**Sollwerte der Metadaten:** Für jedes Bild (Archiv und Prüfbilder, ohne Fehlerfälle) steht im Manifest neben `soll` ein Objekt `metadaten` – was `getMetadata` nach Oracles Schemata liefern muss, geschrieben aus dem, was der Generator selbst in die Datei gelegt hat:
+
+```json
+"metadaten": {
+  "dokumente": ["xmp", "exif", "iptc"],
+  "felder": [{"dokument": "iptc", "feld": "keyword", "nr": 2, "wert": "JFIF"}, …],
+  "ausgelassen": ["urgency"],
+  "kaputt": ["EXIF", "IPTC"]
+}
+```
+
+`dokumente` in Oracles Folge (ohne `ordImageAttributes`), `felder` je Element ohne Namensraum das `nr`-te mit seinem Text, `ausgelassen` die Felder, deren Wert Oracles Schema nicht zulässt (ORDX-0810), `kaputt` die unlesbaren Blöcke (ORDX-0210). Regeln von Oracles Schemata, die dabei eingehen: EXIF-Zeiten als `xsd:dateTime`, GPS als Dezimalgrad (höchstens 6 Stellen), Aufzählungen als Wort; `BitsPerSample` nur 8,8,8 oder 16,16,16, `Compression` nur uncompressed oder JPEG, `PhotometricInterpretation` nur RGB oder YCbCr; IPTC-Dringlichkeit 2 bis 8, Datum JJJJMMTT als `xsd:date`, 2:100 heißt `country`, 2:101 `location`. Prüft: der Metadatenlauf der Engine (F6), `MetadatenFaelle` und der Selbsttest Teil 102.
+
+Die 134 Medien bis Nachtrag 3c bleiben Byte für Byte gleich; im Manifest kommen bei den Bildern nur `metadaten` und bei den Prüfbildern die Flags `exif`, `xmp`, `gps` je Format dazu (Stand `7a`). Den Katalog ändern: `Katalog.metadatenbilder()`. Ein Lauf erzeugt jetzt **143 Medien**.

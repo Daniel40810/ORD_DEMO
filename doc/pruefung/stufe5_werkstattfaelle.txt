@@ -1,4 +1,4 @@
-ORDX Werkstattfaelle - Engine 0.5.1, Java 21.0.8
+ORDX Werkstattfaelle - Engine 0.7.0, Java 21.0.13.1
 
 == Befehlssprache
 OK     Befehl 'maxScale=80 80'                                        

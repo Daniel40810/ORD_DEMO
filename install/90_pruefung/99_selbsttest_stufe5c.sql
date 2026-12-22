@@ -486,7 +486,7 @@ BEGIN
       SELECT x.* INTO b FROM ka_ableitungsbaum x WHERE x.kennung = k_kopie AND x.art = 'VORSCHAU';
       melde('EIGEN', 'hinzufuegen legt die Vorschau an, ohne zu vergroessern',
             gleich(b.format || ' ' || b.breite || 'x' || b.hoehe, 'JFIF 160x120') AND gleich(b.aktuell, 'JA')
-            AND gleich(b.rechenweg, 'fileFormat=JFIF'),
+            AND gleich(b.rechenweg, 'fileFormat=JFIF nometadata'),
             k_kopie || ': ' || b.format || ' ' || b.breite || 'x' || b.hoehe || ', ' || b.rechenweg);
 
       id_1 := ka_ableiten.ableiten(LOWER(k_kopie), 'maxscale=80 80, fileformat=png', c_name || ' klein');
@@ -583,7 +583,7 @@ BEGIN
       SELECT x.* INTO b FROM ka_ableitungsbaum x WHERE x.kennung = k_png AND x.art = 'VORSCHAU';
       melde('EIGEN', 'Transparenz: Vorschau als PNG mit Alphakanal',
             gleich(b.format || ' ' || b.breite || 'x' || b.hoehe || ' ' || b.inhaltsformat, 'PNGF 160x107 32BITRGBA')
-            AND gleich(b.rechenweg, 'fileFormat=PNGF maxScale=160 160 contentFormat=32BITRGBA')
+            AND gleich(b.rechenweg, 'fileFormat=PNGF maxScale=160 160 contentFormat=32BITRGBA nometadata')
             AND gleich(b.aktuell, 'JA'),
             k_png || ': ' || b.format || ' ' || b.breite || 'x' || b.hoehe || ' ' || b.inhaltsformat || ', ' ||
             b.rechenweg);

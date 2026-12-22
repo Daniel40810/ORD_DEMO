@@ -3,8 +3,8 @@
 -- Entfernt ORD_DEMO, ORDX, die oeffentlichen Synonyme auf ORDX (Java-Einstieg,
 -- ab Stufe 3; DROP USER CASCADE entfernt sie nicht), das Directory
 -- ORD_DEMO_MEDIEN, ab Stufe 4 ORD_DEMO_EXPORT, die Hilfs-Directories
--- ORD_DEMO_RT_* aus dem Rauchtest Stufe 3a und den Tablespace ORD_DEMO_DATA,
--- soweit vorhanden. Wird von install.sql (vor dem Neuanlegen) und von
+-- ORD_DEMO_RT_* aus dem Rauchtest Stufe 3a, ab 7a das XML-Schema
+-- urn:ordx:medium:1 und den Tablespace ORD_DEMO_DATA, soweit vorhanden. Wird von install.sql (vor dem Neuanlegen) und von
 -- deinstall.sql aufgerufen. Die Dateien in media/ und export/ bleiben.
 -- ===========================================================================
 
@@ -26,6 +26,15 @@ BEGIN
                AND table_owner = 'ORDX'
              ORDER BY synonym_name) LOOP
     ddl('DROP PUBLIC SYNONYM "' || s.synonym_name || '"');
+  END LOOP;
+
+  -- ab 7a: das Schema urn:ordx:medium:1 (global, Eigentuemer ORDX)
+  FOR x IN (SELECT schema_url
+              FROM dba_xml_schemas
+             WHERE schema_url = 'http://xmlns.ordx.local/medium-1.xsd') LOOP
+    DBMS_XMLSCHEMA.deleteSchema(x.schema_url, DBMS_XMLSCHEMA.DELETE_CASCADE_FORCE);
+    DBMS_OUTPUT.PUT_LINE('  deleteSchema ' || x.schema_url);
+    l_anzahl := l_anzahl + 1;
   END LOOP;
 
   -- ORD_DEMO zuerst: es haengt an ORDX (Rechte), nicht umgekehrt

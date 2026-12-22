@@ -1,0 +1,187 @@
+
+=== Alle Vorschaubilder und Demo-Ableitungen neu (KA_ABLEITEN, ORDX 0.7.0) ===
+B01      VORSCHAU  JFIF 160x90, 2203 Byte
+B02      VORSCHAU  JFIF 160x90, 1860 Byte
+B03      VORSCHAU  JFIF 120x160, 3319 Byte
+B04      VORSCHAU  JFIF 160x120, 2612 Byte
+B05      VORSCHAU  JFIF 160x90, 2133 Byte
+B06      VORSCHAU  JFIF 160x120, 2455 Byte
+B07      VORSCHAU  JFIF 160x120, 1200 Byte
+B08      VORSCHAU  JFIF 160x120, 2083 Byte
+B09      VORSCHAU  JFIF 160x90, 2497 Byte
+B10      VORSCHAU  JFIF 160x90, 2909 Byte
+B11      VORSCHAU  JFIF 160x120, 3011 Byte
+B12      VORSCHAU  JFIF 160x120, 1875 Byte
+B13      VORSCHAU  JFIF 160x120, 3445 Byte
+B14      VORSCHAU  JFIF 160x120, 3283 Byte
+B15      VORSCHAU  JFIF 160x160, 4264 Byte
+B16      VORSCHAU  JFIF 160x90, 2972 Byte
+B17      VORSCHAU  JFIF 160x90, 2968 Byte
+B18      VORSCHAU  JFIF 160x120, 2763 Byte
+B19      VORSCHAU  JFIF 160x120, 3580 Byte
+B20      VORSCHAU  JFIF 160x120, 4014 Byte
+B21      VORSCHAU  JFIF 160x120, 1959 Byte
+B22      VORSCHAU  JFIF 160x120, 3689 Byte
+B23      VORSCHAU  JFIF 160x90, 2872 Byte
+B24      VORSCHAU  JFIF 160x90, 2581 Byte
+B25      VORSCHAU  JFIF 160x120, 1731 Byte
+B26      VORSCHAU  JFIF 160x120, 2735 Byte
+B27      VORSCHAU  JFIF 160x120, 3694 Byte
+B28      VORSCHAU  JFIF 160x120, 2937 Byte
+B29      VORSCHAU  JFIF 160x120, 4166 Byte
+B30      VORSCHAU  JFIF 160x90, 2167 Byte
+B31      VORSCHAU  JFIF 160x90, 2277 Byte
+B32      VORSCHAU  JFIF 160x90, 1492 Byte
+B33      VORSCHAU  JFIF 160x120, 1422 Byte
+B34      VORSCHAU  JFIF 160x120, 2772 Byte
+B35      VORSCHAU  JFIF 160x120, 2957 Byte
+B36      VORSCHAU  JFIF 160x120, 2629 Byte
+B37      VORSCHAU  JFIF 160x120, 3291 Byte
+B38      VORSCHAU  JFIF 160x90, 2606 Byte
+B39      VORSCHAU  JFIF 160x120, 3362 Byte
+B40      VORSCHAU  JFIF 160x120, 3167 Byte
+B41      VORSCHAU  JFIF 160x120, 3535 Byte
+B42      VORSCHAU  JFIF 160x120, 3107 Byte
+V01      VORSCHAU  JFIF 160x90, 1719 Byte aus dem Standbild
+V02      VORSCHAU  JFIF 160x120, 2423 Byte aus dem Standbild
+V03      VORSCHAU  JFIF 160x90, 3148 Byte aus dem Standbild
+V04      VORSCHAU  JFIF 160x90, 3048 Byte aus dem Standbild
+V05      VORSCHAU  JFIF 160x90, 1819 Byte aus dem Standbild
+V06      VORSCHAU  JFIF 160x90, 2602 Byte aus dem Standbild
+F03      VORSCHAU  JFIF 160x120, 2612 Byte
+F10      VORSCHAU  JFIF 160x120, 2423 Byte aus dem Standbild
+F13      VORSCHAU  JFIF 160x120, 3535 Byte
+F14      VORSCHAU  JFIF 160x90, 2203 Byte
+B01      ABLEITEN  R01 Webfassung, R02 Webfassung mit Schriftzug, R03 Kleines GIF, R04 Graustufen, R05 Graustufen mit mehr Kontrast
+B17      ABLEITEN  R06 Ausschnitt, R07 Ausschnitt, geschärft
+B23      ABLEITEN  R08 Mit Möwe als Wasserzeichen
+B06      ABLEITEN  R09 Sturmnacht, aufgehellt
+B24      ABLEITEN  R10 Palettenbild
+B37      ABLEITEN  R11 Schwarzweiß als TIFF
+V01      ABLEITEN  R12 Titelbild
+--------------------------------------------------------------------------------------------------------------
+Vorschaubilder: 52 gerechnet, 0 schon da   Demo-Ableitungen: 12   Fehler: 0   Dauer: 3,7 s
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Merkmale neu (KA_AEHNLICH): mit 0.6 gerechnete gelten unter 0.7 als veraltet ===
+B01      MERKMALE  Farbe 8D9598, 23 Farben
+B02      MERKMALE  Farbe 161F30, 14 Farben
+B03      MERKMALE  Farbe 916A60, 22 Farben
+B04      MERKMALE  Farbe 7598AB, 27 Farben
+B05      MERKMALE  Farbe 8B5D54, 19 Farben
+B07      MERKMALE  Farbe C1C1C1, 4 Farben
+B08      MERKMALE  Farbe 151D2F, 17 Farben
+B09      MERKMALE  Farbe 87A6B9, 19 Farben
+B10      MERKMALE  Farbe 9E9C9D, 19 Farben
+B11      MERKMALE  Farbe 9C6B5D, 14 Farben
+B12      MERKMALE  Farbe BAC8D1, 8 Farben
+B13      MERKMALE  Farbe 90A9B6, 18 Farben
+B14      MERKMALE  Farbe 96665B, 17 Farben
+B15      MERKMALE  Farbe 809DB2, 23 Farben
+B16      MERKMALE  Farbe 828C9D, 26 Farben
+B17      MERKMALE  Farbe 83575A, 21 Farben
+B18      MERKMALE  Farbe 161E32, 25 Farben
+B19      MERKMALE  Farbe 535E67, 15 Farben
+B20      MERKMALE  Farbe 7C98AF, 27 Farben
+B21      MERKMALE  Farbe BFBDBC, 7 Farben
+B22      MERKMALE  Farbe 678DAC, 28 Farben
+B23      MERKMALE  Farbe 8DA6B5, 33 Farben
+B24      MERKMALE  Farbe 9D6C5C, 20 Farben
+B25      MERKMALE  Farbe C8C3C0, 6 Farben
+B26      MERKMALE  Farbe 9DB1BA, 20 Farben
+B27      MERKMALE  Farbe A1B2B8, 28 Farben
+B28      MERKMALE  Farbe 9C6B5B, 21 Farben
+B29      MERKMALE  Farbe A2A2A2, 8 Farben
+B30      MERKMALE  Farbe 935A5C, 14 Farben
+B31      MERKMALE  Farbe 6B7780, 11 Farben
+B32      MERKMALE  Farbe 101B34, 8 Farben
+B33      MERKMALE  Farbe C7C5C4, 3 Farben
+B34      MERKMALE  Farbe A5A5A5, 6 Farben
+B35      MERKMALE  Farbe 736866, 16 Farben
+B36      MERKMALE  Farbe 404755, 9 Farben
+B37      MERKMALE  Farbe 628EB3, 25 Farben
+B38      MERKMALE  Farbe 8A5660, 14 Farben
+B39      MERKMALE  Farbe 95A1B1, 15 Farben
+B40      MERKMALE  Farbe 6192BD, 15 Farben
+B42      MERKMALE  Farbe 5A6974, 9 Farben
+V01      MERKMALE  Farbe 141D2F, 14 Farben, aus dem Standbild
+V02      MERKMALE  Farbe 8CA8BC, 21 Farben, aus dem Standbild
+V03      MERKMALE  Farbe 638AAC, 25 Farben, aus dem Standbild
+V04      MERKMALE  Farbe 808A9A, 26 Farben, aus dem Standbild
+V05      MERKMALE  Farbe 2C3441, 5 Farben, aus dem Standbild
+V06      MERKMALE  Farbe 8AA8BA, 19 Farben, aus dem Standbild
+F03      MERKMALE  Farbe 7598AB, 27 Farben
+F10      MERKMALE  Farbe 8CA8BC, 21 Farben, aus dem Standbild
+F13      MERKMALE  Farbe 628EB3, 24 Farben
+F14      MERKMALE  Farbe 8D9598, 23 Farben
+--------------------------------------------------------------------------------------------------------------
+Merkmale: 50 gerechnet, 2 schon da   Fehler: 0   Dauer: 2,5 s
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Ableitungsbaum der Medien mit Demo-Ableitungen ===
+
+BAUM                                             RECHENWEG                                                      FORMAT MASSE           BYTES HERKUNFT AKTUELL   DAUER_MS
+------------------------------------------------ -------------------------------------------------------------- ------ ---------- ---------- -------- ------- ----------
+B01 Leuchtturm Westerheversand im Morgenlich                                                                    JFIF   1280x720        68876          JA
+  Vorschau                                       fileFormat=JFIF maxScale=160 160 nometadata                    JFIF   160x90           2203 LADER    JA             122
+  Webfassung                                     maxScale=640 640                                               JFIF   640x360         17370 DEMO     JA              80
+    Webfassung mit Schriftzug                    Wasserzeichen "Küstenarchiv © 2026"                            JFIF   640x360         19188 DEMO     JA              48
+      Kleines GIF                                fileFormat=GIFF maxScale=320 320                               GIFF   320x180         23458 DEMO     JA              80
+  Graustufen                                     contentFormat=8BITGRAYSCALE                                    JFIF   1280x720        38027 DEMO     JA             117
+    Graustufen mit mehr Kontrast                 contrast=30 215                                                JFIF   1280x720        40876 DEMO     JA              48
+B06 Dahmeshöved in einer Sturmnacht                                                                             TIFF   800x600       1440308          JA
+  Vorschau                                       fileFormat=JFIF maxScale=160 160 nometadata                    JFIF   160x120          2455 LADER    JA              26
+  Sturmnacht, aufgehellt                         fileFormat=JFIF gamma=1.8                                      JFIF   800x600         32493 DEMO     JA              64
+B17 Niendorfer Hafen im Abendlicht                                                                              JFIF   1920x1080      248862          JA
+  Vorschau                                       fileFormat=JFIF maxScale=160 160 nometadata                    JFIF   160x90           2968 LADER    JA             111
+  Ausschnitt                                     cut=620 380 1000 620                                           JFIF   1000x620        81251 DEMO     JA             128
+    Ausschnitt, geschärft                        sharpen=1 1.5                                                  JFIF   1000x620       104331 DEMO     JA              98
+B23 Strandkörbe am Timmendorfer Strand                                                                          JFIF   1280x720        92175          JA
+  Vorschau                                       fileFormat=JFIF maxScale=160 160 nometadata                    JFIF   160x90           2872 LADER    JA              78
+  Mit Möwe als Wasserzeichen                     Wasserzeichen B41                                              JFIF   1280x720        69471 DEMO     JA             140
+B24 Strandkörbe im Abendlicht                                                                                   PNGF   1280x720       234183          JA
+  Vorschau                                       fileFormat=JFIF maxScale=160 160 nometadata                    JFIF   160x90           2581 LADER    JA              32
+  Palettenbild                                   maxScale=480 480 contentFormat=8BITLUTRGB                      PNGF   480x270         46493 DEMO     JA             213
+B37 Möwe auf dem Dalben                                                                                         JFIF   1024x768       105268          JA
+  Vorschau                                       fileFormat=JFIF maxScale=160 160 nometadata                    JFIF   160x120          3291 LADER    JA              55
+  Schwarzweiß als TIFF                           fileFormat=TIFF contentFormat=1BITMONOCHROME compressionForm   TIFF   1024x768        76522 DEMO     JA              80
+V01 Leuchtfeuer Westerheversand bei Nacht                                                                       AVI    640x360       1514074          JA
+  Standbild                                      Bild 1 des Films                                               JFIF   640x360         11709 LADER    JA
+    Vorschau                                     fileFormat=JFIF maxScale=160 160 nometadata                    JFIF   160x90           1719 LADER    JA              28
+    Titelbild                                    Wasserzeichen "Leuchtfeuer Westerheversand"                    JFIF   640x360         15652 DEMO     JA              52
+
+27 Zeilen ausgewählt.
+
+
+=== Ableitungen je Art ===
+
+ART           HERKUNFT     ANZAHL AKTUELL_JA         KB         MS
+------------- -------- ---------- ---------- ---------- ----------
+STANDBILD     LADER             7          7        163
+VARIANTE      DEMO              9          9        450        908
+VORSCHAU      LADER            52         52        139       2381
+WASSERZEICHEN DEMO              3          3        102        240
+
+4 Zeilen ausgewählt.
+
+
+=== Bilder und Filme ohne Vorschau (erwartet: nur Fehlerfaelle) ===
+
+KENNUNG              ART        STATUS
+-------------------- ---------- ------------
+F01                  BILD       FEHLER
+F02                  BILD       FEHLER
+F05                  BILD       FEHLER
+F06                  BILD       FEHLER
+F11                  BILD       FEHLER
+F12                  BILD       FEHLER
+F16                  VIDEO      FEHLER
+
+7 Zeilen ausgewählt.
+
+
+Naechster Schritt:  @install/selbsttest.sql  (Teil 99 prueft die Ableitungen)

@@ -5,16 +5,16 @@
 -- Build). Nicht von Hand aendern - die Quellen liegen in
 -- java/ORDX_Engine/src/com/dan/ordx.
 --
--- Engine 0.6.0: 98 Quellen, 19200 Zeilen.
+-- Engine 0.7.0: 109 Quellen, 22279 Zeilen.
 -- Jede Quelle wird per EXECUTE IMMEDIATE angelegt und uebersetzt; die
--- Reihenfolge folgt den Abhaengigkeiten. Reine Annotationszeilen (49)
+-- Reihenfolge folgt den Abhaengigkeiten. Reine Annotationszeilen (56)
 -- entfallen, weil SQL*Plus eine Zeile mit @ am Anfang als Skriptaufruf liest.
 -- Am Ende bricht ein Pruefblock ab, wenn eine Java-Klasse in ORDX ungueltig ist.
 -- Aufruf aus install.sql als SYS.
 -- ===========================================================================
 
 PROMPT
-PROMPT === 21 ORDX: Java-Quellen der Engine (98) ===
+PROMPT === 21 ORDX: Java-Quellen der Engine (109) ===
 SET DEFINE OFF
 SET SQLBLANKLINES ON
 ALTER SESSION SET CURRENT_SCHEMA = ORDX;
@@ -552,7 +552,8 @@ package com.dan.ordx;
  *
  * Nummernkreise: 01xx Erkennung und Endung - 02xx Bild - 03xx Ton -
  * 04xx Film - 05xx Dokument und Text - 06xx Bildwerkstatt (ab 0.5.0) -
- * 07xx Merkmale und Aehnlichkeit (ab 0.6.0) - 09xx Quelle und Engine.
+ * 07xx Merkmale und Aehnlichkeit (ab 0.6.0) - 08xx Metadaten (ab 0.7.0) -
+ * 09xx Quelle und Engine.
  * Bedeutung und Pruefaelle: doc/pruefung/stufe3b.md (02xx), stufe3c.md (03xx-05xx).
  * Die Fehlergruppe bestimmt die Oracle-Fehlernummer, mit der PL/SQL bei
  * FEHLER abbricht (ORA-20701 ... ORA-20709, siehe Paket ORDX_FEHLER).
@@ -718,6 +719,20 @@ public enum Meldung {
     // ------------------------------------------------ Merkmale (ab 0.6.0)
     MERKMAL_UNGUELTIG(701, Stufe.FEHLER, Gruppe.AUFRUF,
             "Merkmal ungueltig: %s"),
+
+    // ------------------------------------------------------ Metadaten (ab 0.7.0)
+    METADATENTYP_UNBEKANNT(801, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Metadatentyp %s gibt es nicht (ALL, ORDIMAGE, EXIF, IPTC, IPTC-IIM, XMP)"),
+    XMP_UNGUELTIG(802, Stufe.FEHLER, Gruppe.AUFRUF,
+            "XMP ungueltig: %s"),
+    XMP_ZU_GROSS(803, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "XMP-Paket zu gross fuer %s: %d Byte (hoechstens %d)"),
+    KODIERUNG_UNGUELTIG(804, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Kodierung %s geht nicht: %s"),
+    XMP_NICHT_SCHREIBBAR(805, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "%s kann kein XMP aufnehmen (nur JFIF, TIFF, PNGF, GIFF)"),
+    METADATUM_AUSGELASSEN(810, Stufe.OK, Gruppe.KEINE,
+            "Metadatum ausgelassen: %s"),
 
     // ------------------------------------------------------ Quelle/Engine
     QUELLE_FEHLT(901, Stufe.FEHLER, Gruppe.QUELLE,
@@ -942,12 +957,15 @@ public final class Version {
      * Bildwerkstatt (process, Schreiber) ist 0.5.0, 5b mit Wasserzeichen und
      * Thumbnails 0.5.1, 5c mit den Ableitungen im Kuestenarchiv 0.5.2,
      * Stufe 6 mit den Merkmalen und der Aehnlichkeit (SQL/MM Still Image) ist
-     * 0.6.0 (die bisherigen Ergebnisse bleiben jeweils gleich).
+     * 0.6.0 (die bisherigen Ergebnisse bleiben jeweils gleich). Stufe 7 mit den
+     * Metadaten (getMetadata, putMetadata, process nimmt Metadaten mit) ist
+     * 0.7.0 - process aendert sich damit: Ergebnisse aus Quellen mit
+     * Metadaten tragen sie jetzt.
      */
-    public static final String ENGINE = "0.6.0";
+    public static final String ENGINE = "0.7.0";
 
     /** Ausbaustufe laut Stufenplan (doc/KONZEPT.md). */
-    public static final String TEILSTUFE = "6a";
+    public static final String TEILSTUFE = "7a";
 
     private Version() {
     }
@@ -3091,7 +3109,7 @@ public final class Werkstueck {
     public final byte[] daten;
     public final Ergebnis ergebnis;
 
-    Werkstueck(byte[] daten, Ergebnis ergebnis) {
+    public Werkstueck(byte[] daten, Ergebnis ergebnis) {
         this.daten = daten;
         this.ergebnis = ergebnis;
     }
@@ -3943,6 +3961,439 @@ final class Stichprobe {
 EXCEPTION
   WHEN OTHERS THEN
     DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/merkmal/Stichprobe: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/metadaten/Metadatenfehler
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/metadaten/Metadatenfehler" AS
+package com.dan.ordx.metadaten;
+
+/** Ein Metadaten-Block ist kaputt; der Text wird zum Befund ORDX-0210 (oder 0802 beim Schreiben). */
+final class Metadatenfehler extends Exception {
+
+    private static final long serialVersionUID = 1L;
+
+    Metadatenfehler(String text) {
+        super(text);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/metadaten/Metadatenfehler: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/metadaten/Xmltext
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/metadaten/Xmltext" AS
+package com.dan.ordx.metadaten;
+
+/**
+ * Text fuer die Metadaten-Dokumente: maskiert und ohne Zeichen, die XML 1.0
+ * nicht erlaubt - die werden wie bei Oracle zum Leerzeichen (Schema iptc:
+ * "Illegal XML characters are replaced with the space character").
+ */
+final class Xmltext {
+
+    private Xmltext() {
+    }
+
+    static void anhaengen(StringBuilder sb, String s, boolean attribut) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '&') {
+                sb.append("&amp;");
+            } else if (c == '<') {
+                sb.append("&lt;");
+            } else if (c == '>') {
+                sb.append("&gt;");
+            } else if (c == '"' && attribut) {
+                sb.append("&quot;");
+            } else if (c == '\r') {
+                sb.append("&#13;");
+            } else if ((c == '\n' || c == '\t') && attribut) {
+                sb.append("&#").append((int) c).append(';');
+            } else if (c == '\n' || c == '\t') {
+                sb.append(c);
+            } else if (c < 0x20 || c == 0xFFFE || c == 0xFFFF) {
+                sb.append(' ');
+            } else if (Character.isHighSurrogate(c)) {
+                if (i + 1 < s.length() && Character.isLowSurrogate(s.charAt(i + 1))) {
+                    sb.append(c).append(s.charAt(++i));
+                } else {
+                    sb.append(' ');
+                }
+            } else if (Character.isLowSurrogate(c)) {
+                sb.append(' ');
+            } else {
+                sb.append(c);
+            }
+        }
+    }
+
+    /** Element mit Text; nichts bei null. */
+    static void element(StringBuilder sb, String einzug, String name, String tag, String wert) {
+        if (wert == null) {
+            return;
+        }
+        sb.append(einzug).append('<').append(name);
+        if (tag != null) {
+            sb.append(" tag=\"").append(tag).append('"');
+        }
+        sb.append('>');
+        anhaengen(sb, wert, false);
+        sb.append("</").append(name).append(">\n");
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/metadaten/Xmltext: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/metadaten/Xmp  (nutzt Version, Metadatenfehler, Xmltext)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/metadaten/Xmp" AS
+package com.dan.ordx.metadaten;
+
+import com.dan.ordx.Version;
+import java.io.StringReader;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.Charset;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javax.xml.parsers.SAXParserFactory;
+import org.xml.sax.Attributes;
+import org.xml.sax.EntityResolver;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXParseException;
+import org.xml.sax.XMLReader;
+import org.xml.sax.helpers.DefaultHandler;
+
+/**
+ * XMP (ab 0.7.0): Pakete lesen und schreiben.
+ *
+ * Lesen: Die Kodierung bestimmt ORDX selbst (BOM, sonst die Lage der Nullbyte
+ * vor dem ersten Zeichen, sonst UTF-8), danach liest SAX den Text - der Parser
+ * der OJVM sieht also immer Zeichen. Ins Dokument nach Oracles Schema xmp kommt
+ * das erste rdf:RDF mit allem darin, mit allen Namensraeumen, die dort gelten;
+ * Kommentare und Verarbeitungsanweisungen darin fallen weg. DOCTYPE und
+ * Entitaeten von aussen gibt es nicht.
+ *
+ * Schreiben: ein Paket mit xpacket-Rahmen und x:xmpmeta, ohne Polster, in
+ * UTF-8, UTF-16 (= UTF-16BE) oder UTF-16LE wie bei Oracle.
+ */
+final class Xmp {
+
+    static final String NS = "http://xmlns.oracle.com/ord/meta/xmp";
+    static final String RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
+
+    /** Groesstes XMP-Paket in JPEG (APP1, Oracle: unter 65502 Byte). */
+    static final int JPEG_GRENZE = 65501;
+
+    private Xmp() {
+    }
+
+    // ------------------------------------------------------------- Kodierung
+
+    /** Text eines Pakets; ein BOM am Anfang faellt weg. */
+    static String dekodieren(byte[] b) throws Metadatenfehler {
+        int n = b.length;
+        Charset cs;
+        int off = 0;
+        if (n >= 4 && b[0] == 0 && b[1] == 0 && (b[2] & 0xFF) == 0xFE && (b[3] & 0xFF) == 0xFF) {
+            cs = Charset.forName("UTF-32BE");
+            off = 4;
+        } else if (n >= 4 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xFE && b[2] == 0 && b[3] == 0) {
+            cs = Charset.forName("UTF-32LE");
+            off = 4;
+        } else if (n >= 3 && (b[0] & 0xFF) == 0xEF && (b[1] & 0xFF) == 0xBB && (b[2] & 0xFF) == 0xBF) {
+            cs = StandardCharsets.UTF_8;
+            off = 3;
+        } else if (n >= 2 && (b[0] & 0xFF) == 0xFE && (b[1] & 0xFF) == 0xFF) {
+            cs = StandardCharsets.UTF_16BE;
+            off = 2;
+        } else if (n >= 2 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xFE) {
+            cs = StandardCharsets.UTF_16LE;
+            off = 2;
+        } else if (n >= 4 && b[0] == 0 && b[1] == 0 && b[2] == 0 && b[3] != 0) {
+            cs = Charset.forName("UTF-32BE");
+        } else if (n >= 4 && b[0] != 0 && b[1] == 0 && b[2] == 0 && b[3] == 0) {
+            cs = Charset.forName("UTF-32LE");
+        } else if (n >= 2 && b[0] == 0 && b[1] != 0) {
+            cs = StandardCharsets.UTF_16BE;
+        } else if (n >= 2 && b[0] != 0 && b[1] == 0) {
+            cs = StandardCharsets.UTF_16LE;
+        } else {
+            cs = StandardCharsets.UTF_8;
+        }
+        try {
+            String s = cs.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(b, off, n - off)).toString();
+            while (s.length() > 0 && s.charAt(0) == '\uFEFF') {
+                s = s.substring(1);
+            }
+            int e = s.length();
+            while (e > 0 && s.charAt(e - 1) == 0) {
+                e--;
+            }
+            return s.substring(0, e);
+        } catch (CharacterCodingException e) {
+            throw new Metadatenfehler("XMP ist kein gueltiges " + cs.name());
+        }
+    }
+
+    /** Zeichensatz zum Schreiben; null, wenn es die Kodierung nicht gibt. */
+    static Charset kodierung(String k) {
+        String u = k == null ? "UTF-8" : k.trim().toUpperCase(java.util.Locale.ROOT);
+        if (u.isEmpty() || u.equals("UTF-8") || u.equals("UTF8")) {
+            return StandardCharsets.UTF_8;
+        }
+        if (u.equals("UTF-16") || u.equals("UTF-16BE")) {
+            return StandardCharsets.UTF_16BE;
+        }
+        if (u.equals("UTF-16LE")) {
+            return StandardCharsets.UTF_16LE;
+        }
+        return null;
+    }
+
+    /** Ein vollstaendiges Paket um rdf:RDF (Text des Elements mit seinen Namensraeumen). */
+    static byte[] paket(String rdf, Charset cs) {
+        String t = "<?xpacket begin=\"\uFEFF\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n"
+                   + "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\" x:xmptk=\"ORDX " + Version.ENGINE + "\">\n"
+                   + rdf + "\n</x:xmpmeta>\n<?xpacket end=\"w\"?>";
+        return t.getBytes(cs);
+    }
+
+    /** Dasselbe Paket in UTF-8 (fuer GIF, das nur UTF-8 traegt). */
+    static byte[] alsUtf8(byte[] paket) throws Metadatenfehler {
+        return dekodieren(paket).getBytes(StandardCharsets.UTF_8);
+    }
+
+    // ------------------------------------------------------------- Lesen
+
+    /** Dokument nach Oracles Schema xmp aus einem Paket. */
+    static String dokument(byte[] paket) throws Metadatenfehler {
+        String rdf = ausschnitt(dekodieren(paket), false);
+        return "<xmpMetadata xmlns=\"" + NS + "\">\n" + rdf + "\n</xmpMetadata>\n";
+    }
+
+    /**
+     * rdf:RDF aus einem Dokument xmpMetadata (fuer putMetadata): Die Wurzel muss
+     * xmpMetadata im Namensraum von Oracles Schema sein, ihr einziges Element
+     * rdf:RDF.
+     */
+    static String rdfAusDokument(String xml) throws Metadatenfehler {
+        return ausschnitt(xml, true);
+    }
+
+    private static String ausschnitt(String text, boolean dokument) throws Metadatenfehler {
+        Ausschnitt h = new Ausschnitt(dokument);
+        try {
+            SAXParserFactory f = SAXParserFactory.newInstance();
+            f.setNamespaceAware(true);
+            merkmal(f, "http://xml.org/sax/features/namespace-prefixes", true);
+            merkmal(f, "http://apache.org/xml/features/disallow-doctype-decl", true);
+            merkmal(f, "http://xml.org/sax/features/external-general-entities", false);
+            merkmal(f, "http://xml.org/sax/features/external-parameter-entities", false);
+            XMLReader r = f.newSAXParser().getXMLReader();
+            r.setContentHandler(h);
+            r.setEntityResolver(h);
+            r.setErrorHandler(h);
+            r.parse(new InputSource(new StringReader(text)));
+        } catch (SAXParseException e) {
+            throw new Metadatenfehler("XMP nicht wohlgeformt (Zeile " + e.getLineNumber() + ", Spalte "
+                                      + e.getColumnNumber() + "): " + e.getMessage());
+        } catch (Exception e) {
+            if (e.getCause() instanceof Metadatenfehler) {
+                throw (Metadatenfehler) e.getCause();
+            }
+            throw new Metadatenfehler("XMP nicht lesbar: " + e);
+        }
+        if (h.fehler != null) {
+            throw new Metadatenfehler(h.fehler);
+        }
+        if (h.ergebnis == null) {
+            throw new Metadatenfehler(dokument ? "xmpMetadata ohne rdf:RDF" : "XMP ohne rdf:RDF");
+        }
+        return h.ergebnis;
+    }
+
+    private static void merkmal(SAXParserFactory f, String name, boolean wert) {
+        try {
+            f.setFeature(name, wert);
+        } catch (Exception e) {
+            // der Parser kennt das Merkmal nicht - der EntityResolver sichert trotzdem ab
+        }
+    }
+
+    /** Schreibt das erste rdf:RDF samt Inhalt als Text (benannte Klasse, README Regel 4). */
+    static final class Ausschnitt extends DefaultHandler implements EntityResolver {
+        private final boolean dokument;
+        private final Deque<Map<String, String>> stapel = new ArrayDeque<Map<String, String>>();
+        private Map<String, String> neu = new LinkedHashMap<String, String>();
+        private StringBuilder aus;
+        private int tiefe;
+        private int ebene;
+        String ergebnis;
+        String fehler;
+
+        Ausschnitt(boolean dokument) {
+            this.dokument = dokument;
+            stapel.push(new HashMap<String, String>());
+        }
+
+        public InputSource resolveEntity(String publicId, String systemId) {
+            return new InputSource(new StringReader(""));
+        }
+
+        public void startPrefixMapping(String prefix, String uri) {
+            neu.put(prefix == null ? "" : prefix, uri == null ? "" : uri);
+        }
+
+        public void startElement(String uri, String local, String qName, Attributes atts) {
+            Map<String, String> gilt = new HashMap<String, String>(stapel.peek());
+            gilt.putAll(neu);
+            stapel.push(gilt);
+            ebene++;
+            if (dokument && ebene == 1 && !(NS.equals(uri) && "xmpMetadata".equals(local))) {
+                fehler = fehler != null ? fehler : "Wurzel ist " + name(uri, local) + " statt xmpMetadata im Namensraum "
+                                                   + NS;
+            }
+            if (dokument && ebene == 2 && aus == null && ergebnis == null
+                && !(RDF.equals(uri) && "RDF".equals(local))) {
+                fehler = fehler != null ? fehler : "in xmpMetadata steht " + name(uri, local) + " statt rdf:RDF";
+            }
+            if (dokument && ebene == 2 && ergebnis != null) {
+                fehler = fehler != null ? fehler : "xmpMetadata enthaelt mehr als ein Element";
+            }
+            if (aus == null && ergebnis == null && RDF.equals(uri) && "RDF".equals(local)
+                && (!dokument || ebene == 2)) {
+                aus = new StringBuilder(4096);
+                tiefe = 0;
+                beginn(uri, local, qName, atts, gilt, true);
+            } else if (aus != null) {
+                tiefe++;
+                beginn(uri, local, qName, atts, gilt, false);
+            }
+            neu = new LinkedHashMap<String, String>();
+        }
+
+        private void beginn(String uri, String local, String qName, Attributes atts, Map<String, String> gilt,
+                            boolean wurzel) {
+            aus.append('<').append(qn(uri, local, qName, gilt));
+            Map<String, String> dekl = wurzel ? new java.util.TreeMap<String, String>(gilt) : neu;
+            if (wurzel && dokument && NS.equals(dekl.get(""))) {
+                // der Standard-Namensraum von xmpMetadata gilt im Paket nicht mehr
+                dekl.remove("");
+            } else if (wurzel && !gilt.containsKey("")) {
+                // im Dokument xmpMetadata gilt sonst dessen Standard-Namensraum
+                aus.append(" xmlns=\"\"");
+            }
+            for (Map.Entry<String, String> d : dekl.entrySet()) {
+                aus.append(d.getKey().isEmpty() ? " xmlns" : " xmlns:" + d.getKey()).append("=\"");
+                Xmltext.anhaengen(aus, d.getValue(), true);
+                aus.append('"');
+            }
+            for (int i = 0; i < atts.getLength(); i++) {
+                String q = atts.getQName(i);
+                if (q != null && (q.equals("xmlns") || q.startsWith("xmlns:"))) {
+                    continue;
+                }
+                aus.append(' ').append(qn(atts.getURI(i), atts.getLocalName(i), q, gilt)).append("=\"");
+                Xmltext.anhaengen(aus, atts.getValue(i), true);
+                aus.append('"');
+            }
+            aus.append('>');
+        }
+
+        public void characters(char[] ch, int start, int length) {
+            if (aus != null) {
+                Xmltext.anhaengen(aus, new String(ch, start, length), false);
+            }
+        }
+
+        public void ignorableWhitespace(char[] ch, int start, int length) {
+            characters(ch, start, length);
+        }
+
+        public void endElement(String uri, String local, String qName) {
+            Map<String, String> gilt = stapel.pop();
+            ebene--;
+            if (aus != null) {
+                aus.append("</").append(qn(uri, local, qName, gilt)).append('>');
+                if (tiefe == 0) {
+                    ergebnis = aus.toString();
+                    aus = null;
+                } else {
+                    tiefe--;
+                }
+            }
+        }
+
+        /** qName vom Parser, sonst aus dem Praefix, das fuer uri gilt. */
+        private static String qn(String uri, String local, String qName, Map<String, String> gilt) {
+            if (qName != null && !qName.isEmpty()) {
+                return qName;
+            }
+            if (uri == null || uri.isEmpty()) {
+                return local;
+            }
+            for (Map.Entry<String, String> e : gilt.entrySet()) {
+                if (uri.equals(e.getValue())) {
+                    return e.getKey().isEmpty() ? local : e.getKey() + ":" + local;
+                }
+            }
+            return local;
+        }
+
+        private static String name(String uri, String local) {
+            return uri == null || uri.isEmpty() ? local : "{" + uri + "}" + local;
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/metadaten/Xmp: ' || SQLERRM);
 END;
 /
 
@@ -6276,6 +6727,1468 @@ EXCEPTION
 END;
 /
 
+PROMPT   com/dan/ordx/metadaten/TiffStruktur  (nutzt Quelle, Metadatenfehler)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/metadaten/TiffStruktur" AS
+package com.dan.ordx.metadaten;
+
+import com.dan.ordx.quelle.Quelle;
+import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Daten im Aufbau von TIFF (ab 0.7.0): ein EXIF-Block aus JPEG (APP1) oder
+ * PNG (eXIf) oder eine ganze TIFF-Datei. Liest Kopf und Verzeichnisse; die
+ * Werte der Eintraege kommen als Byte in der Reihenfolge der Quelle.
+ * Werte ueber 1 MB und Eintraege mit unbekanntem Typ bleiben ohne Wert
+ * (wert == null). Jeder Verweis muss im Block liegen.
+ */
+final class TiffStruktur {
+
+    static final int GRENZE_WERT = 1 << 20;
+    static final int GRENZE_FELDER = 1000;
+
+    static final int EXIF = 34665;
+    static final int GPS = 34853;
+    static final int INTEROP = 40965;
+    static final int XMP = 700;
+    static final int IPTC = 33723;
+    static final int PHOTOSHOP = 34377;
+
+    /** Ein Eintrag eines Verzeichnisses. */
+    static final class Feld {
+        final int tag;
+        final int typ;
+        final long anzahl;
+        final byte[] wert;
+        final boolean be;
+
+        Feld(int tag, int typ, long anzahl, byte[] wert, boolean be) {
+            this.tag = tag;
+            this.typ = typ;
+            this.anzahl = anzahl;
+            this.wert = wert;
+            this.be = be;
+        }
+
+        int groesse() {
+            return groesseVon(typ);
+        }
+
+        /** Anzahl der Werte, die wirklich da sind. */
+        int werte() {
+            int g = groesse();
+            return wert == null || g == 0 ? 0 : wert.length / g;
+        }
+
+        /** Ganze Zahl Nummer i (BYTE, SHORT, LONG, UNDEFINED ohne, SBYTE, SSHORT, SLONG mit Vorzeichen). */
+        long zahl(int i) {
+            int g = groesse();
+            int p = i * g;
+            switch (typ) {
+                case 1: case 2: case 7:
+                    return wert[p] & 0xFF;
+                case 6:
+                    return wert[p];
+                case 3:
+                    return u16(wert, p, be);
+                case 8:
+                    return (short) u16(wert, p, be);
+                case 4: case 13:
+                    return u32(wert, p, be);
+                case 9:
+                    return (int) u32(wert, p, be);
+                default:
+                    throw new IllegalStateException("kein ganzzahliger Typ " + typ);
+            }
+        }
+
+        boolean ganz() {
+            return typ == 1 || typ == 3 || typ == 4 || typ == 6 || typ == 7 || typ == 8 || typ == 9 || typ == 13;
+        }
+
+        boolean bruch() {
+            return typ == 5 || typ == 10;
+        }
+
+        /** Bruch Nummer i: {Zaehler, Nenner}. */
+        long[] bruch(int i) {
+            int p = i * 8;
+            if (typ == 5) {
+                return new long[] {u32(wert, p, be), u32(wert, p + 4, be)};
+            }
+            return new long[] {(int) u32(wert, p, be), (int) u32(wert, p + 4, be)};
+        }
+
+        /** ASCII-Text: Teile zwischen NUL mit ", " verbunden, Rand ohne Leerzeichen. */
+        String text() {
+            if (wert == null) {
+                return null;
+            }
+            StringBuilder sb = new StringBuilder();
+            int a = 0;
+            for (int i = 0; i <= wert.length; i++) {
+                if (i == wert.length || wert[i] == 0) {
+                    String t = zeichen(wert, a, i - a).trim();
+                    if (t.length() > 0) {
+                        sb.append(sb.length() > 0 ? ", " : "").append(t);
+                    }
+                    a = i + 1;
+                }
+            }
+            return sb.toString();
+        }
+    }
+
+    /** Ein Verzeichnis (IFD). */
+    static final class Verzeichnis {
+        final long versatz;
+        final List<Feld> felder = new ArrayList<Feld>();
+        long naechstes;
+
+        Verzeichnis(long versatz) {
+            this.versatz = versatz;
+        }
+
+        Feld feld(int tag) {
+            for (Feld f : felder) {
+                if (f.tag == tag) {
+                    return f;
+                }
+            }
+            return null;
+        }
+    }
+
+    final Quelle q;
+    final long basis;
+    final long laenge;
+    final boolean be;
+    final long erstes;
+
+    private TiffStruktur(Quelle q, long basis, long laenge, boolean be, long erstes) {
+        this.q = q;
+        this.basis = basis;
+        this.laenge = laenge;
+        this.be = be;
+        this.erstes = erstes;
+    }
+
+    static TiffStruktur oeffnen(Quelle q, long basis, long laenge) throws Metadatenfehler, IOException {
+        byte[] k = q.bytes(basis, 8);
+        if (k.length < 8 || laenge < 8) {
+            throw new Metadatenfehler("TIFF-Kopf zu kurz");
+        }
+        boolean be;
+        if (k[0] == 'I' && k[1] == 'I') {
+            be = false;
+        } else if (k[0] == 'M' && k[1] == 'M') {
+            be = true;
+        } else {
+            throw new Metadatenfehler("ohne TIFF-Kopf (II oder MM)");
+        }
+        if (u16(k, 2, be) != 42) {
+            throw new Metadatenfehler("TIFF-Kennung " + u16(k, 2, be) + " statt 42");
+        }
+        return new TiffStruktur(q, basis, laenge, be, u32(k, 4, be));
+    }
+
+    /** Liest das Verzeichnis ab versatz (vom Anfang des Blocks). */
+    Verzeichnis lesen(long versatz) throws Metadatenfehler, IOException {
+        if (versatz < 8 || versatz + 2 > laenge) {
+            throw new Metadatenfehler("Verzeichnis bei " + versatz + " ausserhalb des Blocks (" + laenge + " Byte)");
+        }
+        int n = u16(q.bytes(basis + versatz, 2), 0, be);
+        if (n == 0 || n > GRENZE_FELDER) {
+            throw new Metadatenfehler("Verzeichnis bei " + versatz + " mit " + n + " Eintraegen");
+        }
+        if (versatz + 2 + 12L * n > laenge) {
+            throw new Metadatenfehler("Verzeichnis bei " + versatz + " reicht ueber das Ende des Blocks");
+        }
+        byte[] e = q.bytes(basis + versatz + 2, 12 * n + 4);
+        Verzeichnis v = new Verzeichnis(versatz);
+        for (int i = 0; i < n; i++) {
+            int p = 12 * i;
+            int tag = u16(e, p, be);
+            int typ = u16(e, p + 2, be);
+            long anzahl = u32(e, p + 4, be);
+            int g = groesseVon(typ);
+            byte[] wert = null;
+            if (g > 0 && anzahl > 0 && anzahl <= GRENZE_WERT / g) {
+                int gesamt = (int) (anzahl * g);
+                if (gesamt <= 4) {
+                    wert = new byte[gesamt];
+                    System.arraycopy(e, p + 8, wert, 0, gesamt);
+                } else {
+                    long ort = u32(e, p + 8, be);
+                    if (ort + gesamt <= laenge) {
+                        wert = q.bytes(basis + ort, gesamt);
+                        if (wert.length < gesamt) {
+                            wert = null;
+                        }
+                    }
+                }
+            }
+            v.felder.add(new Feld(tag, typ, anzahl, wert, be));
+        }
+        v.naechstes = e.length >= 12 * n + 4 ? u32(e, 12 * n, be) : 0;
+        return v;
+    }
+
+    /** Unterverzeichnis, auf das ein Eintrag zeigt (EXIF, GPS, Interoperabilitaet); null, wenn keins. */
+    Verzeichnis unter(Verzeichnis v, int tag) throws Metadatenfehler, IOException {
+        Feld f = v == null ? null : v.feld(tag);
+        if (f == null) {
+            return null;
+        }
+        if (!f.ganz() || f.werte() < 1) {
+            throw new Metadatenfehler("Verweis " + tag + " ohne Wert");
+        }
+        long ort = f.zahl(0);
+        if (ort == v.versatz) {
+            throw new Metadatenfehler("Verweis " + tag + " zeigt auf sein eigenes Verzeichnis");
+        }
+        return lesen(ort);
+    }
+
+    static int groesseVon(int typ) {
+        switch (typ) {
+            case 1: case 2: case 6: case 7:
+                return 1;
+            case 3: case 8:
+                return 2;
+            case 4: case 9: case 11: case 13:
+                return 4;
+            case 5: case 10: case 12:
+                return 8;
+            default:
+                return 0;
+        }
+    }
+
+    static int u16(byte[] b, int p, boolean be) {
+        int a = b[p] & 0xFF;
+        int c = b[p + 1] & 0xFF;
+        return be ? (a << 8) | c : (c << 8) | a;
+    }
+
+    static long u32(byte[] b, int p, boolean be) {
+        long a = b[p] & 0xFF;
+        long c = b[p + 1] & 0xFF;
+        long d = b[p + 2] & 0xFF;
+        long e = b[p + 3] & 0xFF;
+        return be ? (a << 24) | (c << 16) | (d << 8) | e : (e << 24) | (d << 16) | (c << 8) | a;
+    }
+
+    /** Text aus Byte: UTF-8, wenn die Byte gueltiges UTF-8 sind, sonst ISO-8859-1. */
+    static String zeichen(byte[] b, int off, int len) {
+        try {
+            return StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(b, off, len)).toString();
+        } catch (CharacterCodingException e) {
+            return new String(b, off, len, StandardCharsets.ISO_8859_1);
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/metadaten/TiffStruktur: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/metadaten/ExifDokument  (nutzt TiffStruktur, Metadatenfehler, Xmltext)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/metadaten/ExifDokument" AS
+package com.dan.ordx.metadaten;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+/**
+ * EXIF als Dokument nach Oracles Schema exif (ab 0.7.0): exifMetadata mit
+ * TiffIfd, ExifIfd, GpsIfd und InteroperabilityIfd, je Feld das Attribut tag.
+ *
+ * Gelesen wird, was Oracle las: alle Felder des Schemas ausser denen, die das
+ * Schema selbst als nicht gelesen nennt (TransferFunction, WhitePoint,
+ * PrimaryChromaticities, YCbCrCoefficients, ReferenceBlackWhite,
+ * StripOffsets, RowsPerStrip, StripByteCounts, JPEGInterchangeFormat(Length),
+ * ISOSpeedRatings, OECF, SubjectArea, MakerNote, SpatialFrequencyResponse,
+ * SubjectLocation, CFAPattern, DeviceSettingDescription, ImageUniqueID) und
+ * ohne die Platzhalter TiffField1 usw. Aufzaehlungen werden zum Wort des
+ * Schemas. Ein Wert, den das Schema nicht zulaesst (ein Code ohne Wort,
+ * eine Breite ueber 90 Grad, ein Datum, das keins ist), fehlt im Dokument
+ * und wird zum Hinweis ORDX-0810. Zahlen aus Bruechen: Dezimalzahl mit
+ * hoechstens 6 Nachkommastellen, kaufmaennisch gerundet, ohne Nullen am Ende.
+ */
+final class ExifDokument {
+
+    static final String NS = "http://xmlns.oracle.com/ord/meta/exif";
+
+    private static final int GANZ_POS = 1;
+    private static final int GANZ_NN = 2;
+    private static final int TEXT = 3;
+    private static final int REAL_NN = 4;
+    private static final int REAL = 5;
+    private static final int ZEIT = 6;
+    private static final int DATUM = 7;
+    private static final int UHRZEIT = 8;
+    private static final int AUSWAHL = 9;
+    private static final int BITS = 10;
+    private static final int YCBCR = 11;
+    private static final int BLITZ = 12;
+    private static final int VERSION = 13;
+    private static final int KOMPONENTEN = 14;
+    private static final int KODIERT = 15;
+    private static final int SUBSEC = 16;
+    private static final int REF = 17;
+    private static final int GRAD = 18;
+    private static final int PEILUNG = 19;
+    private static final int GPSVERSION = 20;
+    private static final int SZENE = 21;
+    private static final int ABSTAND = 22;
+    private static final int TEXTAUSWAHL = 23;
+
+    /** Ein Feld des Schemas: Name, Tag, Art und bei Aufzaehlungen Codes und Woerter. */
+    static final class Regel {
+        final String name;
+        final int tag;
+        final int art;
+        final long[] codes;
+        final String[] woerter;
+        final int grenze;
+
+        Regel(String name, int tag, int art, long[] codes, String[] woerter, int grenze) {
+            this.name = name;
+            this.tag = tag;
+            this.art = art;
+            this.codes = codes;
+            this.woerter = woerter;
+            this.grenze = grenze;
+        }
+    }
+
+    private static Regel r(String name, int tag, int art) {
+        return new Regel(name, tag, art, null, null, 0);
+    }
+
+    private static Regel grad(String name, int tag, int grenze) {
+        return new Regel(name, tag, GRAD, null, null, grenze);
+    }
+
+    private static Regel w(String name, int tag, long[] codes, String... woerter) {
+        return new Regel(name, tag, AUSWAHL, codes, woerter, 0);
+    }
+
+    /** Aufzaehlung mit den Codes 0, 1, 2 ... */
+    private static Regel w0(String name, int tag, String... woerter) {
+        long[] c = new long[woerter.length];
+        for (int i = 0; i < c.length; i++) {
+            c[i] = i;
+        }
+        return w(name, tag, c, woerter);
+    }
+
+    /** Aufzaehlung ueber ein ASCII-Zeichen (GPS-Referenzen); codes = Zeichen. */
+    private static Regel ref(String name, int tag, String zeichen, String... woerter) {
+        long[] c = new long[zeichen.length()];
+        for (int i = 0; i < c.length; i++) {
+            c[i] = zeichen.charAt(i);
+        }
+        return new Regel(name, tag, REF, c, woerter, 0);
+    }
+
+    private static long[] c(long... w) {
+        return w;
+    }
+
+    private static final Regel[] TIFF_IFD = {
+        r("ImageWidth", 256, GANZ_POS),
+        r("ImageLength", 257, GANZ_POS),
+        r("BitsPerSample", 258, BITS),
+        w("Compression", 259, c(1, 6, 7), "uncompressed", "JPEG", "JPEG"),
+        w("PhotometricInterpretation", 262, c(2, 6), "RGB", "YCbCr"),
+        w("Orientation", 274, c(1, 2, 3, 4, 5, 6, 7, 8), "top left", "top right", "bottom right", "bottom left",
+          "left top", "right top", "right bottom", "left bottom"),
+        r("SamplesPerPixel", 277, GANZ_POS),
+        w("PlanarConfiguration", 284, c(1, 2), "chunky", "planar"),
+        r("YCbCrSubSampling", 530, YCBCR),
+        w("YCbCrPositioning", 531, c(1, 2), "centered", "co-sited"),
+        r("XResolution", 282, REAL_NN),
+        r("YResolution", 283, REAL_NN),
+        w("ResolutionUnit", 296, c(2, 3), "inches", "centimeters"),
+        r("DateTime", 306, ZEIT),
+        r("ImageDescription", 270, TEXT),
+        r("Make", 271, TEXT),
+        r("Model", 272, TEXT),
+        r("Software", 305, TEXT),
+        r("Artist", 315, TEXT),
+        r("Copyright", 33432, TEXT),
+    };
+
+    private static final Regel[] EXIF_IFD = {
+        r("ExifVersion", 36864, VERSION),
+        r("FlashpixVersion", 40960, VERSION),
+        w("ColorSpace", 40961, c(1, 65535), "sRGB", "Uncalibrated"),
+        r("ComponentsConfiguration", 37121, KOMPONENTEN),
+        r("CompressedBitsPerPixel", 37122, REAL_NN),
+        r("PixelXDimension", 40962, GANZ_NN),
+        r("PixelYDimension", 40963, GANZ_NN),
+        r("UserComment", 37510, KODIERT),
+        r("RelatedSoundFile", 40964, TEXT),
+        r("DateTimeOriginal", 36867, ZEIT),
+        r("DateTimeDigitized", 36868, ZEIT),
+        r("SubSecTime", 37520, SUBSEC),
+        r("SubSecTimeOriginal", 37521, SUBSEC),
+        r("SubSecTimeDigitized", 37522, SUBSEC),
+        r("ExposureTime", 33434, REAL_NN),
+        r("FNumber", 33437, REAL_NN),
+        w0("ExposureProgram", 34850, "Not defined", "Manual", "Normal program", "Aperture priority",
+           "Shutter priority", "Creative program", "Action program", "Portrait mode", "Landscape mode"),
+        r("SpectralSensitivity", 34852, TEXT),
+        r("ShutterSpeedValue", 37377, REAL),
+        r("ApertureValue", 37378, REAL_NN),
+        r("BrightnessValue", 37379, REAL),
+        r("ExposureBiasValue", 37380, REAL),
+        r("MaxApertureValue", 37381, REAL_NN),
+        r("SubjectDistance", 37382, ABSTAND),
+        w("MeteringMode", 37383, c(0, 1, 2, 3, 4, 5, 6, 255), "unknown", "Average", "Center Weighted Average",
+          "Spot", "MultiSpot", "Pattern", "Partial", "other"),
+        w("LightSource", 37384, c(0, 1, 2, 3, 4, 9, 10, 11, 12, 13, 14, 17, 18, 19, 20, 21, 22, 23, 24, 255),
+          "unknown", "Daylight", "Fluorescent", "Tungsten", "Flash", "Fine weather", "Cloudy weather", "Shade",
+          "Daylight fluorescent", "Day white fluorescent", "Cool white fluorescent", "Standard light A",
+          "Standard light B", "Standard light C", "D55", "D65", "D75", "D50", "ISO studio tungsten",
+          "other light source"),
+        r("Flash", 37385, BLITZ),
+        r("FocalLength", 37386, REAL_NN),
+        r("FlashEnergy", 41483, REAL_NN),
+        r("FocalPlaneXResolution", 41486, REAL_NN),
+        r("FocalPlaneYResolution", 41487, REAL_NN),
+        w("FocalPlaneResolutionUnit", 41488, c(2, 3), "inches", "centimeters"),
+        r("ExposureIndex", 41493, REAL_NN),
+        w("SensingMethod", 41495, c(1, 2, 3, 4, 5, 7, 8), "Not defined", "One-chip color area",
+          "Two-chip color area", "Three-chip color area", "Color-sequential area", "Trilinear",
+          "Color sequential linear"),
+        w0("FileSource", 41728, "others", "scanner of transparent type", "scanner of reflex type", "DSC"),
+        r("SceneType", 41729, SZENE),
+        w0("CustomRendered", 41985, "Normal process", "Custom process"),
+        w0("ExposureMode", 41986, "Auto exposure", "Manual exposure", "Auto bracket"),
+        w0("WhiteBalance", 41987, "Auto", "Manual"),
+        r("DigitalZoomRatio", 41988, REAL_NN),
+        r("FocalLengthIn35mmFilm", 41989, GANZ_POS),
+        w0("SceneCaptureType", 41990, "Standard", "Landscape", "Portrait", "Night scene"),
+        w0("GainControl", 41991, "None", "Low gain up", "High gain up", "Low gain down", "High gain down"),
+        w0("Contrast", 41992, "Normal", "Soft", "Hard"),
+        w0("Saturation", 41993, "Normal", "Low saturation", "High saturation"),
+        w0("Sharpness", 41994, "Normal", "Soft", "Hard"),
+        w0("SubjectDistanceRange", 41996, "unknown", "Macro", "Close view", "Distant view"),
+        r("Gamma", 42240, REAL_NN),
+    };
+
+    private static final Regel[] GPS_IFD = {
+        r("GPSVersionID", 0, GPSVERSION),
+        ref("GPSLatitudeRef", 1, "NS", "North latitude", "South latitude"),
+        grad("GPSLatitude", 2, 90),
+        ref("GPSLongitudeRef", 3, "EW", "East longitude", "West longitude"),
+        grad("GPSLongitude", 4, 180),
+        w0("GPSAltitudeRef", 5, "Sea level", "Sea level reference"),
+        r("GPSAltitude", 6, REAL_NN),
+        r("GPSTimeStamp", 7, UHRZEIT),
+        r("GPSSatellites", 8, TEXT),
+        ref("GPSStatus", 9, "AV", "Measurement in progress", "Measurement interoperability"),
+        ref("GPSMeasureMode", 10, "23", "2-dimensional measurement", "3-dimensional measurement"),
+        r("GPSDOP", 11, REAL_NN),
+        ref("GPSSpeedRef", 12, "KMN", "Kilometers per hour", "Miles per hour", "Knots"),
+        r("GPSSpeed", 13, REAL_NN),
+        ref("GPSTrackRef", 14, "TM", "True direction", "Magnetic direction"),
+        r("GPSTrack", 15, PEILUNG),
+        ref("GPSImgDirectionRef", 16, "TM", "True direction", "Magnetic direction"),
+        r("GPSImgDirection", 17, PEILUNG),
+        r("GPSMapDatum", 18, TEXT),
+        ref("GPSDestLatitudeRef", 19, "NS", "North latitude", "South latitude"),
+        grad("GPSDestLatitude", 20, 90),
+        ref("GPSDestLongitudeRef", 21, "EW", "East longitude", "West longitude"),
+        grad("GPSDestLongitude", 22, 180),
+        ref("GPSDestBearingRef", 23, "TM", "True direction", "Magnetic direction"),
+        r("GPSDestBearing", 24, PEILUNG),
+        ref("GPSDestDistanceRef", 25, "KMN", "Kilometers", "Miles", "Knots"),
+        r("GPSDestDistance", 26, REAL_NN),
+        r("GPSProcessingMethod", 27, KODIERT),
+        r("GPSAreaInformation", 28, KODIERT),
+        r("GPSDateStamp", 29, DATUM),
+        w0("GPSDifferential", 30, "Measurement without differential correction", "Differential correction applied"),
+    };
+
+    private static final Regel[] INTEROP_IFD = {
+        new Regel("InteroperabilityIndex", 1, TEXTAUSWAHL, null, new String[] {"R98", "THM", "R03"}, 0),
+    };
+
+    private ExifDokument() {
+    }
+
+    /**
+     * Das Dokument zu einem Block im Aufbau von TIFF; null, wenn kein Feld
+     * des Schemas vorkommt. Kaputte Unterverzeichnisse kommen in fehler, der
+     * Rest wird trotzdem gelesen.
+     */
+    static String dokument(TiffStruktur t, TiffStruktur.Verzeichnis ifd0, List<String> hinweise,
+                           List<String> fehler) throws IOException {
+        TiffStruktur.Verzeichnis exif = null;
+        TiffStruktur.Verzeichnis gps = null;
+        TiffStruktur.Verzeichnis interop = null;
+        try {
+            exif = t.unter(ifd0, TiffStruktur.EXIF);
+        } catch (Metadatenfehler f) {
+            fehler.add("EXIF-Verzeichnis: " + f.getMessage());
+        }
+        try {
+            gps = t.unter(ifd0, TiffStruktur.GPS);
+        } catch (Metadatenfehler f) {
+            fehler.add("GPS-Verzeichnis: " + f.getMessage());
+        }
+        try {
+            interop = t.unter(exif, TiffStruktur.INTEROP);
+        } catch (Metadatenfehler f) {
+            fehler.add("Interoperabilitaets-Verzeichnis: " + f.getMessage());
+        }
+        StringBuilder sb = new StringBuilder(2048);
+        int n = 0;
+        n += teil(sb, "TiffIfd", null, ifd0, TIFF_IFD, hinweise);
+        n += teil(sb, "ExifIfd", "34665", exif, EXIF_IFD, hinweise);
+        n += teil(sb, "GpsIfd", "34853", gps, GPS_IFD, hinweise);
+        n += teil(sb, "InteroperabilityIfd", "40965", interop, INTEROP_IFD, hinweise);
+        if (n == 0) {
+            return null;
+        }
+        return "<exifMetadata xmlns=\"" + NS + "\">\n" + sb + "</exifMetadata>\n";
+    }
+
+    private static int teil(StringBuilder sb, String name, String tag, TiffStruktur.Verzeichnis v, Regel[] regeln,
+                            List<String> hinweise) {
+        if (v == null) {
+            return 0;
+        }
+        StringBuilder t = new StringBuilder();
+        int n = 0;
+        for (Regel r : regeln) {
+            TiffStruktur.Feld f = v.feld(r.tag);
+            if (f == null) {
+                continue;
+            }
+            if (f.wert == null) {
+                hinweise.add("EXIF " + r.name + ": Wert nicht lesbar (Typ " + f.typ + ", " + f.anzahl + " Werte)");
+                continue;
+            }
+            try {
+                if (r.art == BLITZ) {
+                    if (blitz(t, f)) {
+                        n++;
+                    }
+                    continue;
+                }
+                String w = wert(r, f);
+                if (w != null) {
+                    Xmltext.element(t, "    ", r.name, Integer.toString(r.tag), w);
+                    n++;
+                }
+            } catch (Ausgelassen a) {
+                hinweise.add("EXIF " + r.name + ": " + a.getMessage());
+            } catch (RuntimeException e) {
+                hinweise.add("EXIF " + r.name + ": Typ " + f.typ + " passt nicht");
+            }
+        }
+        if (n > 0) {
+            sb.append("  <").append(name);
+            if (tag != null) {
+                sb.append(" tag=\"").append(tag).append('"');
+            }
+            sb.append(">\n").append(t).append("  </").append(name).append(">\n");
+        }
+        return n;
+    }
+
+    /** Wert ist da, aber das Schema laesst ihn nicht zu. */
+    static final class Ausgelassen extends Exception {
+        private static final long serialVersionUID = 1L;
+
+        Ausgelassen(String text) {
+            super(text);
+        }
+    }
+
+    /** Text des Elements; null = still weglassen (leer, unbekannt). */
+    private static String wert(Regel r, TiffStruktur.Feld f) throws Ausgelassen {
+        int a = r.art;
+        if (a == GANZ_POS || a == GANZ_NN) {
+            long v = ganz(f);
+            if (v == 0 && r.art == GANZ_POS) {
+                return null;
+            }
+            if (v < 0) {
+                throw new Ausgelassen(v + " ist negativ");
+            }
+            return Long.toString(v);
+        }
+        if (a == TEXT) {
+            String s = f.text();
+            return s == null || s.isEmpty() ? null : s;
+        }
+        if (a == REAL_NN || a == REAL || a == PEILUNG) {
+            BigDecimal v = real(f, 0);
+            if (v == null) {
+                return null;
+            }
+            if (r.art != REAL && v.signum() < 0) {
+                throw new Ausgelassen(dezimal(v) + " ist negativ");
+            }
+            if (r.art == PEILUNG && v.compareTo(BigDecimal.valueOf(360)) >= 0) {
+                throw new Ausgelassen(dezimal(v) + " Grad (das Schema erlaubt 0 bis unter 360)");
+            }
+            return dezimal(v);
+        }
+        if (a == ZEIT) {
+            return zeit(f.text());
+        }
+        if (a == DATUM) {
+            return datum(f.text());
+        }
+        if (a == UHRZEIT) {
+            return uhrzeit(f);
+        }
+        if (a == AUSWAHL) {
+            long v = ganz(f);
+            return wort(r, v, Long.toString(v));
+        }
+        if (a == REF) {
+            String s = f.text();
+            if (s == null || s.isEmpty()) {
+                return null;
+            }
+            return wort(r, s.charAt(0), "\"" + s + "\"");
+        }
+        if (a == TEXTAUSWAHL) {
+            String s = f.text();
+            if (s == null || s.isEmpty()) {
+                return null;
+            }
+            for (String x : r.woerter) {
+                if (x.equals(s)) {
+                    return s;
+                }
+            }
+            throw new Ausgelassen("\"" + s + "\" (das Schema kennt " + String.join(", ", r.woerter) + ")");
+        }
+        if (a == BITS) {
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < f.werte(); i++) {
+                b.append(i > 0 ? "," : "").append(f.zahl(i));
+            }
+            String s = b.toString();
+            if (s.equals("8,8,8") || s.equals("16,16,16")) {
+                return s;
+            }
+            throw new Ausgelassen(s + " (das Schema kennt 8,8,8 und 16,16,16)");
+        }
+        if (a == YCBCR) {
+            if (f.werte() < 2) {
+                throw new Ausgelassen("zwei Werte erwartet");
+            }
+            long h = f.zahl(0);
+            long v = f.zahl(1);
+            if (h == 2 && v == 1) {
+                return "4:2:2";
+            }
+            if (h == 2 && v == 2) {
+                return "4:2:0";
+            }
+            throw new Ausgelassen(h + "," + v + " (das Schema kennt 4:2:2 und 4:2:0)");
+        }
+        if (a == VERSION) {
+            StringBuilder b = new StringBuilder();
+            boolean druckbar = true;
+            for (int i = 0; i < f.wert.length; i++) {
+                int c = f.wert[i] & 0xFF;
+                if (c == 0) {
+                    break;
+                }
+                druckbar &= c >= 0x20 && c < 0x7F;
+                b.append((char) c);
+            }
+            if (!druckbar) {
+                b.setLength(0);
+                for (int i = 0; i < f.wert.length; i++) {
+                    b.append(i > 0 ? "." : "").append(f.wert[i] & 0xFF);
+                }
+            }
+            return b.length() == 0 ? null : b.toString();
+        }
+        if (a == KOMPONENTEN) {
+            String[] namen = {"", "Y", "Cb", "Cr", "R", "G", "B"};
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < f.wert.length; i++) {
+                int c = f.wert[i] & 0xFF;
+                if (c >= namen.length) {
+                    throw new Ausgelassen("Komponente " + c + " gibt es nicht");
+                }
+                b.append(namen[c]);
+            }
+            return b.length() == 0 ? null : b.toString();
+        }
+        if (a == KODIERT) {
+            return kodiert(f);
+        }
+        if (a == SUBSEC) {
+            String s = f.text();
+            if (s == null || s.isEmpty()) {
+                return null;
+            }
+            if (!s.matches("[0-9]+")) {
+                throw new Ausgelassen("\"" + s + "\" ist keine Zahl");
+            }
+            return s;
+        }
+        if (a == GRAD) {
+            return grad(r, f);
+        }
+        if (a == GPSVERSION) {
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < f.wert.length; i++) {
+                b.append(i > 0 ? "." : "").append(f.wert[i] & 0xFF);
+            }
+            return b.toString();
+        }
+        if (a == SZENE) {
+            long v = ganz(f);
+            return v == 1 ? "directly photographed" : Long.toString(v);
+        }
+        if (a == ABSTAND) {
+            if (!f.bruch() || f.werte() < 1) {
+                throw new Ausgelassen("Typ " + f.typ + " statt RATIONAL");
+            }
+            long[] b = f.bruch(0);
+            if (b[0] == 0xFFFFFFFFL) {
+                return "infinity";
+            }
+            if (b[0] == 0) {
+                return "unknown";
+            }
+            if (b[1] == 0) {
+                throw new Ausgelassen("Nenner 0");
+            }
+            return dezimal(BigDecimal.valueOf(b[0]).divide(BigDecimal.valueOf(b[1]), 10, RoundingMode.HALF_UP));
+        }
+        throw new IllegalStateException("Art " + r.art);
+    }
+
+    private static String wort(Regel r, long code, String anzeige) throws Ausgelassen {
+        for (int i = 0; i < r.codes.length; i++) {
+            if (r.codes[i] == code) {
+~');
+  teil(q'~                return r.woerter[i];
+            }
+        }
+        StringBuilder m = new StringBuilder();
+        for (String x : r.woerter) {
+            if (m.indexOf(x) < 0) {
+                m.append(m.length() > 0 ? ", " : "").append(x);
+            }
+        }
+        throw new Ausgelassen(anzeige + " (das Schema kennt " + m + ")");
+    }
+
+    private static long ganz(TiffStruktur.Feld f) throws Ausgelassen {
+        if (!f.ganz() || f.werte() < 1) {
+            throw new Ausgelassen("Typ " + f.typ + " statt ganzer Zahl");
+        }
+        return f.zahl(0);
+    }
+
+    /** Wert i als Dezimalzahl: aus einem Bruch oder einer ganzen Zahl; null bei 0/0. */
+    private static BigDecimal real(TiffStruktur.Feld f, int i) throws Ausgelassen {
+        if (f.werte() <= i) {
+            throw new Ausgelassen("zu wenige Werte");
+        }
+        if (f.ganz()) {
+            return BigDecimal.valueOf(f.zahl(i));
+        }
+        if (!f.bruch()) {
+            throw new Ausgelassen("Typ " + f.typ + " statt RATIONAL");
+        }
+        long[] b = f.bruch(i);
+        if (b[1] == 0) {
+            if (b[0] == 0) {
+                return null;
+            }
+            throw new Ausgelassen(b[0] + "/0");
+        }
+        return BigDecimal.valueOf(b[0]).divide(BigDecimal.valueOf(b[1]), 10, RoundingMode.HALF_UP);
+    }
+
+    /** Dezimalzahl mit hoechstens 6 Nachkommastellen, kaufmaennisch gerundet, ohne Nullen am Ende. */
+    static String dezimal(BigDecimal v) {
+        BigDecimal r = v.setScale(6, RoundingMode.HALF_UP);
+        if (r.signum() == 0) {
+            return "0";
+        }
+        return r.stripTrailingZeros().toPlainString();
+    }
+
+    private static String grad(Regel r, TiffStruktur.Feld f) throws Ausgelassen {
+        BigDecimal g = real(f, 0);
+        if (g == null) {
+            return null;
+        }
+        if (f.werte() >= 2) {
+            BigDecimal m = real(f, 1);
+            if (m != null) {
+                g = g.add(m.divide(BigDecimal.valueOf(60), 12, RoundingMode.HALF_UP));
+            }
+        }
+        if (f.werte() >= 3) {
+            BigDecimal s = real(f, 2);
+            if (s != null) {
+                g = g.add(s.divide(BigDecimal.valueOf(3600), 12, RoundingMode.HALF_UP));
+            }
+        }
+        if (g.signum() < 0 || g.compareTo(BigDecimal.valueOf(r.grenze)) > 0) {
+            throw new Ausgelassen(dezimal(g) + " Grad (das Schema erlaubt 0 bis " + r.grenze + ")");
+        }
+        return dezimal(g);
+    }
+
+    /** "JJJJ:MM:TT hh:mm:ss" als xsd:dateTime; leer oder nur Nullen: unbekannt. */
+    static String zeit(String s) throws Ausgelassen {
+        if (s == null || s.replace(" ", "").replace(":", "").replace("0", "").isEmpty()) {
+            return null;
+        }
+        if (!s.matches("[0-9]{4}:[0-9]{2}:[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}")) {
+            throw new Ausgelassen("\"" + s + "\" ist keine Zeit nach EXIF (JJJJ:MM:TT hh:mm:ss)");
+        }
+        String d = datumTeil(s.substring(0, 10), s);
+        int h = Integer.parseInt(s.substring(11, 13));
+        int m = Integer.parseInt(s.substring(14, 16));
+        int x = Integer.parseInt(s.substring(17, 19));
+        if (h > 23 || m > 59 || x > 59) {
+            throw new Ausgelassen("\"" + s + "\" ist keine gueltige Uhrzeit");
+        }
+        return d + "T" + s.substring(11, 19);
+    }
+
+    /** "JJJJ:MM:TT" als xsd:date. */
+    static String datum(String s) throws Ausgelassen {
+        if (s == null || s.replace(" ", "").replace(":", "").replace("0", "").isEmpty()) {
+            return null;
+        }
+        if (!s.matches("[0-9]{4}:[0-9]{2}:[0-9]{2}")) {
+            throw new Ausgelassen("\"" + s + "\" ist kein Datum nach EXIF (JJJJ:MM:TT)");
+        }
+        return datumTeil(s, s);
+    }
+
+    private static String datumTeil(String d, String ganz) throws Ausgelassen {
+        int j = Integer.parseInt(d.substring(0, 4));
+        int mo = Integer.parseInt(d.substring(5, 7));
+        int t = Integer.parseInt(d.substring(8, 10));
+        int[] tage = {31, (j % 4 == 0 && (j % 100 != 0 || j % 400 == 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31,
+                      30, 31};
+        if (j < 1 || mo < 1 || mo > 12 || t < 1 || t > tage[mo - 1]) {
+            throw new Ausgelassen("\"" + ganz + "\" ist kein gueltiges Datum");
+        }
+        return d.substring(0, 4) + "-" + d.substring(5, 7) + "-" + d.substring(8, 10);
+    }
+
+    /** GPSTimeStamp: drei Brueche (Stunde, Minute, Sekunde) als xsd:time. */
+    private static String uhrzeit(TiffStruktur.Feld f) throws Ausgelassen {
+        if (f.werte() < 3) {
+            throw new Ausgelassen("drei Werte erwartet");
+        }
+        BigDecimal h = real(f, 0);
+        BigDecimal m = real(f, 1);
+        BigDecimal s = real(f, 2);
+        if (h == null || m == null || s == null) {
+            return null;
+        }
+        if (h.stripTrailingZeros().scale() > 0 || m.stripTrailingZeros().scale() > 0) {
+            throw new Ausgelassen("Stunde und Minute muessen ganz sein");
+        }
+        int hh = h.intValue();
+        int mm = m.intValue();
+        if (hh < 0 || hh > 23 || mm < 0 || mm > 59 || s.signum() < 0 || s.compareTo(BigDecimal.valueOf(60)) >= 0) {
+            throw new Ausgelassen(dezimal(h) + ":" + dezimal(m) + ":" + dezimal(s) + " ist keine Uhrzeit");
+        }
+        String sek = dezimal(s);
+        if (s.compareTo(BigDecimal.TEN) < 0) {
+            sek = "0" + sek;
+        }
+        return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm + ":" + sek;
+    }
+
+    /** UserComment, GPSProcessingMethod, GPSAreaInformation: 8 Byte Zeichensatz, dann der Text. */
+    private static String kodiert(TiffStruktur.Feld f) throws Ausgelassen {
+        byte[] b = f.wert;
+        if (f.typ == 2) {
+            String s = f.text();
+            return s == null || s.isEmpty() ? null : s;
+        }
+        if (b.length < 8) {
+            throw new Ausgelassen("kuerzer als die 8 Byte fuer den Zeichensatz");
+        }
+        String kopf = new String(b, 0, 8, StandardCharsets.ISO_8859_1);
+        String s;
+        if (kopf.startsWith("UNICODE")) {
+            int n = (b.length - 8) / 2 * 2;
+            s = new String(b, 8, n, f.be ? StandardCharsets.UTF_16BE : StandardCharsets.UTF_16LE);
+        } else if (kopf.startsWith("ASCII") || kopf.equals("\0\0\0\0\0\0\0\0")) {
+            s = TiffStruktur.zeichen(b, 8, b.length - 8);
+        } else if (kopf.startsWith("JIS")) {
+            throw new Ausgelassen("Zeichensatz JIS liest ORDX nicht");
+        } else {
+            throw new Ausgelassen("Zeichensatz \"" + kopf.trim() + "\" unbekannt");
+        }
+        int e = s.length();
+        while (e > 0 && (s.charAt(e - 1) == 0 || s.charAt(e - 1) == ' ')) {
+            e--;
+        }
+        s = s.substring(0, e).replace('\0', ' ').trim();
+        return s.isEmpty() ? null : s;
+    }
+
+    private static boolean blitz(StringBuilder sb, TiffStruktur.Feld f) throws Ausgelassen {
+        long v = ganz(f);
+        sb.append("    <Flash tag=\"37385\">\n");
+        sb.append("      <Fired>").append((v & 1) != 0 ? "Yes" : "No").append("</Fired>\n");
+        int ret = (int) ((v >> 1) & 3);
+        String[] r = {"No strobe return function", null, "Strobe return not detected", "Strobe return detected"};
+        if (r[ret] != null) {
+            sb.append("      <Return>").append(r[ret]).append("</Return>\n");
+        }
+        String[] m = {"unknown", "Compulsory firing", "Compulsory suppression", "Auto"};
+        sb.append("      <Mode>").append(m[(int) ((v >> 3) & 3)]).append("</Mode>\n");
+        sb.append("      <Function>").append((v & 0x20) != 0 ? "No" : "Yes").append("</Function>\n");
+        sb.append("      <RedEyeReduction>").append((v & 0x40) != 0 ? "Yes" : "No").append("</RedEyeReduction>\n");
+        sb.append("    </Flash>\n");
+        return true;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/metadaten/ExifDokument: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/metadaten/IfdSchreiber  (nutzt TiffStruktur)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/metadaten/IfdSchreiber" AS
+package com.dan.ordx.metadaten;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * Schreibt Verzeichnisse im Aufbau von TIFF (ab 0.7.0): fuer einen
+ * EXIF-Block (JPEG APP1, PNG eXIf) oder angehaengt an eine TIFF-Datei.
+ * Ein Verzeichnis kommt zuerst, dahinter seine Werte ueber 4 Byte (jeweils
+ * auf gerade Stelle), dahinter seine Unterverzeichnisse.
+ */
+final class IfdSchreiber {
+
+    /** Ein Eintrag: Wert in der Byte-Reihenfolge des Ziels, ein Unterverzeichnis oder 4 Byte wie gelesen. */
+    static final class Eintrag {
+        final int tag;
+        final int typ;
+        final long anzahl;
+        final byte[] wert;
+        final Knoten kind;
+        final byte[] roh4;
+
+        private Eintrag(int tag, int typ, long anzahl, byte[] wert, Knoten kind, byte[] roh4) {
+            this.tag = tag;
+            this.typ = typ;
+            this.anzahl = anzahl;
+            this.wert = wert;
+            this.kind = kind;
+            this.roh4 = roh4;
+        }
+
+        static Eintrag wert(int tag, int typ, long anzahl, byte[] wert) {
+            return new Eintrag(tag, typ, anzahl, wert, null, null);
+        }
+
+        static Eintrag verweis(int tag, Knoten kind) {
+            return new Eintrag(tag, 4, 1, null, kind, null);
+        }
+
+        /** Eintrag einer vorhandenen Datei: die 4 Byte bleiben (Verweise bleiben gueltig, weil nur angehaengt wird). */
+        static Eintrag roh(int tag, int typ, long anzahl, byte[] roh4) {
+            return new Eintrag(tag, typ, anzahl, null, null, roh4);
+        }
+
+        int laenge() {
+            return wert == null ? 0 : wert.length;
+        }
+    }
+
+    /** Ein Verzeichnis. */
+    static final class Knoten {
+        final List<Eintrag> eintraege = new ArrayList<Eintrag>();
+        long naechstes;
+
+        void setzen(Eintrag e) {
+            for (int i = 0; i < eintraege.size(); i++) {
+                if (eintraege.get(i).tag == e.tag) {
+                    eintraege.set(i, e);
+                    return;
+                }
+            }
+            eintraege.add(e);
+        }
+
+        void entfernen(int tag) {
+            for (int i = eintraege.size() - 1; i >= 0; i--) {
+                if (eintraege.get(i).tag == tag) {
+                    eintraege.remove(i);
+                }
+            }
+        }
+
+        boolean leer() {
+            return eintraege.isEmpty();
+        }
+    }
+
+    private IfdSchreiber() {
+    }
+
+    /** EXIF-Block: Kopf II*, erstes Verzeichnis ab 8. */
+    static byte[] block(Knoten wurzel) {
+        byte[] r = region(wurzel, false, 8);
+        byte[] b = new byte[8 + r.length];
+        b[0] = 'I';
+        b[1] = 'I';
+        b[2] = 42;
+        b[4] = 8;
+        System.arraycopy(r, 0, b, 8, r.length);
+        return b;
+    }
+
+    static long groesse(Knoten k) {
+        long g = 2 + 12L * k.eintraege.size() + 4;
+        for (Eintrag e : k.eintraege) {
+            if (e.wert != null && e.laenge() > 4) {
+                g += (e.laenge() + 1) & ~1;
+            }
+        }
+        for (Eintrag e : k.eintraege) {
+            if (e.kind != null) {
+                g += groesse(e.kind);
+            }
+        }
+        return g;
+    }
+
+    /** Die Byte eines Verzeichnisses samt Werten und Unterverzeichnissen, das an Stelle basis (gerade) beginnt. */
+    static byte[] region(Knoten k, boolean be, long basis) {
+        byte[] out = new byte[(int) groesse(k)];
+        schreiben(k, be, basis, out, 0);
+        return out;
+    }
+
+    private static void schreiben(Knoten k, boolean be, long basis, byte[] out, int p) {
+        List<Eintrag> l = new ArrayList<Eintrag>(k.eintraege);
+        Collections.sort(l, new NachTag());
+        int n = l.size();
+        long werte = basis + p + 2 + 12L * n + 4;
+        long kinder = werte;
+        for (Eintrag e : l) {
+            if (e.wert != null && e.laenge() > 4) {
+                kinder += (e.laenge() + 1) & ~1;
+            }
+        }
+        u16(out, p, n, be);
+        int q = p + 2;
+        long w = werte;
+        long c = kinder;
+        for (Eintrag e : l) {
+            u16(out, q, e.tag, be);
+            u16(out, q + 2, e.typ, be);
+            u32(out, q + 4, e.anzahl, be);
+            if (e.roh4 != null) {
+                System.arraycopy(e.roh4, 0, out, q + 8, 4);
+            } else if (e.kind != null) {
+                u32(out, q + 8, c, be);
+                schreiben(e.kind, be, basis, out, (int) (c - basis));
+                c += groesse(e.kind);
+            } else if (e.laenge() <= 4) {
+                System.arraycopy(e.wert, 0, out, q + 8, e.laenge());
+            } else {
+                u32(out, q + 8, w, be);
+                System.arraycopy(e.wert, 0, out, (int) (w - basis), e.laenge());
+                w += (e.laenge() + 1) & ~1;
+            }
+            q += 12;
+        }
+        u32(out, q, k.naechstes, be);
+    }
+
+    /** Ordnet Eintraege nach Tag (benannte Klasse, README Regel 4). */
+    static final class NachTag implements Comparator<Eintrag> {
+        public int compare(Eintrag a, Eintrag b) {
+            return Integer.compare(a.tag, b.tag);
+        }
+    }
+
+    /** Werte eines gelesenen Feldes in die Byte-Reihenfolge des Ziels. */
+    static byte[] umdrehen(TiffStruktur.Feld f, boolean zielBe) {
+        byte[] w = f.wert.clone();
+        if (f.be == zielBe) {
+            return w;
+        }
+        int g = f.groesse();
+        int teil = (f.typ == 5 || f.typ == 10) ? 4 : g;
+        if (teil <= 1) {
+            return w;
+        }
+        for (int i = 0; i + teil <= w.length; i += teil) {
+            for (int a = i, b = i + teil - 1; a < b; a++, b--) {
+                byte t = w[a];
+                w[a] = w[b];
+                w[b] = t;
+            }
+        }
+        return w;
+    }
+
+    static byte[] lang(long v, boolean be) {
+        byte[] b = new byte[4];
+        u32(b, 0, v, be);
+        return b;
+    }
+
+    static void u16(byte[] b, int p, int v, boolean be) {
+        if (be) {
+            b[p] = (byte) (v >> 8);
+            b[p + 1] = (byte) v;
+        } else {
+            b[p] = (byte) v;
+            b[p + 1] = (byte) (v >> 8);
+        }
+    }
+
+    static void u32(byte[] b, int p, long v, boolean be) {
+        if (be) {
+            b[p] = (byte) (v >> 24);
+            b[p + 1] = (byte) (v >> 16);
+            b[p + 2] = (byte) (v >> 8);
+            b[p + 3] = (byte) v;
+        } else {
+            b[p] = (byte) v;
+            b[p + 1] = (byte) (v >> 8);
+            b[p + 2] = (byte) (v >> 16);
+            b[p + 3] = (byte) (v >> 24);
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/metadaten/IfdSchreiber: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/metadaten/Iptc  (nutzt Metadatenfehler, TiffStruktur, Xmltext, ExifDokument)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/metadaten/Iptc" AS
+package com.dan.ordx.metadaten;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * IPTC-IIM (ab 0.7.0): Datensaetze aus Photoshop-Ressourcen (JPEG APP13,
+ * TIFF-Tag 34377) oder direkt (TIFF-Tag 33723), als Dokument nach Oracles
+ * Schema iptc.
+ *
+ * Wie Oracle: die Datensaetze 2:00 ... 2:135 aus der Liste des Schemas, in
+ * dessen Reihenfolge; Text als ISO-8859-1, Zeichen, die XML nicht erlaubt,
+ * als Leerzeichen. Dazu, was Oracle nicht konnte: sagt 1:90 UTF-8 an
+ * (ESC % G), ist der Text UTF-8. Felder mit einem Wert nehmen den ersten;
+ * 2:26/2:27 und 2:80/2:85 werden der Reihe nach zu Paaren. Dringlichkeit 1
+ * laesst Oracles Schema nicht zu (2 bis 8): Hinweis ORDX-0810.
+ */
+final class Iptc {
+
+    static final String NS = "http://xmlns.oracle.com/ord/meta/iptc";
+
+    /** Ein Datensatz: Record, Nummer, Daten. */
+    static final class Satz {
+        final int record;
+        final int nummer;
+        final byte[] daten;
+
+        Satz(int record, int nummer, byte[] daten) {
+            this.record = record;
+            this.nummer = nummer;
+            this.daten = daten;
+        }
+    }
+
+    /** Elemente des Schemas in seiner Reihenfolge: Name und Datensatz (Paare gesondert). */
+    private static final Object[][] FELDER = {
+        {"objectName", 5}, {"editStatus", 7}, {"urgency", 10}, {"category", 15},
+        {"supplementalCategory*", 20}, {"fixtureIdentifier", 22}, {"keyword*", 25},
+        {"contentLocation", 26}, {"instructions", 40}, {"dateCreated", 55}, {"timeCreated", 60},
+        {"digitalCreationDate", 62}, {"digitalCreationTime", 63}, {"byline", 80}, {"city", 90},
+        {"subLocation", 92}, {"provinceState", 95}, {"country", 100}, {"location", 101},
+        {"transmissionReference", 103}, {"headline", 105}, {"credit", 110}, {"source", 115},
+        {"copyright", 116}, {"contact*", 118}, {"caption", 120}, {"captionWriter*", 122}, {"languageId", 135},
+    };
+
+    private Iptc() {
+    }
+
+    /** Die IIM-Daten aus Photoshop-Ressourcen ("8BIM", Kennung 0x0404); null, wenn keine. */
+    static byte[] ausRessourcen(byte[] b, int off) throws Metadatenfehler {
+        int p = off;
+        while (p + 12 <= b.length) {
+            if (b[p] != '8' || b[p + 1] != 'B' || b[p + 2] != 'I' || b[p + 3] != 'M') {
+                throw new Metadatenfehler("Photoshop-Ressource ohne 8BIM bei " + (p - off));
+            }
+            int id = ((b[p + 4] & 0xFF) << 8) | (b[p + 5] & 0xFF);
+            int nl = b[p + 6] & 0xFF;
+            int q = p + 6 + ((nl + 2) & ~1);
+            if (q + 4 > b.length) {
+                throw new Metadatenfehler("Photoshop-Ressource " + id + " abgeschnitten");
+            }
+            long groesse = TiffStruktur.u32(b, q, true);
+            q += 4;
+            if (q + groesse > b.length) {
+                throw new Metadatenfehler("Photoshop-Ressource " + id + " mit " + groesse + " Byte reicht ueber das Ende");
+            }
+            if (id == 0x0404) {
+                byte[] d = new byte[(int) groesse];
+                System.arraycopy(b, q, d, 0, d.length);
+                return d;
+            }
+            p = q + (int) ((groesse + 1) & ~1L);
+        }
+        return null;
+    }
+
+    /** Zerlegt IIM in Datensaetze. */
+    static List<Satz> saetze(byte[] b) throws Metadatenfehler {
+        List<Satz> l = new ArrayList<Satz>();
+        int p = 0;
+        while (p < b.length) {
+            if (b[p] == 0 && allesNull(b, p)) {
+                break;
+            }
+            if (b[p] != 0x1C) {
+                throw new Metadatenfehler("IIM-Datensatz ohne 0x1C bei " + p);
+            }
+            if (p + 5 > b.length) {
+                throw new Metadatenfehler("IIM-Datensatz bei " + p + " abgeschnitten");
+            }
+            int rec = b[p + 1] & 0xFF;
+            int nr = b[p + 2] & 0xFF;
+            int len = ((b[p + 3] & 0xFF) << 8) | (b[p + 4] & 0xFF);
+            p += 5;
+            if ((len & 0x8000) != 0) {
+                int k = len & 0x7FFF;
+                if (k > 4 || p + k > b.length) {
+                    throw new Metadatenfehler("IIM-Laenge mit " + k + " Byte bei " + (p - 5));
+                }
+                long n = 0;
+                for (int i = 0; i < k; i++) {
+                    n = (n << 8) | (b[p + i] & 0xFF);
+                }
+                p += k;
+                if (n > Integer.MAX_VALUE) {
+                    throw new Metadatenfehler("IIM-Datensatz zu lang");
+                }
+                len = (int) n;
+            }
+            if (p + len > b.length) {
+                throw new Metadatenfehler("IIM-Datensatz " + rec + ":" + nr + " reicht ueber das Ende");
+            }
+            byte[] d = new byte[len];
+            System.arraycopy(b, p, d, 0, len);
+            l.add(new Satz(rec, nr, d));
+            p += len;
+        }
+        return l;
+    }
+
+    private static boolean allesNull(byte[] b, int p) {
+        for (int i = p; i < b.length; i++) {
+            if (b[i] != 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Das Dokument; null, wenn kein Datensatz des Schemas vorkommt. */
+    static String dokument(List<Satz> saetze, List<String> hinweise) {
+        boolean utf8 = false;
+        for (Satz s : saetze) {
+            if (s.record == 1 && s.nummer == 90 && s.daten.length >= 3 && s.daten[0] == 0x1B
+                && s.daten[1] == 0x25 && s.daten[2] == 0x47) {
+                utf8 = true;
+            }
+        }
+        StringBuilder sb = new StringBuilder(1024);
+        int n = 0;
+        List<byte[]> rv = alle(saetze, 0);
+        if (!rv.isEmpty()) {
+            byte[] d = rv.get(0);
+            if (d.length == 2) {
+                Xmltext.element(sb, "  ", "recordVersion", null, Integer.toString(((d[0] & 0xFF) << 8) | (d[1] & 0xFF)));
+                n++;
+            } else {
+                hinweise.add("IPTC 2:00 recordVersion mit " + d.length + " statt 2 Byte");
+            }
+        }
+        for (Object[] f : FELDER) {
+            String name = (String) f[0];
+            int nr = (Integer) f[1];
+            boolean mehrere = name.endsWith("*");
+            if (mehrere) {
+                name = name.substring(0, name.length() - 1);
+            }
+            if (nr == 26) {
+                n += paare(sb, "contentLocation", "code", "name", alle(saetze, 26), alle(saetze, 27), utf8, true);
+                continue;
+            }
+            if (nr == 80) {
+                n += paare(sb, "byline", "author", "authorTitle", alle(saetze, 80), alle(saetze, 85), utf8, false);
+                continue;
+            }
+            List<byte[]> werte = alle(saetze, nr);
+            for (int i = 0; i < werte.size() && (mehrere || i == 0); i++) {
+                String t = text(werte.get(i), utf8);
+                if (nr == 10) {
+                    t = t.trim();
+                    if (!t.matches("[2-8]")) {
+                        hinweise.add("IPTC 2:10 urgency \"" + t + "\" (das Schema erlaubt 2 bis 8)");
+                        continue;
+                    }
+                } else if (nr == 55 || nr == 62) {
+                    String d = datum(t.trim());
+                    if (d == null) {
+                        hinweise.add("IPTC 2:" + nr + " " + name + " \"" + t + "\" ist kein Datum (JJJJMMTT)");
+                        continue;
+                    }
+                    t = d;
+                }
+                Xmltext.element(sb, "  ", name, null, t);
+                n++;
+            }
+        }
+        if (n == 0) {
+            return null;
+        }
+        return "<iptcMetadata xmlns=\"" + NS + "\">\n" + sb + "</iptcMetadata>\n";
+    }
+
+    private static int paare(StringBuilder sb, String name, String erstes, String zweites, List<byte[]> a,
+                             List<byte[]> b, boolean utf8, boolean zweitesPflicht) {
+        int n = Math.max(a.size(), b.size());
+        for (int i = 0; i < n; i++) {
+            sb.append("  <").append(name).append(">\n");
+            Xmltext.element(sb, "    ", erstes, null, i < a.size() ? text(a.get(i), utf8) : "");
+            if (i < b.size()) {
+                Xmltext.element(sb, "    ", zweites, null, text(b.get(i), utf8));
+            } else if (zweitesPflicht) {
+                Xmltext.element(sb, "    ", zweites, null, "");
+            }
+            sb.append("  </").append(name).append(">\n");
+        }
+        return n;
+    }
+
+    private static List<byte[]> alle(List<Satz> saetze, int nr) {
+        List<byte[]> l = new ArrayList<byte[]>();
+        for (Satz s : saetze) {
+            if (s.record == 2 && s.nummer == nr) {
+                l.add(s.daten);
+            }
+        }
+        return l;
+    }
+
+    private static String text(byte[] d, boolean utf8) {
+        return utf8 ? new String(d, StandardCharsets.UTF_8) : new String(d, StandardCharsets.ISO_8859_1);
+    }
+
+    /** JJJJMMTT als xsd:date; null, wenn es keins ist. */
+    static String datum(String s) {
+        if (!s.matches("[0-9]{8}")) {
+            return null;
+        }
+        try {
+            return ExifDokument.datum(s.substring(0, 4) + ":" + s.substring(4, 6) + ":" + s.substring(6, 8));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/metadaten/Iptc: ' || SQLERRM);
+END;
+/
+
 PROMPT   com/dan/ordx/quelle/ByteQuelle  (nutzt Quelle)
 DECLARE
   l_ddl CLOB;
@@ -6316,6 +8229,984 @@ public final class ByteQuelle extends Quelle {
 EXCEPTION
   WHEN OTHERS THEN
     DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/quelle/ByteQuelle: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/metadaten/Fundstellen  (nutzt Format, ByteQuelle, Quelle, TiffStruktur, Metadatenfehler, Iptc)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/metadaten/Fundstellen" AS
+package com.dan.ordx.metadaten;
+
+import com.dan.ordx.Format;
+import com.dan.ordx.quelle.ByteQuelle;
+import com.dan.ordx.quelle.Quelle;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.zip.DataFormatException;
+import java.util.zip.Inflater;
+
+/**
+ * Sucht die Metadaten-Bloecke einer Bilddatei (ab 0.7.0):
+ * <ul>
+ * <li>JPEG: APP1 "Exif" (EXIF), APP1 mit dem Namensraum von XMP, APP13
+ * "Photoshop 3.0" (IPTC in Ressource 0x0404; mehrere APP13 hintereinander)</li>
+ * <li>TIFF: das erste Verzeichnis selbst (EXIF mit TiffIfd), Tag 700 (XMP),
+ * 33723 (IPTC) oder 34377 (Photoshop-Ressourcen)</li>
+ * <li>PNG: eXIf (EXIF), iTXt mit dem Schluessel XML:com.adobe.xmp (XMP, auch
+ * komprimiert)</li>
+ * <li>GIF: Anwendungserweiterung "XMP DataXMP" (XMP)</li>
+ * </ul>
+ * Kaputte Bloecke kommen als Text in fehler (Befund ORDX-0210), der Rest wird
+ * weiter gelesen.
+ */
+final class Fundstellen {
+
+    static final byte[] EXIF_KOPF = {'E', 'x', 'i', 'f', 0, 0};
+    static final byte[] XMP_KOPF = "http://ns.adobe.com/xap/1.0/\0".getBytes(StandardCharsets.ISO_8859_1);
+    static final byte[] PS_KOPF = "Photoshop 3.0\0".getBytes(StandardCharsets.ISO_8859_1);
+    static final String PNG_XMP = "XML:com.adobe.xmp";
+    static final byte[] GIF_XMP = "XMP DataXMP".getBytes(StandardCharsets.ISO_8859_1);
+
+    /** Was gefunden wurde. */
+    static final class Roh {
+        TiffStruktur exif;
+        TiffStruktur.Verzeichnis exif0;
+        boolean exifIstDatei;
+        byte[] iim;
+        byte[] xmp;
+        final List<String> fehler = new ArrayList<String>();
+
+        boolean leer() {
+            return exif0 == null && iim == null && xmp == null;
+        }
+
+        /** "EXIF, IPTC, XMP" - was da ist. */
+        String arten() {
+            StringBuilder sb = new StringBuilder();
+            if (exif0 != null) {
+                sb.append("EXIF");
+            }
+            if (iim != null) {
+                sb.append(sb.length() > 0 ? ", " : "").append("IPTC");
+            }
+            if (xmp != null) {
+                sb.append(sb.length() > 0 ? ", " : "").append("XMP");
+            }
+            return sb.toString();
+        }
+    }
+
+    private Fundstellen() {
+    }
+
+    static Roh lesen(Quelle q, Format f) throws IOException {
+        Roh r = new Roh();
+        if (f == Format.JFIF) {
+            jpeg(q, r);
+        } else if (f == Format.TIFF) {
+            tiff(q, r);
+        } else if (f == Format.PNGF) {
+            png(q, r);
+        } else if (f == Format.GIFF) {
+            gif(q, r);
+        }
+        return r;
+    }
+
+    // ------------------------------------------------------------------ JPEG
+
+    private static void jpeg(Quelle q, Roh r) throws IOException {
+        long n = q.laenge();
+        long p = 2;
+        ByteArrayOutputStream ps = null;
+        while (p + 4 <= n) {
+            byte[] k = q.bytes(p, 4);
+            if ((k[0] & 0xFF) != 0xFF) {
+                r.fehler.add("JPEG: kein Marker bei " + p);
+                break;
+            }
+            int m = k[1] & 0xFF;
+            if (m == 0xFF) {
+                p++;
+                continue;
+            }
+            if (m == 0xD9 || m == 0xDA) {
+                break;
+            }
+            if (m == 0x01 || (m >= 0xD0 && m <= 0xD7)) {
+                p += 2;
+                continue;
+            }
+            int len = ((k[2] & 0xFF) << 8) | (k[3] & 0xFF);
+            if (len < 2 || p + 2 + len > n) {
+                r.fehler.add("JPEG: Segment " + Integer.toHexString(m).toUpperCase() + " bei " + p
+                             + " reicht ueber das Ende");
+                break;
+            }
+            if (m == 0xE1 || m == 0xED) {
+                byte[] d = q.bytes(p + 4, len - 2);
+                if (m == 0xE1 && beginnt(d, EXIF_KOPF) && r.exif0 == null) {
+                    exifBlock(new ByteQuelle(d), EXIF_KOPF.length, d.length - EXIF_KOPF.length, r, "JPEG APP1");
+                } else if (m == 0xE1 && beginnt(d, XMP_KOPF) && r.xmp == null) {
+                    r.xmp = teil(d, XMP_KOPF.length);
+                } else if (m == 0xED && beginnt(d, PS_KOPF)) {
+                    if (ps == null) {
+                        ps = new ByteArrayOutputStream();
+                    }
+                    ps.write(d, PS_KOPF.length, d.length - PS_KOPF.length);
+                }
+            }
+            p += 2 + len;
+        }
+        if (ps != null) {
+            ressourcen(ps.toByteArray(), r, "JPEG APP13");
+        }
+    }
+
+    private static void exifBlock(Quelle q, long basis, long laenge, Roh r, String wo) throws IOException {
+        try {
+            TiffStruktur t = TiffStruktur.oeffnen(q, basis, laenge);
+            r.exif0 = t.lesen(t.erstes);
+            r.exif = t;
+        } catch (Metadatenfehler e) {
+            r.fehler.add("EXIF (" + wo + "): " + e.getMessage());
+        }
+    }
+
+    private static void ressourcen(byte[] d, Roh r, String wo) {
+        try {
+            r.iim = Iptc.ausRessourcen(d, 0);
+        } catch (Metadatenfehler e) {
+            r.fehler.add("IPTC (" + wo + "): " + e.getMessage());
+        }
+    }
+
+    // ------------------------------------------------------------------ TIFF
+
+    private static void tiff(Quelle q, Roh r) throws IOException {
+        TiffStruktur t;
+        TiffStruktur.Verzeichnis v;
+        try {
+            t = TiffStruktur.oeffnen(q, 0, q.laenge());
+            v = t.lesen(t.erstes);
+        } catch (Metadatenfehler e) {
+            r.fehler.add("TIFF: " + e.getMessage());
+            return;
+        }
+        r.exif = t;
+        r.exif0 = v;
+        r.exifIstDatei = true;
+        TiffStruktur.Feld x = v.feld(TiffStruktur.XMP);
+        if (x != null) {
+            if (x.wert != null && (x.typ == 1 || x.typ == 7 || x.typ == 2)) {
+                r.xmp = x.wert;
+            } else {
+                r.fehler.add("TIFF: Tag 700 (XMP) mit Typ " + x.typ + " oder zu gross");
+            }
+        }
+        TiffStruktur.Feld i = v.feld(TiffStruktur.IPTC);
+        if (i != null) {
+            if (i.wert != null) {
+                r.iim = i.wert;
+            } else {
+                r.fehler.add("TIFF: Tag 33723 (IPTC) ohne lesbaren Wert");
+            }
+        } else {
+            TiffStruktur.Feld ps = v.feld(TiffStruktur.PHOTOSHOP);
+            if (ps != null && ps.wert != null) {
+                ressourcen(ps.wert, r, "TIFF Tag 34377");
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------- PNG
+
+    private static void png(Quelle q, Roh r) throws IOException {
+        long n = q.laenge();
+        long p = 8;
+        while (p + 8 <= n) {
+            byte[] k = q.bytes(p, 8);
+            long len = TiffStruktur.u32(k, 0, true);
+            String typ = new String(k, 4, 4, StandardCharsets.ISO_8859_1);
+            if (p + 12 + len > n) {
+                r.fehler.add("PNG: Block " + typ + " bei " + p + " reicht ueber das Ende");
+                break;
+            }
+            if (typ.equals("IEND")) {
+                break;
+            }
+            if (typ.equals("eXIf") && r.exif0 == null) {
+                if (len > TiffStruktur.GRENZE_WERT * 16L) {
+                    r.fehler.add("PNG: eXIf zu gross");
+                } else {
+                    byte[] d = q.bytes(p + 8, (int) len);
+                    exifBlock(new ByteQuelle(d), 0, d.length, r, "PNG eXIf");
+                }
+            } else if (typ.equals("iTXt") && r.xmp == null && len >= PNG_XMP.length() + 5
+                       && len < Integer.MAX_VALUE) {
+                byte[] kopf = q.bytes(p + 8, PNG_XMP.length() + 1);
+                if (new String(kopf, StandardCharsets.ISO_8859_1).equals(PNG_XMP + "\0")) {
+                    try {
+                        r.xmp = itxt(q.bytes(p + 8, (int) len));
+                    } catch (Metadatenfehler e) {
+                        r.fehler.add("XMP (PNG iTXt): " + e.getMessage());
+                    }
+                }
+            }
+            p += 12 + len;
+        }
+    }
+
+    /** Text eines iTXt-Blocks: Schluessel, Kompression, Methode, Sprache, Uebersetzung, Text. */
+    static byte[] itxt(byte[] d) throws Metadatenfehler {
+        int p = PNG_XMP.length() + 1;
+        int komprimiert = d[p] & 0xFF;
+        int methode = d[p + 1] & 0xFF;
+        p += 2;
+        for (int z = 0; z < 2; z++) {
+            while (p < d.length && d[p] != 0) {
+                p++;
+            }
+            if (p >= d.length) {
+                throw new Metadatenfehler("iTXt ohne Ende von Sprache oder Uebersetzung");
+            }
+            p++;
+        }
+        byte[] text = teil(d, p);
+        if (komprimiert == 0) {
+            return text;
+        }
+        if (methode != 0) {
+            throw new Metadatenfehler("iTXt mit Kompressionsmethode " + methode);
+        }
+        Inflater inf = new Inflater();
+        try {
+            inf.setInput(text);
+            ByteArrayOutputStream o = new ByteArrayOutputStream(text.length * 4);
+            byte[] puffer = new byte[8192];
+            while (!inf.finished()) {
+                int k = inf.inflate(puffer);
+                if (k == 0 && (inf.needsInput() || inf.needsDictionary())) {
+                    throw new Metadatenfehler("iTXt: komprimierter Text abgeschnitten");
+                }
+                o.write(puffer, 0, k);
+                if (o.size() > TiffStruktur.GRENZE_WERT * 16) {
+                    throw new Metadatenfehler("iTXt: entpackt ueber 16 MB");
+                }
+            }
+            return o.toByteArray();
+        } catch (DataFormatException e) {
+            throw new Metadatenfehler("iTXt: " + e.getMessage());
+        } finally {
+            inf.end();
+        }
+    }
+
+    // ------------------------------------------------------------------- GIF
+
+    private static void gif(Quelle q, Roh r) throws IOException {
+        long n = q.laenge();
+        byte[] k = q.bytes(0, 13);
+        if (k.length < 13) {
+            return;
+        }
+        long p = 13;
+        if ((k[10] & 0x80) != 0) {
+            p += 3L << ((k[10] & 7) + 1);
+        }
+        while (p < n) {
+            int b = q.bytes(p, 1)[0] & 0xFF;
+            if (b == 0x3B) {
+                break;
+            }
+            if (b == 0x21) {
+                byte[] e = q.bytes(p + 1, 13);
+                if (e.length < 2) {
+                    r.fehler.add("GIF: Erweiterung bei " + p + " abgeschnitten");
+                    return;
+                }
+                long start = p + 2;
+                if ((e[0] & 0xFF) == 0xFF && (e[1] & 0xFF) == 11 && e.length >= 13
+                    && beginnt(teil(e, 2), GIF_XMP) && r.xmp == null) {
+                    long daten = p + 14;
+                    long ende = unterbloecke(q, daten, n);
+                    if (ende < 0) {
+                        r.fehler.add("GIF: XMP-Erweiterung reicht ueber das Ende");
+                        return;
+                    }
+                    r.xmp = gifXmp(q.bytes(daten, (int) Math.min(Integer.MAX_VALUE, ende - 1 - daten)));
+                    p = ende;
+                    continue;
+                }
+                long ende = unterbloecke(q, start, n);
+                if (ende < 0) {
+                    r.fehler.add("GIF: Erweiterung bei " + p + " reicht ueber das Ende");
+                    return;
+                }
+                p = ende;
+            } else if (b == 0x2C) {
+                byte[] d = q.bytes(p, 10);
+                if (d.length < 10) {
+                    return;
+                }
+                long s = p + 10;
+                if ((d[9] & 0x80) != 0) {
+                    s += 3L << ((d[9] & 7) + 1);
+                }
+                long ende = unterbloecke(q, s + 1, n);
+                if (ende < 0) {
+                    return;
+                }
+                p = ende;
+            } else {
+                return;
+            }
+        }
+    }
+
+    /** Ende einer Folge von Unterbloecken (hinter dem Null-Block); -1 = ueber das Ende. */
+    static long unterbloecke(Quelle q, long p, long n) throws IOException {
+        while (p < n) {
+            int len = q.bytes(p, 1)[0] & 0xFF;
+            p += 1 + len;
+            if (len == 0) {
+                return p;
+            }
+        }
+        return -1;
+    }
+
+    /** XMP in GIF: der Text bis zum Ende von xpacket end, sonst ohne den Anhang von 257 Byte. */
+    static byte[] gifXmp(byte[] roh) {
+        byte[] ende = "<?xpacket end=".getBytes(StandardCharsets.ISO_8859_1);
+        int i = suchen(roh, ende, 0);
+        if (i >= 0) {
+            int j = suchen(roh, new byte[] {'?', '>'}, i);
+            if (j >= 0) {
+                byte[] d = new byte[j + 2];
+                System.arraycopy(roh, 0, d, 0, d.length);
+                return d;
+            }
+        }
+        int n = Math.max(0, roh.length - 257);
+        byte[] d = new byte[n];
+        System.arraycopy(roh, 0, d, 0, n);
+        return d;
+    }
+
+    // ------------------------------------------------------------- Hilfen
+
+    static boolean beginnt(byte[] d, byte[] kopf) {
+        if (d.length < kopf.length) {
+            return false;
+        }
+        for (int i = 0; i < kopf.length; i++) {
+            if (d[i] != kopf[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static byte[] teil(byte[] d, int ab) {
+        byte[] t = new byte[Math.max(0, d.length - ab)];
+        System.arraycopy(d, ab, t, 0, t.length);
+        return t;
+    }
+
+    static int suchen(byte[] d, byte[] m, int ab) {
+        aussen:
+        for (int i = ab; i <= d.length - m.length; i++) {
+            for (int k = 0; k < m.length; k++) {
+                if (d[i + k] != m[k]) {
+                    continue aussen;
+                }
+            }
+            return i;
+        }
+        return -1;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/metadaten/Fundstellen: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/metadaten/Einbetten  (nutzt Metadatenfehler, Fundstellen, IfdSchreiber, TiffStruktur)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/metadaten/Einbetten" AS
+package com.dan.ordx.metadaten;
+
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.zip.CRC32;
+
+/**
+ * Setzt Metadaten-Bloecke in eine fertige Datei (ab 0.7.0) - beim Schreiben
+ * von XMP (putMetadata) und beim Mitnehmen in process. Alles andere in der
+ * Datei bleibt Byte fuer Byte.
+ * <ul>
+ * <li>JPEG: neue Segmente hinter APP0 und einem vorhandenen APP1 "Exif":
+ * APP1 EXIF, APP1 XMP, APP13 mit IPTC</li>
+ * <li>PNG: eXIf und iTXt (XML:com.adobe.xmp, unkomprimiert) vor dem ersten IDAT</li>
+ * <li>GIF: Anwendungserweiterung "XMP DataXMP" mit dem Anhang von 258 Byte
+ * hinter der globalen Farbtabelle</li>
+ * <li>TIFF: neues erstes Verzeichnis am Ende der Datei (alle Eintraege des
+ * alten und die neuen), Kopf zeigt darauf</li>
+ * </ul>
+ * Mit xmpErsetzen faellt vorhandenes XMP weg.
+ */
+final class Einbetten {
+
+    private Einbetten() {
+    }
+
+    // ------------------------------------------------------------------ JPEG
+
+    static byte[] jpeg(byte[] d, byte[] exif, byte[] iim, byte[] xmp, boolean xmpErsetzen) throws Metadatenfehler {
+        if (d.length < 4 || (d[0] & 0xFF) != 0xFF || (d[1] & 0xFF) != 0xD8) {
+            throw new Metadatenfehler("JPEG ohne SOI");
+        }
+        ByteArrayOutputStream kopf = new ByteArrayOutputStream();
+        ByteArrayOutputStream rest = new ByteArrayOutputStream(d.length);
+        kopf.write(d, 0, 2);
+        int p = 2;
+        boolean amAnfang = true;
+        while (p + 4 <= d.length) {
+            int m = d[p + 1] & 0xFF;
+            if ((d[p] & 0xFF) != 0xFF) {
+                throw new Metadatenfehler("JPEG: kein Marker bei " + p);
+            }
+            if (m == 0xDA || m == 0xD9) {
+                break;
+            }
+            if (m == 0x01 || (m >= 0xD0 && m <= 0xD7) || m == 0xFF) {
+                (amAnfang ? kopf : rest).write(d, p, m == 0xFF ? 1 : 2);
+                p += m == 0xFF ? 1 : 2;
+                continue;
+            }
+            int len = ((d[p + 2] & 0xFF) << 8) | (d[p + 3] & 0xFF);
+            if (p + 2 + len > d.length) {
+                throw new Metadatenfehler("JPEG: Segment bei " + p + " reicht ueber das Ende");
+            }
+            boolean istExif = m == 0xE1 && beginntBei(d, p + 4, Fundstellen.EXIF_KOPF);
+            boolean istXmp = m == 0xE1 && beginntBei(d, p + 4, Fundstellen.XMP_KOPF);
+            amAnfang = amAnfang && (m == 0xE0 || istExif);
+            if (!(istXmp && xmpErsetzen)) {
+                (amAnfang ? kopf : rest).write(d, p, 2 + len);
+            }
+            p += 2 + len;
+        }
+        rest.write(d, p, d.length - p);
+        ByteArrayOutputStream o = new ByteArrayOutputStream(d.length + 4096);
+        byte[] k = kopf.toByteArray();
+        o.write(k, 0, k.length);
+        if (exif != null) {
+            segment(o, 0xE1, Fundstellen.EXIF_KOPF, exif);
+        }
+        if (xmp != null) {
+            segment(o, 0xE1, Fundstellen.XMP_KOPF, xmp);
+        }
+        if (iim != null) {
+            segment(o, 0xED, Fundstellen.PS_KOPF, ressource(iim));
+        }
+        byte[] r = rest.toByteArray();
+        o.write(r, 0, r.length);
+        return o.toByteArray();
+    }
+
+    /** Groesste Nutzlast eines JPEG-Segments hinter seinem Kopf. */
+    static int jpegPlatz(byte[] kopf) {
+        return 65535 - 2 - kopf.length;
+    }
+
+    private static void segment(ByteArrayOutputStream o, int marker, byte[] kopf, byte[] daten)
+            throws Metadatenfehler {
+        int len = 2 + kopf.length + daten.length;
+        if (len > 65535) {
+            throw new Metadatenfehler("JPEG-Segment mit " + len + " Byte");
+        }
+        o.write(0xFF);
+        o.write(marker);
+        o.write(len >> 8);
+        o.write(len & 0xFF);
+        o.write(kopf, 0, kopf.length);
+        o.write(daten, 0, daten.length);
+    }
+
+    /** Photoshop-Ressource 0x0404 (IPTC) ohne Namen. */
+    static byte[] ressource(byte[] iim) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream(iim.length + 14);
+        o.write('8');
+        o.write('B');
+        o.write('I');
+        o.write('M');
+        o.write(0x04);
+        o.write(0x04);
+        o.write(0);
+        o.write(0);
+        byte[] n = IfdSchreiber.lang(iim.length, true);
+        o.write(n, 0, 4);
+        o.write(iim, 0, iim.length);
+        if ((iim.length & 1) != 0) {
+            o.write(0);
+        }
+        return o.toByteArray();
+    }
+
+    // ------------------------------------------------------------------- PNG
+
+    static byte[] png(byte[] d, byte[] exif, byte[] xmpUtf8, boolean xmpErsetzen) throws Metadatenfehler {
+        ByteArrayOutputStream o = new ByteArrayOutputStream(d.length + 4096);
+        o.write(d, 0, 8);
+        int p = 8;
+        boolean eingefuegt = false;
+        while (p + 12 <= d.length) {
+            long len = TiffStruktur.u32(d, p, true);
+            String typ = new String(d, p + 4, 4, StandardCharsets.ISO_8859_1);
+            if (p + 12 + len > d.length) {
+                throw new Metadatenfehler("PNG: Block " + typ + " reicht ueber das Ende");
+            }
+            if (!eingefuegt && (typ.equals("IDAT") || typ.equals("IEND"))) {
+                if (exif != null) {
+                    block(o, "eXIf", exif);
+                }
+                if (xmpUtf8 != null) {
+                    ByteArrayOutputStream t = new ByteArrayOutputStream(xmpUtf8.length + 32);
+                    byte[] s = (Fundstellen.PNG_XMP + "\0").getBytes(StandardCharsets.ISO_8859_1);
+                    t.write(s, 0, s.length);
+                    t.write(0);
+                    t.write(0);
+                    t.write(0);
+                    t.write(0);
+                    t.write(xmpUtf8, 0, xmpUtf8.length);
+                    block(o, "iTXt", t.toByteArray());
+                }
+                eingefuegt = true;
+            }
+            boolean altesXmp = typ.equals("iTXt") && xmpErsetzen && len > Fundstellen.PNG_XMP.length()
+                               && new String(d, p + 8, Fundstellen.PNG_XMP.length() + 1, StandardCharsets.ISO_8859_1)
+                                       .equals(Fundstellen.PNG_XMP + "\0");
+            if (!altesXmp) {
+                o.write(d, p, (int) (12 + len));
+            }
+            p += (int) (12 + len);
+            if (typ.equals("IEND")) {
+                break;
+            }
+        }
+        if (!eingefuegt) {
+            throw new Metadatenfehler("PNG ohne IDAT und IEND");
+        }
+        return o.toByteArray();
+    }
+
+    private static void block(ByteArrayOutputStream o, String typ, byte[] daten) {
+        byte[] t = typ.getBytes(StandardCharsets.ISO_8859_1);
+        o.write(IfdSchreiber.lang(daten.length, true), 0, 4);
+        o.write(t, 0, 4);
+        o.write(daten, 0, daten.length);
+        CRC32 c = new CRC32();
+        c.update(t);
+        c.update(daten);
+        o.write(IfdSchreiber.lang(c.getValue(), true), 0, 4);
+    }
+
+    // ------------------------------------------------------------------- GIF
+
+    static byte[] gif(byte[] d, byte[] xmpUtf8, boolean xmpErsetzen) throws Metadatenfehler {
+        if (d.length < 13) {
+            throw new Metadatenfehler("GIF zu kurz");
+        }
+        int p = 13;
+        if ((d[10] & 0x80) != 0) {
+            p += 3 << ((d[10] & 7) + 1);
+        }
+        ByteArrayOutputStream o = new ByteArrayOutputStream(d.length + xmpUtf8.length + 300);
+        o.write(d, 0, p);
+        o.write(0x21);
+        o.write(0xFF);
+        o.write(11);
+        o.write(Fundstellen.GIF_XMP, 0, 11);
+        o.write(xmpUtf8, 0, xmpUtf8.length);
+        o.write(1);
+        for (int i = 255; i >= 0; i--) {
+            o.write(i);
+        }
+        o.write(0);
+        // der Rest; vorhandenes XMP faellt bei xmpErsetzen weg
+        while (p < d.length) {
+            int b = d[p] & 0xFF;
+            int start = p;
+            if (b == 0x21) {
+                boolean xmp = p + 14 <= d.length && (d[p + 1] & 0xFF) == 0xFF && d[p + 2] == 11
+                              && beginntBei(d, p + 3, Fundstellen.GIF_XMP);
+                int ende = ende(d, xmp ? p + 14 : p + 2);
+                if (ende < 0) {
+                    throw new Metadatenfehler("GIF: Erweiterung bei " + p + " reicht ueber das Ende");
+                }
+                p = ende;
+                if (xmp && xmpErsetzen) {
+                    continue;
+                }
+            } else if (b == 0x2C) {
+                if (p + 10 > d.length) {
+                    throw new Metadatenfehler("GIF: Bildbeschreibung abgeschnitten");
+                }
+                int s = p + 10;
+                if ((d[p + 9] & 0x80) != 0) {
+                    s += 3 << ((d[p + 9] & 7) + 1);
+                }
+                int ende = ende(d, s + 1);
+                if (ende < 0) {
+                    throw new Metadatenfehler("GIF: Bilddaten reichen ueber das Ende");
+                }
+                p = ende;
+            } else {
+                p = d.length;
+            }
+            o.write(d, start, p - start);
+        }
+        return o.toByteArray();
+    }
+
+    private static int ende(byte[] d, int p) {
+        while (p < d.length) {
+            int len = d[p] & 0xFF;
+            p += 1 + len;
+            if (len == 0) {
+                return p;
+            }
+        }
+        return -1;
+    }
+
+    // ------------------------------------------------------------------ TIFF
+
+    /**
+     * Neues erstes Verzeichnis am Ende: die Eintraege des alten (ausser denen
+     * mit den Tags von neu) und neu.
+     */
+    static byte[] tiff(byte[] d, List<IfdSchreiber.Eintrag> neu) throws Metadatenfehler {
+        if (d.length < 8 || !((d[0] == 'I' && d[1] == 'I') || (d[0] == 'M' && d[1] == 'M'))) {
+            throw new Metadatenfehler("TIFF ohne Kopf");
+        }
+        boolean be = d[0] == 'M';
+        long ifd = TiffStruktur.u32(d, 4, be);
+        if (ifd < 8 || ifd + 2 > d.length) {
+            throw new Metadatenfehler("TIFF: erstes Verzeichnis ausserhalb der Datei");
+        }
+        int n = TiffStruktur.u16(d, (int) ifd, be);
+        if (ifd + 2 + 12L * n + 4 > d.length) {
+            throw new Metadatenfehler("TIFF: erstes Verzeichnis reicht ueber das Ende");
+        }
+        IfdSchreiber.Knoten k = new IfdSchreiber.Knoten();
+        List<Integer> ersetzt = new ArrayList<Integer>();
+        for (IfdSchreiber.Eintrag e : neu) {
+            ersetzt.add(e.tag);
+        }
+        for (int i = 0; i < n; i++) {
+            int q = (int) ifd + 2 + 12 * i;
+            int tag = TiffStruktur.u16(d, q, be);
+            if (ersetzt.contains(tag)) {
+                continue;
+            }
+            byte[] roh = new byte[4];
+            System.arraycopy(d, q + 8, roh, 0, 4);
+            k.eintraege.add(IfdSchreiber.Eintrag.roh(tag, TiffStruktur.u16(d, q + 2, be),
+                                                     TiffStruktur.u32(d, q + 4, be), roh));
+        }
+        k.eintraege.addAll(neu);
+        k.naechstes = TiffStruktur.u32(d, (int) ifd + 2 + 12 * n, be);
+        long basis = (d.length + 1) & ~1L;
+        byte[] r = IfdSchreiber.region(k, be, basis);
+        byte[] o = new byte[(int) basis + r.length];
+        System.arraycopy(d, 0, o, 0, d.length);
+        System.arraycopy(r, 0, o, (int) basis, r.length);
+        IfdSchreiber.u32(o, 4, basis, be);
+        return o;
+    }
+
+    /** Byte-Reihenfolge einer TIFF-Datei. */
+    static boolean tiffBe(byte[] d) {
+        return d.length > 1 && d[0] == 'M';
+    }
+
+    private static boolean beginntBei(byte[] d, int p, byte[] kopf) {
+        if (p + kopf.length > d.length) {
+            return false;
+        }
+        for (int i = 0; i < kopf.length; i++) {
+            if (d[p + i] != kopf[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/metadaten/Einbetten: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/metadaten/Mitnahme  (nutzt Format, Quelle, Fundstellen, TiffStruktur, Xmp, Metadatenfehler, Einbetten, IfdSchreiber)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/metadaten/Mitnahme" AS
+package com.dan.ordx.metadaten;
+
+import com.dan.ordx.Format;
+import com.dan.ordx.quelle.Quelle;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Metadaten der Quelle fuer process (ab 0.7.0, Plan Stufe 7, Entscheidung 5):
+ * EXIF, IPTC und XMP gehen in das Ergebnis mit, soweit das Zielformat sie
+ * tragen kann. JPEG traegt alle drei, TIFF alle drei, PNG EXIF und XMP, GIF
+ * nur XMP; BMP, PNM, TGA, Sun Raster und WBMP keins. Was nicht mitgeht, nennt
+ * der Hinweis ORDX-0611.
+ *
+ * EXIF wird neu geschrieben (Byte-Reihenfolge des Ziels): aus dem ersten
+ * Verzeichnis die beschreibenden Felder (ImageDescription, Make, Model,
+ * Orientation, Aufloesung, Software, DateTime, Artist, Copyright), dazu die
+ * Verzeichnisse EXIF (ohne MakerNote, PixelXDimension/PixelYDimension mit
+ * den neuen Massen), Interoperabilitaet und GPS. Das Vorschaubild (zweites
+ * Verzeichnis) faellt weg. In TIFF bleiben Aufloesung und Masse die des
+ * Schreibers. IPTC und XMP gehen unveraendert mit; XMP in PNG und GIF als
+ * UTF-8, in JPEG nur bis 65501 Byte.
+ */
+public final class Mitnahme {
+
+    private static final int[] BESCHREIBEND = {270, 271, 272, 274, 282, 283, 296, 305, 306, 315, 33432};
+    private static final int[] NUR_DATEI = {282, 283, 296};
+
+    private final Fundstellen.Roh roh;
+
+    private Mitnahme(Fundstellen.Roh roh) {
+        this.roh = roh;
+    }
+
+    /** Liest die Metadaten der Quelle; null, wenn sie keine hat. Wirft nur bei Lesefehlern. */
+    public static Mitnahme lesen(Quelle q, Format f) throws IOException {
+        Fundstellen.Roh r = Fundstellen.lesen(q, f);
+        if (r.leer()) {
+            return null;
+        }
+        if (r.exifIstDatei) {
+            // eine TIFF-Datei: EXIF nur, wenn es ausser den Bildangaben etwas zu tragen gibt
+            boolean etwas = false;
+            for (int t : BESCHREIBEND) {
+                boolean nurDatei = false;
+                for (int x : NUR_DATEI) {
+                    nurDatei |= x == t;
+                }
+                etwas |= !nurDatei && r.exif0.feld(t) != null;
+            }
+            etwas |= r.exif0.feld(TiffStruktur.EXIF) != null || r.exif0.feld(TiffStruktur.GPS) != null;
+            if (!etwas) {
+                r.exif0 = null;
+                r.exif = null;
+            }
+            if (r.leer()) {
+                return null;
+            }
+        }
+        return new Mitnahme(r);
+    }
+
+    /** "EXIF, IPTC, XMP" - was die Quelle hat. */
+    public String arten() {
+        return roh.arten();
+    }
+
+    /**
+     * Setzt die Metadaten in die geschriebene Datei.
+     *
+     * @param nicht nimmt auf, was nicht mitgeht (Art und Grund)
+     */
+    public byte[] einbetten(byte[] d, Format ziel, int breite, int hoehe, List<String> nicht) {
+        boolean jpeg = ziel == Format.JFIF;
+        boolean tiff = ziel == Format.TIFF;
+        boolean png = ziel == Format.PNGF;
+        boolean gif = ziel == Format.GIFF;
+        if (!(jpeg || tiff || png || gif)) {
+            nicht.add(arten() + ": " + ziel.name() + " traegt keine Metadaten");
+            return d;
+        }
+        byte[] xmp = roh.xmp;
+        if (xmp != null && (png || gif)) {
+            try {
+                xmp = Xmp.alsUtf8(xmp);
+            } catch (Metadatenfehler e) {
+                nicht.add("XMP: " + e.getMessage());
+                xmp = null;
+            }
+        }
+        if (xmp != null && jpeg && xmp.length > Xmp.JPEG_GRENZE) {
+            nicht.add("XMP: " + xmp.length + " Byte, JPEG traegt hoechstens " + Xmp.JPEG_GRENZE);
+            xmp = null;
+        }
+        byte[] iim = roh.iim;
+        if (iim != null && (png || gif)) {
+            nicht.add("IPTC: " + ziel.name() + " traegt kein IPTC");
+            iim = null;
+        }
+        if (iim != null && jpeg && iim.length + 12 > Einbetten.jpegPlatz(Fundstellen.PS_KOPF)) {
+            nicht.add("IPTC: " + iim.length + " Byte, zu gross fuer ein APP13-Segment");
+            iim = null;
+        }
+        boolean exifDa = roh.exif0 != null;
+        if (exifDa && gif) {
+            nicht.add("EXIF: GIFF traegt kein EXIF");
+            exifDa = false;
+        }
+        try {
+            if (tiff) {
+                List<IfdSchreiber.Eintrag> neu = new ArrayList<IfdSchreiber.Eintrag>();
+                boolean be = Einbetten.tiffBe(d);
+                if (exifDa) {
+                    IfdSchreiber.Knoten k = exif(be, breite, hoehe, true);
+                    neu.addAll(k.eintraege);
+                }
+                if (iim != null) {
+                    neu.add(IfdSchreiber.Eintrag.wert(TiffStruktur.IPTC, 7, iim.length, iim));
+                }
+                if (xmp != null) {
+                    neu.add(IfdSchreiber.Eintrag.wert(TiffStruktur.XMP, 7, xmp.length, xmp));
+                }
+                return neu.isEmpty() ? d : Einbetten.tiff(d, neu);
+            }
+            byte[] exif = null;
+            if (exifDa) {
+                IfdSchreiber.Knoten k = exif(false, breite, hoehe, false);
+                if (!k.leer()) {
+                    exif = IfdSchreiber.block(k);
+                    if (jpeg && exif.length > Einbetten.jpegPlatz(Fundstellen.EXIF_KOPF)) {
+                        nicht.add("EXIF: " + exif.length + " Byte, zu gross fuer ein APP1-Segment");
+                        exif = null;
+                    }
+                }
+            }
+            if (jpeg) {
+                return Einbetten.jpeg(d, exif, iim, xmp, true);
+            }
+            if (png) {
+                return Einbetten.png(d, exif, xmp, true);
+            }
+            return xmp == null ? d : Einbetten.gif(d, xmp, true);
+        } catch (Metadatenfehler | IOException e) {
+            nicht.add(arten() + ": " + e.getMessage());
+            return d;
+        }
+    }
+
+    /** Das erste Verzeichnis fuer das Ziel samt Unterverzeichnissen. */
+    private IfdSchreiber.Knoten exif(boolean be, int breite, int hoehe, boolean fuerTiff) throws IOException {
+        TiffStruktur t = roh.exif;
+        TiffStruktur.Verzeichnis v0 = roh.exif0;
+        IfdSchreiber.Knoten k = new IfdSchreiber.Knoten();
+        for (int tag : BESCHREIBEND) {
+            boolean nurDatei = false;
+            for (int x : NUR_DATEI) {
+                nurDatei |= x == tag;
+            }
+            if (fuerTiff && nurDatei) {
+                continue;
+            }
+            kopieren(k, v0.feld(tag), be);
+        }
+        TiffStruktur.Verzeichnis exif = unter(t, v0, TiffStruktur.EXIF);
+        if (exif != null) {
+            IfdSchreiber.Knoten e = new IfdSchreiber.Knoten();
+            for (TiffStruktur.Feld f : exif.felder) {
+                if (f.tag != 37500 && f.tag != TiffStruktur.INTEROP && f.tag != 40962 && f.tag != 40963) {
+                    kopieren(e, f, be);
+                }
+            }
+            e.setzen(IfdSchreiber.Eintrag.wert(40962, 4, 1, IfdSchreiber.lang(breite, be)));
+            e.setzen(IfdSchreiber.Eintrag.wert(40963, 4, 1, IfdSchreiber.lang(hoehe, be)));
+            TiffStruktur.Verzeichnis io = unter(t, exif, TiffStruktur.INTEROP);
+            if (io != null) {
+                IfdSchreiber.Knoten i = new IfdSchreiber.Knoten();
+                for (TiffStruktur.Feld f : io.felder) {
+                    kopieren(i, f, be);
+                }
+                if (!i.leer()) {
+                    e.setzen(IfdSchreiber.Eintrag.verweis(TiffStruktur.INTEROP, i));
+                }
+            }
+            k.setzen(IfdSchreiber.Eintrag.verweis(TiffStruktur.EXIF, e));
+        }
+        TiffStruktur.Verzeichnis gps = unter(t, v0, TiffStruktur.GPS);
+        if (gps != null) {
+            IfdSchreiber.Knoten g = new IfdSchreiber.Knoten();
+            for (TiffStruktur.Feld f : gps.felder) {
+                kopieren(g, f, be);
+            }
+            if (!g.leer()) {
+                k.setzen(IfdSchreiber.Eintrag.verweis(TiffStruktur.GPS, g));
+            }
+        }
+        return k;
+    }
+
+    private static TiffStruktur.Verzeichnis unter(TiffStruktur t, TiffStruktur.Verzeichnis v, int tag)
+            throws IOException {
+        try {
+            return t.unter(v, tag);
+        } catch (Metadatenfehler e) {
+            return null;
+        }
+    }
+
+    private static void kopieren(IfdSchreiber.Knoten k, TiffStruktur.Feld f, boolean be) {
+        if (f == null || f.wert == null || f.groesse() == 0) {
+            return;
+        }
+        k.setzen(IfdSchreiber.Eintrag.wert(f.tag, f.typ, f.wert.length / f.groesse(), IfdSchreiber.umdrehen(f, be)));
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/metadaten/Mitnahme: ' || SQLERRM);
 END;
 /
 
@@ -7929,19 +10820,26 @@ import java.nio.charset.StandardCharsets;
 final class Metadaten {
 
     private static final byte[] XMP_GPS = "GPSLatitude".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] XMP_GPS_BE = "GPSLatitude".getBytes(StandardCharsets.UTF_16BE);
+    private static final byte[] XMP_GPS_LE = "GPSLatitude".getBytes(StandardCharsets.UTF_16LE);
 
     private Metadaten() {
     }
 
-    /** XMP-Paket nennt eine GPS-Position? */
+    /** XMP-Paket nennt eine GPS-Position? In UTF-8 oder, ab 0.7.0, UTF-16 (P47). */
     static boolean gpsInXmp(byte[] b, int off, int len) {
-        int ende = off + len - XMP_GPS.length;
+        return enthaelt(b, off, len, XMP_GPS) || enthaelt(b, off, len, XMP_GPS_BE)
+               || enthaelt(b, off, len, XMP_GPS_LE);
+    }
+
+    private static boolean enthaelt(byte[] b, int off, int len, byte[] muster) {
+        int ende = off + len - muster.length;
         for (int i = off; i <= ende; i++) {
             int k = 0;
-            while (k < XMP_GPS.length && b[i + k] == XMP_GPS[k]) {
+            while (k < muster.length && b[i + k] == muster[k]) {
                 k++;
             }
-            if (k == XMP_GPS.length) {
+            if (k == muster.length) {
                 return true;
             }
         }
@@ -19652,7 +22550,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/bearbeitung/Werkstatt  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, ByteQuelle, Quelle, Ausgabebild, BildSchreiber, Schreiboptionen, Rasterbild, Bearbeitungsfehler, Rasterleser, Werkstueck, Befehl, Wasserzeichen, Bildoperationen, Inhaltsziel, Farbreduktion)
+PROMPT   com/dan/ordx/bearbeitung/Werkstatt  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, Mitnahme, ByteQuelle, Quelle, Ausgabebild, BildSchreiber, Schreiboptionen, Rasterbild, Bearbeitungsfehler, Rasterleser, Werkstueck, Befehl, Wasserzeichen, Bildoperationen, Inhaltsziel, Farbreduktion)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -19672,6 +22570,7 @@ import com.dan.ordx.Meldung;
 import com.dan.ordx.Optionen;
 import com.dan.ordx.Ordx;
 import com.dan.ordx.Stufe;
+import com.dan.ordx.metadaten.Mitnahme;
 import com.dan.ordx.quelle.ByteQuelle;
 import com.dan.ordx.quelle.Quelle;
 import com.dan.ordx.schreiber.Ausgabebild;
@@ -19697,8 +22596,10 @@ import java.util.List;
  * mit den Lesern von ORDX analysiert; daher kommen die Attribute fuer
  * ORDImage (format, inhaltsformat, kompression, breite, hoehe, bytes).
  *
- * Metadaten der Quelle uebernimmt Stufe 5 nie (Entscheidung 9, ORDX-0611);
- * nometadata ist damit immer erfuellt.
+ * Metadaten der Quelle (EXIF, IPTC, XMP) gehen ab 0.7.0 mit, soweit das
+ * Zielformat sie tragen kann (Plan Stufe 7, Entscheidung 5; Regeln in
+ * metadaten.Mitnahme). Mit nometadata und wo das Ziel sie nicht tragen kann,
+ * nennt der Hinweis ORDX-0611, was fehlt. Bis 0.6.0 gingen sie nie mit.
  */
 public final class Werkstatt {
 
@@ -19724,7 +22625,7 @@ public final class Werkstatt {
         try {
             b = Befehl.lesen(befehl);
             Rasterbild r = Rasterleser.lesen(q, name, b.seite());
-            return bearbeiten(r, b, t0, null);
+            return bearbeiten(r, b, t0, null, mitnahme(q, r));
         } catch (Bearbeitungsfehler f) {
             return fehler(f.befund(), b);
         } catch (OutOfMemoryError f) {
@@ -19745,7 +22646,7 @@ public final class Werkstatt {
         try {
             Wasserzeichen w = Wasserzeichen.text(text, eigenschaften);
             Rasterbild r = Rasterleser.lesen(q, name, 0);
-            return bearbeiten(r, Befehl.lesen(null), t0, w);
+            return bearbeiten(r, Befehl.lesen(null), t0, w, mitnahme(q, r));
         } catch (Bearbeitungsfehler f) {
             return fehler(f.befund(), null);
         } catch (OutOfMemoryError f) {
@@ -19774,7 +22675,7 @@ public final class Werkstatt {
             }
             Wasserzeichen w = Wasserzeichen.bild(zeichen, eigenschaften);
             Rasterbild r = Rasterleser.lesen(q, name, 0);
-            return bearbeiten(r, Befehl.lesen(null), t0, w);
+            return bearbeiten(r, Befehl.lesen(null), t0, w, mitnahme(q, r));
         } catch (Bearbeitungsfehler f) {
             return fehler(f.befund(), null);
         } catch (OutOfMemoryError f) {
@@ -19810,7 +22711,16 @@ public final class Werkstatt {
         return new Werkstueck(null, e);
     }
 
-    static Werkstueck bearbeiten(Rasterbild r, Befehl b, long t0, Wasserzeichen wz)
+    /** Metadaten der Quelle zum Mitnehmen; null, wenn keine (oder nicht lesbar - dann gehen sie eben nicht mit). */
+    private static Mitnahme mitnahme(Quelle q, Rasterbild r) {
+        try {
+            return Mitnahme.lesen(q, r.format);
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    static Werkstueck bearbeiten(Rasterbild r, Befehl b, long t0, Wasserzeichen wz, Mitnahme mit)
             throws Bearbeitungsfehler, IOException {
         List<Befund> hinweise = new ArrayList<Befund>();
         Format quellformat = r.format;
@@ -19908,6 +22818,17 @@ public final class Werkstatt {
 
         Ausgabebild a = Farbreduktion.umwandeln(r, z, b);
         byte[] d = BildSchreiber.schreiben(a, ziel, o);
+        if (mit != null) {
+            if (b.nometadata) {
+                hinweise.add(new Befund(Meldung.METADATEN_NICHT_UEBERNOMMEN, mit.arten() + ": nometadata"));
+            } else {
+                List<String> nicht = new ArrayList<String>();
+                d = mit.einbetten(d, ziel, r.breite, r.hoehe, nicht);
+                for (String x : nicht) {
+                    hinweise.add(new Befund(Meldung.METADATEN_NICHT_UEBERNOMMEN, x));
+                }
+            }
+        }
 
         // mit der Endung des Formats: WBMP hat keine Signatur, ORDX erkennt es an der Endung
         Ergebnis e = Ordx.analysieren(new ByteQuelle(d), "ergebnis." + ziel.endungen().get(0),
@@ -19925,9 +22846,6 @@ public final class Werkstatt {
                 e.wert("schrift", wz.schrift());
             }
             e.wert("logging", wz.logging());
-        }
-        if (r.metadaten != null) {
-            hinweise.add(new Befund(Meldung.METADATEN_NICHT_UEBERNOMMEN, r.metadaten));
         }
         if (r.einzelbilder > 1) {
             hinweise.add(new Befund(Meldung.NICHT_ERSTES_EINZELBILD, r.einzelbilder, r.seite));
@@ -20349,6 +23267,253 @@ EXCEPTION
 END;
 /
 
+PROMPT   com/dan/ordx/metadaten/Metadatenwerkstatt  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, Werkstueck, Erkennung, ByteQuelle, Quelle, Fundstellen, Xmp, Metadatenfehler, ExifDokument, Iptc, Einbetten, IfdSchreiber, TiffStruktur)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/metadaten/Metadatenwerkstatt" AS
+package com.dan.ordx.metadaten;
+
+import com.dan.ordx.Art;
+import com.dan.ordx.Befund;
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Format;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.Optionen;
+import com.dan.ordx.Ordx;
+import com.dan.ordx.Stufe;
+import com.dan.ordx.bearbeitung.Werkstueck;
+import com.dan.ordx.erkennung.Erkennung;
+import com.dan.ordx.quelle.ByteQuelle;
+import com.dan.ordx.quelle.Quelle;
+import java.io.IOException;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Metadaten von Bildern (ab 0.7.0): Ersatz fuer getMetadata (lesen) und
+ * putMetadata (xmpSchreiben) von ORDImage und ORD_IMAGE. Wirft nie: Fehler
+ * stehen als Befund im Ergebnis.
+ *
+ * Lesen liefert die Dokumente nach Oracles Schemata exif, iptc und xmp in
+ * der Reihenfolge XMP, EXIF, IPTC (Oracle: ORDIMAGE, XMP, EXIF, IPTC-IIM;
+ * ordImageAttributes setzt die Datenbank davor, sie kennt die Eigenschaften
+ * schon). Ein Dokument gibt es nur, wenn die Datei die Art enthaelt und
+ * mindestens ein Feld des Schemas darin vorkommt.
+ */
+public final class Metadatenwerkstatt {
+
+    /** Ergebnis des Lesens: die Dokumente einzeln und zusammen. */
+    public static final class Lesung {
+        public final Ergebnis ergebnis;
+        public final String xmp;
+        public final String exif;
+        public final String iptc;
+
+        Lesung(Ergebnis ergebnis, String xmp, String exif, String iptc) {
+            this.ergebnis = ergebnis;
+            this.xmp = xmp;
+            this.exif = exif;
+            this.iptc = iptc;
+        }
+
+        /** Alle Dokumente in einem Element metadaten (ohne Namensraum), je mit seinem eigenen. */
+        public String xml() {
+            StringBuilder sb = new StringBuilder("<metadaten>\n");
+            for (String d : new String[] {xmp, exif, iptc}) {
+                if (d != null) {
+                    sb.append(d);
+                }
+            }
+            return sb.append("</metadaten>\n").toString();
+        }
+
+        public int anzahl() {
+            return (xmp != null ? 1 : 0) + (exif != null ? 1 : 0) + (iptc != null ? 1 : 0);
+        }
+    }
+
+    private Metadatenwerkstatt() {
+    }
+
+    /** Normalisiert den Metadatentyp; null = gibt es nicht. IPTC-IIM und IPTC sind dasselbe. */
+    public static String typ(String t) {
+        String u = t == null ? "ALL" : t.trim().toUpperCase(Locale.ROOT);
+        if (u.isEmpty()) {
+            return "ALL";
+        }
+        if (u.equals("IPTC-IIM")) {
+            return "IPTC";
+        }
+        if (u.equals("ALL") || u.equals("ORDIMAGE") || u.equals("EXIF") || u.equals("IPTC") || u.equals("XMP")) {
+            return u;
+        }
+        return null;
+    }
+
+    /**
+     * @param q    Bild
+     * @param name Dateiname oder null
+     * @param typ  ALL, ORDIMAGE, EXIF, IPTC (auch IPTC-IIM) oder XMP; null = ALL
+     */
+    public static Lesung lesen(Quelle q, String name, String typ) {
+        Ergebnis e = new Ergebnis();
+        String t = typ(typ);
+        if (t == null) {
+            e.befund(Meldung.METADATENTYP_UNBEKANNT, typ);
+            return new Lesung(e, null, null, null);
+        }
+        e.wert("metadatentyp", t);
+        String xmp = null;
+        String exif = null;
+        String iptc = null;
+        try {
+            Erkennung.erkennen(q, name, e);
+            Format f = e.format();
+            if (f == null || f.art() != Art.BILD || t.equals("ORDIMAGE")) {
+                return new Lesung(e, null, null, null);
+            }
+            Fundstellen.Roh r = Fundstellen.lesen(q, f);
+            List<String> hinweise = new ArrayList<String>();
+            List<String> fehler = new ArrayList<String>(r.fehler);
+            if (r.xmp != null && (t.equals("ALL") || t.equals("XMP"))) {
+                try {
+                    xmp = Xmp.dokument(r.xmp);
+                } catch (Metadatenfehler x) {
+                    fehler.add(x.getMessage());
+                }
+            }
+            if (r.exif0 != null && (t.equals("ALL") || t.equals("EXIF"))) {
+                exif = ExifDokument.dokument(r.exif, r.exif0, hinweise, fehler);
+            }
+            if (r.iim != null && (t.equals("ALL") || t.equals("IPTC"))) {
+                try {
+                    iptc = Iptc.dokument(Iptc.saetze(r.iim), hinweise);
+                } catch (Metadatenfehler x) {
+                    fehler.add("IPTC: " + x.getMessage());
+                }
+            }
+            if (!r.leer()) {
+                e.wert("metadaten", r.arten());
+            }
+            for (String x : fehler) {
+                e.befund(Meldung.METADATEN_FEHLER, x);
+            }
+            for (String x : hinweise) {
+                e.befund(Meldung.METADATUM_AUSGELASSEN, x);
+            }
+        } catch (IOException x) {
+            e.befund(Meldung.LESEFEHLER, x.getClass().getSimpleName() + ": " + x.getMessage());
+        } catch (RuntimeException x) {
+            e.befund(Meldung.INTERN, x.getClass().getSimpleName() + (x.getMessage() == null ? "" : ": "
+                                                                       + x.getMessage()));
+        }
+        Lesung l = new Lesung(e, xmp, exif, iptc);
+        e.wert("dokumente", l.anzahl());
+        return l;
+    }
+
+    /**
+     * Schreibt XMP in ein Bild (putMetadata, nur XMP wie bei Oracle): JPEG,
+     * TIFF, PNG und GIF; vorhandenes XMP wird ersetzt, alles andere bleibt.
+     * Das Werkstueck traegt die neue Datei und ihre Analyse (dazu xmp_bytes und
+     * kodierung) oder einen Befund mit Status FEHLER und keine Daten.
+     *
+     * @param xmpDokument ein Dokument xmpMetadata nach Oracles Schema xmp
+     * @param kodierung   UTF-8 (Vorgabe), UTF-16 (= UTF-16BE), UTF-16BE oder UTF-16LE; PNG und GIF nur UTF-8
+     */
+    public static Werkstueck xmpSchreiben(Quelle q, String name, String xmpDokument, String kodierung) {
+        Ergebnis e0 = new Ergebnis();
+        try {
+            String rdf;
+            try {
+                rdf = Xmp.rdfAusDokument(xmpDokument == null ? "" : xmpDokument);
+            } catch (Metadatenfehler f) {
+                return fehler(new Befund(Meldung.XMP_UNGUELTIG, f.getMessage()));
+            }
+            Charset cs = Xmp.kodierung(kodierung);
+            if (cs == null) {
+                return fehler(new Befund(Meldung.KODIERUNG_UNGUELTIG, kodierung,
+                                         "nur UTF-8, UTF-16, UTF-16BE oder UTF-16LE"));
+            }
+            Erkennung.erkennen(q, name, e0);
+            Format f = e0.format();
+            if (f == null) {
+                return new Werkstueck(null, e0);
+            }
+            if (f != Format.JFIF && f != Format.TIFF && f != Format.PNGF && f != Format.GIFF) {
+                return fehler(new Befund(Meldung.XMP_NICHT_SCHREIBBAR, f.name()));
+            }
+            if ((f == Format.PNGF || f == Format.GIFF) && cs != StandardCharsets.UTF_8) {
+                return fehler(new Befund(Meldung.KODIERUNG_UNGUELTIG, kodierung, f.name() + " traegt XMP nur in UTF-8"));
+            }
+            byte[] paket = Xmp.paket(rdf, cs);
+            if (f == Format.JFIF && paket.length > Xmp.JPEG_GRENZE) {
+                return fehler(new Befund(Meldung.XMP_ZU_GROSS, "JFIF", paket.length, Xmp.JPEG_GRENZE));
+            }
+            long n = q.laenge();
+            if (n > Integer.MAX_VALUE - (1 << 20)) {
+                return fehler(new Befund(Meldung.ZU_GROSS, n + " Byte"));
+            }
+            byte[] d = q.bytes(0, (int) n);
+            byte[] neu;
+            try {
+                if (f == Format.JFIF) {
+                    neu = Einbetten.jpeg(d, null, null, paket, true);
+                } else if (f == Format.PNGF) {
+                    neu = Einbetten.png(d, null, paket, true);
+                } else if (f == Format.GIFF) {
+                    neu = Einbetten.gif(d, paket, true);
+                } else {
+                    java.util.List<IfdSchreiber.Eintrag> l = new ArrayList<IfdSchreiber.Eintrag>();
+                    l.add(IfdSchreiber.Eintrag.wert(TiffStruktur.XMP, 7, paket.length, paket));
+                    neu = Einbetten.tiff(d, l);
+                }
+            } catch (Metadatenfehler x) {
+                return fehler(new Befund(Meldung.STRUKTUR_FEHLER, x.getMessage()));
+            }
+            Ergebnis e = Ordx.analysieren(new ByteQuelle(neu), name, Optionen.standard().art(Art.BILD));
+            if (e.status() == Stufe.FEHLER) {
+                Befund b = e.ersterFehler();
+                return fehler(new Befund(Meldung.INTERN, "das geschriebene " + f.name() + " liest ORDX nicht: "
+                                                         + b.code() + " " + b.text()));
+            }
+            e.wert("xmp_bytes", paket.length);
+            e.wert("kodierung", cs.name());
+            return new Werkstueck(neu, e);
+        } catch (IOException x) {
+            return fehler(new Befund(Meldung.LESEFEHLER, x.getClass().getSimpleName() + ": " + x.getMessage()));
+        } catch (OutOfMemoryError x) {
+            return fehler(new Befund(Meldung.ZU_GROSS, "Speicher der Java-Sitzung reicht nicht"));
+        } catch (RuntimeException x) {
+            return fehler(new Befund(Meldung.INTERN, x.getClass().getSimpleName()
+                                                     + (x.getMessage() == null ? "" : ": " + x.getMessage())));
+        }
+    }
+
+    private static Werkstueck fehler(Befund b) {
+        Ergebnis e = new Ergebnis();
+        e.befund(b);
+        return new Werkstueck(null, e);
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/metadaten/Metadatenwerkstatt: ' || SQLERRM);
+END;
+/
+
 PROMPT   com/dan/ordx/xml/MediumXml  (nutzt Befund, Ergebnis, Metadatum, Version)
 DECLARE
   l_ddl CLOB;
@@ -20517,7 +23682,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, Bearbeitungsfehler, Werkstatt, Werkstueck, FilmLeser, JsonSchreiber, Aehnlichkeit, Merkmalsrechner, PufferQuelle, Pruefsumme, Quelle, MediumXml, BlobSenke, LobQuelle)
+PROMPT   com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, Bearbeitungsfehler, Werkstatt, Werkstueck, FilmLeser, JsonSchreiber, Aehnlichkeit, Merkmalsrechner, Metadatenwerkstatt, PufferQuelle, Pruefsumme, Quelle, MediumXml, BlobSenke, LobQuelle)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -20542,6 +23707,7 @@ import com.dan.ordx.film.FilmLeser;
 import com.dan.ordx.json.JsonSchreiber;
 import com.dan.ordx.merkmal.Aehnlichkeit;
 import com.dan.ordx.merkmal.Merkmalsrechner;
+import com.dan.ordx.metadaten.Metadatenwerkstatt;
 import com.dan.ordx.quelle.PufferQuelle;
 import com.dan.ordx.quelle.Pruefsumme;
 import com.dan.ordx.quelle.Quelle;
@@ -20983,6 +24149,130 @@ public final class OrdxDb {
         return json(w.ergebnis);
     }
 
+    // --------------------------------------------- Metadaten (ab 0.7.0)
+
+    /**
+     * Metadaten eines Bilds (getMetadata). typ: ALL, ORDIMAGE, EXIF, IPTC,
+     * IPTC-IIM oder XMP. Die Dokumente nach Oracles Schemata xmp, exif und iptc
+     * gehen in einem Element metadaten nach xml[0] (temporaerer CLOB; PL/SQL
+     * zerlegt es und setzt ordImageAttributes davor). Das JSON nennt format,
+     * metadatentyp, metadaten (was die Datei hat), dokumente und die Befunde
+     * (ORDX-0210 kaputter Block, 0810 ausgelassener Wert, 0801 Typ unbekannt).
+     */
+    public static String metadatenBlob(BLOB inhalt, String name, String typ, CLOB[] xml) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return metadatenAusgeben(Metadatenwerkstatt.lesen(new PufferQuelle(new LobQuelle(inhalt)), name, typ), xml);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie metadatenBlob fuer ein BFILE (PL/SQL hat es in der Regel schon geoeffnet). */
+    public static String metadatenBfile(BFILE datei, String name, String typ, CLOB[] xml) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+~');
+  teil(q'~                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return metadatenAusgeben(Metadatenwerkstatt.lesen(new PufferQuelle(new LobQuelle(datei)), n, typ), xml);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            if (selbstGeoeffnet) {
+                try {
+                    datei.closeFile();
+                } catch (SQLException e) {
+                    // best effort
+                }
+            }
+        }
+    }
+
+    private static String metadatenAusgeben(Metadatenwerkstatt.Lesung l, CLOB[] xml) throws SQLException {
+        if (xml != null && xml.length > 0 && xml[0] != null) {
+            schreiben(xml[0], l.xml());
+        }
+        return json(l.ergebnis);
+    }
+
+    /**
+     * XMP in ein Bild schreiben (putMetadata): xmp ist ein Dokument
+     * xmpMetadata nach Oracles Schema, kodierung UTF-8 (Vorgabe), UTF-16,
+     * UTF-16BE oder UTF-16LE. Die neue Datei geht nach ziel[0] wie bei
+     * bearbeitenBlob; das JSON ist ihre Analyse mit xmp_bytes und kodierung -
+     * oder ein Befund mit Status FEHLER (0802 XMP ungueltig, 0803 zu gross,
+     * 0804 Kodierung, 0805 Format ohne XMP); dann bleibt ziel[0] unberuehrt.
+     */
+    public static String xmpSchreibenBlob(BLOB inhalt, String name, CLOB xmp, String kodierung, BLOB[] ziel) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return werkstueck(Metadatenwerkstatt.xmpSchreiben(new PufferQuelle(new LobQuelle(inhalt)), name,
+                                                               text(xmp), kodierung), ziel);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie xmpSchreibenBlob fuer ein BFILE. */
+    public static String xmpSchreibenBfile(BFILE datei, String name, CLOB xmp, String kodierung, BLOB[] ziel) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return werkstueck(Metadatenwerkstatt.xmpSchreiben(new PufferQuelle(new LobQuelle(datei)), n, text(xmp),
+                                                               kodierung), ziel);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            if (selbstGeoeffnet) {
+                try {
+                    datei.closeFile();
+                } catch (SQLException e) {
+                    // best effort
+                }
+            }
+        }
+    }
+
+    /** Inhalt eines CLOB als Text; null bei NULL. */
+    private static String text(CLOB c) throws SQLException {
+        if (c == null) {
+            return null;
+        }
+        long n = c.length();
+        if (n > 16L * 1024 * 1024) {
+            throw new SQLException("CLOB mit " + n + " Zeichen ist zu lang");
+        }
+        StringBuilder sb = new StringBuilder((int) n);
+        for (long p = 1; p <= n; p += BLOCK) {
+            sb.append(c.getSubString(p, (int) Math.min(BLOCK, n - p + 1)));
+        }
+        return sb.toString();
+    }
+
     // --------------------------------------------------------- Pruefsummen
 
     /** SHA-256 eines BLOB als 64 Hexziffern. */
@@ -21020,8 +24310,7 @@ public final class OrdxDb {
     public static String katalog() {
         java.util.List<java.util.Map<String, Object>> l = new java.util.ArrayList<>();
         for (Format f : Format.values()) {
-~');
-  teil(q'~            java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+            java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
             m.put("name", f.name());
             m.put("format", f.kennung());
             m.put("art", f.art().name());
@@ -21108,7 +24397,7 @@ BEGIN
     END LOOP;
     RAISE_APPLICATION_ERROR(-20193, l_ungueltig || ' ungueltige Java-Objekte in ORDX.');
   END IF;
-  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (erwartet 98).');
+  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (erwartet 109).');
 END;
 /
 

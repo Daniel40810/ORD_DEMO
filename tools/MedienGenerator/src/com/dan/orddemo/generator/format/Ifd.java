@@ -28,6 +28,7 @@ final class Ifd {
         final int typ;
         final int anzahl;
         Object werte;      // byte[], int[] (SHORT), long[] (LONG), long[] Paare (RATIONAL)
+        boolean roh;       // werte sind die Bytes der Datei (Nachtrag 7a: IPTC als LONG)
 
         Eintrag(int tag, int typ, int anzahl, Object werte) {
             this.tag = tag;
@@ -55,6 +56,21 @@ final class Ifd {
 
     Ifd bytes(int tag, int typ, byte[] b) {
         return add(new Eintrag(tag, typ, b.length, b.clone()));
+    }
+
+    /**
+     * Rohe Bytes unter einem beliebigen Typ: in der Datei stehen genau diese
+     * Bytes, unabhaengig von der Byte-Reihenfolge (Nachtrag 7a: IPTC-IIM unter
+     * Tag 33723 als LONG, wie Photoshop es schreibt).
+     */
+    Ifd roh(int tag, int typ, byte[] b) {
+        int g = typ == SHORT ? 2 : typ == LONG ? 4 : typ == RATIONAL ? 8 : 1;
+        if (b.length % g != 0) {
+            throw new IllegalArgumentException("Tag " + tag + ": " + b.length + " Byte passen nicht zu Typ " + typ);
+        }
+        Eintrag e = new Eintrag(tag, typ, b.length / g, b.clone());
+        e.roh = true;
+        return add(e);
     }
 
     Ifd kurz(int tag, int... werte) {
@@ -156,6 +172,9 @@ final class Ifd {
     }
 
     private static byte[] kodiere(Eintrag e, boolean bigEndian) {
+        if (e.roh) {
+            return (byte[]) e.werte;
+        }
         Puffer p = new Puffer(bigEndian, 32);
         switch (e.typ) {
             case SHORT:

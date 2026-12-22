@@ -331,6 +331,25 @@ public final class Katalog {
         return Collections.unmodifiableList(p);
     }
 
+    /**
+     * Nachtrag 7a: 9 Pruefbilder fuer die Metadaten (P43 ... P51) - was das
+     * Archiv nicht hat: IPTC in JPEG und TIFF, XMP in GIF und TIFF, XMP in
+     * UTF-16 und an der Grenze des JPEG-Segments, EXIF im PNG, kaputte Bloecke.
+     */
+    public static List<PruefbildAuftrag> metadatenbilder() {
+        List<PruefbildAuftrag> p = new ArrayList<PruefbildAuftrag>();
+        p.add(pruef(43, LEUCHTTURM, WESTERHEVER, MORGEN, KLAR, 240, 160, Pruefformat.JPEG_EXIF_IPTC_XMP));
+        p.add(pruef(44, HAFEN, BUESUM, ABEND, BEWOELKT, 200, 130, Pruefformat.JPEG_IPTC_LATIN1));
+        p.add(pruef(45, STRAND, TIMMENDORF, MITTAG, KLAR, 120, 80, Pruefformat.TIFF_IPTC_XMP));
+        p.add(pruef(46, VOGEL, HELGOLAND, MORGEN, KLAR, 150, 100, Pruefformat.GIF_XMP));
+        p.add(pruef(47, ROBBE, FRIEDRICHSKOOG, MITTAG, BEWOELKT, 180, 120, Pruefformat.JPEG_XMP_UTF16));
+        p.add(pruef(48, WETTER, DAHMESHOEVED, ABEND, STURM, 160, 100, Pruefformat.JPEG_XMP_GRENZE));
+        p.add(pruef(49, HAFEN, NIENDORF, NACHT, KLAR, 160, 100, Pruefformat.JPEG_METADATEN_KAPUTT));
+        p.add(pruef(50, LEUCHTTURM, TRAVEMUENDE, ABEND, KLAR, 140, 90, Pruefformat.PNG_EXIF_XMP));
+        p.add(pruef(51, STRAND, WESTERHEVER, MORGEN, NEBEL, 120, 80, Pruefformat.GIF_XMP_KAPUTT));
+        return Collections.unmodifiableList(p);
+    }
+
     /** Nachtrag 3c: 10 Prueftoene in Formatvarianten (P21 ... P30). */
     public static List<PrueftonAuftrag> prueftoene() {
         List<PrueftonAuftrag> p = new ArrayList<PrueftonAuftrag>();

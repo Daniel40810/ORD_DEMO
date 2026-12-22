@@ -196,8 +196,8 @@ DECLARE
 BEGIN
   -- ============================================================== ENGINE
   BEGIN
-    melde('ENGINE', 'Version 0.6.x, Teilstufe ab 6a, Java = PL/SQL',
-          ja(ordx.ordx_info.version LIKE '0.6.%' AND ordx.ordx_info.teilstufe >= '6a'
+    melde('ENGINE', 'Version 0.6.x/0.7.x, Teilstufe ab 6a, Java = PL/SQL',
+          ja(REGEXP_LIKE(ordx.ordx_info.version, '^0\.[67]\.') AND ordx.ordx_info.teilstufe >= '6a'
              AND ordx.ordx_info.engine_version = ordx.ordx_info.version),
           'PL/SQL ' || ordx.ordx_info.version || ', Java ' || ordx.ordx_info.engine_version ||
           ', Teilstufe ' || ordx.ordx_info.teilstufe);

@@ -92,7 +92,10 @@ public final class Prueflauf {
         // ab 6a: Merkmale und Scores, Sollwerte fuer den Selbsttest Teil 100
         System.out.println();
         boolean merkmale = new Merkmallauf().laufen(repo);
-        System.exit(ok && proben && rezepte && merkmale ? 0 : 1);
+        // ab 7a: Metadaten der Bilder, Sollwerte fuer den Selbsttest Teil 102
+        System.out.println();
+        boolean metadaten = new Metadatenlauf().laufen(repo);
+        System.exit(ok && proben && rezepte && merkmale && metadaten ? 0 : 1);
     }
 
     /** Sucht aufwaerts das Verzeichnis mit media/manifest.json. */

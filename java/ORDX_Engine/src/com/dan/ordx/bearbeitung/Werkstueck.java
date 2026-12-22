@@ -12,7 +12,7 @@ public final class Werkstueck {
     public final byte[] daten;
     public final Ergebnis ergebnis;
 
-    Werkstueck(byte[] daten, Ergebnis ergebnis) {
+    public Werkstueck(byte[] daten, Ergebnis ergebnis) {
         this.daten = daten;
         this.ergebnis = ergebnis;
     }

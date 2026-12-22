@@ -5,7 +5,8 @@ package com.dan.ordx;
  *
  * Nummernkreise: 01xx Erkennung und Endung - 02xx Bild - 03xx Ton -
  * 04xx Film - 05xx Dokument und Text - 06xx Bildwerkstatt (ab 0.5.0) -
- * 07xx Merkmale und Aehnlichkeit (ab 0.6.0) - 09xx Quelle und Engine.
+ * 07xx Merkmale und Aehnlichkeit (ab 0.6.0) - 08xx Metadaten (ab 0.7.0) -
+ * 09xx Quelle und Engine.
  * Bedeutung und Pruefaelle: doc/pruefung/stufe3b.md (02xx), stufe3c.md (03xx-05xx).
  * Die Fehlergruppe bestimmt die Oracle-Fehlernummer, mit der PL/SQL bei
  * FEHLER abbricht (ORA-20701 ... ORA-20709, siehe Paket ORDX_FEHLER).
@@ -171,6 +172,20 @@ public enum Meldung {
     // ------------------------------------------------ Merkmale (ab 0.6.0)
     MERKMAL_UNGUELTIG(701, Stufe.FEHLER, Gruppe.AUFRUF,
             "Merkmal ungueltig: %s"),
+
+    // ------------------------------------------------------ Metadaten (ab 0.7.0)
+    METADATENTYP_UNBEKANNT(801, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Metadatentyp %s gibt es nicht (ALL, ORDIMAGE, EXIF, IPTC, IPTC-IIM, XMP)"),
+    XMP_UNGUELTIG(802, Stufe.FEHLER, Gruppe.AUFRUF,
+            "XMP ungueltig: %s"),
+    XMP_ZU_GROSS(803, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "XMP-Paket zu gross fuer %s: %d Byte (hoechstens %d)"),
+    KODIERUNG_UNGUELTIG(804, Stufe.FEHLER, Gruppe.AUFRUF,
+            "Kodierung %s geht nicht: %s"),
+    XMP_NICHT_SCHREIBBAR(805, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "%s kann kein XMP aufnehmen (nur JFIF, TIFF, PNGF, GIFF)"),
+    METADATUM_AUSGELASSEN(810, Stufe.OK, Gruppe.KEINE,
+            "Metadatum ausgelassen: %s"),
 
     // ------------------------------------------------------ Quelle/Engine
     QUELLE_FEHLT(901, Stufe.FEHLER, Gruppe.QUELLE,

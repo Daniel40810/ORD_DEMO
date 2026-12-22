@@ -8,6 +8,7 @@ import com.dan.ordx.Meldung;
 import com.dan.ordx.Optionen;
 import com.dan.ordx.Ordx;
 import com.dan.ordx.Stufe;
+import com.dan.ordx.metadaten.Mitnahme;
 import com.dan.ordx.quelle.ByteQuelle;
 import com.dan.ordx.quelle.Quelle;
 import com.dan.ordx.schreiber.Ausgabebild;
@@ -33,8 +34,10 @@ import java.util.List;
  * mit den Lesern von ORDX analysiert; daher kommen die Attribute fuer
  * ORDImage (format, inhaltsformat, kompression, breite, hoehe, bytes).
  *
- * Metadaten der Quelle uebernimmt Stufe 5 nie (Entscheidung 9, ORDX-0611);
- * nometadata ist damit immer erfuellt.
+ * Metadaten der Quelle (EXIF, IPTC, XMP) gehen ab 0.7.0 mit, soweit das
+ * Zielformat sie tragen kann (Plan Stufe 7, Entscheidung 5; Regeln in
+ * metadaten.Mitnahme). Mit nometadata und wo das Ziel sie nicht tragen kann,
+ * nennt der Hinweis ORDX-0611, was fehlt. Bis 0.6.0 gingen sie nie mit.
  */
 public final class Werkstatt {
 
@@ -60,7 +63,7 @@ public final class Werkstatt {
         try {
             b = Befehl.lesen(befehl);
             Rasterbild r = Rasterleser.lesen(q, name, b.seite());
-            return bearbeiten(r, b, t0, null);
+            return bearbeiten(r, b, t0, null, mitnahme(q, r));
         } catch (Bearbeitungsfehler f) {
             return fehler(f.befund(), b);
         } catch (OutOfMemoryError f) {
@@ -81,7 +84,7 @@ public final class Werkstatt {
         try {
             Wasserzeichen w = Wasserzeichen.text(text, eigenschaften);
             Rasterbild r = Rasterleser.lesen(q, name, 0);
-            return bearbeiten(r, Befehl.lesen(null), t0, w);
+            return bearbeiten(r, Befehl.lesen(null), t0, w, mitnahme(q, r));
         } catch (Bearbeitungsfehler f) {
             return fehler(f.befund(), null);
         } catch (OutOfMemoryError f) {
@@ -110,7 +113,7 @@ public final class Werkstatt {
             }
             Wasserzeichen w = Wasserzeichen.bild(zeichen, eigenschaften);
             Rasterbild r = Rasterleser.lesen(q, name, 0);
-            return bearbeiten(r, Befehl.lesen(null), t0, w);
+            return bearbeiten(r, Befehl.lesen(null), t0, w, mitnahme(q, r));
         } catch (Bearbeitungsfehler f) {
             return fehler(f.befund(), null);
         } catch (OutOfMemoryError f) {
@@ -146,7 +149,16 @@ public final class Werkstatt {
         return new Werkstueck(null, e);
     }
 
-    static Werkstueck bearbeiten(Rasterbild r, Befehl b, long t0, Wasserzeichen wz)
+    /** Metadaten der Quelle zum Mitnehmen; null, wenn keine (oder nicht lesbar - dann gehen sie eben nicht mit). */
+    private static Mitnahme mitnahme(Quelle q, Rasterbild r) {
+        try {
+            return Mitnahme.lesen(q, r.format);
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    static Werkstueck bearbeiten(Rasterbild r, Befehl b, long t0, Wasserzeichen wz, Mitnahme mit)
             throws Bearbeitungsfehler, IOException {
         List<Befund> hinweise = new ArrayList<Befund>();
         Format quellformat = r.format;
@@ -244,6 +256,17 @@ public final class Werkstatt {
 
         Ausgabebild a = Farbreduktion.umwandeln(r, z, b);
         byte[] d = BildSchreiber.schreiben(a, ziel, o);
+        if (mit != null) {
+            if (b.nometadata) {
+                hinweise.add(new Befund(Meldung.METADATEN_NICHT_UEBERNOMMEN, mit.arten() + ": nometadata"));
+            } else {
+                List<String> nicht = new ArrayList<String>();
+                d = mit.einbetten(d, ziel, r.breite, r.hoehe, nicht);
+                for (String x : nicht) {
+                    hinweise.add(new Befund(Meldung.METADATEN_NICHT_UEBERNOMMEN, x));
+                }
+            }
+        }
 
         // mit der Endung des Formats: WBMP hat keine Signatur, ORDX erkennt es an der Endung
         Ergebnis e = Ordx.analysieren(new ByteQuelle(d), "ergebnis." + ziel.endungen().get(0),
@@ -261,9 +284,6 @@ public final class Werkstatt {
                 e.wert("schrift", wz.schrift());
             }
             e.wert("logging", wz.logging());
-        }
-        if (r.metadaten != null) {
-            hinweise.add(new Befund(Meldung.METADATEN_NICHT_UEBERNOMMEN, r.metadaten));
         }
         if (r.einzelbilder > 1) {
             hinweise.add(new Befund(Meldung.NICHT_ERSTES_EINZELBILD, r.einzelbilder, r.seite));

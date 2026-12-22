@@ -11,19 +11,26 @@ import java.nio.charset.StandardCharsets;
 final class Metadaten {
 
     private static final byte[] XMP_GPS = "GPSLatitude".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] XMP_GPS_BE = "GPSLatitude".getBytes(StandardCharsets.UTF_16BE);
+    private static final byte[] XMP_GPS_LE = "GPSLatitude".getBytes(StandardCharsets.UTF_16LE);
 
     private Metadaten() {
     }
 
-    /** XMP-Paket nennt eine GPS-Position? */
+    /** XMP-Paket nennt eine GPS-Position? In UTF-8 oder, ab 0.7.0, UTF-16 (P47). */
     static boolean gpsInXmp(byte[] b, int off, int len) {
-        int ende = off + len - XMP_GPS.length;
+        return enthaelt(b, off, len, XMP_GPS) || enthaelt(b, off, len, XMP_GPS_BE)
+               || enthaelt(b, off, len, XMP_GPS_LE);
+    }
+
+    private static boolean enthaelt(byte[] b, int off, int len, byte[] muster) {
+        int ende = off + len - muster.length;
         for (int i = off; i <= ende; i++) {
             int k = 0;
-            while (k < XMP_GPS.length && b[i + k] == XMP_GPS[k]) {
+            while (k < muster.length && b[i + k] == muster[k]) {
                 k++;
             }
-            if (k == XMP_GPS.length) {
+            if (k == muster.length) {
                 return true;
             }
         }

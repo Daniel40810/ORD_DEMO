@@ -255,7 +255,7 @@ public final class Rezeptlauf {
      */
     static String vorschaubefehl(long breite, long hoehe, boolean transparent) {
         return (breite > KANTE || hoehe > KANTE ? "maxScale=" + KANTE + " " + KANTE + " " : "")
-                + (transparent ? "fileFormat=PNGF contentFormat=32BITRGBA" : "fileFormat=JFIF");
+                + (transparent ? "fileFormat=PNGF contentFormat=32BITRGBA" : "fileFormat=JFIF") + " nometadata";
     }
 
     // --------------------------------------------------------------- Hilfen

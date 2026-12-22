@@ -407,6 +407,48 @@ Setzt die Entscheidungen 7 bis 11 um. Festlegungen beim Bau:
 - **COLOR_ADMIN** wird nur dynamisch gelesen: Das Paket ist auch ohne das Schema gültig, Farbnamen sind dann NULL, `paletten` meldet ORA-20825.
 - **`KA_ABLEITEN` behält Stand 5c**, `KA_LADEN` bekommt 6b (neuer Schritt MERKMALE nach VORSCHAU; ein Fehler dort ist eine Warnung).
 
+### Stufe 7 – Metadaten, Positionen, Volltext (21.12.2026)
+
+Vorher ein Inventar (`install/00_pruefung/44_inventar_stufe7.sql`): die vier Metadaten-Schemata von ORDSYS als Dateien, Bindung von XMLType-Spalten an sie, ein eigenes Schema mit Eigentümer ORDX, Oracle Text (Lexer, AUTO_FILTER, Spracherkennung, Rechte aus gespeicherten Einheiten), Spatial (Metadaten, Index, Abstand, Umkreis) und der XML-Parser der OJVM. Es gibt ORD_DEMO die Rolle `CTXAPP` (Entscheidung 11).
+
+Ergebnis (21.12.2026, [stufe7.md](pruefung/stufe7.md)): Die Schemata von ORDSYS sind nicht binär registriert – die Spalten von `KA_METADATEN` werden objektrelational gebunden. Oracle Text nur aus Installationsskripten anlegen, Indizes mit `SYNC (ON COMMIT)`; gespeicherter Code braucht kein Recht auf `CTX_DDL`. Sprache nur mit `AUTO_LEXER` und am Text (CLOB). Nachlauf (`45_nachlauf_stufe7.sql`, 22.12.2026): Das eigene Schema braucht eine `http:`-URL (mit `urn:` sucht XML DB eine Datei) und wird binär registriert, das prüft beim Einfügen voll; die objektrelationalen Spalten prüfen nur die Struktur, deshalb je Spalte `CHECK (XMLIsValid(…) = 1)`. Volltext über die Metadaten mit `USER_DATASTORE` (`MULTI_COLUMN_DATASTORE` nimmt kein XMLType). Komposita, Nachziehen und Spracherkennung aller Dokumente klärt `46_nachlauf2_stufe7.sql` für 7c.
+
+Ausgangslage: `getMetadata` und `putMetadata` werfen in 21c wie alle Methoden von ORDSYS; die Schemata `ord/meta/ordimage`, `exif`, `iptc` und `xmp` sind in XML DB noch registriert (Inventar 4a), `KA_ROH` prüft seit 4b gegen `ordimage`. ORDX 0.6.0 meldet bei Bildern nur, ob EXIF, XMP und GPS da sind; bei Ton, Film und Dokument stehen die Felder in `comments`. Im Archiv: 20 JPEG mit EXIF, XMP und GPS, 6 PNG mit XMP, kein IPTC, GPS in V03 und V04, die Spur D08.
+
+Zum Plan zwölf Entscheidungen, alle wie empfohlen („1–12 A“):
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | Inventar, **7a** ORDX 0.7.0 (Metadaten lesen und schreiben), **7b** Küstenarchiv (Ablage, Positionen, Spur, Spatial), **7c** Volltext (Oracle Text); je eigener Lauf und Selbsttest-Teil; danach der Nachtrag für ORD_Studio |
+| 2 | Form | die vier Schemata von Oracle (`ordImageAttributes`, `exifMetadata`, `iptcMetadata`, `xmpMetadata`), jedes Dokument schemagültig, zurück als `SYS.XMLSequenceType` wie bei Oracle |
+| 3 | Lesen | Oracles Umfang (EXIF und IPTC aus JPEG und TIFF, XMP aus JPEG, GIF und TIFF) und dazu PNG (EXIF im `eXIf`-Block, XMP im `iTXt`), weil sechs Archivbilder ihr XMP in PNG tragen |
+| 4 | Schreiben | nur XMP wie Oracle, in JPEG, GIF, TIFF und PNG; vorhandenes XMP wird ersetzt, das Original bleibt; Kodierungen und Grenzen wie Oracle (GIF nur UTF-8, JPEG-Paket unter 65502 Byte) |
+| 5 | process | Metadaten gehen mit, außer bei `nometadata` und wo das Zielformat sie nicht tragen kann (dann ORDX-0611); EXIF-Maße werden angepasst; Thumbnails und Vorschaubilder bleiben ohne; 7b rechnet die zwölf Demo-Ableitungen neu |
+| 6 | Prüfdaten | Generator-Nachtrag mit Prüfbildern für das, was das Archiv nicht hat: IPTC in JPEG und TIFF, XMP in GIF und TIFF, XMP in UTF-16, XMP nahe der JPEG-Grenze, kaputte Blöcke; die Sollwerte schreibt der Generator, nicht die Engine; das Archiv bleibt bei 92 Medien |
+| 7 | Ablage | `KA_METADATEN`, eine Zeile je Medium, Spalten für die vier Arten an Oracles Schemata gebunden (wie Oracles Beispieltabelle `photos`), dazu eine Spalte für Ton, Film und Dokument mit eigenem, registriertem Schema für `urn:ordx:medium:1` |
+| 8 | Bearbeiten | bearbeitetes XMP ist eine eigene Fassung in `KA_METADATEN`, das Original bleibt; in die Datei kommt es als Ableitung (`KA_ABLEITEN`) oder beim Export |
+| 9 | Positionen | Punkt je Medium (SRID 8307) aus EXIF, XMP oder Film (QuickTime, MP4), Sicht mit dem Abstand zum Ort in Metern, Spatial-Metadaten und Indizes auf Orte und Positionen, Suche im Umkreis |
+| 10 | GPX | D08 als Linie (`KA_SPUR`) und Punkte mit Zeit und Höhe (`KA_SPURPUNKT`), dazu die Wegpunkte; Suche nach Medien entlang der Spur |
+| 11 | Volltext | zwei Indizes von Oracle Text: der Text der Dokumente, von ORDX herausgezogen, mit deutschem Lexer; Titel, Schlagworte und Metadaten aller Medien mit Pfadsuche (`INPATH`); Oracle Text bestimmt die Sprache der acht Dokumente ohne Angabe; ORD_DEMO bekommt `CTXAPP` |
+| 12 | Prüfen | Selbsttest 102 (7a: alle Prüfbilder gegen die Sollwerte des Generators, jedes Dokument schemagültig, Schreiben und Wiederlesen, `process` mit und ohne `nometadata`), 103 (7b: Archiv, Positionen gegen Orte, Spur), 104 (7c: jeder Suchbegriff findet sein Dokument, die Sprache stimmt); dazu `MetadatenFaelle` in der Engine wie `MerkmalFaelle` |
+
+Ausgeklammert bleiben DICOM (`getDicomMetadata`), Metadaten in Ton und Film schreiben (konnte Oracle auch nicht) und ein Kartengrund (Küstenlinie); der gehört zum Plan für ORD_Studio H.
+
+#### Stufe 7a – Festlegungen beim Bau (22.12.2026)
+
+Einzelheiten in [stufe7a.md](pruefung/stufe7a.md).
+
+- **Zwei Lieferungen:** Teil 1 Engine 0.7.0, Datenbank, Schema für `comments`, Teil 102 gegen die Sollwerte des Metadatenlaufs; Teil 2 die Prüfbilder des Generators mit seinen Sollwerten, `MetadatenFaelle` und Teil 102 dazu.
+- **Lesen wie Oracle:** Felder, die Oracles Schema selbst als nicht gelesen nennt (u. a. MakerNote, ISOSpeedRatings, StripOffsets), bleiben weg; Codes werden zu den Wörtern des Schemas; ein Wert, den das Schema nicht zulässt, fehlt im Dokument und wird zum Hinweis ORDX-0810. Zahlen aus Brüchen mit höchstens 6 Nachkommastellen. IPTC als ISO-8859-1 wie Oracle, UTF-8 nur, wenn 1:90 es ansagt.
+- **XMP:** Kodierung bestimmt ORDX selbst, SAX liest Zeichen; ins Dokument kommt das erste `rdf:RDF` mit seinen Namensräumen. Geschriebene Pakete ohne Polster.
+- **Folge** von getMetadata wie in Oracles Dokumentation: ordImageAttributes, XMP, EXIF, IPTC.
+- **process:** EXIF wird neu geschrieben (beschreibende Felder, EXIF-, Interoperabilitäts- und GPS-Verzeichnis ohne MakerNote, neue Maße, ohne Vorschaubild), IPTC und XMP gehen unverändert mit; Orientation bleibt. Thumbnails (`ORD_IMAGE.thumbnail`, SI) und Vorschaubilder bekommen `nometadata`.
+- **Ableitungen und Merkmale neu schon in 7a** (`stufe7a_ableiten.sql`): process ändert sich mit 0.7.0, sonst fiele Teil 99 bis 7b durch (Entscheidung 5 hatte das für 7b vorgesehen); Merkmale gelten nur in derselben Version der ersten beiden Stellen (Teil 101).
+- **Schema für `comments`:** URL `http://xmlns.ordx.local/medium-1.xsd`, Namensraum `urn:ordx:medium:1`, global, Eigentümer ORDX, binär (Nachlauf zum Inventar).
+- **Sollwerte des Archivs** schreibt der Metadatenlauf der Engine (`media/metadaten.json`): Teil 102 prüft, dass die OJVM dieselben Bytes liefert. Die Sollwerte der Prüfbilder kommen in Teil 2 vom Generator (Entscheidung 6).
+- **Teil 2 (Generator-Nachtrag 7a):** Prüfbilder P43–P51 als Varianten im Manifest wie in 3b/3c (das Manifest hat damit 143 Medien, Teile 92–94 zählen nach); Sollwerte von getMetadata für **alle** Bilder ohne Fehlerfall, nicht nur die Prüfbilder (`metadaten` im Manifest neben `soll`: Dokumente, Felder, ausgelassen, kaputt). Dazu ein PNG mit `eXIf` (P50), das Entscheidung 6 nicht nennt, das aber den Leser aus Entscheidung 3 erst prüft. Der Metadatenlauf liest jetzt auch die Prüfbilder. Die Schemata von ORDSYS liegen in `doc/pruefung/lokal/` (Quelltext von Oracle, nicht eingecheckt); `MetadatenFaelle` prüft mit ihnen, wenn sie da sind.
+- **ORD_Studio:** Seine Prüfungen zählen das Manifest (C1aSmokeTest: 71 Bilder gelesen, 20 Prüfvarianten, 41 Pixel-Prüfsummen; A0SmokeTest: 134 Medien). Mit dem Manifest 7a stimmen diese Zahlen nicht mehr; nachgezogen wird mit dem Studio-Nachtrag nach Stufe 7.
+
 ## Architektur
 
 ```
@@ -538,7 +580,7 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 
 - Stufe 1 ist abgeschlossen (24/24). Ein einmaliger ORA-22288 beim Lesen des Medienordners ließ sich nicht wiederholen – beim Laden in Stufe 4 im Blick behalten. In den Rauchtests der Stufe 3a trat er nicht mehr auf.
 - Erledigt in 3c: Zeichensatz der Metadaten je Format (RIFF-INFO, AU-Anmerkung, AIFF-Textblöcke, QuickTime-Benutzerdaten in Mac Roman), AIFF-Füllbytes, Datenlänge abgeschnittener WAV (F08) und AVI ohne Index (F10). Erledigt in 3b: Zeilenauffüllung bei Sun-Raster-RLE, EOI-Prüfung bei JPEG (F02).
-- Stufe 7: `sprache` aus dem Text (8 Dokumente ohne Sprachangabe), XML-Schema für comments registrieren (Namensraum `urn:ordx:medium:1`), Abgleich mit den XML-Schemata von ORDSYS.
+- Stufe 7: `sprache` aus dem Text (8 Dokumente ohne Sprachangabe), XML-Schema für comments registrieren (Namensraum `urn:ordx:medium:1`), Abgleich mit den XML-Schemata von ORDSYS – alle drei sind jetzt Teil des Plans (Entscheidungen 2, 7 und 11).
 - Stufe 4 abgeschlossen: 4a (ORDX 0.4.0, [stufe4a.md](pruefung/stufe4a.md)), 4b (Küstenarchiv mit 92 Medien geladen, Teil 96 29/29, [stufe4b.md](pruefung/stufe4b.md)). Als Nächstes der Stufenplan für ORD_Studio.
 - Nachtrag 4c (ORDX 0.4.1, Struktur-Beobachter, [stufe4c.md](pruefung/stufe4c.md)): am 21.12.2026 mit `@install/ordx_aktualisieren.sql` eingespielt; ORD_Studio `C3Check` 15/0.
 - Nachtrag 4d (KA_LADEN für den Lade-Leitstand, [stufe4d.md](pruefung/stufe4d.md)): am 21.12.2026 mit `@install/stufe4d_aktualisieren.sql` eingespielt (zweiter Lauf; der erste scheiterte an ORA-00937 in der Zählung, ohne etwas zu ändern); Selbsttest 0 Fehler, Teil 96 29/29, Teil 97 22/22. ORD_Studio `DCheck` 34/0 (Läufe aus dem Studio, Abbruchwunsch, ein Lauf zur Zeit mit ORA-20805). Schönheitsfehler für den nächsten Nachtrag: die Kennungsspalte der DBMS_OUTPUT-Zeilen von `KA_LADEN` ist für `M<id>` zu schmal.

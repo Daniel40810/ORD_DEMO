@@ -52,7 +52,29 @@ public enum Pruefformat {
     TGA_PALETTE_RLE("tga", "tga_palette_rle", "image/x-tga", "TGAF", "8BITLUTRGB", "TARGARLE",
             "TGA mit Farbtabelle, RLE-komprimiert, Ursprung oben links"),
     RAS_PALETTE("ras", "ras_palette", "image/x-sun-raster", "RASF", "8BITLUTRGB", "NONE",
-            "Sun Raster mit Farbtabelle, ungerade Breite (Zeilen aufgefuellt)");
+            "Sun Raster mit Farbtabelle, ungerade Breite (Zeilen aufgefuellt)"),
+
+    // Nachtrag 7a: Metadaten, die das Archiv nicht hat (P43 ...)
+    JPEG_EXIF_IPTC_XMP("jpg", "jpeg_exif_iptc_xmp", "image/jpeg", "JFIF", "24BITRGB", "JPEG",
+            "JPEG mit EXIF, IPTC (UTF-8 nach 1:90, Beschriftung mit langer Laengenangabe) und XMP"),
+    JPEG_IPTC_LATIN1("jpg", "jpeg_iptc_latin1", "image/jpeg", "JFIF", "24BITRGB", "JPEG",
+            "JPEG nur mit IPTC in ISO-8859-1, auf zwei APP13-Segmente verteilt; Dringlichkeit 1 "
+            + "und ein Datum, die Oracles Schema nicht zulaesst"),
+    TIFF_IPTC_XMP("tif", "tiff_iptc_xmp", "image/tiff", "TIFF", "24BITRGB", "NONE",
+            "TIFF mit IPTC (Tag 33723 als LONG), XMP (Tag 700) und EXIF-Verzeichnis"),
+    GIF_XMP("gif", "gif_xmp", "image/gif", "GIFF", "8BITLUTRGB", "GIFLZW",
+            "GIF mit XMP in der Anwendungserweiterung XMP DataXMP"),
+    JPEG_XMP_UTF16("jpg", "jpeg_xmp_utf16", "image/jpeg", "JFIF", "24BITRGB", "JPEG",
+            "JPEG mit XMP in UTF-16 (Big-Endian)"),
+    JPEG_XMP_GRENZE("jpg", "jpeg_xmp_grenze", "image/jpeg", "JFIF", "24BITRGB", "JPEG",
+            "JPEG mit einem XMP-Paket von 65504 Byte (groesstes APP1-Segment)"),
+    JPEG_METADATEN_KAPUTT("jpg", "jpeg_metadaten_kaputt", "image/jpeg", "JFIF", "24BITRGB", "JPEG",
+            "JPEG mit kaputtem EXIF (Verweis hinter das Blockende) und IPTC (Datensatz laenger als "
+            + "der Block), XMP heil"),
+    PNG_EXIF_XMP("png", "png_exif_xmp", "image/png", "PNGF", "24BITRGB", "DEFLATE",
+            "PNG mit EXIF im eXIf-Block und komprimiertem XMP im iTXt-Block"),
+    GIF_XMP_KAPUTT("gif", "gif_xmp_kaputt", "image/gif", "GIFF", "8BITLUTRGB", "GIFLZW",
+            "GIF mit nicht wohlgeformtem XMP");
 
     private final String endung;
     private final String kurzname;
@@ -106,9 +128,51 @@ public enum Pruefformat {
         return this == TIFF_MEHRSEITIG ? 2 : 1;
     }
 
-    /** Nur das mehrseitige TIFF traegt EXIF, GPS und XMP. */
-    public boolean mitMetadaten() {
-        return this == TIFF_MEHRSEITIG;
+    /** Nachtrag, aus dem das Pruefbild stammt: 3b oder 7a. */
+    public String getNachtrag() {
+        return ordinal() >= JPEG_EXIF_IPTC_XMP.ordinal() ? "7a" : "3b";
+    }
+
+    /** EXIF-Verzeichnis (JPEG APP1, PNG eXIf, TIFF-Tag 34665) - Sollwert exif der Analyse. */
+    public boolean hatExif() {
+        switch (this) {
+            case TIFF_MEHRSEITIG:
+            case JPEG_EXIF_IPTC_XMP:
+            case TIFF_IPTC_XMP:
+            case JPEG_METADATEN_KAPUTT:
+            case PNG_EXIF_XMP:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /** XMP-Paket - Sollwert xmp der Analyse. */
+    public boolean hatXmp() {
+        switch (this) {
+            case TIFF_MEHRSEITIG:
+            case JPEG_EXIF_IPTC_XMP:
+            case TIFF_IPTC_XMP:
+            case GIF_XMP:
+            case JPEG_XMP_UTF16:
+            case JPEG_XMP_GRENZE:
+            case JPEG_METADATEN_KAPUTT:
+            case PNG_EXIF_XMP:
+            case GIF_XMP_KAPUTT:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /** GPS-Position in EXIF oder XMP - Sollwert gps der Analyse (das kaputte GIF nennt keine). */
+    public boolean hatGps() {
+        return hatXmp() && this != GIF_XMP_KAPUTT;
+    }
+
+    /** Die Analyse warnt (ORDX-0210): das kaputte EXIF verweist hinter das Blockende. */
+    public String getErwartungVoll() {
+        return this == JPEG_METADATEN_KAPUTT ? "WARNUNG" : null;
     }
 
     /** Verlustfrei: Pixel-Pruefsumme im Manifest (alles ausser JPEG). */

@@ -14,12 +14,15 @@ public final class Version {
      * Bildwerkstatt (process, Schreiber) ist 0.5.0, 5b mit Wasserzeichen und
      * Thumbnails 0.5.1, 5c mit den Ableitungen im Kuestenarchiv 0.5.2,
      * Stufe 6 mit den Merkmalen und der Aehnlichkeit (SQL/MM Still Image) ist
-     * 0.6.0 (die bisherigen Ergebnisse bleiben jeweils gleich).
+     * 0.6.0 (die bisherigen Ergebnisse bleiben jeweils gleich). Stufe 7 mit den
+     * Metadaten (getMetadata, putMetadata, process nimmt Metadaten mit) ist
+     * 0.7.0 - process aendert sich damit: Ergebnisse aus Quellen mit
+     * Metadaten tragen sie jetzt.
      */
-    public static final String ENGINE = "0.6.0";
+    public static final String ENGINE = "0.7.0";
 
     /** Ausbaustufe laut Stufenplan (doc/KONZEPT.md). */
-    public static final String TEILSTUFE = "6a";
+    public static final String TEILSTUFE = "7a";
 
     private Version() {
     }

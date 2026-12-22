@@ -172,10 +172,10 @@ BEGIN
   BEGIN
     manifest_laden;
     SELECT JSON_VALUE(l_manifest, '$.version') INTO l_text FROM dual;
-    melde('API', 'manifest.json gelesen (Stand 3c)', ja(l_text >= '3c'),
+    melde('API', 'manifest.json gelesen (Stand 7a)', ja(l_text >= '7a'),
           'Manifest ' || l_text ||
-          CASE WHEN NOT ja(l_text >= '3c') THEN
-            ' - Medien-Generator neu laufen lassen (Nachtrag 3c)' END);
+          CASE WHEN NOT ja(l_text >= '7a') THEN
+            ' - Medien-Generator neu laufen lassen (Nachtrag 7a)' END);
     SELECT datei, soll INTO l_p12, l_p12_soll
       FROM JSON_TABLE(l_manifest, '$.medien[*]'
              COLUMNS (id    VARCHAR2(10)   PATH '$.id',
@@ -184,7 +184,7 @@ BEGIN
      WHERE id = 'P12';
   EXCEPTION
     WHEN OTHERS THEN
-      melde('API', 'manifest.json gelesen (Stand 3c)', FALSE, SQLERRM);
+      melde('API', 'manifest.json gelesen (Stand 7a)', FALSE, SQLERRM);
   END;
 
   -- ----------------------------------------------------------------- API
@@ -332,7 +332,7 @@ BEGIN
         melde('EIGENSCH', m.id || ' ' || m.datei, FALSE, SQLERRM);
     END;
   END LOOP;
-  melde('EIGENSCH', 'set_properties: ' || l_gut || ' von ' || l_anzahl || ' Bildern', ja(l_anzahl = 62 AND
+  melde('EIGENSCH', 'set_properties: ' || l_gut || ' von ' || l_anzahl || ' Bildern', ja(l_anzahl = 71 AND
         l_gut = l_anzahl), 'je set_properties + check_properties, ' || ms_seit(l_t0) || ' ms');
 
   -- -------------------------------------------------------------- FEHLER
@@ -424,7 +424,7 @@ BEGIN
     END;
   END LOOP;
   melde('PIXEL', 'Volle Pruefung: ' || l_gut || ' von ' || l_anzahl || ' Bildern',
-        ja(l_anzahl = 62 AND l_gut = l_anzahl AND l_pixel = 40),
+        ja(l_anzahl = 71 AND l_gut = l_anzahl AND l_pixel = 44),
         l_pixel || ' Pixel-Pruefsummen gleich, ' || ms_seit(l_t0) || ' ms');
 
   BEGIN

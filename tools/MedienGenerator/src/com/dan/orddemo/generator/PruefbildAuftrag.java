@@ -4,6 +4,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import com.dan.orddemo.generator.format.Metadatensoll;
+
 /**
  * Ein Pruefbild (Nachtrag 3b): kleines Bild in einer Formatvariante, die das
  * Archiv nicht enthaelt. Im Manifest mit "variante": true - es gehoert nicht
@@ -19,6 +21,7 @@ public final class PruefbildAuftrag extends Auftrag {
     private final int hoehe;
     private final Pruefformat format;
     private String pixelSha256;
+    private Metadatensoll metadaten;
 
     PruefbildAuftrag(int nummer, Sammlung motiv, Ort ort, Tageszeit tageszeit, Wetter wetter,
                      int breite, int hoehe, Pruefformat format) {
@@ -62,6 +65,16 @@ public final class PruefbildAuftrag extends Auftrag {
         this.pixelSha256 = pixelSha256;
     }
 
+    /** Vom Generator nach dem Schreiben gesetzt (Nachtrag 7a). */
+    void setMetadatensoll(Metadatensoll metadaten) {
+        this.metadaten = metadaten;
+    }
+
+    @Override
+    public Metadatensoll getMetadatensoll() {
+        return metadaten;
+    }
+
     @Override
     public boolean istVariante() {
         return true;
@@ -69,7 +82,9 @@ public final class PruefbildAuftrag extends Auftrag {
 
     @Override
     public String getBeschreibung() {
-        return "Pr\u00fcfbild f\u00fcr die Bildleser von ORDX (Stufe 3b): " + format.getBeschreibung()
+        return "Pr\u00fcfbild f\u00fcr " + ("7a".equals(format.getNachtrag()) ? "die Metadaten" : "die Bildleser")
+               + " von ORDX (" + ("7a".equals(format.getNachtrag()) ? "Nachtrag 7a" : "Stufe 3b") + "): "
+               + format.getBeschreibung()
                + ". Motiv " + sammlung.getName() + ", " + ort.getName() + ".";
     }
 
@@ -94,11 +109,14 @@ public final class PruefbildAuftrag extends Auftrag {
         j.feld("einzelbilder").wert(format.getEinzelbilder());
         j.feld("bytes").wert(bytes);
         j.feld("sha256").wert(sha256);
-        j.feld("exif").wert(format.mitMetadaten());
-        j.feld("xmp").wert(format.mitMetadaten());
-        j.feld("gps").wert(format.mitMetadaten());
+        j.feld("exif").wert(format.hatExif());
+        j.feld("xmp").wert(format.hatXmp());
+        j.feld("gps").wert(format.hatGps());
         if (pixelSha256 != null) {
             j.feld("pixel_sha256").wert(pixelSha256);
+        }
+        if (format.getErwartungVoll() != null) {
+            j.feld("erwartung_voll").wert(format.getErwartungVoll());
         }
     }
 }

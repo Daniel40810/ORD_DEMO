@@ -25,6 +25,7 @@ import com.dan.orddemo.generator.fehler.Fehlerfaelle;
 import com.dan.orddemo.generator.bild.SzenenMaler;
 import com.dan.orddemo.generator.format.BildMetadaten;
 import com.dan.orddemo.generator.format.BildSchreiber;
+import com.dan.orddemo.generator.format.Metadatensoll;
 import com.dan.orddemo.generator.format.PixelSumme;
 import com.dan.orddemo.generator.format.PruefbildSchreiber;
 import com.dan.orddemo.generator.video.AtomSchreiber;
@@ -37,6 +38,8 @@ import com.dan.orddemo.generator.video.MovSchreiber;
  * Formatvarianten und die Pixel-Pruefsumme der verlustfreien Bilder;
  * Nachtrag 3c: Prueftoene, Pruef-Filme und Pruef-Dokumente, fuenf weitere
  * Fehlerfaelle, Ton-Pruefsumme, Bitrate und Kennungen nach Oracle.
+ * Nachtrag 7a: neun Pruefbilder fuer die Metadaten (P43 ... P51) und je Bild
+ * die Sollwerte von getMetadata ("metadaten" im Manifest).
  *
  * Erzeugt alle Medien reproduzierbar - gleicher Stand, gleiche Dateien - und
  * schreibt das Manifest media/manifest.json mit den Sollwerten jeder Datei.
@@ -51,7 +54,7 @@ import com.dan.orddemo.generator.video.MovSchreiber;
 public final class MedienGenerator {
 
     /** Stand des Generators; steht im Manifest. */
-    public static final String VERSION = "3c";
+    public static final String VERSION = "7a";
 
     /**
      * Software-Angabe in den Medien - ohne Stand, damit sich die Dateien nicht
@@ -151,6 +154,11 @@ public final class MedienGenerator {
         for (PruefdokumentAuftrag a : Katalog.pruefdokumente()) {
             ablegen(a, Pruefdokumente.erzeuge(a));
         }
+        System.out.println();
+        System.out.println("Pruefbilder fuer die Metadaten (Nachtrag 7a)");
+        for (PruefbildAuftrag a : Katalog.metadatenbilder()) {
+            erzeugePruefbild(a);
+        }
         schreibeManifest();
 
         long summe = 0;
@@ -171,6 +179,8 @@ public final class MedienGenerator {
                                             a.getOrt().getLaenge());
         byte[] daten = BildSchreiber.kodiere(a.getFormat(), bilder, m);
         a.setPixelSha256(PixelSumme.archiv(a.getFormat(), bilder, daten));
+        a.setMetadatensoll(Metadatensoll.archiv(a.getFormat(), m, bilder.get(0).getWidth(),
+                                                bilder.get(0).getHeight()));
         ablegen(a, daten);
     }
 
@@ -183,6 +193,7 @@ public final class MedienGenerator {
                                             a.getOrt().getLaenge());
         PruefbildSchreiber.Pruefbild p = PruefbildSchreiber.kodiere(a.getFormat(), bild, m);
         a.setPixelSha256(p.pixelSha256);
+        a.setMetadatensoll(p.metadaten);
         ablegen(a, p.daten);
     }
 
@@ -347,12 +358,34 @@ public final class MedienGenerator {
             j.feld("soll").objektAuf();
             a.schreibeSollwerte(j, e.bytes, e.sha256);
             j.objektZu();
+            if (a.getMetadatensoll() != null) {
+                schreibeMetadaten(j, a.getMetadatensoll());
+            }
             j.objektZu();
         }
         j.listeZu();
         j.objektZu();
 
         schreibe(new File(ziel, "manifest.json"), j.toString().getBytes(UTF8));
+    }
+
+    /** Nachtrag 7a: was getMetadata liefern muss (siehe Metadatensoll). */
+    private static void schreibeMetadaten(Json j, Metadatensoll s) {
+        j.feld("metadaten").objektAuf();
+        j.feld("dokumente").texte(s.getDokumente());
+        j.feld("felder").listeAuf();
+        for (Metadatensoll.Feld f : s.getFelder()) {
+            j.objektAuf();
+            j.feld("dokument").wert(f.dokument);
+            j.feld("feld").wert(f.name);
+            j.feld("nr").wert(f.nr);
+            j.feld("wert").wert(f.wert);
+            j.objektZu();
+        }
+        j.listeZu();
+        j.feld("ausgelassen").texte(s.getAusgelassen());
+        j.feld("kaputt").texte(s.getKaputt());
+        j.objektZu();
     }
 
     // ------------------------------------------------------------------ Hilfen

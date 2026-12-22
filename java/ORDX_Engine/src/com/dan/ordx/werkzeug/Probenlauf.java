@@ -38,7 +38,9 @@ import java.util.Map;
  * und BILD fuer applyWatermark (Text bzw. Bild aus dem Manifest, dazu die
  * Eigenschaften der ORD_STR_LIST), THUMBNAIL (ORD_IMAGE.thumbnail, gleich
  * maxScale=80 80) und SI (SI_GetSizedThmbnl mit Hoehe und Breite, gleich
- * fixedScale=Breite Hoehe). Die bisherigen Proben haben die Art BEFEHL.
+ * fixedScale=Breite Hoehe); ab 0.7.0 beide mit nometadata (Thumbnails ohne
+ * Metadaten, Plan Stufe 7, Entscheidung 5). Die bisherigen Proben haben die
+ * Art BEFEHL.
  *
  * Laeuft mit dem Prueflauf (F6) oder allein: java ... Probenlauf [Repo]
  * Protokoll: doc/pruefung/stufe5_proben.txt
@@ -54,20 +56,20 @@ public final class Probenlauf {
      * (dann "Hoehe Breite").
      */
     static final String[][] PROBEN = {
-        {"W01", "B04", "maxScale=160 160 fileFormat=JFIF", "JFIF", "160", "120", "24BITRGB", "JPEG", "ORDX-0611"},
-        {"W02", "B01", "fileFormat=PNGF", "PNGF", "1280", "720", "24BITRGB", "DEFLATE", "ORDX-0611"},
+        {"W01", "B04", "maxScale=160 160 fileFormat=JFIF", "JFIF", "160", "120", "24BITRGB", "JPEG", ""},
+        {"W02", "B01", "fileFormat=PNGF", "PNGF", "1280", "720", "24BITRGB", "DEFLATE", ""},
         {"W03", "B01", "cut=100 50 400 300 fileFormat=TIFF compressionFormat=LZW", "TIFF", "400", "300", "24BITRGB",
-            "LZW", "ORDX-0611"},
-        {"W04", "B02", "scale=0.25", "JFIF", "480", "270", "24BITRGB", "JPEG", "ORDX-0611"},
-        {"W05", "B03", "rotate=90 fileFormat=PNGF", "PNGF", "800", "600", "24BITRGB", "DEFLATE", "ORDX-0611"},
+            "LZW", ""},
+        {"W04", "B02", "scale=0.25", "JFIF", "480", "270", "24BITRGB", "JPEG", ""},
+        {"W05", "B03", "rotate=90 fileFormat=PNGF", "PNGF", "800", "600", "24BITRGB", "DEFLATE", ""},
         {"W06", "B05", "maxScale=320 320 rotate=17 fileFormat=PNGF", "PNGF", "", "", "24BITRGB", "DEFLATE",
-            "ORDX-0611"},
-        {"W07", "B06", "fileFormat=GIFF", "GIFF", "800", "600", "8BITLUTRGB", "GIFLZW", ""},
+            ""},
+        {"W07", "B06", "fileFormat=GIFF", "GIFF", "800", "600", "8BITLUTRGB", "GIFLZW", "ORDX-0611"},
         {"W08", "B07", "fileFormat=JFIF compressionQuality=MAXINTEGRITY", "JFIF", "640", "480", "8BITGRAYSCALE",
             "JPEG", ""},
         {"W09", "B08", "fileFormat=PNGF", "PNGF", "320", "240", "8BITLUTRGB", "DEFLATE", "ORDX-0613"},
         {"W10", "B09", "mirror flip contentFormat=8bitgray fileFormat=TIFF", "TIFF", "1280", "720", "8BITGRAYSCALE",
-            "NONE", "ORDX-0611"},
+            "NONE", ""},
         {"W11", "B11", "fileFormat=BMPF contentFormat=8bitlutrgb compressionFormat=BMPRLE", "BMPF", "1024", "768",
             "8BITLUTRGB", "BMPRLE", "ORDX-0611"},
         {"W12", "B12", "maxScale=400 400 fileFormat=BMPF contentFormat=4bitlutrgb quantize=ordereddither", "BMPF",
@@ -80,32 +82,32 @@ public final class Probenlauf {
         {"W16", "B16", "maxScale=64 64 fileFormat=PGMF compressionFormat=ASCII", "PGMF", "64", "36",
             "8BITGRAYSCALE", "ASCII", "ORDX-0611"},
         {"W17", "B18", "gamma=1.8 fileFormat=PPMF", "PPMF", "1024", "768", "24BITRGB", "RAW", "ORDX-0611"},
-        {"W18", "B19", "contrast=80 sharpen=1 1.5", "JFIF", "800", "600", "24BITRGB", "JPEG", "ORDX-0611"},
+        {"W18", "B19", "contrast=80 sharpen=1 1.5", "JFIF", "800", "600", "24BITRGB", "JPEG", ""},
         {"W19", "B20", "fileFormat=WBMP contentFormat=monochrome quantize=threshold 128", "WBMP", "800", "600",
             "1BITMONOCHROME", "NONE", ""},
         {"W20", "B21", "fileFormat=PNMF", "PNMF", "640", "480", "24BITRGB", "RAW", ""},
         {"W21", "B22", "fileFormat=TIFF tiled compressionFormat=DEFLATE", "TIFF", "640", "480", "24BITRGB",
             "DEFLATE", ""},
         {"W22", "B24", "xScale=0.5 yScale=0.25 fileFormat=TIFF compressionFormat=LZWHDIFF", "TIFF", "640", "180",
-            "24BITRGB", "LZWHDIFF", "ORDX-0611"},
+            "24BITRGB", "LZWHDIFF", ""},
         {"W23", "B27", "fileFormat=TIFF compressionFormat=PACKBITS", "TIFF", "640", "480", "8BITLUTRGB",
             "PACKBITS", ""},
         {"W24", "B28", "fixedScale=200 100 fileFormat=GIFF compressionFormat=GIFLZW-INTERLACED", "GIFF", "200",
             "100", "8BITLUTRGB", "GIFLZW-INTERLACED", ""},
         {"W25", "B29", "fileFormat=TIFF compressionFormat=LZW", "TIFF", "640", "480", "1BITMONOCHROME", "LZW", ""},
         {"W26", "B32", "contentFormat=8bitlutrgb quantize=mediancut 4 compressionFormat=DEFLATE-ADAM7", "PNGF",
-            "1280", "720", "8BITLUTRGB", "DEFLATE-ADAM7", "ORDX-0611"},
-        {"W27", "B34", "fileFormat=TGAF", "TGAF", "800", "600", "8BITGRAYSCALE", "NONE", ""},
+            "1280", "720", "8BITLUTRGB", "DEFLATE-ADAM7", ""},
+        {"W27", "B34", "fileFormat=TGAF", "TGAF", "800", "600", "8BITGRAYSCALE", "NONE", "ORDX-0611"},
         {"W28", "B35", "rotate=180 fileFormat=JFIF compressionFormat=JPEG-PROGRESSIVE", "JFIF", "640", "480",
             "24BITRGB", "JPEG-PROGRESSIVE", ""},
         {"W29", "B36", "fileFormat=BMPF scanlineOrder=normal", "BMPF", "640", "480", "24BITRGB", "NONE", ""},
         {"W30", "B40", "maxScale=100 100 fileFormat=PNGF contentFormat=32bitrgba", "PNGF", "100", "75",
             "32BITRGBA", "DEFLATE", ""},
-        {"W31", "B41", "scale=2 fileFormat=PNGF", "PNGF", "320", "240", "24BITRGB", "DEFLATE", "ORDX-0611"},
+        {"W31", "B41", "scale=2 fileFormat=PNGF", "PNGF", "320", "240", "24BITRGB", "DEFLATE", ""},
         {"W32", "P05", "fileFormat=GIFF", "GIFF", "150", "100", "8BITLUTRGBT", "GIFLZW", "ORDX-0612"},
         {"W33", "P06", "fileFormat=TIFF", "TIFF", "180", "120", "32BITRGBA", "NONE", ""},
         {"W34", "P06", "transparencyFillColor=white fileFormat=JFIF", "JFIF", "180", "120", "24BITRGB", "JPEG", ""},
-        {"W35", "P12", "page=1 fileFormat=PNGF", "PNGF", "60", "40", "32BITRGBA", "DEFLATE", "ORDX-0611,ORDX-0613"},
+        {"W35", "P12", "page=1 fileFormat=PNGF", "PNGF", "60", "40", "32BITRGBA", "DEFLATE", "ORDX-0613"},
         {"W36", "P13", "fileFormat=PNGF", "PNGF", "100", "70", "8BITGRAYSCALE", "DEFLATE", ""},
         {"W37", "P04", "fileFormat=TIFF", "TIFF", "160", "100", "24BITRGB", "NONE", ""},
         {"W38", "P17", "scale=2 fileFormat=GIFF", "GIFF", "150", "100", "1BITMONOCHROME", "GIFLZW", ""},
@@ -114,18 +116,18 @@ public final class Probenlauf {
         {"W41", "P20", "fileFormat=TGAF compressionFormat=TARGARLE", "TGAF", "91", "61", "8BITLUTRGB", "TARGARLE",
             ""},
         {"W42", "B10", "maxScale=320 320 contentFormat=8bitlutgray compressionFormat=DEFLATE-ADAM7 fileFormat=PNGF",
-            "PNGF", "320", "180", "8BITLUTGRAY", "DEFLATE-ADAM7", "ORDX-0611"},
+            "PNGF", "320", "180", "8BITLUTGRAY", "DEFLATE-ADAM7", ""},
         {"W43", "B33", "contrast=10 245 gamma=0.8 compressionQuality=30", "JFIF", "1024", "768", "24BITRGB", "JPEG",
-            "ORDX-0611"},
+            ""},
         {"W44", "P07", "fileFormat=PNGF", "PNGF", "160", "120", "8BITLUTRGBT", "DEFLATE", ""},
         {"W45", "B17", "maxScale=480 480 fileFormat=GIFF quantize=ordereddither", "GIFF", "480", "270",
             "8BITLUTRGB", "GIFLZW", "ORDX-0611"},
         {"W46", "B38", "cut=200 100 500 400 maxScale=250 250 sharpen=2 0.8 fileFormat=PNGF", "PNGF", "250", "200",
-            "24BITRGB", "DEFLATE", "ORDX-0611"},
+            "24BITRGB", "DEFLATE", ""},
         // ab 5b: Wasserzeichen und Thumbnails
-        {"W47", "B04", "TEXT", "PNGF", "1024", "768", "24BITRGB", "DEFLATE", "ORDX-0611",
+        {"W47", "B04", "TEXT", "PNGF", "1024", "768", "24BITRGB", "DEFLATE", "",
             "K\u00fcstenarchiv \u00a9 2026"},
-        {"W48", "B01", "TEXT", "JFIF", "1280", "720", "24BITRGB", "JPEG", "ORDX-0611", "Westerhever",
+        {"W48", "B01", "TEXT", "JFIF", "1280", "720", "24BITRGB", "JPEG", "", "Westerhever",
             "font_name=Times New Roman", "font_style=bold", "font_size=60", "text_color=red", "position=bottomright",
             "transparency=0.7"},
         {"W49", "B27", "TEXT", "GIFF", "640", "480", "8BITLUTRGB", "GIFLZW-INTERLACED", "", "Timmendorfer Strand",
@@ -144,9 +146,9 @@ public final class Probenlauf {
             "transparency=1.5", "text_color=magenta", "position=topcenter"},
         {"W54", "P06", "TEXT", "PNGF", "180", "120", "32BITRGBA", "DEFLATE", "", "RGBA", "font_size=40",
             "text_color=green", "transparency=1"},
-        {"W55", "B04", "BILD", "PNGF", "1024", "768", "24BITRGB", "DEFLATE", "ORDX-0611", "P06",
+        {"W55", "B04", "BILD", "PNGF", "1024", "768", "24BITRGB", "DEFLATE", "", "P06",
             "position=bottomright", "transparency=0.8"},
-        {"W56", "B01", "BILD", "JFIF", "1280", "720", "24BITRGB", "JPEG", "ORDX-0611", "B04", "width=320",
+        {"W56", "B01", "BILD", "JFIF", "1280", "720", "24BITRGB", "JPEG", "", "B04", "width=320",
             "position=topleft", "transparency=0.5"},
         {"W57", "B22", "BILD", "TIFF", "640", "480", "24BITRGB", "PACKBITS", "ORDX-0618", "P05", "width=300",
             "height=100", "position_x=500", "position_y=420"},
@@ -229,10 +231,10 @@ public final class Probenlauf {
         eintrag.put("quelle", p[1]);
         eintrag.put("datei", datei);
         if (art.equals("THUMBNAIL")) {
-            befehl = "maxScale=80 80";
+            befehl = "maxScale=80 80 nometadata";
         } else if (art.equals("SI")) {
             String[] hw = p[9].split(" ");
-            befehl = "fixedScale=" + hw[1] + " " + hw[0];
+            befehl = "fixedScale=" + hw[1] + " " + hw[0] + " nometadata";
             List<Long> groesse = new ArrayList<Long>();
             groesse.add(Long.valueOf(hw[0]));
             groesse.add(Long.valueOf(hw[1]));

@@ -13,6 +13,7 @@ import com.dan.ordx.film.FilmLeser;
 import com.dan.ordx.json.JsonSchreiber;
 import com.dan.ordx.merkmal.Aehnlichkeit;
 import com.dan.ordx.merkmal.Merkmalsrechner;
+import com.dan.ordx.metadaten.Metadatenwerkstatt;
 import com.dan.ordx.quelle.PufferQuelle;
 import com.dan.ordx.quelle.Pruefsumme;
 import com.dan.ordx.quelle.Quelle;
@@ -452,6 +453,129 @@ public final class OrdxDb {
             schreiben(ziel[0], w.daten);
         }
         return json(w.ergebnis);
+    }
+
+    // --------------------------------------------- Metadaten (ab 0.7.0)
+
+    /**
+     * Metadaten eines Bilds (getMetadata). typ: ALL, ORDIMAGE, EXIF, IPTC,
+     * IPTC-IIM oder XMP. Die Dokumente nach Oracles Schemata xmp, exif und iptc
+     * gehen in einem Element metadaten nach xml[0] (temporaerer CLOB; PL/SQL
+     * zerlegt es und setzt ordImageAttributes davor). Das JSON nennt format,
+     * metadatentyp, metadaten (was die Datei hat), dokumente und die Befunde
+     * (ORDX-0210 kaputter Block, 0810 ausgelassener Wert, 0801 Typ unbekannt).
+     */
+    public static String metadatenBlob(BLOB inhalt, String name, String typ, CLOB[] xml) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return metadatenAusgeben(Metadatenwerkstatt.lesen(new PufferQuelle(new LobQuelle(inhalt)), name, typ), xml);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie metadatenBlob fuer ein BFILE (PL/SQL hat es in der Regel schon geoeffnet). */
+    public static String metadatenBfile(BFILE datei, String name, String typ, CLOB[] xml) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return metadatenAusgeben(Metadatenwerkstatt.lesen(new PufferQuelle(new LobQuelle(datei)), n, typ), xml);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            if (selbstGeoeffnet) {
+                try {
+                    datei.closeFile();
+                } catch (SQLException e) {
+                    // best effort
+                }
+            }
+        }
+    }
+
+    private static String metadatenAusgeben(Metadatenwerkstatt.Lesung l, CLOB[] xml) throws SQLException {
+        if (xml != null && xml.length > 0 && xml[0] != null) {
+            schreiben(xml[0], l.xml());
+        }
+        return json(l.ergebnis);
+    }
+
+    /**
+     * XMP in ein Bild schreiben (putMetadata): xmp ist ein Dokument
+     * xmpMetadata nach Oracles Schema, kodierung UTF-8 (Vorgabe), UTF-16,
+     * UTF-16BE oder UTF-16LE. Die neue Datei geht nach ziel[0] wie bei
+     * bearbeitenBlob; das JSON ist ihre Analyse mit xmp_bytes und kodierung -
+     * oder ein Befund mit Status FEHLER (0802 XMP ungueltig, 0803 zu gross,
+     * 0804 Kodierung, 0805 Format ohne XMP); dann bleibt ziel[0] unberuehrt.
+     */
+    public static String xmpSchreibenBlob(BLOB inhalt, String name, CLOB xmp, String kodierung, BLOB[] ziel) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return werkstueck(Metadatenwerkstatt.xmpSchreiben(new PufferQuelle(new LobQuelle(inhalt)), name,
+                                                               text(xmp), kodierung), ziel);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie xmpSchreibenBlob fuer ein BFILE. */
+    public static String xmpSchreibenBfile(BFILE datei, String name, CLOB xmp, String kodierung, BLOB[] ziel) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return werkstueck(Metadatenwerkstatt.xmpSchreiben(new PufferQuelle(new LobQuelle(datei)), n, text(xmp),
+                                                               kodierung), ziel);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            if (selbstGeoeffnet) {
+                try {
+                    datei.closeFile();
+                } catch (SQLException e) {
+                    // best effort
+                }
+            }
+        }
+    }
+
+    /** Inhalt eines CLOB als Text; null bei NULL. */
+    private static String text(CLOB c) throws SQLException {
+        if (c == null) {
+            return null;
+        }
+        long n = c.length();
+        if (n > 16L * 1024 * 1024) {
+            throw new SQLException("CLOB mit " + n + " Zeichen ist zu lang");
+        }
+        StringBuilder sb = new StringBuilder((int) n);
+        for (long p = 1; p <= n; p += BLOCK) {
+            sb.append(c.getSubString(p, (int) Math.min(BLOCK, n - p + 1)));
+        }
+        return sb.toString();
     }
 
     // --------------------------------------------------------- Pruefsummen

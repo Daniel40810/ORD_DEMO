@@ -1,0 +1,675 @@
+
+ORD_DEMO - Inventar Stufe 7
+===========================
+
+CONTAINER    BENUTZER     ZEITPUNKT
+------------ ------------ -------------------
+PDBORCL      SYS          21.12.2026 23:48:27
+
+1 Zeile wurde ausgewählt.
+
+
+=== A1 Zeichensatz und Komponenten ===
+
+PARAMETER                    WERT
+---------------------------- ----------------------------------------
+NLS_CHARACTERSET             AL32UTF8
+NLS_LANGUAGE                 AMERICAN
+NLS_NCHAR_CHARACTERSET       AL16UTF16
+NLS_TERRITORY                AMERICA
+
+4 Zeilen ausgewählt.
+
+
+KOMPONENTE                               VERSION        STATUS
+---------------------------------------- -------------- ----------
+Oracle Text                              21.0.0.0.0     VALID
+JServer JAVA Virtual Machine             21.0.0.0.0     VALID
+Oracle Multimedia                        21.0.0.0.0     VALID
+Spatial                                  21.0.0.0.0     VALID
+Oracle XML Database                      21.0.0.0.0     VALID
+Oracle XDK                               21.0.0.0.0     VALID
+
+6 Zeilen ausgewählt.
+
+
+=== A2 XML-Schemata von ORDSYS in XML DB ===
+
+SCHEMA_URL                                                     LOKAL BINAER HIERARCHIE   ZEICHEN
+-------------------------------------------------------------- ----- ------ ---------- ---------
+http://xmlns.oracle.com/ord/dicom/anonymity_1_0                NO    NO     CONTENTS        9491
+http://xmlns.oracle.com/ord/dicom/attributeTag_1_0             NO    NO     CONTENTS        2787
+http://xmlns.oracle.com/ord/dicom/constraint_1_0               NO    NO     CONTENTS       33228
+http://xmlns.oracle.com/ord/dicom/datatype_1_0                 NO    NO     CONTENTS       59951
+http://xmlns.oracle.com/ord/dicom/manifest_1_0                 NO    NO     CONTENTS        4801
+http://xmlns.oracle.com/ord/dicom/mapping_1_0                  NO    NO     CONTENTS       12374
+http://xmlns.oracle.com/ord/dicom/mddatatype_1_0               NO    NO     CONTENTS       60133
+http://xmlns.oracle.com/ord/dicom/metadata_1_0                 NO    NO     CONTENTS        1444
+http://xmlns.oracle.com/ord/dicom/orddicom_1_0                 NO    NO     CONTENTS       10764
+http://xmlns.oracle.com/ord/dicom/preference_1_0               NO    NO     CONTENTS       18773
+http://xmlns.oracle.com/ord/dicom/privateDictionary_1_0        NO    NO     CONTENTS        6678
+http://xmlns.oracle.com/ord/dicom/protocol_1_0                 NO    NO     CONTENTS       12741
+http://xmlns.oracle.com/ord/dicom/rpdatatype_1_0               NO    NO     CONTENTS       59623
+http://xmlns.oracle.com/ord/dicom/standardDictionary_1_0       NO    NO     CONTENTS        6169
+http://xmlns.oracle.com/ord/dicom/UIDdefinition_1_0            NO    NO     CONTENTS        8672
+http://xmlns.oracle.com/ord/meta/dicomImage                    NO    NO     CONTENTS       63484
+http://xmlns.oracle.com/ord/meta/exif                          NO    NO     CONTENTS       85096
+http://xmlns.oracle.com/ord/meta/iptc                          NO    NO     CONTENTS       12269
+http://xmlns.oracle.com/ord/meta/ordimage                      NO    NO     CONTENTS        3059
+http://xmlns.oracle.com/ord/meta/xmp                           NO    NO     CONTENTS        1853
+
+20 Zeilen ausgewählt.
+
+
+=== A3 Die vier Schemata ord/meta: Zielnamensraum, Wurzeln, Umfang ===
+
+SCHEMA     ZIEL                                       WURZELN                                                      ELEMENTE BELIEBIG IMPORTE
+---------- ------------------------------------------ ------------------------------------------------------------ -------- -------- ----------------------------------------
+a/exif     http://xmlns.oracle.com/ord/meta/exif      exifMetadata                                                      161        0
+a/iptc     http://xmlns.oracle.com/ord/meta/iptc      iptcMetadata                                                       34        0
+a/ordimage http://xmlns.oracle.com/ord/meta/ordimage  ordImageAttributes                                                  8        0
+a/xmp      http://xmlns.oracle.com/ord/meta/xmp       xmpMetadata                                                         1        1
+
+4 Zeilen ausgewählt.
+
+
+=== A4 Elemente unter den Wurzeln (zwei Ebenen) ===
+
+SCHEMA     ELEMENT                                  TYP                                  MINOCC MAXOCC    ELTERN
+---------- ---------------------------------------- ------------------------------------ ------ --------- ------------------------------
+a/iptc     author                                   xsd:string                           0
+a/iptc     authorTitle                              xsd:string                           0
+a/iptc     byline                                   bylineType                           0      unbounded
+a/iptc     caption                                  xsd:string                           0
+a/iptc     captionWriter                            xsd:string                           0      unbounded
+a/iptc     category                                 xsd:string                           0
+a/iptc     city                                     xsd:string                           0
+a/iptc     code                                     xsd:string                           0
+a/iptc     contact                                  xsd:string                           0      unbounded
+a/iptc     contentLocation                          locationType                         0      unbounded
+a/iptc     copyright                                xsd:string                           0
+a/iptc     country                                  xsd:string                           0
+a/iptc     credit                                   xsd:string                           0
+a/iptc     dateCreated                              xsd:date                             0
+a/iptc     digitalCreationDate                      xsd:date                             0
+a/iptc     digitalCreationTime                      xsd:string                           0
+a/iptc     editStatus                               xsd:string                           0
+a/iptc     fixtureIdentifier                        xsd:string                           0
+a/iptc     headline                                 xsd:string                           0
+a/iptc     instructions                             xsd:string                           0
+a/iptc     iptcMetadata                             iptcMetadataType                     0
+a/iptc     keyword                                  xsd:string                           0      unbounded
+a/iptc     languageId                               xsd:string                           0
+a/iptc     location                                 xsd:string                           0
+a/iptc     name                                     xsd:string                           0
+a/iptc     objectName                               xsd:string                           0
+a/iptc     provinceState                            xsd:string                           0
+a/iptc     recordVersion                            xsd:integer                          0
+a/iptc     source                                   xsd:string                           0
+a/iptc     subLocation                              xsd:string                           0
+a/iptc     supplementalCategory                     xsd:string                           0      unbounded
+a/iptc     timeCreated                              xsd:string                           0
+a/iptc     transmissionReference                    xsd:string                           0
+a/iptc     urgency                                  urgencyType                          0
+a/xmp      xmpMetadata                              xmpMetadataType                      0
+
+35 Zeilen ausgewählt.
+
+
+--- A4a EXIF: Verzeichnisse (Kinder der Wurzel) und je Verzeichnis die Zahl der Felder
+
+VERZEICHNIS                    FELDER
+------------------------------ ------
+Index                               0
+Offset                              0
+Index                               0
+Bytes                               0
+TiffIfd                            33
+ExifIfd                            60
+GpsIfd                             34
+InteroperabilityIfd                 1
+
+8 Zeilen ausgewählt.
+
+
+=== A5 Die vier Schemata als Dateien (doc/pruefung/stufe7_ord*.xsd) ===
+geschrieben: stufe7_ordimage.xsd, stufe7_ordexif.xsd, stufe7_ordiptc.xsd, stufe7_ordxmp.xsd
+
+=== A6 getMetadata und putMetadata in ORDSYS (DBA_ARGUMENTS) ===
+
+PAKET        METHODE      UEBERL SIGNATUR
+------------ ------------ ------ ------------------------------------------------------------------------------------------------------------------------------------------------------
+ORD_IMAGE    GETMETADATA  1      RETURN SYS.XMLSEQUENCETYPE, IMAGEBFILE IN BFILE, METADATATYPE IN VARCHAR2 DEFAULT
+ORD_IMAGE    GETMETADATA  2      RETURN SYS.XMLSEQUENCETYPE, IMAGEBLOB IN BLOB, METADATATYPE IN VARCHAR2 DEFAULT
+ORD_IMAGE    PUTMETADATA  1      IMAGEBFILE IN BFILE, DEST IN/OUT BLOB, XMLDATA IN SYS.XMLTYPE, METADATATYPE IN VARCHAR2 DEFAULT, ENCODING IN VARCHAR2 DEFAULT
+ORD_IMAGE    PUTMETADATA  2      IMAGEBLOB IN BLOB, DEST IN/OUT BLOB, XMLDATA IN SYS.XMLTYPE, METADATATYPE IN VARCHAR2 DEFAULT, ENCODING IN VARCHAR2 DEFAULT
+ORDIMAGE     GETMETADATA  1      RETURN SYS.XMLSEQUENCETYPE, SELF IN ORDSYS.ORDIMAGE, METADATATYPE IN VARCHAR2 DEFAULT
+ORDIMAGE     GETMETADATA  2      RETURN SYS.XMLSEQUENCETYPE, IMAGEBLOB IN BLOB, METADATATYPE IN VARCHAR2 DEFAULT
+ORDIMAGE     GETMETADATA  3      RETURN SYS.XMLSEQUENCETYPE, IMAGEBFILE IN BFILE, METADATATYPE IN VARCHAR2 DEFAULT
+ORDIMAGE     PUTMETADATA  1      SELF IN/OUT ORDSYS.ORDIMAGE, XMLDATA IN SYS.XMLTYPE, METADATATYPE IN VARCHAR2 DEFAULT, ENCODING IN VARCHAR2 DEFAULT
+ORDIMAGE     PUTMETADATA  2      IMAGEBLOB IN BLOB, DEST IN/OUT BLOB, XMLDATA IN SYS.XMLTYPE, METADATATYPE IN VARCHAR2 DEFAULT, ENCODING IN VARCHAR2 DEFAULT
+ORDIMAGE     PUTMETADATA  3      IMAGEBFILE IN BFILE, DEST IN/OUT BLOB, XMLDATA IN SYS.XMLTYPE, METADATATYPE IN VARCHAR2 DEFAULT, ENCODING IN VARCHAR2 DEFAULT
+
+10 Zeilen ausgewählt.
+
+
+=== B1 Version von Oracle Text ===
+
+VER_DICT                                 VER_CODE
+---------------------------------------- ----------------------------------------
+21.0.0.0.0                               21.0.0.0.0
+
+1 Zeile wurde ausgewählt.
+
+
+=== B2 Was die Rolle CTXAPP darf ===
+
+OBJEKT                         RECHT
+------------------------------ ------------
+CTX_ANL                        EXECUTE
+CTX_DDL                        EXECUTE
+CTX_ENTITY                     EXECUTE
+CTX_OUTPUT                     EXECUTE
+CTX_THES                       EXECUTE
+CTX_TREE                       EXECUTE
+CTX_ULEXER                     EXECUTE
+DR$DICTIONARY                  DELETE
+DR$DICTIONARY                  INSERT
+DR$DICTIONARY                  SELECT
+DR$DICTIONARY                  UPDATE
+DRIENTL                        EXECUTE
+DRITHSL                        EXECUTE
+DR$THS                         INSERT
+DR$THS_BT                      INSERT
+DR$THS_FPHRASE                 INSERT
+DR$THS_PHRASE                  INSERT
+DR$THS_PHRASE                  UPDATE
+
+18 Zeilen ausgewählt.
+
+
+RECHT
+----------------------------------------
+CREATE SEQUENCE
+
+1 Zeile wurde ausgewählt.
+
+
+=== B3 Rechte von ORD_DEMO an CTXSYS, MDSYS, XDB und Rollen (vorher) ===
+
+EIGNER     OBJEKT                         RECHT
+---------- ------------------------------ ----------------------------------------
+SYS        ORD_DEMO_EXPORT                READ
+SYS        ORD_DEMO_EXPORT                WRITE
+SYS        ORD_DEMO_MEDIEN                READ
+
+3 Zeilen ausgewählt.
+
+
+Es wurden keine Zeilen ausgewählt
+
+
+=== B4 Bausteine von Oracle Text (CTX_OBJECTS) ===
+
+KLASSE           NAME                           BESCHREIBUNG
+---------------- ------------------------------ --------------------------------------------------------------------------------
+DATASTORE        DETAIL_DATASTORE               Documents are split into multiple lines
+DATASTORE        DIRECT_DATASTORE               Documents are stored in the column
+DATASTORE        DIRECTORY_DATASTORE            Documents are stored in OS files, column file name
+DATASTORE        FILE_DATASTORE                 Documents are stored in OS files, column is file name
+DATASTORE        MULTI_COLUMN_DATASTORE         Documents are stored in multiple columns
+DATASTORE        NESTED_DATASTORE               Documents are stored in a column in the nested table
+DATASTORE        NETWORK_DATASTORE              Documents are web pages, column is URL link
+DATASTORE        URL_DATASTORE                  Documents are web pages, column is URL
+DATASTORE        USER_DATASTORE                 Documents are stored in the column
+FILTER           AUTO_FILTER                    filter for binary document formats
+FILTER           CHARSET_FILTER                 character set converting filter
+FILTER           INSO_FILTER                    filter for binary document formats
+FILTER           MAIL_FILTER                    filter for RFC-822/RFC-2045 mail messages
+FILTER           NULL_FILTER                    Null filter
+FILTER           PROCEDURE_FILTER               Procedure filter
+FILTER           USER_FILTER                    User-defined filter
+LEXER            AUTO_LEXER                     Auto Lexer
+LEXER            BASIC_LEXER                    Lexer for alphabetic languages
+LEXER            CHINESE_LEXER                  Chinese lexer
+LEXER            CHINESE_VGRAM_LEXER            V-GRAM lexer for Chinese
+LEXER            JAPANESE_LEXER                 Japanese lexer
+LEXER            JAPANESE_VGRAM_LEXER           V-gram lexer for Japanese
+LEXER            KOREAN_MORPH_LEXER             Korean Morphological lexer
+LEXER            MULTI_LEXER                    Multi-language lexer
+LEXER            USER_LEXER                     user-defined lexer
+LEXER            WORLD_LEXER                    Unicode world lexer
+SECTION_GROUP    AUTO_SECTION_GROUP             auto section group
+SECTION_GROUP    BASIC_SECTION_GROUP            basic section group
+SECTION_GROUP    HTML_SECTION_GROUP             html section group
+SECTION_GROUP    NEWS_SECTION_GROUP             news section group
+SECTION_GROUP    NULL_SECTION_GROUP             null section group
+SECTION_GROUP    PATH_SECTION_GROUP             path section group
+SECTION_GROUP    XML_SECTION_GROUP              xml section group
+STORAGE          BASIC_STORAGE                  text-index storage
+STORAGE          ENTITY_STORAGE                 entity extraction storage
+WORDLIST         BASIC_WORDLIST                 basic wordlist
+
+36 Zeilen ausgewählt.
+
+
+=== B5 Typen von CTX_DOC fuer die Spracherkennung (DBA_PLSQL_TYPE_ATTRS) ===
+
+TYP                        ATTRIBUT                   DATENTYP
+-------------------------- -------------------------- ------------------------------
+LANGUAGE_TAB               PL/SQL INDEX TABLE         LANGUAGE_REC
+
+1 Zeile wurde ausgewählt.
+
+
+TYP                        ATTRIBUT                   DATENTYP
+-------------------------- -------------------------- ------------------------------
+LANGUAGE_REC               LANGUAGE                   VARCHAR2(64)
+LANGUAGE_REC               SCORE                      NUMBER
+
+2 Zeilen ausgewählt.
+
+
+=== B6 POLICY_LANGUAGES und POLICY_FILTER in CTX_DOC (DBA_ARGUMENTS) ===
+
+METHODE      UEBERL SIGNATUR
+------------ ------ ------------------------------------------------------------------------------------------------------------------------------------------------------
+POLICY_FILTE 1      POLICY_NAME IN VARCHAR2, DOCUMENT IN CLOB, RESTAB IN/OUT CLOB, PLAINTEXT IN PL/SQL BOOLEAN, LANGUAGE IN VARCHAR2, FORMAT IN VARCHAR2, CHARSET IN
+R                   VARCHAR2
+
+POLICY_FILTE 2      POLICY_NAME IN VARCHAR2, DOCUMENT IN BLOB, RESTAB IN/OUT CLOB, PLAINTEXT IN PL/SQL BOOLEAN, LANGUAGE IN VARCHAR2, FORMAT IN VARCHAR2, CHARSET IN
+R                   VARCHAR2
+
+POLICY_FILTE 3      POLICY_NAME IN VARCHAR2, DOCUMENT IN BFILE, RESTAB IN/OUT CLOB, PLAINTEXT IN PL/SQL BOOLEAN, LANGUAGE IN VARCHAR2, FORMAT IN VARCHAR2, CHARSET IN
+R                   VARCHAR2
+
+POLICY_FILTE 4      POLICY_NAME IN VARCHAR2, DOCUMENT IN VARCHAR2, RESTAB IN/OUT CLOB, PLAINTEXT IN PL/SQL BOOLEAN, LANGUAGE IN VARCHAR2, FORMAT IN VARCHAR2, CHARSET IN
+R                   VARCHAR2
+
+POLICY_LANGU 1      POLICY_NAME IN VARCHAR2, DOCUMENT IN VARCHAR2, RESTAB IN/OUT CTXSYS.CTX_DOC.LANGUAGE_TAB, FORMAT IN VARCHAR2, CHARSET IN VARCHAR2
+AGES
+
+POLICY_LANGU 2      POLICY_NAME IN VARCHAR2, DOCUMENT IN CLOB, RESTAB IN/OUT CTXSYS.CTX_DOC.LANGUAGE_TAB, FORMAT IN VARCHAR2, CHARSET IN VARCHAR2
+AGES
+
+
+6 Zeilen ausgewählt.
+
+
+=== B7 Voreinstellungen von Oracle Text (CTX_PARAMETERS) ===
+
+PARAMETER                      WERT
+------------------------------ --------------------------------------------------
+AUTO_OPTIMIZE                  ENABLE
+AUTO_OPTIMIZE_LOGFILE
+CTX_DOC_KEY_TYPE               PRIMARY_KEY
+DEFAULT_CLASSIFIER             CTXSYS.DEFAULT_CLASSIFIER
+DEFAULT_CLUSTERING             CTXSYS.DEFAULT_CLUSTERING
+DEFAULT_CTXCAT_INDEX_SET       CTXSYS.EMPTY_INDEX_SET
+DEFAULT_CTXCAT_LEXER           CTXSYS.DEFAULT_LEXER
+DEFAULT_CTXCAT_STOPLIST        CTXSYS.DEFAULT_STOPLIST
+DEFAULT_CTXCAT_STORAGE         CTXSYS.DEFAULT_STORAGE
+DEFAULT_CTXCAT_WORDLIST        CTXSYS.DEFAULT_WORDLIST
+DEFAULT_CTXRULE_LEXER          CTXSYS.DEFAULT_LEXER
+DEFAULT_CTXRULE_STOPLIST       CTXSYS.DEFAULT_STOPLIST
+DEFAULT_CTXRULE_STORAGE        CTXSYS.DEFAULT_STORAGE
+DEFAULT_CTXRULE_WORDLIST       CTXSYS.DEFAULT_WORDLIST
+DEFAULT_CTXXPATH_STORAGE       CTXSYS.DEFAULT_STORAGE
+DEFAULT_DATASTORE              CTXSYS.DEFAULT_DATASTORE
+DEFAULT_EXTRACT_LEXER          CTXSYS.DEFAULT_EXTRACT_LEXER
+DEFAULT_FILTER_BINARY          CTXSYS.AUTO_FILTER
+DEFAULT_FILTER_FILE            CTXSYS.AUTO_FILTER
+DEFAULT_FILTER_TEXT            CTXSYS.NULL_FILTER
+DEFAULT_INDEX_MEMORY           67108864
+DEFAULT_LEXER                  CTXSYS.DEFAULT_LEXER
+DEFAULT_SECTION_HTML           CTXSYS.HTML_SECTION_GROUP
+DEFAULT_SECTION_TEXT           CTXSYS.NULL_SECTION_GROUP
+DEFAULT_SECTION_XML            CTXSYS.PATH_SECTION_GROUP
+DEFAULT_SENT_CLASSIFIER        CTXSYS.DEFAULT_SENT_CLASSIFIER
+DEFAULT_STOPLIST               CTXSYS.DEFAULT_STOPLIST
+DEFAULT_STORAGE                CTXSYS.DEFAULT_STORAGE
+DEFAULT_WORDLIST               CTXSYS.DEFAULT_WORDLIST
+FUNCTIONAL_CACHE_SIZE          20971520
+LOG_DIRECTORY
+MAIL_FILTER_CONFIG_FILE        drmailfl.txt
+MAX_INDEX_MEMORY               274877906944
+
+33 Zeilen ausgewählt.
+
+
+=== B8 ORD_DEMO bekommt die Rolle CTXAPP (Entscheidung 11, bleibt) ===
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+ROLLE                          DEF
+------------------------------ ---
+CTXAPP                         YES
+
+1 Zeile wurde ausgewählt.
+
+
+=== C1 urn:ordx:inventar7:1 registrieren (global, Eigentuemer ORDX, binaeres XML) ===
+urn:ordx:inventar7:1          ORDX    WIRFT  ORA-31154: Ungültiges XML-Dokument
+urn:ordx:inventar7:2          SYS     WIRFT  ORA-31154: Ungültiges XML-Dokument
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Es wurden keine Zeilen ausgewählt
+
+
+=== Anmeldung als ORD_DEMO (Passwort) ===
+Connect durchgeführt.
+
+CONTAINER    BENUTZER
+------------ ------------
+PDBORCL      ORD_DEMO
+
+1 Zeile wurde ausgewählt.
+
+
+ROLLE
+------------------------------
+CTXAPP
+
+1 Zeile wurde ausgewählt.
+
+
+--- Hilfspaket fuer die Proben (wird am Ende entfernt)
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== D1 getMetadata und putMetadata von ORDSYS an B01 (erwartet: WIRFT) ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ORDSYS    ORD_IMAGE.getMetadata(BLOB, ALL)                            WIRFT  SQLCODE 1 User-Defined Exception
+ORDSYS    ORD_IMAGE.getMetadata(BLOB, EXIF)                           WIRFT  SQLCODE 1 User-Defined Exception
+ORDSYS    ORD_IMAGE.getMetadata(BFILE, ALL)                           WIRFT  SQLCODE 1 User-Defined Exception
+ORDSYS    ORD_IMAGE.putMetadata(BLOB, dest, XMP)                      WIRFT  SQLCODE 1 User-Defined Exception
+ORDSYS    ORDImage.getMetadata(ALL)                                   WIRFT  SQLCODE 1 User-Defined Exception
+ORDSYS    ORDImage.putMetadata(XMP) auf einer Kopie                   WIRFT  SQLCODE 1 User-Defined Exception
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D1: 6 Proben   OK: 0   WIRFT: 6
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Transaktion mit ROLLBACK rückgängig gemacht.
+
+
+=== D2 Schemata ord/meta fuer ORD_DEMO sichtbar, Dokumente gueltig? ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SCHEMA    ALL_XML_SCHEMAS: ord/meta und urn:ordx                      OK     5: dicomImage ORDSYS, exif ORDSYS, iptc ORDSYS, ordimage ORDSYS, xmp ORDSYS
+GUELTIG   xmpMetadata mit RDF (wie der Generator)                     OK     isSchemaValid = 1
+GUELTIG   xmpMetadata mit fremdem Element (erwartet 0)                OK     isSchemaValid = 0
+GUELTIG   exifMetadata leer                                           OK     isSchemaValid = 1
+GUELTIG   exifMetadata TiffIfd/Make tag=271                           OK     isSchemaValid = 1
+GUELTIG   iptcMetadata leer                                           OK     isSchemaValid = 1
+GUELTIG   urn:ordx:inventar7:1 medium                                 OK     isSchemaValid = 0
+GUELTIG   urn:ordx:inventar7:1 ohne format (erwartet 0)               OK     isSchemaValid = 0
+GUELTIG   ordImageAttributes von ORDX (KA_ROH, B01)                   OK     isSchemaValid = 1
+SEQUENZ   XMLSequenceType mit zwei Dokumenten, Namensraum je Dokument OK     2 Dokumente: http://xmlns.oracle.com/ord/meta/exif http://xmlns.oracle.com/ord/meta/iptc
+SEQUENZ   XMLSequenceType in SQL: TABLE() und leere Sequenz           OK     2 Zeilen; leer: 0
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D2: 11 Proben   OK: 11   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== D3 XMLType-Spalten an die Schemata binden (binaer und objektrelational) ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BINDEN    BINARY XML an ordimage                                      WIRFT  SQLCODE -44424 ORA-44424: BINARY-XML-Speicher erfordert, dass XML-Schema für BINARY-Gebrauch registriert ist
+BINDEN    OBJECT RELATIONAL an ordimage                               OK     -
+BINDEN    BINARY XML an exif                                          WIRFT  SQLCODE -44424 ORA-44424: BINARY-XML-Speicher erfordert, dass XML-Schema für BINARY-Gebrauch registriert ist
+BINDEN    OBJECT RELATIONAL an exif                                   OK     -
+BINDEN    BINARY XML an iptc                                          WIRFT  SQLCODE -44424 ORA-44424: BINARY-XML-Speicher erfordert, dass XML-Schema für BINARY-Gebrauch registriert ist
+BINDEN    OBJECT RELATIONAL an iptc                                   OK     -
+BINDEN    BINARY XML an xmp                                           WIRFT  SQLCODE -44424 ORA-44424: BINARY-XML-Speicher erfordert, dass XML-Schema für BINARY-Gebrauch registriert ist
+BINDEN    OBJECT RELATIONAL an xmp                                    OK     -
+BINDEN    BINARY XML an urn:ordx:inventar7:1                          WIRFT  SQLCODE -31000 ORA-31000: Ressource 'urn:ordx:inventar7:1' ist kein XDB-Schemadokument
+BINDEN    BINARY XML an urn:ordx:inventar7:2 (Eigentuemer SYS)        WIRFT  SQLCODE -31000 ORA-31000: Ressource 'urn:ordx:inventar7:2' ist kein XDB-Schemadokument
+EINFUEGEN xmp binaer: gueltiges XMP                                   WIRFT  SQLCODE -942 ORA-00942: Tabelle oder View nicht vorhanden
+EINFUEGEN xmp binaer: fremdes Element (erwartet WIRFT)                WIRFT  SQLCODE -942 ORA-00942: Tabelle oder View nicht vorhanden
+EINFUEGEN xmp objektrelational: gueltiges XMP                         OK     1 Zeilen
+EINFUEGEN exif binaer: TiffIfd/Make                                   WIRFT  SQLCODE -942 ORA-00942: Tabelle oder View nicht vorhanden
+EINFUEGEN iptc binaer: leer                                           WIRFT  SQLCODE -942 ORA-00942: Tabelle oder View nicht vorhanden
+EINFUEGEN ordimage binaer: aus KA_ROH (B01)                           WIRFT  SQLCODE -942 ORA-00942: Tabelle oder View nicht vorhanden
+EINFUEGEN ordimage objektrelational: aus KA_ROH (B01)                 OK     1 Zeilen
+EINFUEGEN urn:ordx:inventar7:1: gueltig                               WIRFT  SQLCODE -942 ORA-00942: Tabelle oder View nicht vorhanden
+EINFUEGEN urn:ordx:inventar7:1: ohne format (erwartet WIRFT)          WIRFT  SQLCODE -942 ORA-00942: Tabelle oder View nicht vorhanden
+LESEN     XMP-Feld aus der gebundenen Spalte (XMLCAST/XMLQUERY)       WIRFT  SQLCODE -6550 ORA-06550: Zeile 3, Spalte 36: PL/SQL: ORA-00942: Tabelle oder View nicht vorhanden
+LESEN     Speicherform der Spalten (USER_XML_TAB_COLS)                OK     INVENTAR7_O_EXIF OBJECT-RELATIONAL, INVENTAR7_O_IPTC OBJECT-RELATIONAL, INVENTAR7_O_ORDIMAGE OBJECT-RELATIONAL, INVENTAR7_O_XMP OBJECT-RELATION
+AL
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D3: 21 Proben   OK: 7   WIRFT: 14
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== E1 Vorlieben und Richtlinien anlegen (deutscher Lexer, AUTO_LEXER, AUTO_FILTER) ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEXT      BASIC_LEXER: composite, alternate_spelling GERMAN           OK     ok
+TEXT      BASIC_LEXER: index_stems GERMAN                             OK     ok
+TEXT      BASIC_WORDLIST: stemmer und fuzzy_match GERMAN              OK     ok
+TEXT      AUTO_LEXER                                                  OK     ok
+TEXT      Richtlinie mit AUTO_FILTER                                  OK     ok
+TEXT      Richtlinie mit AUTO_LEXER (Sprache)                         OK     ok
+TEXT      Richtlinie mit dem deutschen BASIC_LEXER (Sprache)          OK     ok
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+E1: 7 Proben   OK: 7   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== E2 AUTO_FILTER an den Dokumenten des Archivs (Suchbegriffe aus dem Manifest) ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+FILTER    D01 TXT: Text und Suchbegriffe                              OK     1689 Zeichen, Begriffe 3/3: LOGBUCH Kutter „Seeschwalbe“ (fiktiv) · Heimathafen Büsum =========================================================
+========= Fanggebiet: Norderpiep u
+FILTER    D03 CSV: Text und Suchbegriffe                              OK     3691 Zeichen, Begriffe 3/3: ¿Datum;Ort;Sandbank;Seehunde;davon Heuler;Kegelrobben;Dauer (h);Bemerkung 2026-04-06;Friedrichskoog;Robbenbank Ost;
+115;0;0;1,0; 2026-04-06;Friedrich
+FILTER    D04 HTML: Text und Suchbegriffe                             OK     1679 Zeichen, Begriffe 3/3: Leuchtturm Westerheversand - Begleittext Leuchtturm Westerheversand Begleittext zum Küstenarchiv ORD_DEMO · Sammlun
+g Leuchttürme B01
+FILTER    D06 RTF: Text und Suchbegriffe                              OK     1397 Zeichen, Begriffe 3/3: Beobachtungsprotokoll Seehundstation Friedrichskoog · Saison 2026 · fiktive Werte Gezählt wurden die Tiere auf den
+Sandbänken vor der Statio
+FILTER    D07 XML: Text und Suchbegriffe                              OK     1570 Zeichen, Begriffe 2/2: <?xml version="1.0" encoding="UTF-8"?> Fiktive Messreihe: Ein Sturmtief zieht am zweiten Tag mit Gewitter durch. 12
+.9 1012.0 0.0 25 12.6
+FILTER    D08 GPX: Text und Suchbegriffe                              OK     2839 Zeichen, Begriffe 2/2: <?xml version="1.0" encoding="UTF-8"?> Deichwanderung zum Leuchtturm Westerheversand Fiktive Deichwanderung vom Par
+kplatz über den Deich und durch
+FILTER    D09 PDF: Text und Suchbegriffe                              OK     1710 Zeichen, Begriffe 3/3: Merkblatt Leuchttürme im Küstenarchiv Merkblatt: Leuchttürme im Küstenarchiv Küstenarchiv ORD_DEMO · Sammlung Leuch
+ttürme · Stand 2026
+FILTER    D10 PDF: Text und Suchbegriffe                              OK     739 Zeichen, Begriffe 3/3: Postkarte vom Niendorfer Hafen Grüße vom Niendorfer Hafen Kutter im Niendorfer Hafen am Abend · Postkarte aus dem Kü
+stenarchiv ORD_DEMO
+FILTER    F15 PDF ohne Querverweise: Text und Suchbegriffe            WIRFT  SQLCODE -20000 ORA-20000: Oracle Text-Fehler: DRG-11207: Benutzerfilterbefehl wurde mit Status 1 beendet DRG-11221: Fremdfilter gibt an, dass d
+ieses Dokument beschädigt ist.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+E2: 9 Proben   OK: 8   WIRFT: 1
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== E3 Spracherkennung (CTX_DOC.POLICY_LANGUAGES) ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Felder von LANGUAGE_TAB: LANGUAGE_REC (LANGUAGE, SCORE)
+SPRACHE   D01 TXT, AUTO_LEXER                                         OK     33 Sprachen: german=91 dutch=88 danish=87
+SPRACHE   D04 HTML, AUTO_LEXER                                        OK     33 Sprachen: german=90 dutch=87 danish=86
+SPRACHE   D09 PDF, AUTO_LEXER                                         OK     33 Sprachen: german=91 dutch=87 danish=87
+SPRACHE   englischer Satz, AUTO_LEXER                                 OK     33 Sprachen: american=95 dutch=91 french=91
+SPRACHE   D01 TXT, deutscher BASIC_LEXER                              WIRFT  SQLCODE -20000 ORA-20000: Oracle Text-Fehler: DRG-52404: policy_languages erfordert automatischen Lexer
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+E3: 5 Proben   OK: 4   WIRFT: 1
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== E4 Index mit deutschem Lexer: Komposita, Umlaute, Stamm, unscharf, SYNC ON COMMIT ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+INDEX     Tabelle INVENTAR7_TEXT                                      OK     -
+INDEX     Zeile 1                                                     OK     1 Zeilen
+INDEX     Zeile 2                                                     OK     1 Zeilen
+INDEX     Zeile 3                                                     OK     1 Zeilen
+INDEX     CONTEXT-Index mit inventar7_lexer, inventar7_wl, SYNC (ON COMMIT) OK     -
+INDEX     Zeile 4 nach dem Index (erscheint nach COMMIT?)             OK     1 Zeilen
+INDEX     Fehler beim Indizieren (CTX_USER_INDEX_ERRORS)              OK     0 Fehler
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+E4: 7 Proben   OK: 7   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SUCHE     Leuchtturm (Kompositum Leuchtturmwaerter, erwartet 1)       OK     Treffer: keine
+SUCHE     waerter (Teil des Kompositums, erwartet 1)                  OK     Treffer: keine
+SUCHE     zaehlt (Umschrift ae, erwartet 1)                           OK     Treffer: 1
+SUCHE     Buesum (Umschrift ue, erwartet 2)                           OK     Treffer: 2
+SUCHE     $Seehund (Stamm, erwartet 1)                                OK     Treffer: 1
+SUCHE     ?Kuter (unscharf, erwartet 2)                               OK     Treffer: 2
+SUCHE     Sandbank NEAR Seehunde (erwartet 1)                         OK     Treffer: 1
+SUCHE     Austernfischer (Zeile 4 nach COMMIT, erwartet 4)            OK     Treffer: 4
+SUCHE     lighthouse (englisch, erwartet 3)                           OK     Treffer: 3
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+E4 Suche: 9 Proben   OK: 9   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== E5 Index auf XMLType mit PATH_SECTION_GROUP (Metadaten) ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+PFAD      Tabelle INVENTAR7_XML                                       OK     -
+PFAD      XMP wie im Archiv                                           OK     1 Zeilen
+PFAD      XMP ohne Ort                                                OK     1 Zeilen
+PFAD      CONTEXT-Index mit PATH_SECTION_GROUP, SYNC (ON COMMIT)      OK     -
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+E5: 4 Proben   OK: 4   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+PFAD      Westerhever (ueberall, erwartet 1,2)                        OK     Treffer: 1,2
+PFAD      Westerhever INPATH(//photoshop:City) (erwartet 1)           OK     Treffer: 1
+PFAD      Westerhever INPATH(//City) (ohne Praefix)                   OK     Treffer: keine
+PFAD      Westerhever WITHIN photoshop:City                           OK     Treffer: 1
+PFAD      Nordsee INPATH(//dc:subject)                                OK     Treffer: 1
+PFAD      HASPATH(//dc:subject) (erwartet 1)                          OK     Treffer: 1
+PFAD      Leuchtturm INPATH(//dc:title//rdf:li)                       OK     Treffer: 1
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+E5 Suche: 7 Proben   OK: 7   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== E6 Oracle Text aus gespeicherten Einheiten (Rechte ueber Rollen gelten dort nicht) ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RECHTE    Prozedur ruft ctx_ddl.sync_index statisch                   WIRFT  SQLCODE -24344 ORA-24344: Erfolg mit Kompilierungsfehler
+RECHTE    Uebersetzungsfehler dazu (USER_ERRORS)                      OK     PLS-00201: ID 'CTX_DDL' muss deklariert werden
+RECHTE    Prozedur ruft ctx_ddl.sync_index dynamisch                  OK     -
+RECHTE    dynamische Prozedur ausfuehren                              WIRFT  SQLCODE -6550 ORA-06550: Zeile 1, Spalte 7: PLS-00201: ID 'CTX_DDL' muss deklariert werden
+RECHTE    Funktion mit CONTAINS (braucht kein Recht)                  OK     -
+RECHTE    Funktion mit CONTAINS ausfuehren                            OK     1 Treffer
+RECHTE    Funktion ruft ctx_doc.policy_filter statisch                OK     -
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+E6: 7 Proben   OK: 5   WIRFT: 2
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== F1 Spatial-Metadaten und Orte ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SPATIAL   USER_SDO_GEOM_METADATA vorher                               OK     leer
+SPATIAL   KA_ORT: Punkte gueltig (VALIDATE_GEOMETRY_WITH_CONTEXT)     OK     8 von 8 gueltig
+SPATIAL   Abstand Westerhever - Friedrichskoog (SDO_DISTANCE, Meter)  OK     41163 m
+SPATIAL   Tabelle INVENTAR7_GEO mit den Orten                         OK     -
+SPATIAL   Orte kopieren                                               OK     8 Zeilen
+SPATIAL   Linie (2002) Leuchtturm - Deich einfuegen                   OK     1 Zeilen
+SPATIAL   Metadaten eintragen (SRID 8307, Toleranz 0,05 m)            OK     1 Zeilen
+SPATIAL   Index SPATIAL_INDEX_V2                                      OK     -
+SPATIAL   Orte im Umkreis von 30 km um Buesum (SDO_WITHIN_DISTANCE)   OK     BUESUM, FRIEDRICHSKOOG
+SPATIAL   drei naechste Orte zu Timmendorf (SDO_NN, km)               OK     TIMMENDORF 0, NIENDORF 2,2, TRAVEMUENDE 7,1, DAHMESHOEVED 31,5
+SPATIAL   Linie: Laenge in Metern, gueltig                            OK     1529 m, TRUE
+SPATIAL   Orte bis 500 m an der Linie                                 OK     WESTERHEVER
+SPATIAL   GeoJSON hin und zurueck (SDO_UTIL)                          OK     { "type": "Point", "coordinates": [7.913, 54.186] } -> SRID 4326
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+F1: 13 Proben   OK: 13   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== G1 XML-Parser, XPath, StAX und Transformer in der OJVM ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+OJVM      Java-Quelle Inventar7Xml                                    OK     -
+OJVM      Uebersetzungsfehler (USER_ERRORS)                           OK     keiner
+OJVM      Aufrufspezifikation                                         WIRFT  SQLCODE -955 ORA-00955: Es gibt bereits ein Objekt mit diesem Namen
+OJVM      XMP lesen: rdf:li, photoshop:City, XPath, StAX, Transformer WIRFT  SQLCODE -6550 ORA-06550: Zeile 1, Spalte 54: PLS-00222: In diesem Geltungsbereich ist keine Funktion mit dem Namen 'INVENTAR7_XML' vorhanden
+OJVM      DOCTYPE mit Entity (soll abgewiesen werden)                 WIRFT  SQLCODE -6550 ORA-06550: Zeile 1, Spalte 54: PLS-00222: In diesem Geltungsbereich ist keine Funktion mit dem Namen 'INVENTAR7_XML' vorhanden
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+G1: 5 Proben   OK: 2   WIRFT: 3
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Aufraeumen ORD_DEMO ===
+
+Transaktion mit ROLLBACK rückgängig gemacht.
+
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Package wurde gelöscht.
+
+
+Es wurden keine Zeilen ausgewählt
+
+
+ CTX_RESTE
+----------
+         0
+
+1 Zeile wurde ausgewählt.
+
+
+ GEO_RESTE
+----------
+         0
+
+1 Zeile wurde ausgewählt.
+
+
+=== Anmeldung als SYS (Passwort) ===
+Connect durchgeführt.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+SCHEMA_RESTE
+------------
+           0
+
+1 Zeile wurde ausgewählt.
+
+
+ROLLE                          DEF
+------------------------------ ---
+CTXAPP                         YES
+
+1 Zeile wurde ausgewählt.
+
+
+=== Inventar Stufe 7 fertig ===
+Protokoll: doc/pruefung/stufe7_inventar.txt

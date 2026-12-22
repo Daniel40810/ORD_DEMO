@@ -14,6 +14,10 @@ public class CLOB {
         throw new UnsupportedOperationException("Platzhalter");
     }
 
+    public String getSubString(long pos, int length) throws SQLException {
+        throw new UnsupportedOperationException("Platzhalter");
+    }
+
     public int setString(long pos, String str) throws SQLException {
         throw new UnsupportedOperationException("Platzhalter");
     }

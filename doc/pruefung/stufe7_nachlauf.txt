@@ -1,0 +1,277 @@
+
+Nachlauf zum Inventar Stufe 7
+=============================
+
+CONTAINER    BENUTZER     JETZT
+------------ ------------ --------------------
+PDBORCL      SYS          2026-12-22 00:55:37
+
+1 Zeile wurde ausgewählt.
+
+
+=== A0 Rechte von ORDX (fuer objektrelationale Typen) ===
+
+RECHT
+----------------------------------------
+CREATE PROCEDURE
+CREATE SEQUENCE
+CREATE TABLE
+CREATE TYPE
+CREATE VIEW
+
+5 Zeilen ausgewählt.
+
+
+=== A1 Test-Schema registrieren: fuenf Varianten (global) ===
+S1  urn:-URL, binaer, Eigentuemer ORDX (wie im Inventar)        WIRFT  ORA-31154: Ungültiges XML-Dokument ORA-19202: Fehler bei XML-Verarbeitung LPX-00202: "urn:ordx:nachlauf7:1" konnte nicht geöffnet werden (Fehler 2) a
+ufgetreten ORA-06512: in "XDB.DBMS_XMLSCHEMA_INT", Zeile 57 ORA-06512: in "XDB.DBMS_XMLSCHEMA", Zeile 159
+S2  http:-URL, binaer, Eigentuemer ORDX                         OK
+S3  http:-URL, objektrelational, Eigentuemer ORDX               OK
+S4  urn:-URL, binaer, Eigentuemer ORDX, nur ein Element         WIRFT  ORA-31154: Ungültiges XML-Dokument ORA-19202: Fehler bei XML-Verarbeitung LPX-00202: "urn:ordx:nachlauf7:4" konnte nicht geöffnet werden (Fehler 2) a
+ufgetreten ORA-06512: in "XDB.DBMS_XMLSCHEMA_INT", Zeile 57 ORA-06512: in "XDB.DBMS_XMLSCHEMA", Zeile 159
+S5  http:-URL, binaer, Eigentuemer SYS                          OK
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+EIGNER   SCHEMA_URL                                         LOKAL BINAER
+-------- -------------------------------------------------- ----- ------
+ORDX     http://xmlns.ordx.local/nachlauf7/medium2.xsd      NO    YES
+ORDX     http://xmlns.ordx.local/nachlauf7/medium3.xsd      NO    NO
+SYS      http://xmlns.ordx.local/nachlauf7/medium5.xsd      NO    YES
+
+3 Zeilen ausgewählt.
+
+
+=== Anmeldung als ORD_DEMO (Passwort) ===
+Connect durchgeführt.
+
+CONTAINER    BENUTZER
+------------ ------------
+PDBORCL      ORD_DEMO
+
+1 Zeile wurde ausgewählt.
+
+
+--- Hilfspaket fuer die Proben (wird am Ende entfernt)
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== B1 Spalten an die Test-Schemata binden ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SCHEMA    S1 urn:ordx:nachlauf7:1                                     INFO   nicht registriert (Teil A)
+GUELTIG   S2 isSchemaValid: gutes Dokument (erwartet 1)               OK     isSchemaValid = 1
+GUELTIG   S2 isSchemaValid: schlechtes Dokument (erwartet 0)          OK     isSchemaValid = 0
+BINDEN    S2 binaer                                                   OK     -
+EINFUEGEN S2 nl7_s2b: gutes Dokument                                  OK     1 Zeilen
+EINFUEGEN S2 nl7_s2b: schlechtes Dokument (erwartet WIRFT)            WIRFT  SQLCODE -64464 ORA-64464: XML-Ereignisfehler ORA-19202: Fehler bei XML-Verarbeitung LSX-00213: only 0 occurrences of particle "format", minimum
+ is 1 aufgetreten
+LESEN     S2 nl7_s2b: Text und isSchemaValid je Zeile                 OK     1: WAVEBrandung gueltig=1
+BINDEN    S2 objektrelational                                         WIRFT  SQLCODE -44423 ORA-44423: XML-Schema, das für BINARY registriert ist, kann nicht für CLOB/OBJ-REL verwendet werden
+GUELTIG   S3 isSchemaValid: gutes Dokument (erwartet 1)               OK     isSchemaValid = 1
+GUELTIG   S3 isSchemaValid: schlechtes Dokument (erwartet 0)          OK     isSchemaValid = 0
+BINDEN    S3 binaer                                                   WIRFT  SQLCODE -44424 ORA-44424: BINARY-XML-Speicher erfordert, dass XML-Schema für BINARY-Gebrauch registriert ist
+BINDEN    S3 objektrelational                                         OK     -
+EINFUEGEN S3 nl7_s3o: gutes Dokument                                  OK     1 Zeilen
+EINFUEGEN S3 nl7_s3o: schlechtes Dokument (erwartet WIRFT)            OK     1 Zeilen
+LESEN     S3 nl7_s3o: Text und isSchemaValid je Zeile                 OK     1: WAVEBrandung gueltig=1; 2: x gueltig=0
+SCHEMA    S4 urn:ordx:nachlauf7:4                                     INFO   nicht registriert (Teil A)
+GUELTIG   S5 isSchemaValid: gutes Dokument (erwartet 1)               OK     isSchemaValid = 1
+GUELTIG   S5 isSchemaValid: schlechtes Dokument (erwartet 0)          OK     isSchemaValid = 0
+BINDEN    S5 binaer                                                   OK     -
+EINFUEGEN S5 nl7_s5b: gutes Dokument                                  OK     1 Zeilen
+EINFUEGEN S5 nl7_s5b: schlechtes Dokument (erwartet WIRFT)            WIRFT  SQLCODE -64464 ORA-64464: XML-Ereignisfehler ORA-19202: Fehler bei XML-Verarbeitung LSX-00213: only 0 occurrences of particle "format", minimum
+ is 1 aufgetreten
+LESEN     S5 nl7_s5b: Text und isSchemaValid je Zeile                 OK     1: WAVEBrandung gueltig=1
+BINDEN    S5 objektrelational                                         WIRFT  SQLCODE -44423 ORA-44423: XML-Schema, das für BINARY registriert ist, kann nicht für CLOB/OBJ-REL verwendet werden
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B1: 21 Proben   OK: 16   WIRFT: 5
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== B2 Tabelle wie KA_METADATEN: Spalten an ordimage, exif, iptc, xmp (objektrelational) ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BINDEN    NL7_META: vier Spalten objektrelational in einer Tabelle    OK     -
+BINDEN    NL7_META.medium binaer an http://xmlns.ordx.local/nachlauf7/medium2.xsd OK     -
+EINFUEGEN Zeile 1: B01 mit ordimage (KA_ROH), EXIF, IPTC, XMP aus der Datei OK     1497 Zeichen XMP
+EINFUEGEN Zeile 2: B04 (PNG) mit ordimage und XMP                     OK     1491 Zeichen XMP
+EINFUEGEN Zeile 1: medium (binaer, Test-Schema)                       OK     1 Zeilen
+RUNDREISE XMP B01: gespeichert gleich eingefuegt (deep-equal)?        OK     deep-equal 00, eingefuegt 1497, gespeichert 1743 Zeichen
+RUNDREISE XMP B01: Namensraeume an rdf:Description erhalten?          OK     xmlns:photoshop an Stelle 247, Anfang: <xmpMetadata xmlns="http://xmlns.oracle.com/ord/meta/xmp"> <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02
+/22-rdf-syntax-ns#"> <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:exif="http://ns.adobe.com
+/exif/1.0/"> <dc:title> <rdf:Alt> <rdf:li xml:
+LESEN     XMP: Titel, Ort, Schlagworte, Breite (XQuery)               OK     1: Leuchtturm Westerheversand im Morgenlicht | Westerhever | Leuchttürme,Westerhever,Nordsee,Morgen | 54,22.380000N; 2: Alter Leuchtturm Travem
+ünde am Mittag | Travemünde | Leuchttürme,Travemünde,Ostsee,Mittag | 53,57.720000N
+LESEN     EXIF: Make, DateTime, GPSLatitude als Zahl                  OK     Kuestenarchiv 2026-09-12T07:13:00.000000, Breite 54.373
+LESEN     IPTC: Schlagworte (XMLTABLE)                                OK     Nordsee,Leuchtturm
+LESEN     ordimage: Breite x Hoehe, Format                            OK     1: 1280x720 JFIF; 2: 1024x768 PNGF
+LESEN     XMLSequenceType aus einer Zeile (wie getMetadata)           OK     4 Dokumente: http://xmlns.oracle.com/ord/meta/ordimage http://xmlns.oracle.com/ord/meta/exif http://xmlns.oracle.com/ord/meta/iptc http://xmlns
+.oracle.com/ord/meta/xmp
+GUELTIG   isSchemaValid der Zeilen 1 und 2 (ordimage exif iptc xmp)   OK     1: 1 1 1 1; 2: 1 - - 1
+PRUEFUNG  EXIF mit fremdem Element (Zeile 11)                         WIRFT  SQLCODE -30937 ORA-30937: Keine Schemadefinition für "Marke" (Namespace "http://xmlns.oracle.com/ord/meta/exif") in übergeordnetem Knoten "/exi
+fMetadata/TiffIfd"
+PRUEFUNG  EXIF: ExifIfd ohne Pflichtattribut tag (Zeile 12)           OK     1 Zeilen
+PRUEFUNG  EXIF: Breite 95 (Schema erlaubt 0..90, Zeile 13)            OK     1 Zeilen
+PRUEFUNG  IPTC: urgency 1 (Schema: groesser als 1, Zeile 15)          OK     1 Zeilen
+PRUEFUNG  IPTC: Reihenfolge vertauscht, city vor keyword (Zeile 16)   OK     1 Zeilen
+PRUEFUNG  XMP: Kind nicht aus dem RDF-Namensraum (Zeile 17)           WIRFT  SQLCODE -30937 ORA-30937: Keine Schemadefinition für "kaputt" (Namespace "http://xmlns.oracle.com/ord/meta/xmp") in übergeordnetem Knoten "/xmp
+Metadata"
+PRUEFUNG  XMP: zwei rdf:RDF (Schema: genau eines, Zeile 18)           WIRFT  SQLCODE -30936 ORA-30936: Höchstanzahl (1) von "" XML-Knotenelementen überschritten
+PRUEFUNG  eingefuegte Pruefzeilen und isSchemaValid                   OK     12:0 13:0 15:0 16:0
+PRUEFUNG  Pruefzeilen wieder loeschen                                 OK     4 Zeilen
+PRUEFUNG  CHECK (XMLIsValid(exif) = 1) anlegen                        OK     -
+PRUEFUNG  mit CHECK: ExifIfd ohne tag (erwartet WIRFT)                WIRFT  SQLCODE -2290 ORA-02290: CHECK-Constraint (ORD_DEMO.NL7_META_EXIF_CK) verletzt
+PRUEFUNG  mit CHECK: gueltiges EXIF (erwartet OK)                     OK     1 Zeilen
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B2: 25 Proben   OK: 21   WIRFT: 4
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== B3 Volltext ueber mehrere XMLType-Spalten mit Pfaden ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEXT      Lexer nl7_lex (einfach) und MULTI_COLUMN_DATASTORE titel, xmp, exif, iptc OK     ok
+TEXT      Index auf suche mit MULTI_COLUMN_DATASTORE, PATH_SECTION_GROUP, SYNC (ON COMMIT) WIRFT  SQLCODE -29855 ORA-29855: Fehler bei Ausführung der Routine ODCIINDEXCREATE ORA-20000: Oracle Text-Fehler: DRG-12605: Date
+ntyp von Spalte 2 in COLUMNS-Liste wird nicht unterstützt ORA-06512: in "CTXSYS.DRUE", Zeile 186 ORA-06512: in "CTXSYS.TEXTINDEXMETHODS", Zeile 338
+TEXT      Dokument, das der Datastore baut (CTX_DOC.FILTER, Zeile 1)  WIRFT  SQLCODE -20000 ORA-20000: Oracle Text-Fehler: DRG-12605: Datentyp von Spalte 2 in COLUMNS-Liste wird nicht unterstützt ORA-06512: in "CTXSYS.DR
+UE", Zeile 186 ORA-06512: in "CTXSYS.CTX_DOC", Zeile 1598 ORA-06512: in Zeile 2
+TEXT      USER_DATASTORE: Prozedur nl7_dokument                       OK     ok
+TEXT      Index auf suche2 mit USER_DATASTORE, PATH_SECTION_GROUP, SYNC (ON COMMIT) OK     -
+TEXT      Dokument, das USER_DATASTORE baut (CTX_DOC.FILTER, Zeile 1) OK     3332 Zeichen: <ka><titel>Leuchtturm Westerheversand im Morgenlicht</titel><xmpMetadata xmlns="http://xmlns.oracle.com/ord/meta/xmp"> <rdf:RDF x
+mlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"> <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/
+TEXT      Index direkt auf der XMP-Spalte (objektrelational), PATH_SECTION_GROUP OK     -
+TEXT      Fehler beim Indizieren (CTX_USER_INDEX_ERRORS)              OK     0 Fehler
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B3: 8 Proben   OK: 6   WIRFT: 2
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SUCHE     MULTI_COLUMN: Westerhever                                   WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SUCHE     MULTI_COLUMN: Westerhever INPATH(//photoshop:City)          WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SUCHE     MULTI_COLUMN: Westerhever INPATH(//City)                    WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SUCHE     MULTI_COLUMN: Westerhever INPATH(//city)                    WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SUCHE     MULTI_COLUMN: Kuestenarchiv INPATH(//Make)                  WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SUCHE     MULTI_COLUMN: Leuchtturm INPATH(//titel)                    WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SUCHE     MULTI_COLUMN: Leuchtturm INPATH(//TITEL)                    WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SUCHE     MULTI_COLUMN: Leuchtturm INPATH(/ka/titel)                  WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SUCHE     MULTI_COLUMN: Nordsee INPATH(//keyword)                     WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SUCHE     MULTI_COLUMN: Nordsee INPATH(//dc:subject)                  WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SUCHE     MULTI_COLUMN: HASPATH(//GpsIfd)                             WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SUCHE     MULTI_COLUMN: Mittag INPATH(//dc:title)                     WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SUCHE     USER_DATASTORE: Westerhever                                 OK     Treffer: 1
+SUCHE     USER_DATASTORE: Westerhever INPATH(//photoshop:City)        OK     Treffer: 1
+SUCHE     USER_DATASTORE: Westerhever INPATH(//City)                  OK     Treffer: keine
+SUCHE     USER_DATASTORE: Westerhever INPATH(//city)                  OK     Treffer: 1
+SUCHE     USER_DATASTORE: Kuestenarchiv INPATH(//Make)                OK     Treffer: 1
+SUCHE     USER_DATASTORE: Leuchtturm INPATH(//titel)                  OK     Treffer: 1,2
+SUCHE     USER_DATASTORE: Leuchtturm INPATH(//TITEL)                  OK     Treffer: keine
+SUCHE     USER_DATASTORE: Leuchtturm INPATH(/ka/titel)                OK     Treffer: 1,2
+SUCHE     USER_DATASTORE: Nordsee INPATH(//keyword)                   OK     Treffer: 1
+SUCHE     USER_DATASTORE: Nordsee INPATH(//dc:subject)                OK     Treffer: 1
+SUCHE     USER_DATASTORE: HASPATH(//GpsIfd)                           OK     Treffer: 1
+SUCHE     USER_DATASTORE: Mittag INPATH(//dc:title)                   OK     Treffer: 2
+SUCHE     XMP-Spalte: Westerhever                                     OK     Treffer: 1
+SUCHE     XMP-Spalte: Westerhever INPATH(//photoshop:City)            OK     Treffer: 1
+SUCHE     XMP-Spalte: Westerhever INPATH(//City)                      OK     Treffer: keine
+SUCHE     XMP-Spalte: Westerhever INPATH(//city)                      OK     Treffer: keine
+SUCHE     XMP-Spalte: Kuestenarchiv INPATH(//Make)                    OK     Treffer: keine
+SUCHE     XMP-Spalte: Leuchtturm INPATH(//titel)                      OK     Treffer: keine
+SUCHE     XMP-Spalte: Leuchtturm INPATH(//TITEL)                      OK     Treffer: keine
+SUCHE     XMP-Spalte: Leuchtturm INPATH(/ka/titel)                    OK     Treffer: keine
+SUCHE     XMP-Spalte: Nordsee INPATH(//keyword)                       OK     Treffer: keine
+SUCHE     XMP-Spalte: Nordsee INPATH(//dc:subject)                    OK     Treffer: 1
+SUCHE     XMP-Spalte: HASPATH(//GpsIfd)                               OK     Treffer: keine
+SUCHE     XMP-Spalte: Mittag INPATH(//dc:title)                       OK     Treffer: 2
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B3 Suche: 36 Proben   OK: 24   WIRFT: 12
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+--- Nachziehen: Zeile 2 bekommt IPTC mit city Westerhever, dann COMMIT
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SYNC      UPDATE Zeile 2: iptc, suche, suche2                         WIRFT  SQLCODE -29861 ORA-29861: Domainindex ist als LOADING/FAILED/UNUSABLE markiert
+SYNC      nach COMMIT, MULTI_COLUMN: Westerhever INPATH(//city) (erwartet 1,2) WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SYNC      nach COMMIT, USER_DATASTORE: Westerhever INPATH(//city) (erwartet 1,2) OK     Treffer: 1
+SYNC      nach COMMIT, MULTI_COLUMN: Westerhever (erwartet 1,2)       WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+SYNC      nach COMMIT, USER_DATASTORE: Westerhever (erwartet 1,2)     OK     Treffer: 1
+SYNC      UPDATE Zeile 2: nur iptc (suche bleibt), COMMIT             WIRFT  SQLCODE -29861 ORA-29861: Domainindex ist als LOADING/FAILED/UNUSABLE markiert
+SYNC      ohne Aenderung an suche: Friedrichskoog INPATH(//city) (zeigt, ob nachgezogen wird) WIRFT  SQLCODE -20000 ORA-20000: Oracle Text error: DRG-10599: Spalte ist nicht indexiert ORA-06512: in Zeile 1
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B3 Nachziehen: 7 Proben   OK: 2   WIRFT: 5
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== B4 Komposita: fuenf Lexer, Tokens im Index, Suchen ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+LEXER     K1 composite GERMAN                                         OK     ok
+LEXER     K1 Tabelle                                                  OK     -
+LEXER     K1 Zeilen                                                   WIRFT  SQLCODE -12704 ORA-12704: Zeichensatz-Mismatch
+LEXER     K1 Index                                                    OK     -
+LEXER     K2 composite + alternate_spelling GERMAN                    OK     ok
+LEXER     K2 Tabelle                                                  OK     -
+LEXER     K2 Zeilen                                                   WIRFT  SQLCODE -12704 ORA-12704: Zeichensatz-Mismatch
+LEXER     K2 Index                                                    OK     -
+LEXER     K3 composite + base_letter YES                              OK     ok
+LEXER     K3 Tabelle                                                  OK     -
+LEXER     K3 Zeilen                                                   WIRFT  SQLCODE -12704 ORA-12704: Zeichensatz-Mismatch
+LEXER     K3 Index                                                    OK     -
+LEXER     K4 composite + alternate_spelling + base_letter + index_stems (wie Inventar) OK     ok
+LEXER     K4 Tabelle                                                  OK     -
+LEXER     K4 Zeilen                                                   WIRFT  SQLCODE -12704 ORA-12704: Zeichensatz-Mismatch
+LEXER     K4 Index                                                    OK     -
+LEXER     K5 composite + index_stems GERMAN                           OK     ok
+LEXER     K5 Tabelle                                                  OK     -
+LEXER     K5 Zeilen                                                   WIRFT  SQLCODE -12704 ORA-12704: Zeichensatz-Mismatch
+LEXER     K5 Index                                                    OK     -
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B4 Aufbau: 20 Proben   OK: 15   WIRFT: 5
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOKENS    K1: Tokens mit TURM, RTER, STATION, PROTOKOLL, WIESE, WANDER, SEEHUND, ZA OK     -
+TOKENS    K2: Tokens mit TURM, RTER, STATION, PROTOKOLL, WIESE, WANDER, SEEHUND, ZA OK     -
+TOKENS    K3: Tokens mit TURM, RTER, STATION, PROTOKOLL, WIESE, WANDER, SEEHUND, ZA OK     -
+TOKENS    K4: Tokens mit TURM, RTER, STATION, PROTOKOLL, WIESE, WANDER, SEEHUND, ZA OK     -
+TOKENS    K5: Tokens mit TURM, RTER, STATION, PROTOKOLL, WIESE, WANDER, SEEHUND, ZA OK     -
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B4 Tokens: 5 Proben   OK: 5   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Zeilen: 1 Leuchtturmwaerter (mit ae als Umlaut) zaehlt Seehunde | 2 Beobachtungsprotokoll der Seehundstation |
+        3 Merkblatt: Leuchttuerme (Umlaut) | 4 Deichwanderung durch die Salzwiesen | 5 Leuchtturmwaerter (ae geschrieben)
+SUCHE     K1                                                          OK     Leuchtturm=- Turm=- Wärter=- Waerter=- Station=- Protokoll=- Beobachtung=- Wanderung=- Deich=- Wiesen=- Seehund=- Seehunde=- Leuchtürme=- Leuch
+ttuerme=- $Leuchtturm=- %turm%=-
+SUCHE     K2                                                          OK     Leuchtturm=- Turm=- Wärter=- Waerter=- Station=- Protokoll=- Beobachtung=- Wanderung=- Deich=- Wiesen=- Seehund=- Seehunde=- Leuchtürme=- Leuch
+ttuerme=- $Leuchtturm=- %turm%=-
+SUCHE     K3                                                          OK     Leuchtturm=- Turm=- Wärter=- Waerter=- Station=- Protokoll=- Beobachtung=- Wanderung=- Deich=- Wiesen=- Seehund=- Seehunde=- Leuchtürme=- Leuch
+ttuerme=- $Leuchtturm=- %turm%=-
+SUCHE     K4                                                          OK     Leuchtturm=- Turm=- Wärter=- Waerter=- Station=- Protokoll=- Beobachtung=- Wanderung=- Deich=- Wiesen=- Seehund=- Seehunde=- Leuchtürme=- Leuch
+ttuerme=- $Leuchtturm=- %turm%=-
+SUCHE     K5                                                          OK     Leuchtturm=- Turm=- Wärter=- Waerter=- Station=- Protokoll=- Beobachtung=- Wanderung=- Deich=- Wiesen=- Seehund=- Seehunde=- Leuchtürme=- Leuch
+ttuerme=- $Leuchtturm=- %turm%=-
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B4 Suche: 5 Proben   OK: 5   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== B5 XML in der OJVM: SAX wie in der Engine, DOM, XPath, StAX, Transformer ===

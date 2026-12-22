@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 28: Paket ORDX_IMAGE (Stand 5b)
+-- ORD_DEMO - Stufe 3 / 28: Paket ORDX_IMAGE (Stand 7a)
 --
 -- Ersatz fuer die Methoden von ORDSYS.ORDImage, die auf 21c nur noch werfen
 -- (Stufe 0c). Das Objekt bleibt ein ORDSYS.ORDImage - Spalten und Attribute
@@ -11,8 +11,11 @@
 -- process, processCopy (Methoden und statisch) und aus ORD_IMAGE convert,
 -- crop, flip, grayscale, mirror, page, process, processCopy, rotate, scale.
 -- Ab 5b applyWatermark (Text und Bild, Methoden und statisch) und
--- ORD_IMAGE.thumbnail; die SQL/MM-Thumbnails stehen in ORDX_SI. Metadaten
--- (getMetadata, putMetadata) mit Stufe 7.
+-- ORD_IMAGE.thumbnail; die SQL/MM-Thumbnails stehen in ORDX_SI. Ab 7a die
+-- Metadaten: getMetadata (EXIF, IPTC, XMP und die Attribute als Dokumente nach
+-- Oracles Schemata, zurueck als SYS.XMLSequenceType) und putMetadata (XMP),
+-- Methoden und statisch; process nimmt Metadaten mit (Regeln in
+-- doc/pruefung/stufe7a.md), Thumbnails nicht (nometadata).
 --
 -- set_properties liest das Bild (ORDX-Engine, tiefe=struktur, art=BILD) und
 -- setzt height, width, contentLength, fileFormat, contentFormat,
@@ -358,6 +361,44 @@ CREATE OR REPLACE PACKAGE ordx_image AUTHID CURRENT_USER AS
                            p_content_format     OUT VARCHAR2,
                            p_compression_format OUT VARCHAR2,
                            p_content_length     OUT INTEGER);
+
+  -- -------------------------------------------------------- Metadaten (ab 7a)
+
+  -- ORDImage.getMetadata: Dokumente nach Oracles Schemata in der Reihenfolge
+  -- ordImageAttributes (ORDIMAGE), xmpMetadata (XMP), exifMetadata (EXIF),
+  -- iptcMetadata (IPTC-IIM) - jedes nur, wenn das Bild es hat. p_metadata_type:
+  -- ALL (Vorgabe), ORDIMAGE, XMP, EXIF, IPTC-IIM (auch IPTC). ORDIMAGE kommt beim
+  -- Objekt aus seinen Attributen, beim BLOB/BFILE aus dem Inhalt. Liest den Inhalt
+  -- (lokal oder Datei) und wirft bei einem unlesbaren Inhalt (ORA-207xx); kaputte
+  -- Bloecke und ausgelassene Werte stehen danach in ordx_format.letztes_ergebnis.
+  FUNCTION get_metadata(p_bild ORDSYS.ORDImage, p_metadata_type VARCHAR2 DEFAULT 'ALL')
+    RETURN SYS.XMLSequenceType;
+  -- statisch (ORDImage.getMetadata(BLOB|BFILE), ORD_IMAGE.getMetadata)
+  FUNCTION get_metadata(p_image_blob BLOB, p_metadata_type VARCHAR2 DEFAULT 'ALL')
+    RETURN SYS.XMLSequenceType;
+  FUNCTION get_metadata(p_image_bfile BFILE, p_metadata_type VARCHAR2 DEFAULT 'ALL')
+    RETURN SYS.XMLSequenceType;
+
+  -- ORDImage.putMetadata: schreibt XMP (nur XMP, wie Oracle) in das lokale Bild;
+  -- p_xml_data muss nach Oracles Schema xmp gueltig sein (xmpMetadata mit
+  -- rdf:RDF). Vorhandenes XMP wird ersetzt, alles andere bleibt. p_encoding:
+  -- UTF-8 (Vorgabe), UTF-16, UTF-16BE, UTF-16LE; PNG und GIF nur UTF-8. Danach
+  -- stimmen contentLength und die anderen Attribute wieder.
+  PROCEDURE put_metadata(p_bild          IN OUT NOCOPY ORDSYS.ORDImage,
+                         p_xml_data      SYS.XMLType,
+                         p_metadata_type VARCHAR2 DEFAULT 'XMP',
+                         p_encoding      VARCHAR2 DEFAULT 'UTF-8');
+  -- statisch: Ergebnis nach p_dest (NULL: ein neuer temporaerer BLOB)
+  PROCEDURE put_metadata(p_image_blob    BLOB,
+                         p_dest          IN OUT NOCOPY BLOB,
+                         p_xml_data      SYS.XMLType,
+                         p_metadata_type VARCHAR2 DEFAULT 'XMP',
+                         p_encoding      VARCHAR2 DEFAULT 'UTF-8');
+  PROCEDURE put_metadata(p_image_bfile   BFILE,
+                         p_dest          IN OUT NOCOPY BLOB,
+                         p_xml_data      SYS.XMLType,
+                         p_metadata_type VARCHAR2 DEFAULT 'XMP',
+                         p_encoding      VARCHAR2 DEFAULT 'UTF-8');
 
 END ordx_image;
 /
@@ -1485,18 +1526,181 @@ CREATE OR REPLACE PACKAGE BODY ordx_image AS
 
   PROCEDURE thumbnail(p_image_blob IN OUT NOCOPY BLOB) IS
   BEGIN
-    rel_ort(p_image_blob, 'maxScale=80 80', 'thumbnail');
+    rel_ort(p_image_blob, 'maxScale=80 80 nometadata', 'thumbnail');
   END thumbnail;
 
   PROCEDURE thumbnail(p_image_bfile BFILE, p_dest IN OUT NOCOPY BLOB) IS
   BEGIN
-    rel_kopie(p_image_bfile, 'maxScale=80 80', p_dest, 'thumbnail');
+    rel_kopie(p_image_bfile, 'maxScale=80 80 nometadata', p_dest, 'thumbnail');
   END thumbnail;
 
   PROCEDURE thumbnail(p_image_blob BLOB, p_dest IN OUT NOCOPY BLOB) IS
   BEGIN
-    rel_kopie(p_image_blob, 'maxScale=80 80', p_dest, 'thumbnail');
+    rel_kopie(p_image_blob, 'maxScale=80 80 nometadata', p_dest, 'thumbnail');
   END thumbnail;
+
+  -- ------------------------------------------------------- Metadaten (ab 7a)
+
+  -- ordImageAttributes aus den Attributen des Objekts
+  FUNCTION ordimage_aus(p_bild ORDSYS.ORDImage) RETURN VARCHAR2 IS
+    l_obj JSON_OBJECT_T := JSON_OBJECT_T();
+  BEGIN
+    l_obj.put('hoehe', p_bild.height);
+    l_obj.put('breite', p_bild.width);
+    l_obj.put('bytes', p_bild.contentLength);
+    l_obj.put('format', p_bild.fileFormat);
+    l_obj.put('inhaltsformat', p_bild.contentFormat);
+    l_obj.put('kompression', p_bild.compressionFormat);
+    l_obj.put('mime', p_bild.mimeType);
+    RETURN ordimage_xml(l_obj.to_string);
+  END ordimage_aus;
+
+  -- die Folge: ordImageAttributes (falls gewuenscht), dann die Dokumente aus p_xml.
+  -- Jedes Dokument wird neu geparst: ein Knoten aus XMLTABLE ist kein eigenes
+  -- Dokument, isSchemaValid liefert fuer ihn 0 (erster Lauf 7a).
+  FUNCTION folge(p_json VARCHAR2, p_xml IN OUT NOCOPY CLOB, p_ordimage VARCHAR2) RETURN SYS.XMLSequenceType IS
+    l_folge SYS.XMLSequenceType := SYS.XMLSequenceType();
+    l_typ   VARCHAR2(20) := ordx_format.wert(p_json, 'metadatentyp');
+  BEGIN
+    IF p_ordimage IS NOT NULL AND l_typ IN ('ALL', 'ORDIMAGE') THEN
+      l_folge.EXTEND;
+      l_folge(l_folge.LAST) := XMLTYPE(p_ordimage);
+    END IF;
+    IF p_xml IS NOT NULL AND DBMS_LOB.GETLENGTH(p_xml) > 0 THEN
+      FOR d IN (SELECT x.dok
+                  FROM XMLTABLE('/metadaten/*' PASSING XMLTYPE(p_xml) COLUMNS dok XMLTYPE PATH '.') x) LOOP
+        l_folge.EXTEND;
+        l_folge(l_folge.LAST) := XMLTYPE(d.dok.getClobVal());
+      END LOOP;
+    END IF;
+    IF p_xml IS NOT NULL AND DBMS_LOB.ISTEMPORARY(p_xml) = 1 THEN
+      DBMS_LOB.FREETEMPORARY(p_xml);
+    END IF;
+    RETURN l_folge;
+  END folge;
+
+  FUNCTION get_metadata(p_bild ORDSYS.ORDImage, p_metadata_type VARCHAR2 DEFAULT 'ALL')
+    RETURN SYS.XMLSequenceType IS
+    l_xml  CLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    pflicht(p_bild, 'get_metadata');
+    l_json := ordx_format.metadaten(p_bild.source, p_metadata_type, l_xml);
+    ordx_fehler.pruefen(l_json);
+    RETURN folge(l_json, l_xml, ordimage_aus(p_bild));
+  END get_metadata;
+
+  FUNCTION get_metadata(p_image_blob BLOB, p_metadata_type VARCHAR2 DEFAULT 'ALL')
+    RETURN SYS.XMLSequenceType IS
+    l_xml  CLOB;
+    l_json VARCHAR2(32767);
+    l_eig  VARCHAR2(32767);
+  BEGIN
+    IF p_image_blob IS NULL THEN
+      ordx_fehler.aufruf('get_metadata: BLOB ist NULL');
+    END IF;
+    l_json := ordx_format.metadaten(p_image_blob, NULL, p_metadata_type, l_xml);
+    ordx_fehler.pruefen(l_json);
+    IF ordx_format.wert(l_json, 'metadatentyp') IN ('ALL', 'ORDIMAGE') THEN
+      l_eig := rel_blob(p_image_blob, 'get_metadata');
+      ordx_fehler.pruefen(l_eig);
+      RETURN folge(l_json, l_xml, ordimage_xml(l_eig));
+    END IF;
+    RETURN folge(l_json, l_xml, NULL);
+  END get_metadata;
+
+  FUNCTION get_metadata(p_image_bfile BFILE, p_metadata_type VARCHAR2 DEFAULT 'ALL')
+    RETURN SYS.XMLSequenceType IS
+    l_xml  CLOB;
+    l_json VARCHAR2(32767);
+    l_eig  VARCHAR2(32767);
+  BEGIN
+    IF p_image_bfile IS NULL THEN
+      ordx_fehler.aufruf('get_metadata: BFILE ist NULL');
+    END IF;
+    l_json := ordx_format.metadaten(p_image_bfile, NULL, p_metadata_type, l_xml);
+    ordx_fehler.pruefen(l_json);
+    IF ordx_format.wert(l_json, 'metadatentyp') IN ('ALL', 'ORDIMAGE') THEN
+      l_eig := rel_bfile(p_image_bfile, 'get_metadata');
+      ordx_fehler.pruefen(l_eig);
+      RETURN folge(l_json, l_xml, ordimage_xml(l_eig));
+    END IF;
+    RETURN folge(l_json, l_xml, NULL);
+  END get_metadata;
+
+  -- prueft Typ und Dokument wie Oracle und gibt das Dokument als CLOB
+  FUNCTION xmp_pruefen(p_xml_data SYS.XMLType, p_metadata_type VARCHAR2, p_methode VARCHAR2) RETURN CLOB IS
+  BEGIN
+    IF UPPER(TRIM(NVL(p_metadata_type, 'XMP'))) <> 'XMP' THEN
+      ordx_fehler.aufruf(p_methode || ': schreiben laesst sich nur XMP (wie bei Oracle), nicht '
+                         || p_metadata_type);
+    END IF;
+    IF p_xml_data IS NULL THEN
+      ordx_fehler.aufruf(p_methode || ': xmlData ist NULL');
+    END IF;
+    -- neu geparst: auch ein Knoten aus XMLTABLE oder extract gilt (eigenes Dokument)
+    IF XMLTYPE(p_xml_data.getClobVal()).isSchemaValid('http://xmlns.oracle.com/ord/meta/xmp', 'xmpMetadata') <> 1 THEN
+      ordx_fehler.aufruf(p_methode || ': xmlData ist kein gueltiges xmpMetadata nach dem Schema '
+                         || 'http://xmlns.oracle.com/ord/meta/xmp');
+    END IF;
+    RETURN p_xml_data.getClobVal();
+  END xmp_pruefen;
+
+  PROCEDURE put_metadata(p_bild          IN OUT NOCOPY ORDSYS.ORDImage,
+                         p_xml_data      SYS.XMLType,
+                         p_metadata_type VARCHAR2 DEFAULT 'XMP',
+                         p_encoding      VARCHAR2 DEFAULT 'UTF-8') IS
+    l_xmp  CLOB;
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    pflicht(p_bild, 'put_metadata');
+    l_xmp := xmp_pruefen(p_xml_data, p_metadata_type, 'put_metadata');
+    IF ordx_source.quellart(p_bild.source) <> 'LOCAL' THEN
+      ordx_fehler.aufruf('put_metadata: das Bild ist nicht lokal (wie DATA_NOT_LOCAL)');
+    END IF;
+    l_json := ordx_format.xmp_schreiben(p_bild.source, l_xmp, p_encoding, l_neu);
+    ordx_fehler.pruefen(l_json);
+    inhalt_setzen(p_bild.source.localData, l_neu);
+    uebernehmen(p_bild, l_json);
+    ordx_source.set_update_time(p_bild.source);
+  END put_metadata;
+
+  PROCEDURE put_metadata(p_image_blob    BLOB,
+                         p_dest          IN OUT NOCOPY BLOB,
+                         p_xml_data      SYS.XMLType,
+                         p_metadata_type VARCHAR2 DEFAULT 'XMP',
+                         p_encoding      VARCHAR2 DEFAULT 'UTF-8') IS
+    l_xmp  CLOB;
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    IF p_image_blob IS NULL THEN
+      ordx_fehler.aufruf('put_metadata: BLOB ist NULL');
+    END IF;
+    l_xmp := xmp_pruefen(p_xml_data, p_metadata_type, 'put_metadata');
+    l_json := ordx_format.xmp_schreiben(p_image_blob, NULL, l_xmp, p_encoding, l_neu);
+    ordx_fehler.pruefen(l_json);
+    ziel_setzen(p_dest, l_neu);
+  END put_metadata;
+
+  PROCEDURE put_metadata(p_image_bfile   BFILE,
+                         p_dest          IN OUT NOCOPY BLOB,
+                         p_xml_data      SYS.XMLType,
+                         p_metadata_type VARCHAR2 DEFAULT 'XMP',
+                         p_encoding      VARCHAR2 DEFAULT 'UTF-8') IS
+    l_xmp  CLOB;
+    l_neu  BLOB;
+    l_json VARCHAR2(32767);
+  BEGIN
+    IF p_image_bfile IS NULL THEN
+      ordx_fehler.aufruf('put_metadata: BFILE ist NULL');
+    END IF;
+    l_xmp := xmp_pruefen(p_xml_data, p_metadata_type, 'put_metadata');
+    l_json := ordx_format.xmp_schreiben(p_image_bfile, NULL, l_xmp, p_encoding, l_neu);
+    ordx_fehler.pruefen(l_json);
+    ziel_setzen(p_dest, l_neu);
+  END put_metadata;
 
 END ordx_image;
 /

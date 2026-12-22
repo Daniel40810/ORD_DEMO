@@ -14,9 +14,9 @@ ALTER SESSION SET CURRENT_SCHEMA = ORDX;
 CREATE OR REPLACE PACKAGE ordx_info AUTHID DEFINER AS
   -- Selbstauskunft der ORDX-Engine
 
-  c_version   CONSTANT VARCHAR2(20) := '0.6.0';
-  c_stufe     CONSTANT PLS_INTEGER  := 6;
-  c_teilstufe CONSTANT VARCHAR2(5)  := '6a';
+  c_version   CONSTANT VARCHAR2(20) := '0.7.0';
+  c_stufe     CONSTANT PLS_INTEGER  := 7;
+  c_teilstufe CONSTANT VARCHAR2(5)  := '7a';
 
   -- Versionsnummer der PL/SQL-Seite, z. B. 0.3.0. Die dritte Stelle aendert
   -- keine Ergebnisse (0.4.1 liefert dieselben JSON und comments wie 0.4.0).

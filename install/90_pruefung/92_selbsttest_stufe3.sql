@@ -260,13 +260,13 @@ BEGIN
                       bytes  NUMBER        PATH '$.soll.bytes'))
      WHERE id = 'B01';
     SELECT JSON_VALUE(l_manifest, '$.version') INTO l_text FROM dual;
-    melde('ENGINE', 'manifest.json gelesen (Stand 3c)', ja(l_text >= '3c'),
+    melde('ENGINE', 'manifest.json gelesen (Stand 7a)', ja(l_text >= '7a'),
           'Manifest ' || l_text || ', B01 = ' || l_b01 ||
-          CASE WHEN NOT ja(l_text >= '3c') THEN
-            ' - Medien-Generator neu laufen lassen (Nachtrag 3c: Pruefdateien P21-P42, F15-F19)' END);
+          CASE WHEN NOT ja(l_text >= '7a') THEN
+            ' - Medien-Generator neu laufen lassen (Nachtrag 7a: Pruefbilder P43-P51)' END);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('ENGINE', 'manifest.json gelesen (Stand 3c)', FALSE, SQLERRM);
+      melde('ENGINE', 'manifest.json gelesen (Stand 7a)', FALSE, SQLERRM);
   END;
 
   -- -------------------------------------------------------------- QUELLE
@@ -450,7 +450,7 @@ BEGIN
     l_text2 := l_offen.NEXT(l_text2);
   END LOOP;
   melde('MEDIUM', 'Manifest-Abgleich: ' || l_bestanden || ' von ' || l_medien || ' bestanden',
-        l_medien = 134 AND l_bestanden = l_medien,
+        l_medien = 143 AND l_bestanden = l_medien,
         l_vergleiche || ' Vergleiche in ' || ms_seit(l_t0) || ' ms');
   melde('MEDIUM', 'Nicht geliefert (offen)', ja(l_text IS NULL), NVL(l_text, 'nichts'));
   melde('MEDIUM', 'sprache ohne Angabe im Dokument (Stufe 7)', NULL,

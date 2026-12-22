@@ -14,7 +14,7 @@
 --          p_set_comments und bei FEHLER bleibt comments, wie es war
 -- EIGENSCH set_properties auf alle Toene und Filme des Manifests (Archiv und
 --          Pruefdateien): Attribute wie im Soll, check_properties TRUE;
---          ORDDoc auf alle 134 Medien (gemeldet werden nur Abweichungen)
+--          ORDDoc auf alle 143 Medien (gemeldet werden nur Abweichungen)
 -- FEHLER   set_properties (ORDAudio, ORDVideo) auf die Fehlerfaelle: erwartete
 --          ORA-Nummer oder Warnung
 -- VOLL     volle Pruefung: alle Abtastwerte und Einzelbilder dekodieren,
@@ -287,13 +287,13 @@ BEGIN
     medium_von('V01', l_v01, l_v01_soll);
     medium_von('D01', l_d01, l_text2);
     medium_von('D09', l_d09, l_d09_soll);
-    melde('AUDIO', 'manifest.json gelesen (Stand 3c)', ja(l_text >= '3c'),
+    melde('AUDIO', 'manifest.json gelesen (Stand 7a)', ja(l_text >= '7a'),
           'Manifest ' || l_text || ', A01 = ' || l_a01 || ', V01 = ' || l_v01 ||
-          CASE WHEN NOT ja(l_text >= '3c') THEN
-            ' - Medien-Generator neu laufen lassen (Nachtrag 3c)' END);
+          CASE WHEN NOT ja(l_text >= '7a') THEN
+            ' - Medien-Generator neu laufen lassen (Nachtrag 7a)' END);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('AUDIO', 'manifest.json gelesen (Stand 3c)', FALSE, SQLERRM);
+      melde('AUDIO', 'manifest.json gelesen (Stand 7a)', FALSE, SQLERRM);
   END;
 
   -- =============================================================== AUDIO
@@ -980,7 +980,7 @@ BEGIN
     END;
   END LOOP;
   melde('EIGENSCH', 'ORDDoc.set_properties: ' || l_gut || ' von ' || l_anzahl || ' Medien',
-        ja(l_anzahl = 134 AND l_gut = l_anzahl),
+        ja(l_anzahl = 143 AND l_gut = l_anzahl),
         'alle Arten, Fehlerfaelle mit erwarteter ORA-Nummer, ' || ms_seit(l_t0) || ' ms');
 
   -- ============================================================== FEHLER

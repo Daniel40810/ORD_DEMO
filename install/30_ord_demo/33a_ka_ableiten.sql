@@ -579,7 +579,7 @@ CREATE OR REPLACE PACKAGE BODY ka_ableiten AS
     RETURN CASE WHEN p_breite > c_kante OR p_hoehe > c_kante
                 THEN 'maxScale=' || c_kante || ' ' || c_kante || ' ' END ||
            CASE WHEN p_transparent THEN 'fileFormat=PNGF contentFormat=32BITRGBA'
-                ELSE 'fileFormat=JFIF' END;
+                ELSE 'fileFormat=JFIF' END || ' nometadata';
   END vorschaubefehl;
 
   -- Vorschaubild rechnen; m.pruefsumme muss die des Originals sein

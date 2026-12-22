@@ -3,6 +3,8 @@ package com.dan.orddemo.generator;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.dan.orddemo.generator.format.Metadatensoll;
+
 /**
  * Ein zu erzeugendes Bild: Motiv, Ort, Stimmung, Groesse und Format.
  * Titel, Dateiname, Aufnahmezeit und Schlagworte werden daraus abgeleitet.
@@ -15,6 +17,7 @@ public final class BildAuftrag extends Auftrag {
     private final Bildformat format;
     private final String variante;
     private String pixelSha256;
+    private Metadatensoll metadaten;
 
     BildAuftrag(int nummer, Sammlung motiv, Ort ort, Tageszeit tageszeit, Wetter wetter,
                 int breite, int hoehe, Bildformat format, String variante, String titel) {
@@ -63,6 +66,16 @@ public final class BildAuftrag extends Auftrag {
     }
 
     /** Vom Generator nach dem Schreiben gesetzt (Nachtrag 3b); null fuer JPEG. */
+    /** Vom Generator nach dem Schreiben gesetzt (Nachtrag 7a). */
+    void setMetadatensoll(Metadatensoll metadaten) {
+        this.metadaten = metadaten;
+    }
+
+    @Override
+    public Metadatensoll getMetadatensoll() {
+        return metadaten;
+    }
+
     void setPixelSha256(String pixelSha256) {
         this.pixelSha256 = pixelSha256;
     }

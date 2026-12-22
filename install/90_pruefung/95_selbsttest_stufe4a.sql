@@ -15,7 +15,7 @@
 --          mit p_set_properties bzw. p_set_prop), export mit Rundreise,
 --          *_source-Methoden, get_source_object (Film), copy und
 --          process_source_command (Bild)
--- REL      relationale Schnittstelle auf alle 134 Medien des Manifests:
+-- REL      relationale Schnittstelle auf alle 143 Medien des Manifests:
 --          statisches import_from (SHA-256 = Soll), get_properties ueber BFILE
 --          (Attribute wie set_properties auf der Datei) und ueber BLOB (XML und
 --          Attribute wie set_properties auf dem BLOB); Fehlerfaelle mit
@@ -433,15 +433,15 @@ BEGIN
   BEGIN
     -- ab 4c: 0.4.x (die dritte Stelle aendert keine Ergebnisse), ab 5a auch 0.5.x, ab 6a 0.6.x;
     -- Teilstufe 4a oder spaeter
-    melde('ENGINE', 'Version 0.4.x bis 0.6.x, Teilstufe ab 4a, Java = PL/SQL',
-          ja(REGEXP_LIKE(ordx.ordx_info.version, '^0\.[456]\.')
+    melde('ENGINE', 'Version 0.4.x bis 0.7.x, Teilstufe ab 4a, Java = PL/SQL',
+          ja(REGEXP_LIKE(ordx.ordx_info.version, '^0\.[4567]\.')
              AND ordx.ordx_info.teilstufe >= '4a'
              AND ordx.ordx_info.engine_version = ordx.ordx_info.version),
           'PL/SQL ' || ordx.ordx_info.version || ', Java ' || ordx.ordx_info.engine_version ||
           ', Teilstufe ' || ordx.ordx_info.teilstufe);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('ENGINE', 'Version 0.4.x bis 0.6.x, Teilstufe ab 4a, Java = PL/SQL', FALSE, SQLERRM);
+      melde('ENGINE', 'Version 0.4.x bis 0.7.x, Teilstufe ab 4a, Java = PL/SQL', FALSE, SQLERRM);
   END;
 
   BEGIN

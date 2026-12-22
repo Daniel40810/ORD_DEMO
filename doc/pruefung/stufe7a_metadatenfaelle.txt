@@ -1,0 +1,103 @@
+ORDX Metadatenfaelle - Engine 0.7.0, Teilstufe 7a, Java 21.0.8
+
+== Oracles Schemata (doc/pruefung/lokal)
+OK     Schemata geladen: [xmp, exif, iptc]
+
+== Bilder des Manifests gegen die Sollwerte des Generators
+OK     P01 p01_jpeg_progressiv.jpg: []
+OK     P02 p02_jpeg_grau.jpg: []
+OK     P03 p03_png_zeilensprung.png: []
+OK     P04 p04_png_16bit.png: []
+OK     P05 p05_png_palette_transparenz.png: []
+OK     P06 p06_png_rgba.png: []
+OK     P07 p07_gif_transparenz.gif: []
+OK     P08 p08_bmp_palette.bmp: []
+OK     P09 p09_bmp_rle8.bmp: []
+OK     P10 p10_bmp_oben_unten.bmp: []
+OK     P11 p11_tiff_lzw.tif: [exif]
+OK     P12 p12_tiff_mehrseitig.tif: [xmp, exif]
+OK     P13 p13_tiff_16bit_grau.tif: [exif]
+OK     P14 p14_pbm_text.pbm: []
+OK     P15 p15_pgm_text.pgm: []
+OK     P16 p16_ppm_text.ppm: []
+OK     P17 p17_wbmp.wbmp: []
+OK     P18 p18_tga_grau.tga: []
+OK     P19 p19_tga_palette_rle.tga: []
+OK     P20 p20_ras_palette.ras: []
+OK     P43 p43_jpeg_exif_iptc_xmp.jpg: [xmp, exif, iptc]
+OK     P44 p44_jpeg_iptc_latin1.jpg: [iptc]
+OK     P45 p45_tiff_iptc_xmp.tif: [xmp, exif, iptc]
+OK     P46 p46_gif_xmp.gif: [xmp]
+OK     P47 p47_jpeg_xmp_utf16.jpg: [xmp]
+OK     P48 p48_jpeg_xmp_grenze.jpg: [xmp]
+OK     P49 p49_jpeg_metadaten_kaputt.jpg: [xmp]
+OK     P50 p50_png_exif_xmp.png: [xmp, exif]
+OK     P51 p51_gif_xmp_kaputt.gif: []
+       ... und 42 Archivbilder wie im Soll
+OK     jedes Dokument nach Oracles Schema gueltig (74)
+
+== Typen von getMetadata (P43: EXIF, IPTC, XMP)
+OK     Typ ALL
+OK     Typ XMP
+OK     Typ EXIF
+OK     Typ IPTC
+OK     Typ IPTC-IIM
+OK     Typ iptc-iim
+OK     Typ ORDIMAGE
+OK     Typ null
+OK     Typ FOO: ORDX-0801, Status FEHLER
+OK     ein Ton hat keine Bild-Metadaten
+OK     BMP: keine Metadaten, kein Befund
+
+== putMetadata (XMP schreiben)
+OK     Vorlage: B01 mit City Westerhever
+OK     JPEG: XMP neu, wieder gelesen gleich
+OK       EXIF unveraendert
+OK       ein XMP-Segment
+OK       Analyse: Format und Masse
+OK     JPEG zweimal: ersetzt, nicht angehaengt
+OK       zurueck zum alten XMP: gleiche Laenge wie nach dem ersten Schreiben + Ortsname
+OK     JPEG in UTF-16: liest sich gleich
+OK     JPEG in UTF-16BE: liest sich gleich
+OK     JPEG in UTF-16LE: liest sich gleich
+OK     Kodierung UTF-32: ORDX-0804
+OK     XMP aus P48 (Paket an der Grenze) in B01: passt ohne Leerraum
+OK     JPEG mit 70 KB XMP: ORDX-0803
+OK     PNG mit 70 KB XMP: geht (keine Grenze)
+OK     TIFF UTF-8: XMP neu, IPTC und EXIF gleich
+OK       Pixel gleich
+OK     TIFF UTF-16LE: XMP neu, IPTC und EXIF gleich
+OK       Pixel gleich
+OK     PNG B04: XMP ersetzt, EXIF gleich
+OK       Pixel gleich
+OK       ein XMP-Block
+OK     PNG P50: XMP ersetzt, EXIF gleich
+OK       Pixel gleich
+OK       ein XMP-Block
+OK     PNG in UTF-16: ORDX-0804
+OK     GIF P46: XMP ersetzt, zweimal geschrieben eine Erweiterung
+OK       Pixel gleich
+OK     GIF B08 (animiert): 12 Einzelbilder bleiben
+OK     GIF in UTF-16LE: ORDX-0804
+OK     EXIF-Dokument statt XMP: ORDX-0802
+OK     nicht wohlgeformt: ORDX-0802
+OK     xmpMetadata ohne rdf:RDF: ORDX-0802
+OK     BMP: ORDX-0805 (ORA-20706)
+OK       ohne Daten
+
+== process nimmt Metadaten mit (P43: EXIF, IPTC, XMP)
+OK     maxScale=120 80              -> xmp exif iptc
+OK       IPTC unveraendert
+OK       XMP unveraendert
+OK       EXIF mit neuen Massen
+OK     fileFormat=TIFF              -> xmp exif iptc
+OK       IPTC unveraendert
+OK       XMP unveraendert
+OK     fileFormat=PNGF              -> xmp exif
+OK       XMP unveraendert
+OK     fileFormat=GIFF              -> xmp
+OK       XMP unveraendert
+OK     fileFormat=BMPF              -> keine
+OK     maxScale=120 80 nometadata   -> keine
+----------------------------------------
+Faelle: 131  OK: 131  FEHLER: 0

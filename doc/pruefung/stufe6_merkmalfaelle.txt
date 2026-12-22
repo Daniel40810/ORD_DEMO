@@ -1,4 +1,4 @@
-ORDX Merkmalfaelle - Engine 0.6.0, Java 21.0.13.1
+ORDX Merkmalfaelle - Engine 0.7.0, Java 21.0.13.1
 
 == Bilder mit bekanntem Ergebnis
 OK     eine Farbe
@@ -64,7 +64,7 @@ OK     Histogramm ohne Anteile: nicht vergleichbar
 OK     60 zufaellige Paare: so gut wie die beste von 40320 Zuordnungen
 OK     400 Paare: hin und zurueck gleich
 OK     400 Dreiecke: kein Umweg ist kuerzer
-OK     zwei Histogramme mit 100 Farben: 10.6793 in 7 ms
+OK     zwei Histogramme mit 100 Farben: 10.6793 in 8 ms
 == Gewichte (SI_FeatureList)
 OK     alle gleich
 OK     0.5 / 0.5 / 0 / 0
@@ -76,7 +76,7 @@ OK     kein Bild
 OK     leer
 OK     abgeschnittenes PNG
 == Archivbilder gegen veraenderte Fassungen von sich selbst
-INFO   42 Bilder in 835 ms (mit Dekodieren)
+INFO   42 Bilder in 803 ms (mit Dekodieren)
 OK     halbe Groesse         Score  0.47 im Mittel,  3.29 hoechstens; Platz 1: 42 von 42, unter 5: 42
 OK     Vorschau (160 Pixel)  Score  0.62 im Mittel,  2.66 hoechstens; Platz 1: 42 von 42, unter 5: 42
 OK     stark komprimiert     Score  1.15 im Mittel,  3.85 hoechstens; Platz 1: 42 von 42, unter 5: 42

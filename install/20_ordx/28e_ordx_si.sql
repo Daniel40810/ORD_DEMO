@@ -259,7 +259,7 @@ END ordx_si;
 
 CREATE OR REPLACE PACKAGE BODY ordx_si AS
 
-  c_thumbnail  CONSTANT VARCHAR2(20) := 'maxScale=80 80';
+  c_thumbnail  CONSTANT VARCHAR2(30) := 'maxScale=80 80 nometadata';
   c_nls        CONSTANT VARCHAR2(40) := 'NLS_NUMERIC_CHARACTERS=''.,''';
   c_max_farben CONSTANT PLS_INTEGER  := 100;
 
@@ -778,7 +778,7 @@ CREATE OR REPLACE PACKAGE BODY ordx_si AS
       ordx_fehler.aufruf('SI_GetSizedThmbnl: height = ' || NVL(TO_CHAR(p_height), 'NULL') || ', width = '
                          || NVL(TO_CHAR(p_width), 'NULL') || ' (ganze Zahlen ab 1 erwartet)');
     END IF;
-    RETURN 'fixedScale=' || TO_CHAR(p_width) || ' ' || TO_CHAR(p_height);
+    RETURN 'fixedScale=' || TO_CHAR(p_width) || ' ' || TO_CHAR(p_height) || ' nometadata';
   END fest;
 
   FUNCTION aus_blob(p_image BLOB, p_befehl VARCHAR2, p_methode VARCHAR2) RETURN BLOB IS

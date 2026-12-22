@@ -33,14 +33,20 @@ import com.dan.orddemo.generator.Pruefformat;
  */
 public final class PruefbildSchreiber {
 
-    /** Daten und Pixel-Pruefsumme (null bei JPEG). */
+    /** Daten, Pixel-Pruefsumme (null bei JPEG) und Sollwerte der Metadaten (Nachtrag 7a). */
     public static final class Pruefbild {
         public final byte[] daten;
         public final String pixelSha256;
+        public final Metadatensoll metadaten;
 
         Pruefbild(byte[] daten, String pixelSha256) {
+            this(daten, pixelSha256, new Metadatensoll());
+        }
+
+        Pruefbild(byte[] daten, String pixelSha256, Metadatensoll metadaten) {
             this.daten = daten;
             this.pixelSha256 = pixelSha256;
+            this.metadaten = metadaten;
         }
     }
 
@@ -50,6 +56,53 @@ public final class PruefbildSchreiber {
     }
 
     public static Pruefbild kodiere(Pruefformat f, BufferedImage bild, BildMetadaten m) throws IOException {
+        if ("7a".equals(f.getNachtrag())) {
+            return Metadatenbilder.kodiere(f, bild, m);
+        }
+        Pruefbild p = kodiere3b(f, bild, m);
+        return new Pruefbild(p.daten, p.pixelSha256, metadaten3b(f, m, bild.getWidth(), bild.getHeight()));
+    }
+
+    /**
+     * Sollwerte der Metadaten (Nachtrag 7a) fuer die Pruefbilder aus 3b: nur
+     * die TIFF tragen welche - das erste Verzeichnis ist bei Oracle das EXIF.
+     * LZW (5), Deflate (8), 8,8,8,8, 16 und BlackIsZero (1) laesst Oracles
+     * Schema nicht zu.
+     */
+    private static Metadatensoll metadaten3b(Pruefformat f, BildMetadaten m, int w, int h) {
+        Metadatensoll s = new Metadatensoll();
+        switch (f) {
+            case TIFF_LZW:
+                return s.dokumente("exif")
+                        .feld("exif", "ImageWidth", Integer.toString(w))
+                        .feld("exif", "ImageLength", Integer.toString(h))
+                        .feld("exif", "BitsPerSample", "8,8,8")
+                        .feld("exif", "PhotometricInterpretation", "RGB")
+                        .feld("exif", "ImageDescription", "Pruefbild " + KENNUNG)
+                        .feld("exif", "Software", Exif.SOFTWARE)
+                        .ausgelassen("Compression");
+            case TIFF_MEHRSEITIG:
+                return s.dokumente("xmp", "exif").xmpFelder(m)
+                        .feld("exif", "ImageWidth", Integer.toString(w))
+                        .feld("exif", "PhotometricInterpretation", "RGB")
+                        .feld("exif", "ImageDescription", "Pruefbild " + KENNUNG)
+                        .feld("exif", "DateTimeOriginal", m.getAufnahmeIso())
+                        .feld("exif", "PixelXDimension", Integer.toString(w))
+                        .gpsFelder(m)
+                        .ausgelassen("BitsPerSample", "Compression");
+            case TIFF_16BIT_GRAU:
+                return s.dokumente("exif")
+                        .feld("exif", "ImageWidth", Integer.toString(w))
+                        .feld("exif", "Compression", "uncompressed")
+                        .feld("exif", "ImageDescription", "Pruefbild " + KENNUNG)
+                        .feld("exif", "Software", Exif.SOFTWARE)
+                        .ausgelassen("BitsPerSample", "PhotometricInterpretation");
+            default:
+                return s;
+        }
+    }
+
+    private static Pruefbild kodiere3b(Pruefformat f, BufferedImage bild, BildMetadaten m) throws IOException {
         switch (f) {
             case JPEG_PROGRESSIV:  return new Pruefbild(jpeg(bild, true), null);
             case JPEG_GRAU:        return new Pruefbild(jpeg(grau(bild), false), null);
@@ -98,7 +151,7 @@ public final class PruefbildSchreiber {
         return r * 36 + g * 6 + b;
     }
 
-    private static int[] indizes(BufferedImage bild) {
+    static int[] indizes(BufferedImage bild) {
         int w = bild.getWidth();
         int h = bild.getHeight();
         int[] idx = new int[w * h];
@@ -110,7 +163,7 @@ public final class PruefbildSchreiber {
         return idx;
     }
 
-    private static IndexColorModel wuerfelModell(int transparent) {
+    static IndexColorModel wuerfelModell(int transparent) {
         byte[] r = new byte[256];
         byte[] g = new byte[256];
         byte[] b = new byte[256];
@@ -123,7 +176,7 @@ public final class PruefbildSchreiber {
                                : new IndexColorModel(8, 256, r, g, b, transparent);
     }
 
-    private static BufferedImage palettenBild(int w, int h, int[] idx, IndexColorModel icm) {
+    static BufferedImage palettenBild(int w, int h, int[] idx, IndexColorModel icm) {
         BufferedImage b = new BufferedImage(w, h, BufferedImage.TYPE_BYTE_INDEXED, icm);
         WritableRaster ra = b.getRaster();
         for (int y = 0; y < h; y++) {
@@ -134,7 +187,7 @@ public final class PruefbildSchreiber {
         return b;
     }
 
-    private static int[] argbAusPalette(int[] idx, int transparent) {
+    static int[] argbAusPalette(int[] idx, int transparent) {
         int[] argb = new int[idx.length];
         for (int i = 0; i < idx.length; i++) {
             int a = idx[i] == transparent ? 0 : 0xFF;
@@ -156,7 +209,7 @@ public final class PruefbildSchreiber {
         return g;
     }
 
-    private static int[] argb(BufferedImage bild) {
+    static int[] argb(BufferedImage bild) {
         int w = bild.getWidth();
         int h = bild.getHeight();
         int[] a = new int[w * h];
@@ -178,7 +231,7 @@ public final class PruefbildSchreiber {
     }
 
     /** Vergleicht zurueckgelesene Pixel mit der Erwartung; wirft bei Abweichung. */
-    private static void kontrolle(String was, int[] erwartet, int[] gelesen) throws IOException {
+    static void kontrolle(String was, int[] erwartet, int[] gelesen) throws IOException {
         if (erwartet.length != gelesen.length) {
             throw new IOException(was + ": Groesse weicht ab");
         }
@@ -192,7 +245,7 @@ public final class PruefbildSchreiber {
 
     // ----------------------------------------------------------------- ImageIO
 
-    private static byte[] imageIo(String format, BufferedImage bild, ImageWriteParam p, ImageWriter w)
+    static byte[] imageIo(String format, BufferedImage bild, ImageWriteParam p, ImageWriter w)
             throws IOException {
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         ImageOutputStream ios = ImageIO.createImageOutputStream(bos);
@@ -206,7 +259,7 @@ public final class PruefbildSchreiber {
         return bos.toByteArray();
     }
 
-    private static ImageWriter writer(String format) throws IOException {
+    static ImageWriter writer(String format) throws IOException {
         java.util.Iterator<ImageWriter> it = ImageIO.getImageWritersByFormatName(format);
         if (!it.hasNext()) {
             throw new IOException("Kein ImageIO-Schreiber fuer " + format);
@@ -214,7 +267,7 @@ public final class PruefbildSchreiber {
         return it.next();
     }
 
-    private static byte[] jpeg(BufferedImage bild, boolean progressiv) throws IOException {
+    static byte[] jpeg(BufferedImage bild, boolean progressiv) throws IOException {
         ImageWriter w = writer("jpeg");
         ImageWriteParam p = w.getDefaultWriteParam();
         p.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
@@ -338,7 +391,7 @@ public final class PruefbildSchreiber {
 
     private static final byte[] PNG_SIGNATUR = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
 
-    private static void pngBlock(Puffer out, String typ, byte[] daten) {
+    static void pngBlock(Puffer out, String typ, byte[] daten) {
         byte[] t = typ.getBytes(Puffer.ASCII);
         CRC32 crc = new CRC32();
         crc.update(t);
@@ -353,6 +406,12 @@ public final class PruefbildSchreiber {
      */
     private static byte[] png(int w, int h, int tiefe, int farbtyp, byte[][] zeilen, byte[] plte, byte[] trns,
                               int bpp) {
+        return png(w, h, tiefe, farbtyp, zeilen, plte, trns, bpp, null);
+    }
+
+    /** Wie oben; zusatz: Bloecke (Typ, Daten) vor dem ersten IDAT (Nachtrag 7a: eXIf, iTXt). */
+    static byte[] png(int w, int h, int tiefe, int farbtyp, byte[][] zeilen, byte[] plte, byte[] trns,
+                      int bpp, List<Object[]> zusatz) {
         ByteArrayOutputStream roh = new ByteArrayOutputStream();
         byte[] vorher = new byte[zeilen[0].length];
         for (int y = 0; y < h; y++) {
@@ -390,6 +449,11 @@ public final class PruefbildSchreiber {
         if (trns != null) {
             pngBlock(out, "tRNS", trns);
         }
+        if (zusatz != null) {
+            for (Object[] z : zusatz) {
+                pngBlock(out, (String) z[0], (byte[]) z[1]);
+            }
+        }
         for (int p = 0; p < gepackt.length; p += 8192) {
             int n = Math.min(8192, gepackt.length - p);
             byte[] teil = new byte[n];
@@ -411,7 +475,7 @@ public final class PruefbildSchreiber {
         return pb <= pc ? b : c;
     }
 
-    private static byte[] zlib(byte[] daten) {
+    static byte[] zlib(byte[] daten) {
         Deflater d = new Deflater(Deflater.DEFAULT_COMPRESSION);
         try {
             d.setInput(daten);
@@ -502,7 +566,7 @@ public final class PruefbildSchreiber {
     private static final int T_GPS = 34853;
 
     /** Eine TIFF-Seite: Verzeichnis, Unterverzeichnisse (EXIF, GPS) und Streifen. */
-    private static final class Seite {
+    static final class Seite {
         final Ifd ifd;
         final List<byte[]> streifen = new ArrayList<byte[]>();
         Ifd exif;
@@ -514,7 +578,7 @@ public final class PruefbildSchreiber {
     }
 
     /** Neue Seite mit Grundangaben; Streifen-Zeiger werden beim Layout gesetzt. */
-    private static Seite seite(int w, int h, int[] bits, int kompression, int farbmodell, int zeilen,
+    static Seite seite(int w, int h, int[] bits, int kompression, int farbmodell, int zeilen,
                                List<byte[]> streifen) {
         Ifd ifd = new Ifd()
             .lang(T_BREITE, w)
@@ -539,7 +603,7 @@ public final class PruefbildSchreiber {
     }
 
     /** Setzt die Zeiger und schreibt alle Seiten als verkettete Verzeichnisse. */
-    private static byte[] tiff(boolean bigEndian, List<Seite> seiten) {
+    static byte[] tiff(boolean bigEndian, List<Seite> seiten) {
         long pos = 8;
         long[] ifdOff = new long[seiten.size()];
         for (int i = 0; i < seiten.size(); i++) {

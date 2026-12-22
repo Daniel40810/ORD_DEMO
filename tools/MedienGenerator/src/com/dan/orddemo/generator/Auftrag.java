@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.dan.orddemo.generator.format.Metadatensoll;
+
 /**
  * Gemeinsame Grundlage aller Medienauftraege (Bild, Audio, spaeter Video und
  * Dokument): Kennung, Sammlung, Ort, Tageszeit, Titel, Aufnahmezeit,
@@ -48,6 +50,14 @@ public abstract class Auftrag {
     /** Pruefbild einer Formatvariante (Nachtrag 3b), nicht Teil des Archivs? */
     public boolean istVariante() {
         return false;
+    }
+
+    /**
+     * Sollwerte der Metadaten (Nachtrag 7a) fuer Bilder; null fuer alles
+     * andere und fuer Fehlerfaelle. Steht im Manifest als "metadaten" neben "soll".
+     */
+    public Metadatensoll getMetadatensoll() {
+        return null;
     }
 
     /** Gezielt fehlerhafte Datei (Stufe 2c)? */

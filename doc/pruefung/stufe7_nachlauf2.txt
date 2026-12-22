@@ -1,0 +1,356 @@
+
+Nachlauf 2 zum Inventar Stufe 7
+===============================
+
+CONTAINER    BENUTZER     JETZT
+------------ ------------ --------------------
+PDBORCL      SYS          2026-12-22 01:03:55
+
+1 Zeile wurde ausgewählt.
+
+
+=== 0 Reste aus 45 (vorher) ===
+
+ART                  NAME                                     STATUS
+-------------------- ---------------------------------------- -------
+INDEX                DR$NL7_K1_IX$KD                          VALID
+INDEX                DR$NL7_K1_IX$KR                          VALID
+INDEX                DR$NL7_K1_IX$X                           VALID
+INDEX                DR$NL7_K2_IX$KD                          VALID
+INDEX                DR$NL7_K2_IX$KR                          VALID
+INDEX                DR$NL7_K2_IX$X                           VALID
+INDEX                DR$NL7_K3_IX$KD                          VALID
+INDEX                DR$NL7_K3_IX$KR                          VALID
+INDEX                DR$NL7_K3_IX$X                           VALID
+INDEX                DR$NL7_K4_IX$KD                          VALID
+INDEX                DR$NL7_K4_IX$KR                          VALID
+INDEX                DR$NL7_K4_IX$X                           VALID
+INDEX                DR$NL7_K5_IX$KD                          VALID
+INDEX                DR$NL7_K5_IX$KR                          VALID
+INDEX                DR$NL7_K5_IX$X                           VALID
+INDEX                DR$NL7_META2_IX$KD                       VALID
+INDEX                DR$NL7_META2_IX$KR                       VALID
+INDEX                DR$NL7_META2_IX$X                        VALID
+INDEX                DR$NL7_XMP_IX$KD                         VALID
+INDEX                DR$NL7_XMP_IX$KR                         VALID
+INDEX                DR$NL7_XMP_IX$X                          VALID
+INDEX                NL7_K1_IX                                VALID
+INDEX                NL7_K2_IX                                VALID
+INDEX                NL7_K3_IX                                VALID
+INDEX                NL7_K4_IX                                VALID
+INDEX                NL7_K5_IX                                VALID
+INDEX                NL7_META_IX                              VALID
+INDEX                NL7_META2_IX                             VALID
+INDEX                NL7_XMP_IX                               VALID
+PACKAGE              NACHLAUF7                                VALID
+PACKAGE BODY         NACHLAUF7                                VALID
+PROCEDURE            NL7_DOKUMENT                             VALID
+TABLE                DR$NL7_K1_IX$B                           VALID
+TABLE                DR$NL7_K1_IX$C                           VALID
+TABLE                DR$NL7_K1_IX$I                           VALID
+TABLE                DR$NL7_K1_IX$K                           VALID
+TABLE                DR$NL7_K1_IX$N                           VALID
+TABLE                DR$NL7_K1_IX$Q                           VALID
+TABLE                DR$NL7_K1_IX$U                           VALID
+TABLE                DR$NL7_K2_IX$B                           VALID
+TABLE                DR$NL7_K2_IX$C                           VALID
+TABLE                DR$NL7_K2_IX$I                           VALID
+TABLE                DR$NL7_K2_IX$K                           VALID
+TABLE                DR$NL7_K2_IX$N                           VALID
+TABLE                DR$NL7_K2_IX$Q                           VALID
+TABLE                DR$NL7_K2_IX$U                           VALID
+TABLE                DR$NL7_K3_IX$B                           VALID
+TABLE                DR$NL7_K3_IX$C                           VALID
+TABLE                DR$NL7_K3_IX$I                           VALID
+TABLE                DR$NL7_K3_IX$K                           VALID
+TABLE                DR$NL7_K3_IX$N                           VALID
+TABLE                DR$NL7_K3_IX$Q                           VALID
+TABLE                DR$NL7_K3_IX$U                           VALID
+TABLE                DR$NL7_K4_IX$B                           VALID
+TABLE                DR$NL7_K4_IX$C                           VALID
+TABLE                DR$NL7_K4_IX$I                           VALID
+TABLE                DR$NL7_K4_IX$K                           VALID
+TABLE                DR$NL7_K4_IX$N                           VALID
+TABLE                DR$NL7_K4_IX$Q                           VALID
+TABLE                DR$NL7_K4_IX$U                           VALID
+TABLE                DR$NL7_K5_IX$B                           VALID
+TABLE                DR$NL7_K5_IX$C                           VALID
+TABLE                DR$NL7_K5_IX$I                           VALID
+TABLE                DR$NL7_K5_IX$K                           VALID
+TABLE                DR$NL7_K5_IX$N                           VALID
+TABLE                DR$NL7_K5_IX$Q                           VALID
+TABLE                DR$NL7_K5_IX$U                           VALID
+TABLE                DR$NL7_META_IX$B                         VALID
+TABLE                DR$NL7_META_IX$C                         VALID
+TABLE                DR$NL7_META_IX$I                         VALID
+TABLE                DR$NL7_META_IX$K                         VALID
+TABLE                DR$NL7_META_IX$N                         VALID
+TABLE                DR$NL7_META_IX$Q                         VALID
+TABLE                DR$NL7_META_IX$U                         VALID
+TABLE                DR$NL7_META2_IX$B                        VALID
+TABLE                DR$NL7_META2_IX$C                        VALID
+TABLE                DR$NL7_META2_IX$I                        VALID
+TABLE                DR$NL7_META2_IX$K                        VALID
+TABLE                DR$NL7_META2_IX$N                        VALID
+TABLE                DR$NL7_META2_IX$Q                        VALID
+TABLE                DR$NL7_META2_IX$U                        VALID
+TABLE                DR$NL7_XMP_IX$B                          VALID
+TABLE                DR$NL7_XMP_IX$C                          VALID
+TABLE                DR$NL7_XMP_IX$I                          VALID
+TABLE                DR$NL7_XMP_IX$K                          VALID
+TABLE                DR$NL7_XMP_IX$N                          VALID
+TABLE                DR$NL7_XMP_IX$Q                          VALID
+TABLE                DR$NL7_XMP_IX$U                          VALID
+TABLE                NL7_K1                                   VALID
+TABLE                NL7_K2                                   VALID
+TABLE                NL7_K3                                   VALID
+TABLE                NL7_K4                                   VALID
+TABLE                NL7_K5                                   VALID
+TABLE                NL7_META                                 VALID
+TABLE                NL7_S2B                                  VALID
+TABLE                NL7_S3O                                  VALID
+TABLE                NL7_S5B                                  VALID
+
+97 Zeilen ausgewählt.
+
+
+OWNER                                                                                                                            SCHEMA_URL                                         BIN
+-------------------------------------------------------------------------------------------------------------------------------- -------------------------------------------------- ---
+ORDX                                                                                                                             http://xmlns.ordx.local/nachlauf7/medium2.xsd      YES
+ORDX                                                                                                                             http://xmlns.ordx.local/nachlauf7/medium3.xsd      NO
+SYS                                                                                                                              http://xmlns.ordx.local/nachlauf7/medium5.xsd      YES
+
+3 Zeilen ausgewählt.
+
+
+=== Anmeldung als ORD_DEMO (Passwort) ===
+Connect durchgeführt.
+
+CONTAINER    BENUTZER
+------------ ------------
+PDBORCL      ORD_DEMO
+
+1 Zeile wurde ausgewählt.
+
+
+
+=== Reste aus 45 wegraeumen (Lauf brach bei B5 ab) ===
+
+Transaktion mit ROLLBACK rückgängig gemacht.
+
+Aufraeumen: BEGIN ctx_ddl.drop_policy('nl7_filter'); END; - ORA-20000: Oracle Text-Fehler:
+DRG-11338: Policy nl7_filter ist nicht vorhanden
+Aufraeumen: BEGIN ctx_ddl.drop_policy('nl7_sprache'); END; - ORA-20000: Oracle Text-Fehler:
+DRG-11338: Policy nl7_sprache ist nicht vorhanden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== B4 Komposita: fuenf Lexer, Tokens im Index, Suchen ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+LEXER     K1 composite GERMAN                                         OK     ok
+LEXER     K1 Tabelle                                                  OK     -
+LEXER     K1 Zeilen                                                   OK     5 Zeilen
+LEXER     K1 Index                                                    OK     -
+LEXER     K2 composite + alternate_spelling GERMAN                    OK     ok
+LEXER     K2 Tabelle                                                  OK     -
+LEXER     K2 Zeilen                                                   OK     5 Zeilen
+LEXER     K2 Index                                                    OK     -
+LEXER     K3 composite + base_letter YES                              OK     ok
+LEXER     K3 Tabelle                                                  OK     -
+LEXER     K3 Zeilen                                                   OK     5 Zeilen
+LEXER     K3 Index                                                    OK     -
+LEXER     K4 composite + alternate_spelling + base_letter + index_stems (wie Inventar) OK     ok
+LEXER     K4 Tabelle                                                  OK     -
+LEXER     K4 Zeilen                                                   OK     5 Zeilen
+LEXER     K4 Index                                                    OK     -
+LEXER     K5 composite + index_stems GERMAN                           OK     ok
+LEXER     K5 Tabelle                                                  OK     -
+LEXER     K5 Zeilen                                                   OK     5 Zeilen
+LEXER     K5 Index                                                    OK     -
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B4 Aufbau: 20 Proben   OK: 20   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOKENS    K1: Tokens mit TURM, RTER, STATION, PROTOKOLL, WIESE, WANDER, SEEHUND, ZA OK     BEOBACHTUNG/9 BEOBACHTUNGSPROTOKOLL DEICH/9 DEICHWANDERUNG LEUCHTTURMWAERTER LEUCHTTURMWÄRTER PROTOKOLL/9 SALZWIESEN SEEHUNDE SEE
+HUNDSTATION STATION/9 TURM/9 WANDERUNG/9 WIESE/9 WÄRTER/9 ZAEHLT ZÄHLT
+TOKENS    K2: Tokens mit TURM, RTER, STATION, PROTOKOLL, WIESE, WANDER, SEEHUND, ZA OK     BEOBACHTUNG/9 BEOBACHTUNGSPROTOKOLL DEICH/9 DEICHWANDERUNG LEUCHTTURMWAERTER LEUCHTTURMWÄRTER PROTOKOLL/9 SALZWIESEN SEEHUNDE SEE
+HUNDSTATION STATION/9 TURM/9 WANDERUNG/9 WIESE/9 WÄRTER/9 ZAEHLT ZÄHLT
+TOKENS    K3: Tokens mit TURM, RTER, STATION, PROTOKOLL, WIESE, WANDER, SEEHUND, ZA OK     BEOBACHTUNG/9 BEOBACHTUNGSPROTOKOLL DEICH/9 DEICHWANDERUNG LEUCHTTURME LEUCHTTURMWAERTER LEUCHTTURMWARTER PROTOKOLL/9 SALZWIESEN
+SEEHUNDE SEEHUNDSTATION STATION/9 TURM/9 WANDERUNG/9 WARTER/9 WIESE/9 ZAEHLT ZAHLT
+TOKENS    K4: Tokens mit TURM, RTER, STATION, PROTOKOLL, WIESE, WANDER, SEEHUND, ZA OK     BEOBACHTUNG/9 BEOBACHTUNGPROTOKOLL/9 BEOBACHTUNGSPROTOKOLL DEICH/9 DEICHWANDERUNG LEUCHTENTURM/9 LEUCHTENTURMWARTER/9 LEUCHTTURME
+ LEUCHTTURMWAERTER LEUCHTTURMWARTER PROTOKOLL/9 SALZWIESE/9 SALZWIESEN SEEHUND/9 SEEHUNDE SEEHUNDSTATION STATION/9 TURM/9 WANDERUNG/9 WARTER/9 WIESE/9 ZAEHLT ZAHLEN/9 ZAHLT
+TOKENS    K5: Tokens mit TURM, RTER, STATION, PROTOKOLL, WIESE, WANDER, SEEHUND, ZA OK     BEOBACHTUNG/9 BEOBACHTUNGPROTOKOLL/9 BEOBACHTUNGSPROTOKOLL DEICH/9 DEICHWANDERUNG LEUCHTENTURM/9 LEUCHTENTURMWÄRTER/9 LEUCHTTURMW
+AERTER LEUCHTTURMWÄRTER PROTOKOLL/9 SALZWIESE/9 SALZWIESEN SEEHUND/9 SEEHUNDE SEEHUNDSTATION STATION/9 TURM/9 WANDERUNG/9 WIESE/9 WÄRTER/9 ZAEHLT ZÄHLEN/9 ZÄHLT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B4 Tokens: 5 Proben   OK: 5   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Zeilen: 1 Leuchtturmwaerter (mit ae als Umlaut) zaehlt Seehunde | 2 Beobachtungsprotokoll der Seehundstation |
+        3 Merkblatt: Leuchttuerme (Umlaut) | 4 Deichwanderung durch die Salzwiesen | 5 Leuchtturmwaerter (ae geschrieben)
+SUCHE     K1                                                          OK     Leuchtturm=- Turm=- Wärter=- Waerter=- Station=- Protokoll=- Beobachtung=- Wanderung=- Deich=- Wiesen=- Seehund=- Seehunde=1,5 Leuchtürme=- Leu
+chttuerme=- $Leuchtturm=- %turm%=1,5
+SUCHE     K2                                                          OK     Leuchtturm=- Turm=- Wärter=- Waerter=- Station=- Protokoll=- Beobachtung=- Wanderung=- Deich=- Wiesen=- Seehund=- Seehunde=1,5 Leuchtürme=- Leu
+chttuerme=3 $Leuchtturm=- %turm%=1,5
+SUCHE     K3                                                          OK     Leuchtturm=- Turm=- Wärter=- Waerter=- Station=- Protokoll=- Beobachtung=- Wanderung=- Deich=- Wiesen=- Seehund=- Seehunde=1,5 Leuchtürme=- Leu
+chttuerme=- $Leuchtturm=- %turm%=1,3,5
+SUCHE     K4                                                          OK     Leuchtturm=- Turm=- Wärter=- Waerter=- Station=- Protokoll=- Beobachtung=- Wanderung=- Deich=- Wiesen=- Seehund=- Seehunde=1,5 Leuchtürme=- Leu
+chttuerme=3 $Leuchtturm=- %turm%=1,3,5
+SUCHE     K5                                                          OK     Leuchtturm=- Turm=- Wärter=- Waerter=- Station=- Protokoll=- Beobachtung=- Wanderung=- Deich=- Wiesen=- Seehund=- Seehunde=1,5 Leuchtürme=- Leu
+chttuerme=- $Leuchtturm=- %turm%=1,5
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B4 Suche: 5 Proben   OK: 5   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== B7 Nachziehen mit USER_DATASTORE (indizierte Spalte unveraendert?) ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SYNC      Tabelle NL7_SYNC (titel, meta, suche)                       OK     -
+SYNC      Prozedur nl7_sync_dok                                       OK     -
+SYNC      Datastore nl7_sync_uds                                      OK     ok
+SYNC      Zeile 1                                                     OK     1 Zeilen
+SYNC      Index auf suche, USER_DATASTORE, PATH_SECTION_GROUP, SYNC (ON COMMIT) OK     -
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B7 Aufbau: 5 Proben   OK: 5   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SYNC      ohne Trigger: nur meta aendern (Ort Buesum)                 OK     1 Zeilen
+SYNC        danach: Buesum INPATH(//ort)                              OK     nicht gefunden
+SYNC      ohne Trigger: suche auf denselben Wert setzen               OK     1 Zeilen
+SYNC        danach: Buesum INPATH(//ort)                              OK     gefunden
+SYNC      Trigger T1: BEFORE UPDATE OF titel, meta setzt :new.suche := :old.suche OK     -
+SYNC      mit T1: nur meta aendern (Ort Niendorf)                     OK     1 Zeilen
+SYNC        danach: Niendorf INPATH(//ort)                            OK     gefunden
+SYNC      T1 weg                                                      OK     -
+SYNC      Trigger T2: wechselt suche zwischen 1 und 2                 OK     -
+SYNC      mit T2: nur meta aendern (Ort Helgoland)                    OK     1 Zeilen
+SYNC        danach: Helgoland INPATH(//ort)                           OK     gefunden
+SYNC      mit T2: alter Ort Niendorf noch im Index?                   OK     nicht gefunden
+SYNC      ausstehende Zeilen (CTX_USER_PENDING)                       OK     0 ausstehend
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B7: 13 Proben   OK: 13   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== B5 XML in der OJVM: SAX wie in der Engine, DOM, XPath, StAX, Transformer ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+OJVM      Java-Quelle Nachlauf7Xml                                    OK     -
+OJVM      Uebersetzungsfehler (USER_ERRORS)                           OK     keiner
+OJVM      Aufrufspezifikation nl7_sax_text                            OK     -
+OJVM      Aufrufspezifikation nl7_sax_bytes                           OK     -
+OJVM      Aufrufspezifikation nl7_dom                                 OK     -
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B5 Aufbau: 5 Proben   OK: 5   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+OJVM      SAX: XMP-Paket aus B01 als Text                             OK     SAX com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl, ext. Entities aus, 29 Elemente, City Westerhever, rdf:li [Leuchtturm Westerhe
+versand im Morgenlicht, Leuchttürme, Leuchtturm Westerheversand (Nordsee), Morgen. Synthetisch erzeugt für das Küstenarchiv., Leuchttürme, Westerhever, Nordsee, Morgen, Küstenarchiv ORD_DEMO, frei, synthetisch erzeugt]
+OJVM      SAX: XMP-Paket aus B01 als Bytes (UTF-8)                    OK     SAX com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl, ext. Entities aus, 29 Elemente, City Westerhever, rdf:li [Leuchtturm Westerhe
+versand im Morgenlicht, Leuchttürme, Leuchtturm Westerheversand (Nordsee), Morgen. Synthetisch erzeugt für das Küstenarchiv., Leuchttürme, Westerhever, Nordsee, Morgen, Küstenarchiv ORD_DEMO, frei, synthetisch erzeugt]
+OJVM      SAX: dasselbe als UTF-16 mit BOM (Bytes)                    OK     SAX com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl, ext. Entities aus, 29 Elemente, City Westerhever, rdf:li [Leuchtturm Westerhe
+versand im Morgenlicht, Leuchttürme, Leuchtturm Westerheversand (Nordsee), Morgen. Synthetisch erzeugt für das Küstenarchiv., Leuchttürme, Westerhever, Nordsee, Morgen, Küstenarchiv ORD_DEMO, frei, synthetisch erzeugt]
+OJVM      SAX: ISO-8859-1 mit Deklaration (Bytes)                     OK     SAX com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl, ext. Entities aus, 2 Elemente, City Büsum, rdf:li []
+OJVM      SAX: DOCTYPE mit externer Entity (wird nicht geladen)       OK     SAX com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl, ext. Entities aus, 1 Elemente, City null, rdf:li []
+OJVM      SAX: nicht wohlgeformt (erwartet FEHLER im Text)            OK     SAX com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl, ext. Entities aus FEHLER org.xml.sax.SAXParseException; lineNumber: 1; column
+Number: 9; Elementtyp "b" muss mit dem entsprechenden Endtag "</b>" beendet werden.
+OJVM      DOM, XPath, StAX, Transformer: XMP-Paket aus B01            OK     Java 1.8.0_301, DOM com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl, DOCTYPE gesperrt, rdf:li 8, XPath count(//*) = 29, StAX
+ com.sun.xml.internal.stream.XMLInputFactoryImpl, Transformer 1567 Zeichen
+OJVM      DOM: DOCTYPE mit Entity (soll abgewiesen werden)            OK     Java 1.8.0_301, DOM com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl, DOCTYPE gesperrt FEHLER org.xml.sax.SAXParseException;
+lineNumber: 1; columnNumber: 10; DOCTYPE ist nicht zulässig, wenn das Feature "http://apache.org/xml/features/disallow-doctype-decl" auf "true" gesetzt ist.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B5: 8 Proben   OK: 8   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== B6 Sprache aller zehn Dokumente; CTX_DOC aus gespeicherten Einheiten ===
+BEREICH   PROBE                                                       STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEXT      Richtlinien nl7_filter (AUTO_FILTER) und nl7_sprache (AUTO_LEXER) OK     ok
+SPRACHE   D01: POLICY_FILTER, dann POLICY_LANGUAGES am ganzen CLOB    OK     1689 Zeichen: german=91 dutch=88 danish=87 (Abstand 3)
+SPRACHE   D02: POLICY_FILTER, dann POLICY_LANGUAGES am ganzen CLOB    OK     2877 Zeichen: danish=84 swedish=84 dutch=83 (Abstand 0)
+SPRACHE   D03: POLICY_FILTER, dann POLICY_LANGUAGES am ganzen CLOB    OK     3691 Zeichen: german=89 dutch=86 danish=85 (Abstand 3)
+SPRACHE   D04: POLICY_FILTER, dann POLICY_LANGUAGES am ganzen CLOB    OK     1679 Zeichen: german=90 dutch=87 danish=86 (Abstand 3)
+SPRACHE   D05: POLICY_FILTER, dann POLICY_LANGUAGES am ganzen CLOB    OK     1211 Zeichen: german=92 dutch=90 danish=90 (Abstand 2)
+SPRACHE   D06: POLICY_FILTER, dann POLICY_LANGUAGES am ganzen CLOB    OK     1397 Zeichen: german=92 dutch=90 danish=90 (Abstand 2)
+SPRACHE   D07: POLICY_FILTER, dann POLICY_LANGUAGES am ganzen CLOB    OK     1570 Zeichen: german=90 swedish=87 french=86 (Abstand 3)
+SPRACHE   D08: POLICY_FILTER, dann POLICY_LANGUAGES am ganzen CLOB    OK     2839 Zeichen: polish=85 german=85 czech=84 (Abstand 0)
+SPRACHE   D09: POLICY_FILTER, dann POLICY_LANGUAGES am ganzen CLOB    OK     1710 Zeichen: german=91 dutch=87 danish=87 (Abstand 4)
+SPRACHE   D10: POLICY_FILTER, dann POLICY_LANGUAGES am ganzen CLOB    OK     739 Zeichen: german=92 dutch=88 danish=88 (Abstand 4)
+SPRACHE   kurzer Titel: "Logbuch des Kutters Seeschwalbe"             OK     33 Sprachen: german=85 finnish=84 french=83
+RECHTE    Funktion (Definer Rights) mit ctx_doc.policy_filter         OK     -
+RECHTE    nl7_filtern an D09 ausfuehren                               OK     1710 Zeichen
+RECHTE    Funktion (Definer Rights) mit ctx_doc.policy_languages      OK     -
+RECHTE    nl7_spracheig ausfuehren                                    OK     german=90
+RECHTE    Rechte an CTX_DOC und CTX_DDL (ALL_TAB_PRIVS)               OK     CTX_DDL:CTXAPP:EXECUTE, CTX_DOC:PUBLIC:EXECUTE
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B6: 17 Proben   OK: 17   WIRFT: 0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Aufraeumen ORD_DEMO ===
+
+Transaktion mit ROLLBACK rückgängig gemacht.
+
+Aufraeumen: BEGIN DBMS_JAVA.ENDSESSION_AND_RELATED_STATE; END; - ORA-06550: Zeile 1, Spalte 7:
+PLS-00221: 'ENDSESSION_AND_RELATED_STATE' ist keine Prozedur oder ist nicht definiert
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Package wurde gelöscht.
+
+
+Es wurden keine Zeilen ausgewählt
+
+
+ CTX_RESTE
+----------
+         0
+
+1 Zeile wurde ausgewählt.
+
+
+=== Anmeldung als SYS (Passwort) ===
+Connect durchgeführt.
+http://xmlns.ordx.local/nachlauf7/medium2.xsd (ORDX) entfernt
+http://xmlns.ordx.local/nachlauf7/medium3.xsd (ORDX) entfernt
+http://xmlns.ordx.local/nachlauf7/medium5.xsd (SYS) entfernt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+SCHEMA_RESTE
+------------
+           0
+
+1 Zeile wurde ausgewählt.
+
+
+=== Nachlauf 2 Stufe 7 fertig ===
+Protokoll: doc/pruefung/stufe7_nachlauf2.txt

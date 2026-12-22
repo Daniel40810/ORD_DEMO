@@ -1,6 +1,6 @@
-ORDX Prueflauf - Engine 0.6.0, Teilstufe 6a
-Lauf 21.12.2026 18:01:30 - Java 21.0.8
-Manifest 3c - 134 Medien - C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
+ORDX Prueflauf - Engine 0.7.0, Teilstufe 7a
+Lauf 22.12.2026 02:30:38 - Java 21.0.8
+Manifest 7a - 143 Medien - C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
 
 ID   Datei                                        Art   Format   MIME                       Status   Ergebnis
 ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -161,8 +161,18 @@ P39  p39_txt_utf16le.txt                          DOKUM TXT      text/plain     
 P40  p40_xml_latin1_lang.xml                      DOKUM XML      application/xml            OK       ok
 P41  p41_html_windows1252.html                    DOKUM HTML     text/html                  OK       ok
 P42  p42_rtf_unicode_lang.rtf                     DOKUM RTF      application/rtf            OK       ok
+P43  p43_jpeg_exif_iptc_xmp.jpg                   BILD  JFIF     image/jpeg                 OK       ok
+P44  p44_jpeg_iptc_latin1.jpg                     BILD  JFIF     image/jpeg                 OK       ok
+P45  p45_tiff_iptc_xmp.tif                        BILD  TIFF     image/tiff                 OK       ok
+P46  p46_gif_xmp.gif                              BILD  GIFF     image/gif                  OK       ok
+P47  p47_jpeg_xmp_utf16.jpg                       BILD  JFIF     image/jpeg                 OK       ok
+P48  p48_jpeg_xmp_grenze.jpg                      BILD  JFIF     image/jpeg                 OK       ok
+P49  p49_jpeg_metadaten_kaputt.jpg                BILD  JFIF     image/jpeg                 WARNUNG  ok
+       ORDX-0210 WARNUNG: Metadaten fehlerhaft: EXIF Verweis ausserhalb des Blocks
+P50  p50_png_exif_xmp.png                         BILD  PNGF     image/png                  OK       ok
+P51  p51_gif_xmp_kaputt.gif                       BILD  GIFF     image/gif                  OK       ok
 ------------------------------------------------------------------------------------------------------------------------------------------------------
-Medien 134  bestanden 134  abweichend 0  Vergleiche 1895  Zeit 1725 ms
+Medien 143  bestanden 143  abweichend 0  Vergleiche 2025  Zeit 1849 ms
 Status-Erwartung spaeter geprueft: 1 Fehlerfaelle {F14=4}
 Erst in einer spaeteren Stufe verglichen: {sprache (Stufe 7)=8}
 -> Prueflauf bestanden

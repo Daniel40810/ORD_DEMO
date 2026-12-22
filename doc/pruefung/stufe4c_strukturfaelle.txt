@@ -1,5 +1,5 @@
-ORDX StrukturFaelle - Engine 0.4.1, Teilstufe 4c
-Lauf 21.12.2026 00:28:10 - Java 21.0.13.1 - 134 Medien
+ORDX StrukturFaelle - Engine 0.7.0, Teilstufe 7a
+Lauf 22.12.2026 02:21:25 - Java 21.0.13.1 - 143 Medien
 
 ID   Format Status   Bloecke Ebenen  Befunde  Abdeckung Ebene 0
 B01  JFIF   OK            61      4        0  lueckenlos
@@ -136,11 +136,20 @@ P39  TXT    OK             2      1        0  lueckenlos
 P40  XML    OK             1      1        0  lueckenlos
 P41  HTML   OK             1      1        0  lueckenlos
 P42  RTF    OK             1      1        0  lueckenlos
+P43  JFIF   OK            62      4        0  lueckenlos
+P44  JFIF   OK            14      1        0  lueckenlos
+P45  TIFF   OK            35      3        0  100.0 % alle Ebenen (Luecken 4, doppelt 0 Byte)
+P46  GIFF   OK             8      2        0  lueckenlos
+P47  JFIF   OK            13      1        0  lueckenlos
+P48  JFIF   OK            13      1        0  lueckenlos
+P49  JFIF   WARNUNG       17      2        1  lueckenlos
+P50  PNGF   OK            59      4        0  lueckenlos
+P51  GIFF   OK             8      2        0  lueckenlos
 
-OK      1 Mit und ohne Beobachter dasselbe JSON und XML (STRUKTUR und VOLL) - 134 von 134
-OK      2/3 Befunde vollstaendig, Stellen und Bloecke im Inhalt, Eltern nach der Regel - 3705 Bloecke, 23 Befunde, davon 13 mit Stelle
-OK      4 Lueckenlose Abdeckung bei Blockketten-Formaten - 110 Medien lueckenlos
-OK        Beobachter kostet hoechstens das Doppelte - ohne 1668 ms, mit 1268 ms
+OK      1 Mit und ohne Beobachter dasselbe JSON und XML (STRUKTUR und VOLL) - 143 von 143
+OK      2/3 Befunde vollstaendig, Stellen und Bloecke im Inhalt, Eltern nach der Regel - 3934 Bloecke, 24 Befunde, davon 13 mit Stelle
+OK      4 Lueckenlose Abdeckung bei Blockketten-Formaten - 118 Medien lueckenlos
+OK        Beobachter kostet hoechstens das Doppelte - ohne 1494 ms, mit 1263 ms
 
 5 Befunde der Fehlerfaelle an ihrer Stelle
 OK      F02 ORDX-0202: SOI/Scan bis zum Ende - Stelle 29982 von 29982

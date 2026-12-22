@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 22: Paket ORDX_ENGINE (Aufrufspezifikationen der Java-Engine, Stand 6a)
+-- ORD_DEMO - Stufe 3 / 22: Paket ORDX_ENGINE (Aufrufspezifikationen der Java-Engine, Stand 7a)
 --
 -- Duenne Schicht ueber com.dan.ordx.db.OrdxDb. Nur fuer die ORDX-Pakete
 -- gedacht, nicht fuer Anwendungen (kein Recht an ORD_DEMO); die oeffentliche
@@ -20,6 +20,8 @@
 -- temporaeren BLOB; ab 5b auch mit einem Wasserzeichen (applyWatermark).
 -- Ab 6a rechnet Java die vier Merkmale von SQL/MM Still Image und vergleicht
 -- sie (SI_Score).
+-- Ab 7a liest Java EXIF, IPTC und XMP als XML nach Oracles Schemata und
+-- schreibt XMP in JPEG, TIFF, PNG und GIF (getMetadata, putMetadata).
 -- ===========================================================================
 
 PROMPT
@@ -86,6 +88,18 @@ CREATE OR REPLACE PACKAGE ordx_engine AUTHID CURRENT_USER AS
   -- zwei Merkmale in Textform vergleichen: "Farbe;Histogramm;Position;Textur", je 0
   -- bis 100, leer = nicht vergleichbar; ein Fehler kommt als JSON (beginnt mit {)
   FUNCTION aehnlichkeit(p_gesucht VARCHAR2, p_bild VARCHAR2) RETURN VARCHAR2;
+
+  -- Metadaten (ab 7a): die Dokumente nach Oracles Schemata xmp, exif und iptc
+  -- in einem Element metadaten nach p_xml (temporaerer CLOB); JSON mit format,
+  -- metadatentyp, metadaten, dokumente und den Befunden. Siehe ORDX_FORMAT.metadaten
+  FUNCTION metadaten_blob(p_inhalt BLOB, p_name VARCHAR2, p_typ VARCHAR2, p_xml IN OUT CLOB) RETURN VARCHAR2;
+  FUNCTION metadaten_bfile(p_datei BFILE, p_name VARCHAR2, p_typ VARCHAR2, p_xml IN OUT CLOB) RETURN VARCHAR2;
+  -- XMP schreiben (ab 7a): p_xmp ein Dokument xmpMetadata, Ergebnis nach p_ziel
+  -- wie bei bearbeiten_*; JSON die Analyse des Ergebnisses oder ein Befund
+  FUNCTION xmp_schreiben_blob(p_inhalt BLOB, p_name VARCHAR2, p_xmp CLOB, p_kodierung VARCHAR2,
+                              p_ziel IN OUT BLOB) RETURN VARCHAR2;
+  FUNCTION xmp_schreiben_bfile(p_datei BFILE, p_name VARCHAR2, p_xmp CLOB, p_kodierung VARCHAR2,
+                               p_ziel IN OUT BLOB) RETURN VARCHAR2;
 
   -- Ergebnis-JSON mit Status FEHLER fuer eine fehlende oder unlesbare Quelle
   FUNCTION fehler_json(p_text VARCHAR2) RETURN VARCHAR2;
@@ -167,6 +181,24 @@ CREATE OR REPLACE PACKAGE BODY ordx_engine AS
 
   FUNCTION aehnlichkeit(p_gesucht VARCHAR2, p_bild VARCHAR2) RETURN VARCHAR2 AS LANGUAGE JAVA
     NAME 'com.dan.ordx.db.OrdxDb.aehnlichkeit(java.lang.String, java.lang.String) return java.lang.String';
+
+  FUNCTION metadaten_blob(p_inhalt BLOB, p_name VARCHAR2, p_typ VARCHAR2, p_xml IN OUT CLOB) RETURN VARCHAR2
+    AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.metadatenBlob(oracle.sql.BLOB, java.lang.String, java.lang.String, oracle.sql.CLOB[]) return java.lang.String';
+
+  FUNCTION metadaten_bfile(p_datei BFILE, p_name VARCHAR2, p_typ VARCHAR2, p_xml IN OUT CLOB) RETURN VARCHAR2
+    AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.metadatenBfile(oracle.sql.BFILE, java.lang.String, java.lang.String, oracle.sql.CLOB[]) return java.lang.String';
+
+  FUNCTION xmp_schreiben_blob(p_inhalt BLOB, p_name VARCHAR2, p_xmp CLOB, p_kodierung VARCHAR2,
+                              p_ziel IN OUT BLOB) RETURN VARCHAR2
+    AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.xmpSchreibenBlob(oracle.sql.BLOB, java.lang.String, oracle.sql.CLOB, java.lang.String, oracle.sql.BLOB[]) return java.lang.String';
+
+  FUNCTION xmp_schreiben_bfile(p_datei BFILE, p_name VARCHAR2, p_xmp CLOB, p_kodierung VARCHAR2,
+                               p_ziel IN OUT BLOB) RETURN VARCHAR2
+    AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.xmpSchreibenBfile(oracle.sql.BFILE, java.lang.String, oracle.sql.CLOB, java.lang.String, oracle.sql.BLOB[]) return java.lang.String';
 
   FUNCTION fehler_json(p_text VARCHAR2) RETURN VARCHAR2 AS LANGUAGE JAVA
     NAME 'com.dan.ordx.db.OrdxDb.fehlerJson(java.lang.String) return java.lang.String';

@@ -373,8 +373,8 @@ DECLARE
 BEGIN
   -- ============================================================== ENGINE
   BEGIN
-    melde('ENGINE', 'Version 0.5.x/0.6.x, Teilstufe ab 5b, Java = PL/SQL',
-          ja(REGEXP_LIKE(ordx.ordx_info.version, '^0\.[56]\.') AND ordx.ordx_info.teilstufe >= '5b'
+    melde('ENGINE', 'Version 0.5.x bis 0.7.x, Teilstufe ab 5b, Java = PL/SQL',
+          ja(REGEXP_LIKE(ordx.ordx_info.version, '^0\.[567]\.') AND ordx.ordx_info.teilstufe >= '5b'
              AND ordx.ordx_info.engine_version = ordx.ordx_info.version),
           'PL/SQL ' || ordx.ordx_info.version || ', Java ' || ordx.ordx_info.engine_version ||
           ', Teilstufe ' || ordx.ordx_info.teilstufe);
@@ -921,8 +921,8 @@ BEGIN
     l_text := eigenschaften(l_d);
     melde('THUMBNAIL', 'thumbnail: BFILE -> Ziel (NULL)', gleich(l_text, 'PNGF 80x60 24BITRGB DEFLATE'), l_text);
     l_d2 := NULL;
-    ordx.ordx_image.process_copy(BFILENAME(c_dir, c_b04), 'maxScale=80 80', l_d2);
-    melde('THUMBNAIL', 'thumbnail = processCopy maxScale=80 80 (Bytes)', DBMS_LOB.COMPARE(l_d, l_d2) = 0,
+    ordx.ordx_image.process_copy(BFILENAME(c_dir, c_b04), 'maxScale=80 80 nometadata', l_d2);
+    melde('THUMBNAIL', 'thumbnail = processCopy maxScale=80 80 nometadata', DBMS_LOB.COMPARE(l_d, l_d2) = 0,
           DBMS_LOB.GETLENGTH(l_d) || ' und ' || DBMS_LOB.GETLENGTH(l_d2) || ' Byte');
     frei(l_d2);
     l_b := blob_aus_datei(c_b01);
