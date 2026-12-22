@@ -1,6 +1,6 @@
 # Stufe 8a – das Archiv ohne Oracle Multimedia
 
-Stand 22.12.2026, gebaut, **noch nicht eingespielt**. Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 8a“. Grundlage: Inventar in [stufe8.md](stufe8.md).
+Stand 22.12.2026: eingespielt, Archiv überführt; Teil 105 im ersten Lauf mit 8 Fehlern, berichtigt, **zweiter Lauf steht aus**. Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 8a“. Grundlage: Inventar in [stufe8.md](stufe8.md).
 
 ## Was neu ist
 
@@ -33,7 +33,7 @@ sqlplus ord_demo@pdborcl
 
 Protokolle: `stufe8a_aktualisieren.txt`, `stufe8a_migration.txt`, `stufe8a_selbsttest.txt`.
 
-**Woran es zu erkennen ist:** Schritt 2 zeigt „kein Weg zu Oracle Multimedia“ für vier Objekte und „ORDX jetzt: 0.7.2 (Teilstufe 8a, Java 0.7.2)“. `migration.sql` meldet „Ueberfuehrt: 92 (davon mit Warnung 0)   FEHLER: 0“; die Abfrage „Nicht aktuell oder mit Hinweis“ bleibt leer, bei den Prüfsummen stehen 92 und 71 als gleich. Ein zweiter Lauf überführt nichts. Der Selbsttest endet in jedem Teil ohne Fehler, neu ist Teil 105.
+**Woran es zu erkennen ist:** Schritt 2 zeigt „kein Weg zu Oracle Multimedia“ für vier Objekte und „ORDX jetzt: 0.7.2 (Teilstufe 8a, Java 0.7.2)“. `migration.sql` meldet „Ueberfuehrt: 92 (davon mit Warnung 0)   FEHLER: 0“ (im zweiten Lauf mit dem Grund „Form“); die Abfrage „Nicht aktuell oder mit Hinweis“ bleibt leer, bei den Prüfsummen stehen 92 und 71 als gleich. Ein weiterer Lauf überführt nichts. Der Selbsttest endet in jedem Teil ohne Fehler, neu ist Teil 105.
 
 ORD_Studio meldet danach „erwartet 0.7.1“, bis der Nachtrag 0.16.1 kommt; es läuft weiter.
 
@@ -52,7 +52,7 @@ ORD_Studio meldet danach „erwartet 0.7.1“, bis der Nachtrag 0.16.1 kommt; es
 
 Was fehlt, steht nicht im Dokument (kein `null`). Ansehen: `SELECT JSON_SERIALIZE(dok PRETTY ORDERED) FROM ka_modern WHERE kennung = 'B01'`.
 
-**Typen in EXIF** nach einer festen Liste aus Oracles Schema `ord/meta/exif`: 33 Felder mit `xsd:float`, 21 ganzzahlige, `DateTime…` und `GPSDateStamp` als Zeit. `ExifVersion` „0232“ bleibt Text, ebenso `GPSTimeStamp`. Lässt sich ein Wert nicht wandeln, bleibt er Text.
+**Typen in EXIF** nach einer festen Liste aus Oracles Schema `ord/meta/exif`: 33 Felder mit `xsd:float`, 21 ganzzahlige, `DateTime…` als `timestamp`, `GPSDateStamp` als `date`. `ExifVersion` „0232“ bleibt Text, ebenso `GPSTimeStamp`. Lässt sich ein Wert nicht wandeln, bleibt er Text.
 
 **XMP:** `rdf:Bag` und `rdf:Seq` als Liste, `rdf:Alt` als einfacher Wert (`dc:title`), andere Sprachen unter `dc:title@en-US`, Felder einer Struktur unter `name/feld`, Strukturen in einer Liste als Text `feld=wert; feld=wert`.
 
@@ -66,8 +66,22 @@ Was fehlt, steht nicht im Dokument (kein `null`). Ansehen: `SELECT JSON_SERIALIZ
 - `SqlExport` schreibt aus den geänderten Quellen genau die eingecheckte `21_ordx_java.sql`; gegenüber 0.7.1 ändern sich nur die Zeilen aus `Version.java` und der Kopf.
 - Alle neuen und geänderten Skripte: Klammern, Blöcke, Anführungszeichen, ASCII; alle Aufrufe `@install/…` zeigen auf vorhandene Dateien.
 
-**Nicht geprüft:** ob Oracle die neuen Pakete übersetzt und die XQuery-Ausdrücke genauso auswertet. Das zeigt erst Schritt 2 und 3.
+Ob Oracle die Pakete übersetzt und die XQuery-Ausdrücke genauso auswertet, zeigte erst der Lauf: beides ja.
 
 ## Ergebnis
 
-Noch offen.
+### Erster Lauf (22.12.2026, 17:07 bis 17:12)
+
+- **Einspielen** ohne Fehler, alle Objekte gültig, die vier geprüften Objekte ohne Weg zu Oracle Multimedia ([Protokoll](stufe8a_aktualisieren.txt)).
+- **Überführen:** 92 von 92 Medien in 1,8 s, keine Warnung; 92 Inhalte (44 665 047 Byte) und 71 Bilder (873 995 Byte) mit gleicher SHA-256 ([Protokoll](stufe8a_migration.txt)).
+- **Selbsttest:** 1206 Tests, Teile 91 bis 104 ohne Fehler, **Teil 105 mit 8 Fehlern** (24 OK, 1 INFO; [Protokoll](stufe8a_selbsttest.txt)).
+
+| Fehler in Teil 105 | Ursache | Berichtigt |
+|---|---|---|
+| bearbeitetes XMP (JZN-00091) und fünf Folgefehler an derselben Kopie | `KA_MIGRATION`: im `SELECT JSON_OBJECT(…)` stand dieselbe Variable vom Typ `JSON` als Wert und hinter `INTO`. Ein Medium mit bearbeitetem XMP ließ sich so nicht überführen; im Archiv gab es beim Lauf keines | getrennte Variablen |
+| Metadaten frisch aus dem BLOB: 51 von 88 gleich | `ORDX_MODERN.metadaten` lieferte für alle 37 Töne, Filme und Dokumente `NULL`: dasselbe Muster bei `JSON_MERGEPATCH`, das Fehler von sich aus verschweigt (`NULL ON ERROR`). Die Dokumente in `KA_MODERN` betraf das nicht, sie kommen über `medium_json` | ohne `JSON_MERGEPATCH` zusammengesetzt |
+| B01: Aufnahme ohne Uhrzeit | Im Dokument steht die Uhrzeit, aber aus dem JSON-Typ `date` liest `JSON_VALUE … RETURNING DATE` sie nicht mit; aus `timestamp` schon. Das Inventar hatte nur `timestamp` erprobt | Zeitpunkte in EXIF als `timestamp`, wie `aufgenommen_am` |
+
+Dass die doppelt benutzte Variable die Ursache ist, folgt aus dem Bild: Es sind genau die beiden Stellen im Code mit diesem Muster, und genau sie scheiterten. Den Beweis liefert der zweite Lauf.
+
+**Neu: `KA_MODERN.FORM`.** Die Berichtigung ändert den Aufbau der Dokumente, ohne dass sich eines der fünf Merkmale aus dem Bauplan ändert. `KA_MODERNQUELLE` zählt deshalb den Aufbau (jetzt 2); ältere Zeilen gelten mit dem Grund „Form“ als veraltet, und `migration.sql` zieht sie nach.

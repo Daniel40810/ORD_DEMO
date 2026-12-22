@@ -2,7 +2,7 @@
 
 Stand 22.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 8“ (Entscheidungen 1–12, alle Variante A).
 
-> **Inventar** `install/00_pruefung/48_inventar_stufe8.sql` als SYS, Lauf 22.12.2026 16:25 – [stufe8_inventar.txt](stufe8_inventar.txt). Teile A, B2 bis F3 vollständig, keine Testobjekte übrig. Zwei Lücken: B1 brach beim ersten `INSERT` mit ORA-00600 ab (Befund unten), und der Vergleich „Archiv vorher/nachher“ scheiterte an einem Fehler des Skripts (ORA-00937, inzwischen berichtigt). Dass das Archiv unberührt ist, steht damit nur im Skript – es schreibt ausschließlich in `INVENTAR8_…` –, nicht im Protokoll; der nächste Selbsttest (Teil 96) prüft es.
+> **Inventar** `install/00_pruefung/48_inventar_stufe8.sql` als SYS, Lauf 22.12.2026 16:25 – [stufe8_inventar.txt](stufe8_inventar.txt). Teile A, B2 bis F3 vollständig, keine Testobjekte übrig. Zwei Lücken: B1 brach beim ersten `INSERT` mit ORA-00600 ab (Befund unten), und der Vergleich „Archiv vorher/nachher“ scheiterte an einem Fehler des Skripts (ORA-00937, inzwischen berichtigt). Dass das Archiv unberührt ist, steht damit nur im Skript – es schreibt ausschließlich in `INVENTAR8_…` –, nicht im Protokoll; der Selbsttest danach bestätigt es (Teil 96: 29 von 29).
 
 ## So läuft es
 
@@ -46,7 +46,7 @@ Am Ende müssen zwei Zeilen stimmen: `OBJEKT_RESTE 0` und „Archiv nachher: …
 | Andere Benutzer (A6) | keiner | – |
 | JSON-Spalte (B1) | geht ohne Angaben und mit `JSON (dok) STORE AS name (TABLESPACE …)`; `LOB (dok) STORE AS` dagegen ORA-00904. Liegt in der Zeile (SecureFile, `IN ROW`) | die Form mit eigenem LOB-Namen |
 | **Regeln im Dokument (B1)** | `CHECK` mit `JSON_EXISTS` und `JSON_VALUE`, eine virtuelle Spalte aus dem Dokument und `UNIQUE` darauf lassen sich anlegen. Das erste gültige `INSERT` endet dann mit **ORA-00600 [kkdcsaccc2]**. Welche der Regeln es auslöst, ist nicht geklärt; die fünf Einfügeproben fehlen | Regeln an echte Spalten (`KENNUNG`, `ART`), keine am JSON |
-| Zahlen und Zeiten (B2) | bleiben `number`, `date`, `timestamp`; eine Uhrzeit kommt mit `RETURNING DATE` mit. 54.373 und 1E-7 genau, Umlaute und 🌊 gleich | Entscheidung 4 geht wie geplant |
+| Zahlen und Zeiten (B2) | bleiben `number`, `date`, `timestamp`; aus einem `timestamp` kommt die Uhrzeit mit `RETURNING DATE` mit, aus einem `date` nicht (erster Lauf 8a). 54.373 und 1E-7 genau, Umlaute und 🌊 gleich | Entscheidung 4 geht wie geplant |
 | Lange Texte (B2) | 73 000 Zeichen als ein Wert, über SQL und über `JSON_OBJECT_T` | bearbeitetes XMP im Wortlaut ins Dokument (Entscheidung 5) |
 | Doppelte Schlüssel (B2) | ORA-40473 | im Archiv kommt kein EXIF-Feld doppelt vor (C1); die Umwandlung muss den Fall trotzdem abfangen |
 | Ändern, Vergleichen (B3) | `JSON_TRANSFORM`, `JSON_MERGEPATCH`, `JSON_EQUAL` mit dem Typ JSON. `JSON_SERIALIZE … ORDERED` geht entgegen der Erwartung auch in 21c. Aus der Tabelle gelesen kommen die Schlüssel in anderer Folge | Anzeige und Vergleich mit `ORDERED` |

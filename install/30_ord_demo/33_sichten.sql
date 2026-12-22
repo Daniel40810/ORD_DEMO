@@ -492,7 +492,9 @@ COMMENT ON TABLE ka_textstand IS
 -- (Bauplan 8a Nr. 9). Eine Stelle fuer beide Seiten: anlegen schreibt diese
 -- Werte ab, KA_MODERNSTAND vergleicht sie. KOPF_STAND enthaelt keinen Text,
 -- nur Fingerabdruecke (ORA_HASH) und Nummern; GEAENDERT_AM taugte dafuer nicht,
--- es zaehlt nur ganze Sekunden.
+-- es zaehlt nur ganze Sekunden. FORM zaehlt den Aufbau des Dokuments:
+--   1  erster Stand 8a: Zeitpunkte in EXIF als date
+--   2  Zeitpunkte in EXIF als timestamp
 CREATE OR REPLACE VIEW ka_modernquelle AS
 SELECT m.medium_id,
        m.kennung,
@@ -511,7 +513,8 @@ SELECT m.medium_id,
                                                    || '|' || a.bezeichnung)), 0)
           FROM ka_ableitung a
          WHERE a.medium_id = m.medium_id)                           AS bilder_stand,
-       ordx.ordx_info.version                                       AS ordx_version
+       ordx.ordx_info.version                                       AS ordx_version,
+       2                                                            AS form
   FROM ka_medium m
   JOIN ka_sammlung s       ON s.sammlung_id = m.sammlung_id
   LEFT JOIN ka_ort o       ON o.ort_id      = m.ort_id
@@ -522,8 +525,8 @@ COMMENT ON TABLE ka_modernquelle IS
 
 -- ---------------------------------------------------------- KA_MODERNSTAND
 -- Eine Zeile je Medium, auch wenn es in KA_MODERN fehlt. AKTUELL ist JA, wenn
--- Original, Kopfsatz, Fassung des XMP, Ableitungen und die ersten beiden
--- Stellen der ORDX-Version noch dieselben sind; GRUND nennt, was nicht:
+-- Original, Kopfsatz, Fassung des XMP, Ableitungen, die ersten beiden Stellen
+-- der ORDX-Version und die Form noch dieselben sind; GRUND nennt, was nicht:
 --   SELECT kennung, grund FROM ka_modernstand WHERE aktuell = 'NEIN'
 -- ka_migration.nachholen ueberfuehrt genau diese Medien.
 CREATE OR REPLACE VIEW ka_modernstand AS
@@ -555,7 +558,8 @@ SELECT y.medium_id,
                                || CASE WHEN n.bilder_stand <> q.bilder_stand THEN ', Ableitungen' END
                                || CASE WHEN REGEXP_SUBSTR(n.ordx_version, '^[0-9]+[.][0-9]+')
                                             <> REGEXP_SUBSTR(q.ordx_version, '^[0-9]+[.][0-9]+')
-                                       THEN ', ORDX-Version' END, ', ')
+                                       THEN ', ORDX-Version' END
+                               || CASE WHEN NVL(n.form, 1) <> q.form THEN ', Form' END, ', ')
                END                                                   AS grund,
                DBMS_LOB.GETLENGTH(n.inhalt)                          AS bytes,
                (SELECT COUNT(*) FROM ka_modern_bild b WHERE b.medium_id = n.medium_id) AS bilder,

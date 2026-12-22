@@ -1,100 +1,100 @@
 
 === Ueberfuehren, was fehlt oder veraltet ist (KA_MIGRATION.nachholen) ===
 KA_MIGRATION: 92 von 92 Medien zu ueberfuehren
-B01      BILD        350 ms  fehlt        68876 Byte, SHA-256 gleich, 6 Bilder; exif, xmp, position, merkmale
-B02      BILD         22 ms  fehlt        102301 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B03      BILD         14 ms  fehlt        49604 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B04      BILD         11 ms  fehlt        180332 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
-B05      BILD         16 ms  fehlt        66628 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B06      BILD         26 ms  fehlt        1440308 Byte, SHA-256 gleich, 2 Bilder; exif, merkmale
-B07      BILD         11 ms  fehlt        307240 Byte, SHA-256 gleich, 1 Bild; merkmale
-B08      BILD         12 ms  fehlt        157217 Byte, SHA-256 gleich, 1 Bild; merkmale
-B09      BILD         15 ms  fehlt        85191 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B10      BILD         16 ms  fehlt        95342 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B11      BILD         15 ms  fehlt        278445 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
-B12      BILD         12 ms  fehlt        31209 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B13      BILD         13 ms  fehlt        921666 Byte, SHA-256 gleich, 1 Bild; merkmale
-B14      BILD         13 ms  fehlt        921640 Byte, SHA-256 gleich, 1 Bild; merkmale
-B15      BILD         20 ms  fehlt        119749 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B16      BILD         13 ms  fehlt        116161 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B17      BILD         25 ms  fehlt        248862 Byte, SHA-256 gleich, 3 Bilder; exif, xmp, position, merkmale
-B18      BILD         13 ms  fehlt        306012 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
-B19      BILD         14 ms  fehlt        86426 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B20      BILD         19 ms  fehlt        1440054 Byte, SHA-256 gleich, 1 Bild; merkmale
-B21      BILD         11 ms  fehlt        921632 Byte, SHA-256 gleich, 1 Bild; merkmale
-B22      BILD         15 ms  fehlt        939944 Byte, SHA-256 gleich, 1 Bild; exif, merkmale
-B23      BILD         20 ms  fehlt        92175 Byte, SHA-256 gleich, 2 Bilder; exif, xmp, position, merkmale
-B24      BILD         19 ms  fehlt        234183 Byte, SHA-256 gleich, 2 Bilder; xmp, position, merkmale
-B25      BILD          8 ms  fehlt        43227 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B26      BILD         20 ms  fehlt        44187 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B27      BILD          7 ms  fehlt        39206 Byte, SHA-256 gleich, 1 Bild; merkmale
-B28      BILD         24 ms  fehlt        215545 Byte, SHA-256 gleich, 1 Bild; merkmale
-B29      BILD          9 ms  fehlt        38436 Byte, SHA-256 gleich, 1 Bild; merkmale
-B30      BILD         15 ms  fehlt        145570 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B31      BILD         13 ms  fehlt        113784 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B32      BILD         13 ms  fehlt        224415 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
-B33      BILD         13 ms  fehlt        34565 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B34      BILD         14 ms  fehlt        480310 Byte, SHA-256 gleich, 1 Bild; exif, merkmale
-B35      BILD          9 ms  fehlt        921640 Byte, SHA-256 gleich, 1 Bild; merkmale
-B36      BILD        104 ms  fehlt        921880 Byte, SHA-256 gleich, 1 Bild; merkmale
-B37      BILD         21 ms  fehlt        105268 Byte, SHA-256 gleich, 2 Bilder; exif, xmp, position, merkmale
-B38      BILD         16 ms  fehlt        111548 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B39      BILD         14 ms  fehlt        235566 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
-B40      BILD          8 ms  fehlt        19625 Byte, SHA-256 gleich, 1 Bild; merkmale
-B41      BILD         14 ms  fehlt        7432 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-B42      BILD         11 ms  fehlt        921654 Byte, SHA-256 gleich, 1 Bild; merkmale
-A01      AUDIO        49 ms  fehlt        3528456 Byte, SHA-256 gleich; RIFF-INFO
-A02      AUDIO        17 ms  fehlt        2646492 Byte, SHA-256 gleich; AIFF-TEXT
-A03      AUDIO        12 ms  fehlt        529628 Byte, SHA-256 gleich; RIFF-INFO
-A04      AUDIO         8 ms  fehlt        80488 Byte, SHA-256 gleich; AU-ANMERKUNG, position
-A05      AUDIO         9 ms  fehlt        353282 Byte, SHA-256 gleich; AIFF-TEXT
-A06      AUDIO        11 ms  fehlt        706036 Byte, SHA-256 gleich; RIFF-INFO
-A07      AUDIO        11 ms  fehlt        265080 Byte, SHA-256 gleich; AU-ANMERKUNG, position
-A08      AUDIO         6 ms  fehlt        24440 Byte, SHA-256 gleich; RIFF-INFO
-A09      AUDIO        11 ms  fehlt        441440 Byte, SHA-256 gleich; RIFF-INFO
-A10      AUDIO        14 ms  fehlt        1058872 Byte, SHA-256 gleich; AIFF-TEXT
-A11      AUDIO        18 ms  fehlt        2646460 Byte, SHA-256 gleich; RIFF-INFO
-A12      AUDIO         9 ms  fehlt        80480 Byte, SHA-256 gleich; AU-ANMERKUNG, position
-A13      AUDIO        13 ms  fehlt        1323416 Byte, SHA-256 gleich; RIFF-INFO
-A14      AUDIO        14 ms  fehlt        1588058 Byte, SHA-256 gleich; AIFF-TEXT
-A15      AUDIO        11 ms  fehlt        220964 Byte, SHA-256 gleich; AU-ANMERKUNG, position
-V01      VIDEO        45 ms  fehlt        1514074 Byte, SHA-256 gleich, 3 Bilder; AVI-STRN, RIFF-INFO, merkmale
-V02      VIDEO        19 ms  fehlt        656580 Byte, SHA-256 gleich, 2 Bilder; AVI-STRN, RIFF-INFO, merkmale
-V03      VIDEO        24 ms  fehlt        1429596 Byte, SHA-256 gleich, 2 Bilder; QT-UDTA, position, merkmale
-V04      VIDEO        26 ms  fehlt        2256366 Byte, SHA-256 gleich, 2 Bilder; QT-UDTA, position, merkmale
-V05      VIDEO        28 ms  fehlt        2064166 Byte, SHA-256 gleich, 2 Bilder; AVI-STRN, RIFF-INFO, merkmale
-V06      VIDEO        29 ms  fehlt        2238652 Byte, SHA-256 gleich, 2 Bilder; AVI-STRN, RIFF-INFO, merkmale
-D01      DOKUMENT      8 ms  fehlt        1710 Byte, SHA-256 gleich; text
-D02      DOKUMENT      6 ms  fehlt        2877 Byte, SHA-256 gleich; text
-D03      DOKUMENT      1 ms  fehlt        3753 Byte, SHA-256 gleich; text
-D04      DOKUMENT     16 ms  fehlt        4348 Byte, SHA-256 gleich; text
-D05      DOKUMENT      6 ms  fehlt        2822 Byte, SHA-256 gleich; text
-D06      DOKUMENT     10 ms  fehlt        4053 Byte, SHA-256 gleich; text
-D07      DOKUMENT     22 ms  fehlt        14934 Byte, SHA-256 gleich; text
-D08      DOKUMENT     12 ms  fehlt        9028 Byte, SHA-256 gleich; text
-D09      DOKUMENT     12 ms  fehlt        4929 Byte, SHA-256 gleich; PDF-INFO, text
-D10      DOKUMENT     12 ms  fehlt        119913 Byte, SHA-256 gleich; xmp, PDF-INFO, text
-F01      BILD          5 ms  fehlt        0 Byte, SHA-256 gleich
-F02      BILD          5 ms  fehlt        29982 Byte, SHA-256 gleich; exif, xmp, position
-F03      BILD         22 ms  fehlt        180332 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
-F04      AUDIO         9 ms  fehlt        529628 Byte, SHA-256 gleich; RIFF-INFO
-F05      BILD         12 ms  fehlt        278445 Byte, SHA-256 gleich; xmp, position
-F06      BILD          6 ms  fehlt        4096 Byte, SHA-256 gleich
-F07      AUDIO         8 ms  fehlt        353290 Byte, SHA-256 gleich; AIFF-TEXT
-F08      AUDIO         9 ms  fehlt        264864 Byte, SHA-256 gleich; RIFF-INFO
-F09      DOKUMENT      4 ms  fehlt        192 Byte, SHA-256 gleich; text
-F10      VIDEO        18 ms  fehlt        655132 Byte, SHA-256 gleich, 2 Bilder; AVI-STRN, RIFF-INFO, merkmale
-F11      BILD          3 ms  fehlt        13 Byte, SHA-256 gleich
-F12      BILD          9 ms  fehlt        921654 Byte, SHA-256 gleich
-F13      BILD         14 ms  fehlt        7432 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-F14      BILD         14 ms  fehlt        68876 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
-F15      DOKUMENT     10 ms  fehlt        4597 Byte, SHA-256 gleich; PDF-INFO, text
-F16      VIDEO        13 ms  fehlt        1429596 Byte, SHA-256 gleich
-F17      AUDIO         2 ms  fehlt        466 Byte, SHA-256 gleich
-F18      AUDIO         6 ms  fehlt        265080 Byte, SHA-256 gleich
-F19      DOKUMENT     18 ms  fehlt        14924 Byte, SHA-256 gleich; text
+B01      BILD        328 ms  Form         68876 Byte, SHA-256 gleich, 6 Bilder; exif, xmp, position, merkmale
+B02      BILD          5 ms  Form         102301 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B03      BILD         32 ms  Form         49604 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B04      BILD         23 ms  Form         180332 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
+B05      BILD         20 ms  Form         66628 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B06      BILD         35 ms  Form         1440308 Byte, SHA-256 gleich, 2 Bilder; exif, merkmale
+B07      BILD         14 ms  Form         307240 Byte, SHA-256 gleich, 1 Bild; merkmale
+B08      BILD         14 ms  Form         157217 Byte, SHA-256 gleich, 1 Bild; merkmale
+B09      BILD         20 ms  Form         85191 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B10      BILD         23 ms  Form         95342 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B11      BILD         20 ms  Form         278445 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
+B12      BILD         17 ms  Form         31209 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B13      BILD         18 ms  Form         921666 Byte, SHA-256 gleich, 1 Bild; merkmale
+B14      BILD         17 ms  Form         921640 Byte, SHA-256 gleich, 1 Bild; merkmale
+B15      BILD         24 ms  Form         119749 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B16      BILD         24 ms  Form         116161 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B17      BILD         35 ms  Form         248862 Byte, SHA-256 gleich, 3 Bilder; exif, xmp, position, merkmale
+B18      BILD         21 ms  Form         306012 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
+B19      BILD         21 ms  Form         86426 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B20      BILD         20 ms  Form         1440054 Byte, SHA-256 gleich, 1 Bild; merkmale
+B21      BILD         17 ms  Form         921632 Byte, SHA-256 gleich, 1 Bild; merkmale
+B22      BILD         18 ms  Form         939944 Byte, SHA-256 gleich, 1 Bild; exif, merkmale
+B23      BILD         29 ms  Form         92175 Byte, SHA-256 gleich, 2 Bilder; exif, xmp, position, merkmale
+B24      BILD         24 ms  Form         234183 Byte, SHA-256 gleich, 2 Bilder; xmp, position, merkmale
+B25      BILD         24 ms  Form         43227 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B26      BILD         22 ms  Form         44187 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B27      BILD         12 ms  Form         39206 Byte, SHA-256 gleich, 1 Bild; merkmale
+B28      BILD         24 ms  Form         215545 Byte, SHA-256 gleich, 1 Bild; merkmale
+B29      BILD         12 ms  Form         38436 Byte, SHA-256 gleich, 1 Bild; merkmale
+B30      BILD         22 ms  Form         145570 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B31      BILD         22 ms  Form         113784 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B32      BILD          6 ms  Form         224415 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
+B33      BILD         29 ms  Form         34565 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B34      BILD         17 ms  Form         480310 Byte, SHA-256 gleich, 1 Bild; exif, merkmale
+B35      BILD         13 ms  Form         921640 Byte, SHA-256 gleich, 1 Bild; merkmale
+B36      BILD        110 ms  Form         921880 Byte, SHA-256 gleich, 1 Bild; merkmale
+B37      BILD         38 ms  Form         105268 Byte, SHA-256 gleich, 2 Bilder; exif, xmp, position, merkmale
+B38      BILD         25 ms  Form         111548 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B39      BILD         20 ms  Form         235566 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
+B40      BILD          9 ms  Form         19625 Byte, SHA-256 gleich, 1 Bild; merkmale
+B41      BILD         20 ms  Form         7432 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B42      BILD         13 ms  Form         921654 Byte, SHA-256 gleich, 1 Bild; merkmale
+A01      AUDIO        31 ms  Form         3528456 Byte, SHA-256 gleich; RIFF-INFO
+A02      AUDIO        16 ms  Form         2646492 Byte, SHA-256 gleich; AIFF-TEXT
+A03      AUDIO        16 ms  Form         529628 Byte, SHA-256 gleich; RIFF-INFO
+A04      AUDIO        15 ms  Form         80488 Byte, SHA-256 gleich; AU-ANMERKUNG, position
+A05      AUDIO        16 ms  Form         353282 Byte, SHA-256 gleich; AIFF-TEXT
+A06      AUDIO        14 ms  Form         706036 Byte, SHA-256 gleich; RIFF-INFO
+A07      AUDIO        12 ms  Form         265080 Byte, SHA-256 gleich; AU-ANMERKUNG, position
+A08      AUDIO        10 ms  Form         24440 Byte, SHA-256 gleich; RIFF-INFO
+A09      AUDIO        12 ms  Form         441440 Byte, SHA-256 gleich; RIFF-INFO
+A10      AUDIO        17 ms  Form         1058872 Byte, SHA-256 gleich; AIFF-TEXT
+A11      AUDIO        14 ms  Form         2646460 Byte, SHA-256 gleich; RIFF-INFO
+A12      AUDIO        16 ms  Form         80480 Byte, SHA-256 gleich; AU-ANMERKUNG, position
+A13      AUDIO        15 ms  Form         1323416 Byte, SHA-256 gleich; RIFF-INFO
+A14      AUDIO        16 ms  Form         1588058 Byte, SHA-256 gleich; AIFF-TEXT
+A15      AUDIO        16 ms  Form         220964 Byte, SHA-256 gleich; AU-ANMERKUNG, position
+V01      VIDEO        49 ms  Form         1514074 Byte, SHA-256 gleich, 3 Bilder; AVI-STRN, RIFF-INFO, merkmale
+V02      VIDEO        27 ms  Form         656580 Byte, SHA-256 gleich, 2 Bilder; AVI-STRN, RIFF-INFO, merkmale
+V03      VIDEO        27 ms  Form         1429596 Byte, SHA-256 gleich, 2 Bilder; QT-UDTA, position, merkmale
+V04      VIDEO        29 ms  Form         2256366 Byte, SHA-256 gleich, 2 Bilder; QT-UDTA, position, merkmale
+V05      VIDEO        35 ms  Form         2064166 Byte, SHA-256 gleich, 2 Bilder; AVI-STRN, RIFF-INFO, merkmale
+V06      VIDEO        37 ms  Form         2238652 Byte, SHA-256 gleich, 2 Bilder; AVI-STRN, RIFF-INFO, merkmale
+D01      DOKUMENT      0 ms  Form         1710 Byte, SHA-256 gleich; text
+D02      DOKUMENT      0 ms  Form         2877 Byte, SHA-256 gleich; text
+D03      DOKUMENT     17 ms  Form         3753 Byte, SHA-256 gleich; text
+D04      DOKUMENT     15 ms  Form         4348 Byte, SHA-256 gleich; text
+D05      DOKUMENT      9 ms  Form         2822 Byte, SHA-256 gleich; text
+D06      DOKUMENT     13 ms  Form         4053 Byte, SHA-256 gleich; text
+D07      DOKUMENT     30 ms  Form         14934 Byte, SHA-256 gleich; text
+D08      DOKUMENT     18 ms  Form         9028 Byte, SHA-256 gleich; text
+D09      DOKUMENT     14 ms  Form         4929 Byte, SHA-256 gleich; PDF-INFO, text
+D10      DOKUMENT     20 ms  Form         119913 Byte, SHA-256 gleich; xmp, PDF-INFO, text
+F01      BILD          4 ms  Form         0 Byte, SHA-256 gleich
+F02      BILD         19 ms  Form         29982 Byte, SHA-256 gleich; exif, xmp, position
+F03      BILD         16 ms  Form         180332 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
+F04      AUDIO        14 ms  Form         529628 Byte, SHA-256 gleich; RIFF-INFO
+F05      BILD         14 ms  Form         278445 Byte, SHA-256 gleich; xmp, position
+F06      BILD          4 ms  Form         4096 Byte, SHA-256 gleich
+F07      AUDIO        16 ms  Form         353290 Byte, SHA-256 gleich; AIFF-TEXT
+F08      AUDIO         9 ms  Form         264864 Byte, SHA-256 gleich; RIFF-INFO
+F09      DOKUMENT      4 ms  Form         192 Byte, SHA-256 gleich; text
+F10      VIDEO        22 ms  Form         655132 Byte, SHA-256 gleich, 2 Bilder; AVI-STRN, RIFF-INFO, merkmale
+F11      BILD          4 ms  Form         13 Byte, SHA-256 gleich
+F12      BILD         10 ms  Form         921654 Byte, SHA-256 gleich
+F13      BILD         20 ms  Form         7432 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+F14      BILD         19 ms  Form         68876 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+F15      DOKUMENT     14 ms  Form         4597 Byte, SHA-256 gleich; PDF-INFO, text
+F16      VIDEO        14 ms  Form         1429596 Byte, SHA-256 gleich
+F17      AUDIO         4 ms  Form         466 Byte, SHA-256 gleich
+F18      AUDIO         8 ms  Form         265080 Byte, SHA-256 gleich
+F19      DOKUMENT     28 ms  Form         14924 Byte, SHA-256 gleich; text
 --------------------------------------------------------------------------------------------------------------
-Ueberfuehrt: 92 (davon mit Warnung 0)   FEHLER: 0   schon aktuell: 0   Dauer: 1,8 s
+Ueberfuehrt: 92 (davon mit Warnung 0)   FEHLER: 0   schon aktuell: 0   Dauer: 2,1 s
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -103,11 +103,11 @@ PL/SQL-Prozedur erfolgreich abgeschlossen.
 
 ART           MEDIEN AKTUELL_JA     BILDER      BYTES BILDER_BYTES         MS
 --------- ---------- ---------- ---------- ---------- ------------ ----------
-AUDIO             20         20          0   16906920                     239
-BILD              51         51         56   15325885       674424       1099
-DOKUMENT          13         13          0     188080                     136
-VIDEO              8          8         15   12244162       199571        196
-                  92         92         71   44665047       873995       1670
+AUDIO             20         20          0   16906920                     271
+BILD              51         51         56   15325885       674424       1344
+DOKUMENT          13         13          0     188080                     176
+VIDEO              8          8         15   12244162       199571        239
+                  92         92         71   44665047       873995       2030
 
 5 Zeilen ausgewählt.
 
@@ -146,7 +146,7 @@ xmp_bearbeitet            0
 
 TYPEN
 ------------------------------------------------------------------------------------------
-aufgenommen_am timestamp, breite number, DateTimeOriginal date, ExifVersion string
+aufgenommen_am timestamp, breite number, DateTimeOriginal timestamp, ExifVersion string
 
 1 Zeile wurde ausgewählt.
 
@@ -578,7 +578,7 @@ aufgenommen_am timestamp, breite number, DateTimeOriginal date, ExifVersion stri
     "mime" : "image/jpeg",
     "sha256" : "8545a0074dc7a20166642a14ff8b484207b1bcec2227fa1fe866f5fcd1f18046"
   },
-  "gerechnet_am" : "2026-12-22T07:42:54",
+  "gerechnet_am" : "2026-12-22T17:11:41",
   "herkunft" : "LADER",
   "hinweise" :
   [
@@ -605,7 +605,7 @@ aufgenommen_am timestamp, breite number, DateTimeOriginal date, ExifVersion stri
     "mime" : "image/jpeg",
     "sha256" : "748aa701dce00a7f661cf38924f0ffcf777de291f16665b30898f0f62c1e1fde"
   },
-  "gerechnet_am" : "2026-12-22T07:42:55",
+  "gerechnet_am" : "2026-12-22T17:11:41",
   "herkunft" : "DEMO",
   "rezept" : "R09",
   "technik" :

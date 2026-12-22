@@ -180,6 +180,7 @@ CREATE OR REPLACE PACKAGE BODY ka_migration AS
     j_exif   JSON;
     j_iptc   JSON;
     j_xmp    JSON;
+    j_felder JSON;
     j_xmpb   JSON;
     l_o      JSON_OBJECT_T;
     l_k      JSON_KEY_LIST;
@@ -214,12 +215,14 @@ CREATE OR REPLACE PACKAGE BODY ka_migration AS
     j_iptc := ordx.ordx_modern.iptc_json(x_iptc);
     j_xmp  := ordx.ordx_modern.xmp_json(x_xmp);
     IF l_nr IS NOT NULL THEN
-      x_xmpb := XMLTYPE(l_wort);
-      j_xmpb := ordx.ordx_modern.xmp_json(x_xmpb);
+      -- j_felder und j_xmpb getrennt: dieselbe Variable im SELECT und hinter
+      -- INTO ergab beim Typ JSON JZN-00091 (erster Lauf 8a)
+      x_xmpb   := XMLTYPE(l_wort);
+      j_felder := ordx.ordx_modern.xmp_json(x_xmpb);
       SELECT JSON_OBJECT('fassung'  VALUE l_nr,
                          'von'      VALUE l_von,
                          'am'       VALUE CAST(l_am AS TIMESTAMP),
-                         'felder'   VALUE j_xmpb,
+                         'felder'   VALUE j_felder,
                          'wortlaut' VALUE l_wort
                          ABSENT ON NULL RETURNING JSON)
         INTO j_xmpb
@@ -458,6 +461,7 @@ CREATE OR REPLACE PACKAGE BODY ka_migration AS
     l_kopf    VARCHAR2(400);
     l_xmp_nr  NUMBER;
     l_bstand  VARCHAR2(60);
+    l_form    NUMBER;
     l_lob     BLOB;
     l_neu     BLOB;
     l_vorher  VARCHAR2(64);
@@ -498,8 +502,8 @@ CREATE OR REPLACE PACKAGE BODY ka_migration AS
       WHEN NO_DATA_FOUND THEN
         RAISE_APPLICATION_ERROR(-20870, 'KA_MIGRATION: Medium ' || p_medium_id || ' gibt es nicht');
     END;
-    SELECT q.kopf_stand, q.xmp_fassung, q.bilder_stand
-      INTO l_kopf, l_xmp_nr, l_bstand
+    SELECT q.kopf_stand, q.xmp_fassung, q.bilder_stand, q.form
+      INTO l_kopf, l_xmp_nr, l_bstand, l_form
       FROM ka_modernquelle q
      WHERE q.medium_id = p_medium_id;
 
@@ -525,8 +529,9 @@ CREATE OR REPLACE PACKAGE BODY ka_migration AS
 
     -- eine vorhandene Zeile geht mit ihren Bildern (ON DELETE CASCADE)
     DELETE FROM ka_modern WHERE medium_id = p_medium_id;
-    INSERT INTO ka_modern (medium_id, kennung, art, inhalt, kopf_stand, xmp_fassung, bilder_stand, ordx_version)
-    VALUES (p_medium_id, l_kennung, l_art, l_lob, l_kopf, l_xmp_nr, l_bstand, l_version);
+    INSERT INTO ka_modern (medium_id, kennung, art, inhalt, kopf_stand, xmp_fassung, bilder_stand, ordx_version,
+                           form)
+    VALUES (p_medium_id, l_kennung, l_art, l_lob, l_kopf, l_xmp_nr, l_bstand, l_version, l_form);
     SELECT n.inhalt INTO l_neu FROM ka_modern n WHERE n.medium_id = p_medium_id;
     l_sha := ordx.ordx_modern.pruefsumme(l_neu);
     IF NOT gleich(l_sha, l_vorher) THEN

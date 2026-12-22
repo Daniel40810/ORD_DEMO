@@ -1,6 +1,6 @@
 # ORD_DEMO – Konzept
 
-Stand: 22.12.2026 (Stufe 7 abgeschlossen: Metadaten, Positionen, Volltext; Stufe 8 Migration: Inventar gelaufen, 8a gebaut)
+Stand: 22.12.2026 (Stufe 7 abgeschlossen: Metadaten, Positionen, Volltext; Stufe 8 Migration: Inventar gelaufen, 8a eingespielt, zweiter Selbsttest steht aus)
 
 ## Ziel
 
@@ -565,6 +565,8 @@ Beim Bau festgelegt:
 - **XMP in PDF-Dateien** steht wie bei Bildern unter `metadaten.xmp`.
 - **Einspielen:** `stufe8a_aktualisieren.sql` hebt 7a, 7b und 7c in einem Zug; `stufe7b_aktualisieren.sql`, `stufe7c_ordx.sql` und `stufe7c_aktualisieren.sql` sind abgelöst und weisen nur noch den Weg. Es prüft als SYS die ganze Hülle der Abhängigkeiten, denn ORD_DEMO sieht von ORDX nur die Schnittstellen.
 - **Java:** nur die neue Nummer 0.7.2.
+- **Form (nach dem ersten Lauf):** `KA_MODERN.FORM` zählt den Aufbau des Dokuments; ändert er sich, gilt die Zeile als veraltet (ergänzt Nr. 9). Zeitpunkte in EXIF stehen als `timestamp`, nicht als `date` – sonst liest `RETURNING DATE` die Uhrzeit nicht mit.
+- **Regel für den Typ `JSON`:** nie dieselbe Variable als Wert im `SELECT` und hinter `INTO`; und `JSON_MERGEPATCH` verschweigt Fehler (`NULL ON ERROR`).
 
 ## Architektur
 
@@ -713,4 +715,4 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 6b (`KA_AEHNLICH`, `KA_MERKMAL`, `KA_LADEN` 6b, [stufe6b.md](pruefung/stufe6b.md)): abgeschlossen – am 21.12.2026 im ersten Lauf eingespielt, 52 Medien in 2,4 s gerechnet, Selbsttest 988 Tests, 0 Fehler (Teil 101 34/34). Damit ist Stufe 6 fertig; als Nächstes ORD_Studio Stufe G (Ähnlichkeit).
 - Stufe 7a und 7b (Metadaten in ORDX 0.7.0, `KA_METADATEN`, `KA_RAUM`, [stufe7a.md](pruefung/stufe7a.md), [stufe7b.md](pruefung/stufe7b.md)): abgeschlossen – am 22.12.2026 Selbsttest im zweiten Lauf von 7b 1113 Tests, 0 Fehler (Teil 103 53 OK, 1 INFO). 7c Teil 1 (ORDX 0.7.1, Textauszug, [stufe7c.md](pruefung/stufe7c.md)): abgeschlossen – am 22.12.2026 Selbsttest 1126 Tests, 0 Fehler (Teil 104 13/13). 7c Teil 2 (Volltext im Archiv): abgeschlossen – im ersten Selbsttest 2 Fehler in Teil 104 (einer im Test, einer in der Sprachregel für Englisch), berichtigt; zweiter Lauf 1173 Tests, 0 Fehler (Teil 104 60/60). Damit ist Stufe 7 fertig; als Nächstes der Nachtrag für ORD_Studio und sein Stufenplan H.
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).
-- Stufe 8: Plan bestätigt, Inventar am 22.12.2026 gelaufen ([stufe8.md](pruefung/stufe8.md)). Ergebnis: Der Plan trägt; Regeln gehören an echte Spalten statt an das JSON (ORA-00600 beim Einfügen), auch `ORDX_INFO` hängt an ORDSYS, der Platzvergleich muss die benutzten Bytes nennen. 8a ist gebaut ([stufe8a.md](pruefung/stufe8a.md)), Einspielen und Selbsttest stehen aus; danach 8b (Vergleichen).
+- Stufe 8: Plan bestätigt, Inventar am 22.12.2026 gelaufen ([stufe8.md](pruefung/stufe8.md)). Ergebnis: Der Plan trägt; Regeln gehören an echte Spalten statt an das JSON (ORA-00600 beim Einfügen), auch `ORDX_INFO` hängt an ORDSYS, der Platzvergleich muss die benutzten Bytes nennen. 8a ist eingespielt und das Archiv überführt ([stufe8a.md](pruefung/stufe8a.md)); drei Fehler aus dem ersten Selbsttest sind berichtigt, der zweite Lauf steht aus. Danach 8b (Vergleichen).

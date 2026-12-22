@@ -21,6 +21,8 @@
 --   XMP_FASSUNG   Fassung des bearbeiteten XMP, NULL = keine
 --   BILDER_STAND  Zahl und Fingerabdruck der Zeilen in KA_ABLEITUNG
 --   ORDX_VERSION  andere erste oder zweite Stelle
+--   FORM          Aufbau des Dokuments (Zahl in KA_MODERNQUELLE); steigt, wenn
+--                 KA_MIGRATION oder ORDX_MODERN das Dokument anders schreiben
 --
 -- Das Skript laesst sich wiederholen (install.sql, stufe8a_aktualisieren.sql):
 -- Was schon da ist, bleibt.
@@ -111,6 +113,15 @@ LOB (inhalt) STORE AS SECUREFILE ka_modern_bild_inhalt_lob (TABLESPACE ord_demo_
     DBMS_OUTPUT.PUT_LINE('  KA_MODERN_BILD schon da');
   END IF;
 
+  -- Aufbau des Dokuments (Nachtrag zum ersten Lauf); vorhandene Zeilen haben 1
+  SELECT COUNT(*) INTO l_n
+    FROM all_tab_columns
+   WHERE owner = 'ORD_DEMO' AND table_name = 'KA_MODERN' AND column_name = 'FORM';
+  IF l_n = 0 THEN
+    EXECUTE IMMEDIATE 'ALTER TABLE ka_modern ADD (form NUMBER(3) DEFAULT 1)';
+    DBMS_OUTPUT.PUT_LINE('  KA_MODERN.FORM angelegt');
+  END IF;
+
   -- KA_LADEN kennt ab 8a den Schritt MODERN
   SELECT COUNT(*) INTO l_n
     FROM all_constraints
@@ -135,6 +146,7 @@ COMMENT ON COLUMN ka_modern.kopf_stand       IS 'Fingerabdruck des Kopfsatzes be
 COMMENT ON COLUMN ka_modern.xmp_fassung      IS 'Fassung des bearbeiteten XMP beim Ueberfuehren; NULL = keine';
 COMMENT ON COLUMN ka_modern.bilder_stand     IS 'Zahl und Fingerabdruck der Ableitungen beim Ueberfuehren (Sicht KA_MODERNQUELLE)';
 COMMENT ON COLUMN ka_modern.ordx_version     IS 'ORDX beim Ueberfuehren; andere erste oder zweite Stelle = veraltet';
+COMMENT ON COLUMN ka_modern.form             IS 'Aufbau des Dokuments beim Ueberfuehren (Sicht KA_MODERNQUELLE)';
 COMMENT ON COLUMN ka_modern.hinweise         IS 'was beim Ueberfuehren auffiel; NULL = nichts';
 COMMENT ON TABLE  ka_modern_bild             IS 'Kuestenarchiv ohne Oracle Multimedia: Vorschau, Standbild und Ableitungen als BLOB mit JSON, ab 8a';
 COMMENT ON COLUMN ka_modern_bild.ableitung_id IS 'dieselbe Nummer wie in KA_ABLEITUNG';

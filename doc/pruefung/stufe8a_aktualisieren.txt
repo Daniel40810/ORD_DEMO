@@ -12,12 +12,12 @@ ZEITPUNKT
 -------------------
 PDBORCL
 SYS
-22.12.2026 17:07:43
+22.12.2026 17:29:01
 
 
 1 Zeile wurde ausgewählt.
 
-ORDX 0.7.1 (Teilstufe 7c), KA_LADEN Stand 7c
+ORDX 0.7.2 (Teilstufe 8a), KA_LADEN Stand 8a
 compatible 21.0.0
 keine offene Sitzung von ORD_DEMO
 
@@ -784,11 +784,14 @@ Session wurde geändert.
 
 Session wurde geändert.
 
-KA_MODERN angelegt
-KA_MODERN_BILD angelegt
-KA_LADEPROTOKOLL: Schritt MODERN erlaubt
+KA_MODERN schon da
+KA_MODERN_BILD schon da
+KA_MODERN.FORM angelegt
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Kommentar wurde angelegt.
 
 
 Kommentar wurde angelegt.

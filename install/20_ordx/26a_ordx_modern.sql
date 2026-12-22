@@ -20,9 +20,10 @@
 --   exif   je Verzeichnis (TiffIfd, ExifIfd, GpsIfd ...) ein Objekt mit den
 --          Feldnamen aus Oracles Schema. Zahlen und Zeiten nach der festen
 --          Feldliste aus diesem Schema (c_zahlen, c_zeiten), nicht nach dem
---          Aussehen: ExifVersion "0232" bleibt Text. Zeiten haben den
---          JSON-Typ date, mit Uhrzeit. Was sich nicht wandeln laesst, bleibt
---          Text
+--          Aussehen: ExifVersion "0232" bleibt Text. Zeitpunkte haben den
+--          JSON-Typ timestamp, Tage ohne Uhrzeit date (aus einem date liest
+--          JSON_VALUE ... RETURNING DATE die Uhrzeit nicht mit, Lauf 8a). Was
+--          sich nicht wandeln laesst, bleibt Text
 --   iptc   die Feldnamen aus Oracles Schema; was dort mehrfach vorkommen darf
 --          (keyword, byline ...), ist immer eine Liste
 --   xmp    Schluessel mit Praefix wie in der Datei (dc:title). Eine Liste nur,
@@ -186,20 +187,30 @@ CREATE OR REPLACE PACKAGE BODY ordx_modern AS
       RETURN NULL;
   END zahl;
 
-  -- Zeit aus xsd:dateTime oder xsd:date (Bruchteile und Zone fallen weg); NULL,
-  -- wenn es keine ist
-  FUNCTION zeit(p_text VARCHAR2) RETURN DATE IS
+  -- Zeitpunkt aus xsd:dateTime (Bruchteile und Zone fallen weg); NULL, wenn es
+  -- keiner ist
+  FUNCTION zeitpunkt(p_text VARCHAR2) RETURN TIMESTAMP IS
   BEGIN
     IF REGEXP_LIKE(p_text, '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}') THEN
-      RETURN TO_DATE(SUBSTR(p_text, 1, 10) || ' ' || SUBSTR(p_text, 12, 8), 'YYYY-MM-DD HH24:MI:SS');
-    ELSIF REGEXP_LIKE(p_text, '^[0-9]{4}-[0-9]{2}-[0-9]{2}') THEN
+      RETURN TO_TIMESTAMP(SUBSTR(p_text, 1, 10) || ' ' || SUBSTR(p_text, 12, 8), 'YYYY-MM-DD HH24:MI:SS');
+    END IF;
+    RETURN NULL;
+  EXCEPTION
+    WHEN OTHERS THEN
+      RETURN NULL;
+  END zeitpunkt;
+
+  -- Tag aus xsd:date; NULL, wenn es keiner ist
+  FUNCTION tag(p_text VARCHAR2) RETURN DATE IS
+  BEGIN
+    IF REGEXP_LIKE(p_text, '^[0-9]{4}-[0-9]{2}-[0-9]{2}([^T]|$)') THEN
       RETURN TO_DATE(SUBSTR(p_text, 1, 10), 'YYYY-MM-DD');
     END IF;
     RETURN NULL;
   EXCEPTION
     WHEN OTHERS THEN
       RETURN NULL;
-  END zeit;
+  END tag;
 
   -- p_text unter p_name eintragen. p_typ: Z Zahl, D Zeit, T Text; was sich nicht
   -- wandeln laesst, bleibt Text. p_liste: immer als Liste; sonst wird erst der
@@ -209,6 +220,7 @@ CREATE OR REPLACE PACKAGE BODY ordx_modern AS
                   p_liste BOOLEAN DEFAULT FALSE) IS
     l_a JSON_ARRAY_T;
     l_n NUMBER;
+    l_t TIMESTAMP;
     l_d DATE;
     l_z PLS_INTEGER;
   BEGIN
@@ -218,11 +230,14 @@ CREATE OR REPLACE PACKAGE BODY ordx_modern AS
     IF p_typ = 'Z' THEN
       l_n := zahl(p_text);
     ELSIF p_typ = 'D' THEN
-      l_d := zeit(p_text);
+      l_t := zeitpunkt(p_text);
+      l_d := tag(p_text);
     END IF;
     IF NOT p_liste AND NOT p_o.has(p_name) THEN
       IF l_n IS NOT NULL THEN
         p_o.put(p_name, l_n);
+      ELSIF l_t IS NOT NULL THEN
+        p_o.put(p_name, l_t);
       ELSIF l_d IS NOT NULL THEN
         p_o.put(p_name, l_d);
       ELSE
@@ -241,6 +256,8 @@ CREATE OR REPLACE PACKAGE BODY ordx_modern AS
     l_z := l_a.get_size();
     IF l_n IS NOT NULL THEN
       l_a.append(l_n);
+    ELSIF l_t IS NOT NULL THEN
+      l_a.append(l_t);
     ELSIF l_d IS NOT NULL THEN
       l_a.append(l_d);
     ELSE
@@ -625,6 +642,7 @@ CREATE OR REPLACE PACKAGE BODY ordx_modern AS
     l_xmp   JSON;
     l_mehr  JSON;
     l_r     JSON;
+    l_o     JSON_OBJECT_T;
     l_bef   CLOB;
     l_st    VARCHAR2(20);
     l_fmt   VARCHAR2(20);
@@ -669,8 +687,7 @@ CREATE OR REPLACE PACKAGE BODY ordx_modern AS
       END IF;
     END IF;
     frei_clob(l_xml);
-    -- vom Ergebnis der Engine nur Status, Art, Format, MIME und Befunde. In SQL
-    -- zusammengesetzt: Zahlen und Zeiten behalten ihren JSON-Typ
+    -- vom Ergebnis der Engine nur Status, Art, Format, MIME und Befunde
     l_kopf := JSON_OBJECT_T.parse(l_text);
     IF l_kopf.has('befunde') THEN
       l_bef := l_kopf.get_array('befunde').to_clob;
@@ -682,6 +699,25 @@ CREATE OR REPLACE PACKAGE BODY ordx_modern AS
     IF l_kopf.has('fehlernummer') THEN
       l_fn := l_kopf.get_number('fehlernummer');
     END IF;
+    IF l_mehr IS NOT NULL THEN
+      -- Ton, Film, Dokument: die Quellen der Datei, dazu der Kopf
+      l_o := JSON_OBJECT_T(l_mehr);
+      setze(l_o, 'status', 'T', l_st);
+      setze(l_o, 'art', 'T', l_art);
+      setze(l_o, 'format', 'T', l_fmt);
+      setze(l_o, 'mime', 'T', l_mime);
+      setze(l_o, 'fehlertext', 'T', l_ft);
+      IF l_fn IS NOT NULL THEN
+        l_o.put('fehlernummer', l_fn);
+      END IF;
+      IF l_bef IS NOT NULL THEN
+        l_o.put('befunde', JSON_ARRAY_T.parse(l_bef));
+      END IF;
+      RETURN l_o.to_json;
+    END IF;
+    -- Bild: in SQL zusammengesetzt, Zahlen und Zeiten behalten ihren JSON-Typ.
+    -- Die Variable hinter INTO darf nicht zugleich im SELECT stehen: beim Typ
+    -- JSON kam dabei NULL oder JZN-00091 heraus (erster Lauf 8a)
     SELECT JSON_OBJECT('status'       VALUE l_st,
                        'art'          VALUE l_art,
                        'format'       VALUE l_fmt,
@@ -695,9 +731,6 @@ CREATE OR REPLACE PACKAGE BODY ordx_modern AS
                        ABSENT ON NULL RETURNING JSON)
       INTO l_r
       FROM dual;
-    IF l_mehr IS NOT NULL THEN
-      SELECT JSON_MERGEPATCH(l_r, l_mehr RETURNING JSON) INTO l_r FROM dual;
-    END IF;
     RETURN l_r;
   EXCEPTION
     WHEN OTHERS THEN

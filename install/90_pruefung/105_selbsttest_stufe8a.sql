@@ -14,7 +14,7 @@
 --           gleich KA_ABLEITUNG; gleich viele Zeilen
 -- FELDER    Kopf, Datei, Technik, Schlagworte, Position, Text je Medium gegen
 --           KA_MEDIUM_UEBERSICHT, KA_POSITION und KA_TEXT
--- TYPEN     Zahlen sind number, Zeiten date oder timestamp, "0232" ein Text
+-- TYPEN     Zahlen sind number, Zeitpunkte timestamp, "0232" ein Text
 -- META      das Dokument aus KA_METADATEN gleich dem, was ORDX_MODERN frisch
 --           aus der Datei liest - zwei verschiedene Wege
 -- MERKMALE  gleich KA_BILDMERKMALE; Aehnlichkeit gleich ORDX_FORMAT
@@ -22,7 +22,7 @@
 -- MODERN    ORDX_MODERN gegen ORDX_FORMAT: Analyse, Textauszug, Bildbefehl;
 --           Fehlerfaelle (NULL, leer, Bild ohne Text) werfen nicht
 -- VERALTET  an einer Kopie von B01: neuer Titel, bearbeitetes XMP, neue
---           Ableitung, andere Version, anderer Inhalt - je erkannt und
+--           Ableitung, andere Version, andere Form, anderer Inhalt - erkannt und
 --           ueberfuehrt; nach dem Entfernen ist auch KA_MODERN leer
 --
 -- Holt zuerst nach, was in KA_MODERN fehlt oder veraltet ist (die Teile davor
@@ -405,7 +405,7 @@ BEGIN
     BEGIN
       SELECT COUNT(j.breite), COUNT(j.original), COUNT(j.fassung),
              LISTAGG(CASE WHEN j.breite <> 'number' OR j.bytes <> 'number' OR j.lat <> 'number' OR j.pbreite <> 'number'
-                            OR j.aufgenommen <> 'timestamp' OR j.original <> 'date' OR j.fassung <> 'string'
+                            OR j.aufgenommen <> 'timestamp' OR j.original <> 'timestamp' OR j.fassung <> 'string'
                           THEN j.kennung || ' breite=' || j.breite || ' GPSLatitude=' || j.lat || ' aufgenommen_am='
                                || j.aufgenommen || ' DateTimeOriginal=' || j.original || ' ExifVersion=' || j.fassung END,
                      '; ' ON OVERFLOW TRUNCATE) WITHIN GROUP (ORDER BY j.kennung)
@@ -419,7 +419,7 @@ BEGIN
                      JSON_VALUE(n.dok, '$.metadaten.exif.ExifIfd.DateTimeOriginal.type()') AS original,
                      JSON_VALUE(n.dok, '$.metadaten.exif.ExifIfd.ExifVersion.type()')     AS fassung
                 FROM ka_modern n) j;
-      melde('TYPEN', 'number, timestamp, date; ExifVersion bleibt string', l_n > 0 AND l_n2 > 0 AND l_n3 > 0 AND l_text IS NULL,
+      melde('TYPEN', 'number, timestamp; ExifVersion bleibt string', l_n > 0 AND l_n2 > 0 AND l_n3 > 0 AND l_text IS NULL,
             NVL(l_text, l_n || ' mal breite, ' || l_n2 || ' mal DateTimeOriginal, ' || l_n3 || ' mal ExifVersion'));
       SELECT MAX(JSON_VALUE(n.dok, '$.metadaten.exif.GpsIfd.GPSLatitude' RETURNING NUMBER)),
              MAX(TO_CHAR(JSON_VALUE(n.dok, '$.metadaten.exif.ExifIfd.DateTimeOriginal' RETURNING DATE), 'YYYY-MM-DD HH24:MI:SS'))
@@ -429,7 +429,7 @@ BEGIN
             TO_CHAR(l_id, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''') || ', ' || l_text);
     EXCEPTION
       WHEN OTHERS THEN
-        melde('TYPEN', 'number, timestamp, date; ExifVersion bleibt string', FALSE, fehlertext);
+        melde('TYPEN', 'number, timestamp; ExifVersion bleibt string', FALSE, fehlertext);
     END;
 
     -- ============================================================== META
@@ -453,7 +453,7 @@ BEGIN
           INTO l_c
           FROM dual;
         l_n := l_n + 1;
-        IF DBMS_LOB.COMPARE(NVL(r.ist, TO_CLOB('{}')), l_c) = 0 THEN
+        IF NVL(DBMS_LOB.COMPARE(NVL(r.ist, TO_CLOB('{}')), l_c), 1) = 0 THEN
           l_n2 := l_n2 + 1;
         ELSE
           dazu(l_abw, r.kennung || ': ' || DBMS_LOB.SUBSTR(NVL(r.ist, TO_CLOB('{}')), 150, 1) || ' <> ' ||
@@ -660,6 +660,9 @@ BEGIN
       UPDATE ka_modern SET ordx_version = '0.6.0' WHERE kennung = k_kopie;
       COMMIT;
       veraltet('andere Version von ORDX', 'ORDX-Version');
+      UPDATE ka_modern SET form = 1 WHERE kennung = k_kopie;
+      COMMIT;
+      veraltet('aelterer Aufbau des Dokuments', 'Form');
       UPDATE ka_modern SET pruefsumme = RPAD('0', 64, '0') WHERE kennung = k_kopie;
       COMMIT;
       veraltet('anderer Inhalt', 'Original');
