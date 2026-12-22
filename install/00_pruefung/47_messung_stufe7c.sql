@@ -20,7 +20,7 @@
 -- am Ende wieder. Das Archiv liest es nur. Eine Zeile mit WIRFT ist hier ein
 -- Messwert, kein Abbruch.
 --
--- Aufruf als ORD_DEMO, aus dem Repo-Verzeichnis, nach @install/stufe7c_ordx.sql:
+-- Aufruf als ORD_DEMO, aus dem Repo-Verzeichnis, nach @install/stufe8a_aktualisieren.sql:
 --   sqlplus ord_demo@pdborcl
 --   @install/00_pruefung/47_messung_stufe7c.sql
 -- Protokoll: doc/pruefung/stufe7c_messung.txt
@@ -64,7 +64,7 @@ BEGIN
    WHERE owner = 'ORDX' AND object_name = 'ORDX_FORMAT' AND procedure_name = 'TEXTAUSZUG';
   IF l_n = 0 THEN
     RAISE_APPLICATION_ERROR(-20190, 'ORDX ' || ordx.ordx_info.version || ' kennt textauszug nicht. '
-                            || 'Erst als SYS: @install/stufe7c_ordx.sql');
+                            || 'Erst als SYS: @install/stufe8a_aktualisieren.sql');
   END IF;
 END;
 /

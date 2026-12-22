@@ -314,12 +314,12 @@ BEGIN
        AND status = 'VALID';
     l_text := 'KA_META ' || ka_meta.stand || ', KA_RAUM ' || ka_raum.stand || ', KA_LADEN ' || ka_laden.stand
               || ', KA_ABLEITEN ' || ka_ableiten.stand;
-    melde('SCHEMA', 'Tabellen, Sichten, Pakete gueltig, Stand 7b (KA_LADEN 7c)',
-          l_n = 11 AND l_text = 'KA_META 7b, KA_RAUM 7b, KA_LADEN 7c, KA_ABLEITEN 7b',
+    melde('SCHEMA', 'Tabellen, Sichten, Pakete gueltig, Stand 7b (KA_LADEN 8a)',
+          l_n = 11 AND l_text = 'KA_META 7b, KA_RAUM 7b, KA_LADEN 8a, KA_ABLEITEN 7b',
           l_n || ' von 11 Objekten gueltig, ' || l_text);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('SCHEMA', 'Tabellen, Sichten, Pakete gueltig, Stand 7b (KA_LADEN 7c)', FALSE, SQLERRM);
+      melde('SCHEMA', 'Tabellen, Sichten, Pakete gueltig, Stand 7b (KA_LADEN 8a)', FALSE, SQLERRM);
   END;
   BEGIN
     SELECT LISTAGG(column_name || ':' || REGEXP_SUBSTR(storage_type, '^[A-Z]+') || ':' ||
@@ -842,7 +842,7 @@ BEGIN
         FROM ka_metadatenstand s LEFT JOIN ka_positionen p ON p.medium_id = s.medium_id
        WHERE s.medium_id = l_id;
       melde('FASSUNG', 'Kopie von B01: Schritt METADATEN, Position EXIF',
-            gleich(l_text, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN')
+            gleich(l_text, 'KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN,MODERN')
             AND gleich(l_abw, 'OK') AND l_text2 LIKE 'EXIF, XMP JJJ, Position EXIF %',
             k_kopie || ': ' || l_text || ' (METADATEN ' || l_abw || '); ' || l_text2);
 

@@ -1,9 +1,11 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 20: ORDX-Grundgeruest, Paket ORDX_INFO (Stand 7c)
+-- ORD_DEMO - Stufe 1 / 20: ORDX-Grundgeruest, Paket ORDX_INFO (Stand 8a)
 --
 -- ORDX ist eine Bibliothek wie ORDSYS: Sie arbeitet auf uebergebenen
 -- Objekten (ORDImage, ORDAudio ...) und kennt die Tabellen von ORD_DEMO
--- nicht. ORDX_INFO liefert die Selbstauskunft der Engine.
+-- nicht. ORDX_INFO liefert die Selbstauskunft der Engine. Es nennt ORDSYS nur
+-- in dynamischem SQL (ab 0.7.2) und bleibt gueltig, wenn Oracle Multimedia
+-- entfernt wird.
 -- ===========================================================================
 
 PROMPT
@@ -14,9 +16,9 @@ ALTER SESSION SET CURRENT_SCHEMA = ORDX;
 CREATE OR REPLACE PACKAGE ordx_info AUTHID DEFINER AS
   -- Selbstauskunft der ORDX-Engine
 
-  c_version   CONSTANT VARCHAR2(20) := '0.7.1';
-  c_stufe     CONSTANT PLS_INTEGER  := 7;
-  c_teilstufe CONSTANT VARCHAR2(5)  := '7c';
+  c_version   CONSTANT VARCHAR2(20) := '0.7.2';
+  c_stufe     CONSTANT PLS_INTEGER  := 8;
+  c_teilstufe CONSTANT VARCHAR2(5)  := '8a';
 
   -- Versionsnummer der PL/SQL-Seite, z. B. 0.3.0. Die dritte Stelle aendert
   -- keine Ergebnisse (0.4.1 liefert dieselben JSON und comments wie 0.4.0).
@@ -35,7 +37,8 @@ CREATE OR REPLACE PACKAGE ordx_info AUTHID DEFINER AS
   -- Java-Version der OJVM, NULL wenn nicht ermittelbar
   FUNCTION jdk_version RETURN VARCHAR2;
 
-  -- 'JA', wenn die Original-Methoden von ORDSYS noch arbeiten, sonst 'NEIN'
+  -- 'JA', wenn die Original-Methoden von ORDSYS noch arbeiten, sonst 'NEIN' -
+  -- auch dann, wenn es ORDSYS nicht mehr gibt
   -- (auf 21c erwartungsgemaess 'NEIN', siehe doc/KOMPATIBILITAET.md)
   FUNCTION ordsys_methoden_aktiv RETURN VARCHAR2;
 END ordx_info;
@@ -83,9 +86,9 @@ CREATE OR REPLACE PACKAGE BODY ordx_info AS
   END jdk_version;
 
   FUNCTION ordsys_methoden_aktiv RETURN VARCHAR2 IS
-    l_bild ORDSYS.ORDImage;
   BEGIN
-    l_bild := ORDSYS.ORDImage.init();
+    -- dynamisch: sonst hinge das Paket an ORDSYS (Inventar Stufe 8, A5)
+    EXECUTE IMMEDIATE 'DECLARE l_bild ORDSYS.ORDImage; BEGIN l_bild := ORDSYS.ORDImage.init(); END;';
     RETURN 'JA';
   EXCEPTION
     WHEN OTHERS THEN

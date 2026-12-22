@@ -14,12 +14,15 @@
 -- Protokoll: doc/pruefung/stufe4b_laden.txt
 -- Danach den Selbsttest ausfuehren: @install/selbsttest.sql (Teil 96 prueft
 -- das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit,
--- Teil 103 Metadaten, Positionen und Spur, Teil 104 Text und Suche).
+-- Teil 103 Metadaten, Positionen und Spur, Teil 104 Text und Suche, Teil 105
+-- KA_MODERN).
 -- Ab 6b rechnet der Lauf auch die Merkmale fuer die Aehnlichkeitssuche, ab
 -- 7b legt er die Metadaten ab (KA_METADATEN) und rechnet Positionen und
 -- Spuren (KA_POSITION, KA_SPUR); vorher richtet er die Spatial-Indizes ein. Ab
 -- 7c legt er Text und Sprache der Dokumente ab (KA_TEXT); vorher richtet das
 -- Skript die beiden Indizes fuer Oracle Text ein (35_volltextindex.sql).
+-- Ab 8a ueberfuehrt der Lauf am Ende jedes Medium nach KA_MODERN (Inhalt als
+-- BLOB, alles uebrige als JSON).
 -- Ab 5c entstehen dabei auch die Vorschaubilder und die Demo-Ableitungen
 -- (Rezepte aus media/ableitungen.json, vom Prueflauf der Engine).
 -- ===========================================================================
@@ -155,6 +158,14 @@ SELECT sprache, sprache_quelle, COUNT(*) AS dokumente, SUM(woerter) AS woerter, 
  ORDER BY sprache, sprache_quelle;
 
 PROMPT
+PROMPT === Ohne Oracle Multimedia (KA_MODERN, ab 8a) ===
+SELECT art, COUNT(*) AS medien, SUM(CASE WHEN aktuell = 'JA' THEN 1 ELSE 0 END) AS aktuell_ja,
+       SUM(bilder) AS bilder, SUM(bytes) AS bytes, SUM(dauer_ms) AS ms
+  FROM ka_modernstand
+ GROUP BY art
+ ORDER BY art;
+
+PROMPT
 PROMPT === Platz in ORD_DEMO_DATA ===
 SELECT NVL(seg, 'gesamt') AS segment, mb
   FROM (SELECT seg, ROUND(SUM(bytes) / 1024 / 1024, 1) AS mb
@@ -168,6 +179,6 @@ SELECT NVL(seg, 'gesamt') AS segment, mb
  ORDER BY mb DESC;
 
 PROMPT
-PROMPT Naechster Schritt:  @install/selbsttest.sql  (Teil 96 prueft das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit, Teil 103 die Metadaten, Teil 104 Text und Suche)
+PROMPT Naechster Schritt:  @install/selbsttest.sql  (Teil 96 prueft das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit, Teil 103 die Metadaten, Teil 104 Text und Suche, Teil 105 KA_MODERN)
 
 SPOOL OFF

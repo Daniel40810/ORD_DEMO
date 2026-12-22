@@ -487,4 +487,90 @@ SELECT m.medium_id,
 COMMENT ON TABLE ka_textstand IS
   'Kuestenarchiv: je Dokument Umfang und Sprache des Textes, Befunde und AKTUELL, ab 7c';
 
+-- --------------------------------------------------------- KA_MODERNQUELLE
+-- Je Medium der Stand, an dem KA_MIGRATION eine Zeile in KA_MODERN misst
+-- (Bauplan 8a Nr. 9). Eine Stelle fuer beide Seiten: anlegen schreibt diese
+-- Werte ab, KA_MODERNSTAND vergleicht sie. KOPF_STAND enthaelt keinen Text,
+-- nur Fingerabdruecke (ORA_HASH) und Nummern; GEAENDERT_AM taugte dafuer nicht,
+-- es zaehlt nur ganze Sekunden.
+CREATE OR REPLACE VIEW ka_modernquelle AS
+SELECT m.medium_id,
+       m.kennung,
+       m.art,
+       m.titel,
+       m.status,
+       m.pruefsumme,
+       m.art || '.' || m.status || '.' || m.herkunft || '.' || m.dublette_von
+         || '.' || TO_CHAR(m.aufgenommen_am, 'YYYYMMDDHH24MISS')
+         || '.' || ORA_HASH(m.titel) || '.' || ORA_HASH(m.beschreibung) || '.' || ORA_HASH(m.schlagworte)
+         || '.' || ORA_HASH(m.dateiname) || '.' || ORA_HASH(m.meldung)
+         || '.' || ORA_HASH(s.kuerzel || '|' || s.name)
+         || '.' || ORA_HASH(o.kuerzel || '|' || o.name || '|' || o.gemeinde || '|' || o.region) AS kopf_stand,
+       CASE WHEN x.bearbeitet_am IS NOT NULL THEN x.xmp_fassung END AS xmp_fassung,
+       (SELECT COUNT(*) || '.' || NVL(SUM(ORA_HASH(a.ableitung_id || '|' || a.eltern_id || '|' || a.pruefsumme
+                                                   || '|' || a.bezeichnung)), 0)
+          FROM ka_ableitung a
+         WHERE a.medium_id = m.medium_id)                           AS bilder_stand,
+       ordx.ordx_info.version                                       AS ordx_version
+  FROM ka_medium m
+  JOIN ka_sammlung s       ON s.sammlung_id = m.sammlung_id
+  LEFT JOIN ka_ort o       ON o.ort_id      = m.ort_id
+  LEFT JOIN ka_metadaten x ON x.medium_id   = m.medium_id;
+
+COMMENT ON TABLE ka_modernquelle IS
+  'Kuestenarchiv: je Medium Pruefsumme, Fingerabdruck von Kopfsatz und Ableitungen, Fassung des XMP - Massstab fuer KA_MODERN, ab 8a';
+
+-- ---------------------------------------------------------- KA_MODERNSTAND
+-- Eine Zeile je Medium, auch wenn es in KA_MODERN fehlt. AKTUELL ist JA, wenn
+-- Original, Kopfsatz, Fassung des XMP, Ableitungen und die ersten beiden
+-- Stellen der ORDX-Version noch dieselben sind; GRUND nennt, was nicht:
+--   SELECT kennung, grund FROM ka_modernstand WHERE aktuell = 'NEIN'
+-- ka_migration.nachholen ueberfuehrt genau diese Medien.
+CREATE OR REPLACE VIEW ka_modernstand AS
+SELECT y.medium_id,
+       y.kennung,
+       y.art,
+       y.titel,
+       y.status,
+       CASE WHEN y.grund IS NULL THEN 'JA' ELSE 'NEIN' END AS aktuell,
+       y.grund,
+       y.bytes,
+       y.bilder,
+       y.bilder_bytes,
+       y.xmp_fassung,
+       y.pruefsumme,
+       y.hinweise,
+       y.ordx_version,
+       y.dauer_ms,
+       y.ueberfuehrt_am
+  FROM (SELECT q.medium_id,
+               q.kennung,
+               q.art,
+               q.titel,
+               q.status,
+               CASE WHEN n.medium_id IS NULL THEN 'fehlt'
+                    ELSE LTRIM(CASE WHEN NVL(n.pruefsumme, '-') <> NVL(q.pruefsumme, '-') THEN ', Original' END
+                               || CASE WHEN n.kopf_stand <> q.kopf_stand THEN ', Kopfsatz' END
+                               || CASE WHEN NVL(n.xmp_fassung, -1) <> NVL(q.xmp_fassung, -1) THEN ', XMP-Fassung' END
+                               || CASE WHEN n.bilder_stand <> q.bilder_stand THEN ', Ableitungen' END
+                               || CASE WHEN REGEXP_SUBSTR(n.ordx_version, '^[0-9]+[.][0-9]+')
+                                            <> REGEXP_SUBSTR(q.ordx_version, '^[0-9]+[.][0-9]+')
+                                       THEN ', ORDX-Version' END, ', ')
+               END                                                   AS grund,
+               DBMS_LOB.GETLENGTH(n.inhalt)                          AS bytes,
+               (SELECT COUNT(*) FROM ka_modern_bild b WHERE b.medium_id = n.medium_id) AS bilder,
+               (SELECT SUM(DBMS_LOB.GETLENGTH(b.inhalt)) FROM ka_modern_bild b
+                 WHERE b.medium_id = n.medium_id)                    AS bilder_bytes,
+               n.xmp_fassung,
+               n.pruefsumme,
+               n.hinweise,
+               n.ordx_version,
+               n.dauer_ms,
+               n.ueberfuehrt_am
+          FROM ka_modernquelle q
+          LEFT JOIN ka_modern n ON n.medium_id = q.medium_id) y;
+
+COMMENT ON TABLE ka_modernstand IS
+  'Kuestenarchiv: je Medium, ob KA_MODERN noch passt (AKTUELL, GRUND), mit Groesse und Zahl der Bilder, ab 8a';
+
 ALTER SESSION SET CURRENT_SCHEMA = SYS;

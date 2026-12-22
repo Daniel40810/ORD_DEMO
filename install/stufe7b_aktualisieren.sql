@@ -1,10 +1,16 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 7b einspielen (ueberholt)
+-- ORD_DEMO - Stufe 7b einspielen (Metadaten im Archiv) - ABGELOEST
 --
--- Stufe 7b steckt in 7c: stufe7c_aktualisieren.sql bringt eine Datenbank mit
--- Stand 7a oder 7b auf 7c und spielt dabei auch die Skripte von 7b ein. Dieses
--- Skript ruft es nur auf. Voraussetzung ist ORDX 0.7.1 (@install/stufe7c_ordx.sql).
---
--- Von 7a danach als ORD_DEMO: @install/metadaten.sql, dann @install/volltext.sql.
+-- Die Skripte in 20_ordx und 30_ord_demo stehen inzwischen auf 8a (ORDX 0.7.2).
+-- Dieses Skript haette sie eingespielt und danach den alten Stand erwartet. Es
+-- aendert deshalb nichts mehr, es weist nur den Weg.
+-- (Der fruehere Stand steht in der Versionsgeschichte des Repos.)
 -- ===========================================================================
-@install/stufe7c_aktualisieren.sql
+SET SERVEROUTPUT ON SIZE UNLIMITED
+
+PROMPT
+PROMPT Einen Stand 7a, 7b oder 7c hebt ein einziges Skript auf 8a. Bitte als SYS in
+PROMPT der PDB (das Archiv bleibt geladen):
+PROMPT   sqlplus sys@pdborcl as sysdba
+PROMPT   @install/stufe8a_aktualisieren.sql
+PROMPT Es wurde nichts geaendert.

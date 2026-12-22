@@ -1,6 +1,6 @@
 # ORD_DEMO – Konzept
 
-Stand: 21.12.2026 (Stufe 6 abgeschlossen: 6a SQL/MM Still Image mit `ORDX_SI`, 6b Ähnlichkeit im Küstenarchiv)
+Stand: 22.12.2026 (Stufe 7 abgeschlossen: Metadaten, Positionen, Volltext; Stufe 8 Migration: Inventar gelaufen, 8a gebaut)
 
 ## Ziel
 
@@ -514,6 +514,58 @@ Einzelheiten in [stufe7c.md](pruefung/stufe7c.md).
 - **Umkreis über den Fundort:** Medien ohne eigene Position zählen mit dem Ort laut Manifest, sonst käme kein Dokument vor.
 - **`stufe7c_aktualisieren.sql`** nimmt auch einen Stand 7a; das Skript von 7b ruft es nur noch auf.
 
+### Stufe 8 – Migration (22.12.2026)
+
+Ausgangslage: Beim Upgrade auf 26ai wird ORDIM entfernt, ein Downgrade bringt es nicht zurück (Upgrade Guide, „Oracle Spatial and Obsolete Objects“). Nach den Skripten hängen daran in ORD_DEMO sechs Tabellen – `KA_BILD`, `KA_AUDIO`, `KA_VIDEO`, `KA_DOKUMENT` und `KA_ABLEITUNG` über ihre Objektspalten, `KA_METADATEN` über Oracles XML-Schemata – mit allem, was auf sie zugreift, und in ORDX fast jedes Paket, auch `ORDX_FORMAT` (seine Formen für `ORDSource`). Ohne ORDSYS kommen die Java-Engine und `ORDX_ENGINE` aus. Die genaue Liste liefert das Inventar.
+
+Zum Plan zwölf Entscheidungen, alle wie empfohlen („1–12 A“):
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | Inventar, **8a** Überführen, **8b** Vergleichen; danach der Nachtrag für ORD_Studio (0.16.1) und der Plan für Studio I |
+| 2 | Zieltabelle | `KA_MODERN` mit eigenem SecureFile-BLOB und einem Dokument vom Typ `JSON`, rund 60 MB mehr; `KA_ROH` bleibt als Spur der relationalen Schnittstelle |
+| 3 | Umfang | die Originale, dazu Vorschaubilder, Standbilder und Ableitungen in `KA_MODERN_BILD` – sonst fehlten sie nach dem Wegfall von ORDSYS |
+| 4 | JSON | ein Dokument je Medium, Feldnamen wie im Manifest; Zahlen und Zeiten als Zahlen und Zeiten, nicht als Text |
+| 5 | Metadaten | EXIF, IPTC und XMP als JSON; ein bearbeitetes XMP zusätzlich im Wortlaut, weil es im Original nicht steht |
+| 6 | Weg | aus den ORDSYS-Objekten der Datenbank, SHA-256 vorher und nachher; nicht neu aus den Dateien |
+| 7 | Ohne ORDSYS | neues Paket `ORDX_MODERN` (BLOB hinein, JSON heraus) unmittelbar auf `ORDX_ENGINE`, ORDX 0.7.2; die dritte Stelle, damit Ableitungen, Merkmale und Metadaten gültig bleiben |
+| 8 | Trockenlauf 26ai | Sicht über alle Abhängigkeiten von ORDSYS: was fällt, was bleibt, was es ersetzt. Eine Klon-PDB, in der ORDIM wirklich entfernt wird, lässt sich nachholen |
+| 9 | Aktualität | Schritt `MODERN` in `KA_LADEN`; ändert sich danach das Medium, gilt die moderne Zeile als veraltet und wird nachgeholt, ohne Trigger |
+| 10 | Abfragen | Sicht mit den Spalten von `KA_MEDIUM_UEBERSICHT`, Multivalue-Index auf die Schlagworte, JSON-Suchindex |
+| 11 | Vergleich | Feld für Feld, Platz je Spur, etwa zehn Fragen klassisch und modern mit SQL und Zeit – Grundlage für Studio I |
+| 12 | Prüfen | Selbsttest Teil 105: gleiche Bytes, gleiche Felder, gleiche Antworten, kein Weg zu ORDSYS |
+
+Ausgeklammert bleiben Kompression und Deduplizierung der SecureFiles (Option Advanced Compression) und JSON Relational Duality (erst ab 23ai).
+
+Vorher das Inventar `install/00_pruefung/48_inventar_stufe8.sql`; Fragen und Befunde in [stufe8.md](pruefung/stufe8.md). Nebenbei abgelöst: `stufe6_`, `stufe6b_` und `stufe7a_aktualisieren.sql` – mit den heutigen Dateien hätten 6 und 7a ORDX ersetzt und wären danach an ihrer Versionsprüfung abgebrochen.
+
+#### Stufe 8a – Bauplan (22.12.2026)
+
+Zehn Entscheidungen nach dem Inventar, alle wie empfohlen („8a mit 1–10 A“):
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Lieferung | ein Einspielskript als SYS (`stufe8a_aktualisieren.sql`), dann `migration.sql` als ORD_DEMO |
+| 2 | Regeln | an echten Spalten (`KENNUNG`, `ART`, Verweis auf `KA_MEDIUM`), keine am JSON |
+| 3 | Inhalt des Dokuments | alles über das Medium: Kopf, Datei, Technik, Metadaten, Position, Merkmale, Textsprache, Status und Befunde; der Volltext bleibt in `KA_TEXT` |
+| 4 | Zahlen und Zeiten in EXIF | nach einer festen Feldliste aus Oracles Schema, nie nach dem Aussehen |
+| 5 | XMP | Liste nur, wo XMP eine hat, sonst ein einzelner Wert |
+| 6 | Bearbeitetes XMP | eigener Abschnitt mit Fassung, Feldern und Wortlaut; das XMP der Datei bleibt daneben |
+| 7 | `KA_MODERN_BILD` | 71 Zeilen mit den Nummern aus `KA_ABLEITUNG`, auch Vorschau und Standbilder |
+| 8 | `ORDX_MODERN` | Analyse, Metadaten, Merkmale, Ähnlichkeit, Text, Bildbefehle, Prüfsumme; `ORDX_INFO` wird unabhängig von ORDSYS |
+| 9 | Veraltet | wenn sich Original, Kopfsatz, XMP-Fassung, Ableitungen oder die ersten beiden Stellen der ORDX-Version ändern |
+| 10 | Prüfen | Teil 105: gleiche Prüfsummen für 92 Medien und 71 Bilder, Felder, Typen, veraltet und nachgeholt, kein Weg zu ORDSYS |
+
+Beim Bau festgelegt:
+
+- **Kopfsatz:** Verglichen wird ein Fingerabdruck (`ORA_HASH` je Feld, mit Sammlung und Ort), nicht `GEAENDERT_AM` – das zählt nur ganze Sekunden. Die Sicht `KA_MODERNQUELLE` rechnet ihn einmal für beide Seiten.
+- **Schritt `MODERN`:** eigene Phase nach `ABLEITEN`, je Medium eine Transaktion, auch für Medien mit `FEHLER`. Scheitert er, ist das eine Warnung; das klassische Medium bleibt.
+- **Fehlerfälle:** `technik`, `format` und `mime` bleiben weg wie in den ORDSYS-Attributen; was die Engine fand, steht in `befunde` und `meldung`. So geben klassisch und modern in 8b dieselben Antworten.
+- **Gegenprobe:** Technik kommt aus der Kopie, nicht aus dem ORDSYS-Objekt; Format, MIME und Maße müssen dazu passen, sonst steht ein Hinweis in `KA_MODERN.HINWEISE`.
+- **XMP in PDF-Dateien** steht wie bei Bildern unter `metadaten.xmp`.
+- **Einspielen:** `stufe8a_aktualisieren.sql` hebt 7a, 7b und 7c in einem Zug; `stufe7b_aktualisieren.sql`, `stufe7c_ordx.sql` und `stufe7c_aktualisieren.sql` sind abgelöst und weisen nur noch den Weg. Es prüft als SYS die ganze Hülle der Abhängigkeiten, denn ORD_DEMO sieht von ORDX nur die Schnittstellen.
+- **Java:** nur die neue Nummer 0.7.2.
+
 ## Architektur
 
 ```
@@ -624,7 +676,8 @@ Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 
 | Tabelle | Inhalt | Stufe |
 |---|---|:---:|
-| `KA_MODERN` | SecureFile-BLOB + `JSON` (Migrationsspur) | 8 |
+| `KA_MODERN` | je Medium SecureFile-BLOB + ein Dokument `JSON` (Migrationsspur), ohne ORDSYS; schreibt `KA_MIGRATION` | 8a |
+| `KA_MODERN_BILD` | Vorschaubilder, Standbilder und Ableitungen als BLOB + `JSON`, Nummern wie `KA_ABLEITUNG` | 8a |
 
 `KA_BILD.STILLIMAGE` und `KA_VIDEO.STILLIMAGE` enthalten seit 6b nur Merkmale und Kenndaten, keine Kopie des Bildes (Stufe 6, Entscheidung 7).
 
@@ -660,3 +713,4 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 6b (`KA_AEHNLICH`, `KA_MERKMAL`, `KA_LADEN` 6b, [stufe6b.md](pruefung/stufe6b.md)): abgeschlossen – am 21.12.2026 im ersten Lauf eingespielt, 52 Medien in 2,4 s gerechnet, Selbsttest 988 Tests, 0 Fehler (Teil 101 34/34). Damit ist Stufe 6 fertig; als Nächstes ORD_Studio Stufe G (Ähnlichkeit).
 - Stufe 7a und 7b (Metadaten in ORDX 0.7.0, `KA_METADATEN`, `KA_RAUM`, [stufe7a.md](pruefung/stufe7a.md), [stufe7b.md](pruefung/stufe7b.md)): abgeschlossen – am 22.12.2026 Selbsttest im zweiten Lauf von 7b 1113 Tests, 0 Fehler (Teil 103 53 OK, 1 INFO). 7c Teil 1 (ORDX 0.7.1, Textauszug, [stufe7c.md](pruefung/stufe7c.md)): abgeschlossen – am 22.12.2026 Selbsttest 1126 Tests, 0 Fehler (Teil 104 13/13). 7c Teil 2 (Volltext im Archiv): abgeschlossen – im ersten Selbsttest 2 Fehler in Teil 104 (einer im Test, einer in der Sprachregel für Englisch), berichtigt; zweiter Lauf 1173 Tests, 0 Fehler (Teil 104 60/60). Damit ist Stufe 7 fertig; als Nächstes der Nachtrag für ORD_Studio und sein Stufenplan H.
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).
+- Stufe 8: Plan bestätigt, Inventar am 22.12.2026 gelaufen ([stufe8.md](pruefung/stufe8.md)). Ergebnis: Der Plan trägt; Regeln gehören an echte Spalten statt an das JSON (ORA-00600 beim Einfügen), auch `ORDX_INFO` hängt an ORDSYS, der Platzvergleich muss die benutzten Bytes nennen. 8a ist gebaut ([stufe8a.md](pruefung/stufe8a.md)), Einspielen und Selbsttest stehen aus; danach 8b (Vergleichen).

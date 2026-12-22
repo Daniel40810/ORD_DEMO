@@ -1,0 +1,625 @@
+
+=== Ueberfuehren, was fehlt oder veraltet ist (KA_MIGRATION.nachholen) ===
+KA_MIGRATION: 92 von 92 Medien zu ueberfuehren
+B01      BILD        350 ms  fehlt        68876 Byte, SHA-256 gleich, 6 Bilder; exif, xmp, position, merkmale
+B02      BILD         22 ms  fehlt        102301 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B03      BILD         14 ms  fehlt        49604 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B04      BILD         11 ms  fehlt        180332 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
+B05      BILD         16 ms  fehlt        66628 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B06      BILD         26 ms  fehlt        1440308 Byte, SHA-256 gleich, 2 Bilder; exif, merkmale
+B07      BILD         11 ms  fehlt        307240 Byte, SHA-256 gleich, 1 Bild; merkmale
+B08      BILD         12 ms  fehlt        157217 Byte, SHA-256 gleich, 1 Bild; merkmale
+B09      BILD         15 ms  fehlt        85191 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B10      BILD         16 ms  fehlt        95342 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B11      BILD         15 ms  fehlt        278445 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
+B12      BILD         12 ms  fehlt        31209 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B13      BILD         13 ms  fehlt        921666 Byte, SHA-256 gleich, 1 Bild; merkmale
+B14      BILD         13 ms  fehlt        921640 Byte, SHA-256 gleich, 1 Bild; merkmale
+B15      BILD         20 ms  fehlt        119749 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B16      BILD         13 ms  fehlt        116161 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B17      BILD         25 ms  fehlt        248862 Byte, SHA-256 gleich, 3 Bilder; exif, xmp, position, merkmale
+B18      BILD         13 ms  fehlt        306012 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
+B19      BILD         14 ms  fehlt        86426 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B20      BILD         19 ms  fehlt        1440054 Byte, SHA-256 gleich, 1 Bild; merkmale
+B21      BILD         11 ms  fehlt        921632 Byte, SHA-256 gleich, 1 Bild; merkmale
+B22      BILD         15 ms  fehlt        939944 Byte, SHA-256 gleich, 1 Bild; exif, merkmale
+B23      BILD         20 ms  fehlt        92175 Byte, SHA-256 gleich, 2 Bilder; exif, xmp, position, merkmale
+B24      BILD         19 ms  fehlt        234183 Byte, SHA-256 gleich, 2 Bilder; xmp, position, merkmale
+B25      BILD          8 ms  fehlt        43227 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B26      BILD         20 ms  fehlt        44187 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B27      BILD          7 ms  fehlt        39206 Byte, SHA-256 gleich, 1 Bild; merkmale
+B28      BILD         24 ms  fehlt        215545 Byte, SHA-256 gleich, 1 Bild; merkmale
+B29      BILD          9 ms  fehlt        38436 Byte, SHA-256 gleich, 1 Bild; merkmale
+B30      BILD         15 ms  fehlt        145570 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B31      BILD         13 ms  fehlt        113784 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B32      BILD         13 ms  fehlt        224415 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
+B33      BILD         13 ms  fehlt        34565 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B34      BILD         14 ms  fehlt        480310 Byte, SHA-256 gleich, 1 Bild; exif, merkmale
+B35      BILD          9 ms  fehlt        921640 Byte, SHA-256 gleich, 1 Bild; merkmale
+B36      BILD        104 ms  fehlt        921880 Byte, SHA-256 gleich, 1 Bild; merkmale
+B37      BILD         21 ms  fehlt        105268 Byte, SHA-256 gleich, 2 Bilder; exif, xmp, position, merkmale
+B38      BILD         16 ms  fehlt        111548 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B39      BILD         14 ms  fehlt        235566 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
+B40      BILD          8 ms  fehlt        19625 Byte, SHA-256 gleich, 1 Bild; merkmale
+B41      BILD         14 ms  fehlt        7432 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+B42      BILD         11 ms  fehlt        921654 Byte, SHA-256 gleich, 1 Bild; merkmale
+A01      AUDIO        49 ms  fehlt        3528456 Byte, SHA-256 gleich; RIFF-INFO
+A02      AUDIO        17 ms  fehlt        2646492 Byte, SHA-256 gleich; AIFF-TEXT
+A03      AUDIO        12 ms  fehlt        529628 Byte, SHA-256 gleich; RIFF-INFO
+A04      AUDIO         8 ms  fehlt        80488 Byte, SHA-256 gleich; AU-ANMERKUNG, position
+A05      AUDIO         9 ms  fehlt        353282 Byte, SHA-256 gleich; AIFF-TEXT
+A06      AUDIO        11 ms  fehlt        706036 Byte, SHA-256 gleich; RIFF-INFO
+A07      AUDIO        11 ms  fehlt        265080 Byte, SHA-256 gleich; AU-ANMERKUNG, position
+A08      AUDIO         6 ms  fehlt        24440 Byte, SHA-256 gleich; RIFF-INFO
+A09      AUDIO        11 ms  fehlt        441440 Byte, SHA-256 gleich; RIFF-INFO
+A10      AUDIO        14 ms  fehlt        1058872 Byte, SHA-256 gleich; AIFF-TEXT
+A11      AUDIO        18 ms  fehlt        2646460 Byte, SHA-256 gleich; RIFF-INFO
+A12      AUDIO         9 ms  fehlt        80480 Byte, SHA-256 gleich; AU-ANMERKUNG, position
+A13      AUDIO        13 ms  fehlt        1323416 Byte, SHA-256 gleich; RIFF-INFO
+A14      AUDIO        14 ms  fehlt        1588058 Byte, SHA-256 gleich; AIFF-TEXT
+A15      AUDIO        11 ms  fehlt        220964 Byte, SHA-256 gleich; AU-ANMERKUNG, position
+V01      VIDEO        45 ms  fehlt        1514074 Byte, SHA-256 gleich, 3 Bilder; AVI-STRN, RIFF-INFO, merkmale
+V02      VIDEO        19 ms  fehlt        656580 Byte, SHA-256 gleich, 2 Bilder; AVI-STRN, RIFF-INFO, merkmale
+V03      VIDEO        24 ms  fehlt        1429596 Byte, SHA-256 gleich, 2 Bilder; QT-UDTA, position, merkmale
+V04      VIDEO        26 ms  fehlt        2256366 Byte, SHA-256 gleich, 2 Bilder; QT-UDTA, position, merkmale
+V05      VIDEO        28 ms  fehlt        2064166 Byte, SHA-256 gleich, 2 Bilder; AVI-STRN, RIFF-INFO, merkmale
+V06      VIDEO        29 ms  fehlt        2238652 Byte, SHA-256 gleich, 2 Bilder; AVI-STRN, RIFF-INFO, merkmale
+D01      DOKUMENT      8 ms  fehlt        1710 Byte, SHA-256 gleich; text
+D02      DOKUMENT      6 ms  fehlt        2877 Byte, SHA-256 gleich; text
+D03      DOKUMENT      1 ms  fehlt        3753 Byte, SHA-256 gleich; text
+D04      DOKUMENT     16 ms  fehlt        4348 Byte, SHA-256 gleich; text
+D05      DOKUMENT      6 ms  fehlt        2822 Byte, SHA-256 gleich; text
+D06      DOKUMENT     10 ms  fehlt        4053 Byte, SHA-256 gleich; text
+D07      DOKUMENT     22 ms  fehlt        14934 Byte, SHA-256 gleich; text
+D08      DOKUMENT     12 ms  fehlt        9028 Byte, SHA-256 gleich; text
+D09      DOKUMENT     12 ms  fehlt        4929 Byte, SHA-256 gleich; PDF-INFO, text
+D10      DOKUMENT     12 ms  fehlt        119913 Byte, SHA-256 gleich; xmp, PDF-INFO, text
+F01      BILD          5 ms  fehlt        0 Byte, SHA-256 gleich
+F02      BILD          5 ms  fehlt        29982 Byte, SHA-256 gleich; exif, xmp, position
+F03      BILD         22 ms  fehlt        180332 Byte, SHA-256 gleich, 1 Bild; xmp, position, merkmale
+F04      AUDIO         9 ms  fehlt        529628 Byte, SHA-256 gleich; RIFF-INFO
+F05      BILD         12 ms  fehlt        278445 Byte, SHA-256 gleich; xmp, position
+F06      BILD          6 ms  fehlt        4096 Byte, SHA-256 gleich
+F07      AUDIO         8 ms  fehlt        353290 Byte, SHA-256 gleich; AIFF-TEXT
+F08      AUDIO         9 ms  fehlt        264864 Byte, SHA-256 gleich; RIFF-INFO
+F09      DOKUMENT      4 ms  fehlt        192 Byte, SHA-256 gleich; text
+F10      VIDEO        18 ms  fehlt        655132 Byte, SHA-256 gleich, 2 Bilder; AVI-STRN, RIFF-INFO, merkmale
+F11      BILD          3 ms  fehlt        13 Byte, SHA-256 gleich
+F12      BILD          9 ms  fehlt        921654 Byte, SHA-256 gleich
+F13      BILD         14 ms  fehlt        7432 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+F14      BILD         14 ms  fehlt        68876 Byte, SHA-256 gleich, 1 Bild; exif, xmp, position, merkmale
+F15      DOKUMENT     10 ms  fehlt        4597 Byte, SHA-256 gleich; PDF-INFO, text
+F16      VIDEO        13 ms  fehlt        1429596 Byte, SHA-256 gleich
+F17      AUDIO         2 ms  fehlt        466 Byte, SHA-256 gleich
+F18      AUDIO         6 ms  fehlt        265080 Byte, SHA-256 gleich
+F19      DOKUMENT     18 ms  fehlt        14924 Byte, SHA-256 gleich; text
+--------------------------------------------------------------------------------------------------------------
+Ueberfuehrt: 92 (davon mit Warnung 0)   FEHLER: 0   schon aktuell: 0   Dauer: 1,8 s
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Stand je Art (KA_MODERNSTAND) ===
+
+ART           MEDIEN AKTUELL_JA     BILDER      BYTES BILDER_BYTES         MS
+--------- ---------- ---------- ---------- ---------- ------------ ----------
+AUDIO             20         20          0   16906920                     239
+BILD              51         51         56   15325885       674424       1099
+DOKUMENT          13         13          0     188080                     136
+VIDEO              8          8         15   12244162       199571        196
+                  92         92         71   44665047       873995       1670
+
+5 Zeilen ausgewählt.
+
+
+=== Nicht aktuell oder mit Hinweis (erwartet: keine Zeile) ===
+
+Es wurden keine Zeilen ausgewählt
+
+
+=== Inhalt neu gerechnet: SHA-256 in KA_MODERN gegen KA_MEDIUM und KA_ABLEITUNG ===
+
+ABLAGE                                 ZEILEN     GLEICH OHNE_INHALT
+---------------------------------- ---------- ---------- -----------
+KA_MODERN                                  92         92           0
+KA_MODERN_BILD                             71         71           0
+
+2 Zeilen ausgewählt.
+
+
+=== Was die Dokumente enthalten (Zahl der Medien je Abschnitt) ===
+
+ABSCHNITT            MEDIEN
+---------------- ----------
+technik                  82
+metadaten                62
+position                 37
+merkmale                 52
+text                     13
+befunde                  17
+xmp_bearbeitet            0
+
+7 Zeilen ausgewählt.
+
+
+=== Typen im Dokument von B01 ===
+
+TYPEN
+------------------------------------------------------------------------------------------
+aufgenommen_am timestamp, breite number, DateTimeOriginal date, ExifVersion string
+
+1 Zeile wurde ausgewählt.
+
+
+=== Vier Dokumente zum Ansehen (B01, V03, D10, F02) ===
+
+{
+  "art" : "BILD",
+  "aufgenommen_am" : "2026-09-12T07:13:00",
+  "beschreibung" : "Leuchttürme, Leuchtturm Westerheversand (Nordsee), Morgen. Synthetisch erzeugt für das Küstenarchiv.",
+  "datei" :
+  {
+    "bytes" : 68876,
+    "format" : "JFIF",
+    "mime" : "image/jpeg",
+    "name" : "bilder/b01_leuchtturm_westerhever_morgen.jpg",
+    "sha256" : "d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b"
+  },
+  "herkunft" : "MANIFEST",
+  "kennung" : "B01",
+  "merkmale" :
+  {
+    "farbe" : "8D9598",
+    "histogramm" : "6484B1:25.1429 A0AFC6:17.0536 7C7C52:15.5357 D7C2B6:13.4107 837C57:13.1429 9DB3D0:5.7321 617789:1.5536 C8AB86:1.5178 7E9AC1:1.25 9A8F7D:1.0357 B4A17F:0.8571 625E40:0.8214 6E2D23:0.
+5179 8696A0:0.4821 995148:0.4643 F4DBB3:0.4643 CCC9CE:0.3036 D6CFD1:0.1964 4D6378:0.1786 3B5B74:0.125 863A32:0.125 61452E:0.0714 C3928C:0.0179",
+    "positionen" : "6383B2 6384B2 6182B1 D9C4B6 D6C1B5 D7C1B5 837D58 7C7C52 7C7B52",
+    "textur" : "50.8644 21.4723 46.0299 3.3124 28.0423"
+  },
+  "metadaten" :
+  {
+    "exif" :
+    {
+      "ExifIfd" :
+      {
+        "ColorSpace" : "sRGB",
+        "DateTimeDigitized" : "2026-09-12T07:13:00",
+        "DateTimeOriginal" : "2026-09-12T07:13:00",
+        "ExifVersion" : "0232",
+        "PixelXDimension" : 1280,
+        "PixelYDimension" : 720
+      },
+      "GpsIfd" :
+      {
+        "GPSLatitude" : 54.373,
+        "GPSLatitudeRef" : "North latitude",
+        "GPSLongitude" : 8.641,
+        "GPSLongitudeRef" : "East longitude",
+        "GPSMapDatum" : "WGS-84",
+        "GPSVersionID" : "2.3.0.0"
+      },
+      "TiffIfd" :
+      {
+        "Artist" : "Kuestenarchiv ORD_DEMO",
+        "Copyright" : "frei - synthetisch erzeugt",
+        "DateTime" : "2026-09-12T07:13:00",
+        "ImageDescription" : "Leuchtturm Westerheversand im Morgenlicht",
+        "Make" : "Kuestenarchiv",
+        "Model" : "ORD_DEMO MedienGenerator",
+        "Orientation" : "top left",
+        "ResolutionUnit" : "inches",
+        "Software" : "ORD_DEMO MedienGenerator",
+        "XResolution" : 72,
+        "YResolution" : 72
+      }
+    },
+    "xmp" :
+    {
+      "dc:creator" :
+      [
+        "Küstenarchiv ORD_DEMO"
+      ],
+      "dc:description" : "Leuchttürme, Leuchtturm Westerheversand (Nordsee), Morgen. Synthetisch erzeugt für das Küstenarchiv.",
+      "dc:rights" : "frei, synthetisch erzeugt",
+      "dc:subject" :
+      [
+        "Leuchttürme",
+        "Westerhever",
+        "Nordsee",
+        "Morgen"
+      ],
+      "dc:title" : "Leuchtturm Westerheversand im Morgenlicht",
+      "exif:GPSLatitude" : "54,22.380000N",
+      "exif:GPSLongitude" : "8,38.460000E",
+      "exif:GPSMapDatum" : "WGS-84",
+      "photoshop:City" : "Westerhever",
+      "photoshop:Country" : "Deutschland",
+      "photoshop:State" : "Schleswig-Holstein",
+      "xmp:CreateDate" : "2026-09-12T07:13:00",
+      "xmp:CreatorTool" : "ORD_DEMO MedienGenerator"
+    }
+  },
+  "ort" :
+  {
+    "gemeinde" : "Westerhever",
+    "kuerzel" : "WESTERHEVER",
+    "name" : "Leuchtturm Westerheversand",
+    "region" : "Nordsee"
+  },
+  "position" :
+  {
+    "breite" : 54.373,
+    "laenge" : 8.641,
+    "quelle" : "EXIF"
+  },
+  "sammlung" :
+  {
+    "kuerzel" : "LEUCHTTURM",
+    "name" : "Leuchttürme"
+  },
+  "schlagworte" :
+  [
+    "Leuchttürme",
+    "Westerhever",
+    "Nordsee",
+    "Morgen"
+  ],
+  "status" : "ANALYSIERT",
+  "technik" :
+  {
+    "breite" : 1280,
+    "einzelbilder" : 1,
+    "hoehe" : 720,
+    "inhaltsformat" : "24BITRGB",
+    "kompression" : "JPEG"
+  },
+  "titel" : "Leuchtturm Westerheversand im Morgenlicht"
+}
+
+{
+  "art" : "DOKUMENT",
+  "aufgenommen_am" : "2026-04-19T20:54:00",
+  "beschreibung" : "PDF-Dokument zu Hafen und Schiffe, Niendorfer Hafen (Ostsee). Inhalt fiktiv, synthetisch erzeugt für das Küstenarchiv.",
+  "datei" :
+  {
+    "bytes" : 119913,
+    "format" : "PDF",
+    "mime" : "application/pdf",
+    "name" : "dokumente/d10_hafen_niendorf_postkarte.pdf",
+    "sha256" : "d05fb4f697e3a153ac6fde9a78dfede456c43edc77736960616946b7abd4a0b6"
+  },
+  "herkunft" : "MANIFEST",
+  "kennung" : "D10",
+  "metadaten" :
+  {
+    "PDF-INFO" :
+    {
+      "autor" : "Küstenarchiv ORD_DEMO",
+      "erstellt" : "D:20260419205400",
+      "erstellt_mit" : "ORD_DEMO MedienGenerator",
+      "geaendert" : "D:20260419205400",
+      "schlagworte" : "Hafen und Schiffe, Niendorf/Ostsee, Ostsee, Abend, Dokument, PDF",
+      "software" : "ORD_DEMO MedienGenerator",
+      "thema" : "PDF-Dokument zu Hafen und Schiffe, Niendorfer Hafen (Ostsee). Inhalt fiktiv, synthetisch erzeugt für das Küstenarchiv.",
+      "titel" : "Postkarte vom Niendorfer Hafen"
+    },
+    "xmp" :
+    {
+      "dc:creator" :
+      [
+        "Küstenarchiv ORD_DEMO"
+      ],
+      "dc:description" : "PDF-Dokument zu Hafen und Schiffe, Niendorfer Hafen (Ostsee). Inhalt fiktiv, synthetisch erzeugt für das Küstenarchiv.",
+      "dc:format" : "application/pdf",
+      "dc:subject" :
+      [
+        "Hafen und Schiffe",
+        "Niendorf/Ostsee",
+        "Ostsee",
+        "Abend",
+        "Dokument",
+        "PDF"
+      ],
+      "dc:title" : "Postkarte vom Niendorfer Hafen",
+      "pdf:Producer" : "ORD_DEMO MedienGenerator",
+      "xmp:CreateDate" : "2026-04-19T20:54:00",
+      "xmp:CreatorTool" : "ORD_DEMO MedienGenerator"
+    }
+  },
+  "ort" :
+  {
+    "gemeinde" : "Niendorf/Ostsee",
+    "kuerzel" : "NIENDORF",
+    "name" : "Niendorfer Hafen",
+    "region" : "Ostsee"
+  },
+  "sammlung" :
+  {
+    "kuerzel" : "HAFEN",
+    "name" : "Hafen und Schiffe"
+  },
+  "schlagworte" :
+  [
+    "Hafen und Schiffe",
+    "Niendorf/Ostsee",
+    "Ostsee",
+    "Abend",
+    "Dokument",
+    "PDF"
+  ],
+  "status" : "ANALYSIERT",
+  "technik" :
+  {
+    "bom" : false,
+    "fassungen" : 1,
+    "pdf_version" : "1.4",
+    "seiten" : 2,
+    "verschluesselt" : false
+  },
+  "text" :
+  {
+    "quelle" : "ERKANNT",
+    "sprache" : "de",
+    "woerter" : 100,
+    "zeichen" : 623
+  },
+  "titel" : "Postkarte vom Niendorfer Hafen"
+}
+
+{
+  "art" : "BILD",
+  "aufgenommen_am" : "2026-08-25T12:32:00",
+  "befunde" :
+  [
+    {
+      "code" : "ORDX-0202",
+      "stufe" : "FEHLER",
+      "text" : "Endmarke fehlt: EOI (FFD9) nach den Bilddaten"
+    }
+  ],
+  "beschreibung" : "Fehlerfall: JPEG nach 45 % der Daten abgeschnitten, ohne EOI-Marke",
+  "datei" :
+  {
+    "bytes" : 29982,
+    "name" : "fehlerfaelle/f02_jpeg_abgeschnitten.jpg",
+    "sha256" : "0f3411f7921448c65bd417faae5763f253e01c7da07ead3939df488b0fc3f0ce"
+  },
+  "herkunft" : "MANIFEST",
+  "kennung" : "F02",
+  "meldung" : "ORA-20704: ORDX-0202: Endmarke fehlt: EOI (FFD9) nach den Bilddaten",
+  "metadaten" :
+  {
+    "exif" :
+    {
+      "ExifIfd" :
+      {
+        "ColorSpace" : "sRGB",
+        "DateTimeDigitized" : "2026-05-28T20:05:00",
+        "DateTimeOriginal" : "2026-05-28T20:05:00",
+        "ExifVersion" : "0232",
+        "PixelXDimension" : 1280,
+        "PixelYDimension" : 720
+      },
+      "GpsIfd" :
+      {
+        "GPSLatitude" : 54.212,
+        "GPSLatitudeRef" : "North latitude",
+        "GPSLongitude" : 11.086,
+        "GPSLongitudeRef" : "East longitude",
+        "GPSMapDatum" : "WGS-84",
+        "GPSVersionID" : "2.3.0.0"
+      },
+      "TiffIfd" :
+      {
+        "Artist" : "Kuestenarchiv ORD_DEMO",
+        "Copyright" : "frei - synthetisch erzeugt",
+        "DateTime" : "2026-05-28T20:05:00",
+        "ImageDescription" : "Leuchtturm Dahmeshoeved im Abendrot",
+        "Make" : "Kuestenarchiv",
+        "Model" : "ORD_DEMO MedienGenerator",
+        "Orientation" : "top left",
+        "ResolutionUnit" : "inches",
+        "Software" : "ORD_DEMO MedienGenerator",
+        "XResolution" : 72,
+        "YResolution" : 72
+      }
+    },
+    "xmp" :
+    {
+      "dc:creator" :
+      [
+        "Küstenarchiv ORD_DEMO"
+      ],
+      "dc:description" : "Leuchttürme, Leuchtturm Dahmeshöved (Ostsee), Abend. Synthetisch erzeugt für das Küstenarchiv.",
+      "dc:rights" : "frei, synthetisch erzeugt",
+      "dc:subject" :
+      [
+        "Leuchttürme",
+        "Dahme",
+        "Ostsee",
+        "Abend"
+      ],
+      "dc:title" : "Leuchtturm Dahmeshöved im Abendrot",
+      "exif:GPSLatitude" : "54,12.720000N",
+      "exif:GPSLongitude" : "11,5.160000E",
+      "exif:GPSMapDatum" : "WGS-84",
+      "photoshop:City" : "Dahme",
+      "photoshop:Country" : "Deutschland",
+      "photoshop:State" : "Schleswig-Holstein",
+      "xmp:CreateDate" : "2026-05-28T20:05:00",
+      "xmp:CreatorTool" : "ORD_DEMO MedienGenerator"
+    }
+  },
+  "ort" :
+  {
+    "gemeinde" : "Dahme",
+    "kuerzel" : "DAHMESHOEVED",
+    "name" : "Leuchtturm Dahmeshöved",
+    "region" : "Ostsee"
+  },
+  "position" :
+  {
+    "breite" : 54.212,
+    "laenge" : 11.086,
+    "quelle" : "EXIF"
+  },
+  "sammlung" :
+  {
+    "kuerzel" : "LEUCHTTURM",
+    "name" : "Leuchttürme"
+  },
+  "schlagworte" :
+  [
+    "Fehlerfall"
+  ],
+  "status" : "FEHLER",
+  "titel" : "Abgeschnittenes JPEG"
+}
+
+{
+  "art" : "VIDEO",
+  "aufgenommen_am" : "2026-05-04T12:41:00",
+  "beschreibung" : "Kreisende Möwen, Niendorfer Hafen (Ostsee), Mittag, ohne Ton. Synthetisch erzeugt für das Küstenarchiv.",
+  "datei" :
+  {
+    "bytes" : 1429596,
+    "format" : "MOOV",
+    "mime" : "video/quicktime",
+    "name" : "video/v03_vogel_niendorf_mittag.mov",
+    "sha256" : "5302152472e313f3a48032f94067117c743ff12b892e0d4122849596fb68e8be"
+  },
+  "herkunft" : "MANIFEST",
+  "kennung" : "V03",
+  "merkmale" :
+  {
+    "farbe" : "638AAC",
+    "histogramm" : "5086B6:26.6786 92928F:14.0714 96BDDF:10.4286 2C5B7C:10.3929 71A3D4:8.375 3771B1:7.8036 396D90:6.2679 56778B:4.6964 9CAAB3:2.7857 6297CE:2.0178 B0D2EB:1.75 5A454C:1.2857 DFE5E3:0.76
+78 749FC3:0.6964 363A46:0.625 4C5F74:0.2679 2B65A9:0.1964 C6C6C6:0.1964 8D95A1:0.1786 967063:0.1607 C3C9D0:0.125 C5CFC8:0.125 A09B95:0.0536 5B3337:0.0357 7C675D:0.0179",
+    "positionen" : "4F86C3 5187C2 5487C0 4E87A9 4B85A8 94BCDF 919492 2C5C7E 2D5B7A",
+    "textur" : "46.6216 20.2669 46.1775 176.9654 55.8201"
+  },
+  "metadaten" :
+  {
+    "QT-UDTA" :
+    {
+      "album" : "Möwen und Seevögel",
+      "breite" : "+53.9930",
+      "datum" : "2026-05-04",
+      "kommentar" : "Kreisende Möwen, Niendorfer Hafen (Ostsee), Mittag, ohne Ton. Synthetisch erzeugt für das Küstenarchiv.",
+      "kuenstler" : "Küstenarchiv ORD_DEMO",
+      "laenge" : "+010.8110",
+      "ort" : "+53.9930+010.8110/",
+      "rechte" : "Synthetisch erzeugt, frei verwendbar",
+      "schlagworte" : "Möwen und Seevögel; Niendorf/Ostsee; Ostsee; Mittag; Film",
+      "software" : "ORD_DEMO MedienGenerator",
+      "titel" : "Möwen über dem Niendorfer Hafen"
+    }
+  },
+  "ort" :
+  {
+    "gemeinde" : "Niendorf/Ostsee",
+    "kuerzel" : "NIENDORF",
+    "name" : "Niendorfer Hafen",
+    "region" : "Ostsee"
+  },
+  "position" :
+  {
+    "breite" : 53.993,
+    "laenge" : 10.811,
+    "quelle" : "QUICKTIME"
+  },
+  "sammlung" :
+  {
+    "kuerzel" : "VOGEL",
+    "name" : "Möwen und Seevögel"
+  },
+  "schlagworte" :
+  [
+    "Möwen und Seevögel",
+    "Niendorf/Ostsee",
+    "Ostsee",
+    "Mittag",
+    "Film"
+  ],
+  "status" : "ANALYSIERT",
+  "technik" :
+  {
+    "aufloesung" : 72,
+    "bildrate" : 12,
+    "bildrate_genau" : "12",
+    "bitrate" : 1903915,
+    "breite" : 480,
+    "dauer_ms" : 6000,
+    "dauer_s" : 6,
+    "einzelbilder" : 72,
+    "farben" : 16777216,
+    "farbtiefe" : 24,
+    "hoehe" : 270,
+    "kompression" : "jpeg",
+    "ton" : false,
+    "zeichensatz" : "UTF-8"
+  },
+  "titel" : "Möwen über dem Niendorfer Hafen"
+}
+
+
+4 Zeilen ausgewählt.
+
+
+=== Die Bilder von B06 (KA_MODERN_BILD) ===
+
+{
+  "art" : "VORSCHAU",
+  "befehl" : "fileFormat=JFIF maxScale=160 160 nometadata",
+  "bezeichnung" : "Vorschau",
+  "datei" :
+  {
+    "bytes" : 2455,
+    "format" : "JFIF",
+    "mime" : "image/jpeg",
+    "sha256" : "8545a0074dc7a20166642a14ff8b484207b1bcec2227fa1fe866f5fcd1f18046"
+  },
+  "gerechnet_am" : "2026-12-22T07:42:54",
+  "herkunft" : "LADER",
+  "hinweise" :
+  [
+    "ORDX-0611: Metadaten der Quelle nicht uebernommen (EXIF: nometadata)"
+  ],
+  "technik" :
+  {
+    "breite" : 160,
+    "einzelbilder" : 1,
+    "hoehe" : 120,
+    "inhaltsformat" : "24BITRGB",
+    "kompression" : "JPEG"
+  }
+}
+
+{
+  "art" : "VARIANTE",
+  "befehl" : "fileFormat=JFIF gamma=1.8",
+  "bezeichnung" : "Sturmnacht, aufgehellt",
+  "datei" :
+  {
+    "bytes" : 32493,
+    "format" : "JFIF",
+    "mime" : "image/jpeg",
+    "sha256" : "748aa701dce00a7f661cf38924f0ffcf777de291f16665b30898f0f62c1e1fde"
+  },
+  "gerechnet_am" : "2026-12-22T07:42:55",
+  "herkunft" : "DEMO",
+  "rezept" : "R09",
+  "technik" :
+  {
+    "breite" : 800,
+    "einzelbilder" : 1,
+    "hoehe" : 600,
+    "inhaltsformat" : "24BITRGB",
+    "kompression" : "JPEG"
+  }
+}
+
+
+2 Zeilen ausgewählt.
+
+
+Naechster Schritt:  @install/selbsttest.sql  (Teil 105 prueft KA_MODERN)

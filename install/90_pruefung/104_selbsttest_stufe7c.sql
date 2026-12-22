@@ -47,7 +47,7 @@ BEGIN
    WHERE owner = 'ORDX' AND object_name = 'ORDX_FORMAT' AND procedure_name = 'TEXTAUSZUG';
   IF l_n = 0 THEN
     DBMS_OUTPUT.PUT_LINE('-> TEIL 104 LAEUFT NICHT: ORDX ' || ordx.ordx_info.version || ' kennt textauszug nicht. '
-                         || 'Erst als SYS: @install/stufe7c_ordx.sql');
+                         || 'Erst als SYS: @install/stufe8a_aktualisieren.sql');
     DBMS_OUTPUT.PUT_LINE('   Die folgenden Meldungen PLS-00302 sind die Folge davon.');
   END IF;
   SELECT COUNT(*) INTO l_n
@@ -55,7 +55,7 @@ BEGIN
    WHERE object_name IN ('KA_VOLLTEXT', 'KA_SUCHE') AND object_type = 'PACKAGE BODY' AND status = 'VALID';
   IF l_n < 2 THEN
     DBMS_OUTPUT.PUT_LINE('-> TEIL 104 LAEUFT NICHT: KA_VOLLTEXT und KA_SUCHE fehlen. Erst als SYS: '
-                         || '@install/stufe7c_aktualisieren.sql, dann als ORD_DEMO: @install/volltext.sql');
+                         || '@install/stufe8a_aktualisieren.sql, dann als ORD_DEMO: @install/volltext.sql');
     DBMS_OUTPUT.PUT_LINE('   Die folgenden Meldungen PLS-00201 sind die Folge davon.');
   END IF;
 END;
@@ -479,7 +479,7 @@ BEGIN
        AND status = 'VALID';
     l_abw := 'KA_VOLLTEXT ' || ka_volltext.stand || ', KA_SUCHE ' || ka_suche.stand || ', KA_LADEN ' || ka_laden.stand;
     melde('SCHEMA', 'Tabellen, Sicht, Trigger, Pakete gueltig, Stand 7c',
-          l_n = 11 AND l_abw = 'KA_VOLLTEXT 7c, KA_SUCHE 7c, KA_LADEN 7c', l_n || ' von 11 Objekten gueltig, ' || l_abw);
+          l_n = 11 AND l_abw = 'KA_VOLLTEXT 7c, KA_SUCHE 7c, KA_LADEN 8a', l_n || ' von 11 Objekten gueltig, ' || l_abw);
     SELECT COUNT(*) INTO l_n
       FROM user_indexes
      WHERE index_name IN ('KA_TEXT_CTX', 'KA_SUCHTEXT_CTX')

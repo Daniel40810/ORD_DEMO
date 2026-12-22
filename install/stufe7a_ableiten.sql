@@ -12,7 +12,7 @@
 -- Version in den ersten beiden Stellen veraltet (Teil 101); die Werte selbst
 -- sind mit 0.7.0 dieselben.
 --
--- Aufruf aus dem Repo-Verzeichnis, nach @install/stufe7a_aktualisieren.sql:
+-- Aufruf aus dem Repo-Verzeichnis:
 --   sqlplus ord_demo@pdborcl
 --   @install/stufe7a_ableiten.sql
 -- Protokoll: doc/pruefung/stufe7a_ableiten.txt

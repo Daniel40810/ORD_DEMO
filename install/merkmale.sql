@@ -7,7 +7,7 @@
 -- neuer Lauf von laden.sql rechnet sie von selbst. Das Skript laesst sich
 -- wiederholen: Was aktuell ist, bleibt.
 --
--- Aufruf aus dem Repo-Verzeichnis, nach @install/stufe6b_aktualisieren.sql:
+-- Aufruf aus dem Repo-Verzeichnis:
 --   sqlplus ord_demo@pdborcl
 --   @install/merkmale.sql
 --

@@ -1,0 +1,638 @@
+
+ORD_DEMO - Inventar Stufe 8
+===========================
+
+CONTAINER    BENUTZER     ZEITPUNKT
+------------ ------------ -------------------
+PDBORCL      SYS          22.12.2026 16:25:20
+KA_LADEN Stand 7c, 92 Medien mit Metadaten
+
+=== A1 Version, Parameter, Komponenten ===
+
+BANNER
+------------------------------------------------------------------------------------------------------------------------
+Oracle Database 21c Enterprise Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+
+PARAMETER                    WERT
+---------------------------- ----------------------------------------
+compatible                   21.0.0
+db_block_size                8192
+db_securefile                PREFERRED
+max_string_size              STANDARD
+optimizer_features_enable    21.1.0
+
+KOMPONENTE                               VERSION        STATUS     SCHEMATA
+---------------------------------------- -------------- ---------- ------------------------------------------------------------
+Oracle Text                              21.0.0.0.0     VALID      CTXSYS
+JServer JAVA Virtual Machine             21.0.0.0.0     VALID      SYS, OJVMSYS
+Oracle Multimedia                        21.0.0.0.0     VALID      ORDSYS, ORDDATA,ORDPLUGINS,SI_INFORMTN_SCHEMA
+Spatial                                  21.0.0.0.0     VALID      MDSYS, MDDATA,MDSYS
+Oracle XML Database                      21.0.0.0.0     VALID      XDB, ANONYMOUS,XS$NULL
+
+--- Pakete zu JSON in dieser Version
+
+PAKET                          STATUS
+------------------------------ ----------
+DBMS_JSON0                     VALID
+DBMS_SODA                      VALID
+
+=== A2 Platz im Tablespace ORD_DEMO_DATA (MB) ===
+
+  DATEI_MB HOECHSTENS_MB    FREI_MB
+---------- ------------- ----------
+       300          4096       15,9
+
+=== A3 Spalten mit Typen von Oracle Multimedia (alle Benutzer ausser Oracles eigenen) ===
+
+EIGNER       TABELLE                        SPALTE                   TYP
+------------ ------------------------------ ------------------------ ----------------------------------
+ORD_DEMO     KA_ABLEITUNG                   BILD                     ORDSYS.ORDIMAGE
+ORD_DEMO     KA_AUDIO                       AUDIO                    ORDSYS.ORDAUDIO
+ORD_DEMO     KA_BILD                        BILD                     ORDSYS.ORDIMAGE
+ORD_DEMO     KA_BILD                        VORSCHAU                 ORDSYS.ORDIMAGE
+ORD_DEMO     KA_BILD                        STILLIMAGE               ORDSYS.SI_STILLIMAGE
+ORD_DEMO     KA_DOKUMENT                    DOKUMENT                 ORDSYS.ORDDOC
+ORD_DEMO     KA_VIDEO                       VIDEO                    ORDSYS.ORDVIDEO
+ORD_DEMO     KA_VIDEO                       STANDBILD                ORDSYS.ORDIMAGE
+ORD_DEMO     KA_VIDEO                       STILLIMAGE               ORDSYS.SI_STILLIMAGE
+ORD_DEMO     ONLINE_MEDIA                   FOTO                     ORDSYS.ORDIMAGE
+ORD_DEMO     ONLINE_MEDIA                   FOTO_VORSCHAU            ORDSYS.ORDIMAGE
+ORD_DEMO     ONLINE_MEDIA                   FOTO_STILLIMAGE          ORDSYS.SI_STILLIMAGE
+ORD_DEMO     ONLINE_MEDIA                   AUDIO                    ORDSYS.ORDAUDIO
+ORD_DEMO     ONLINE_MEDIA                   VIDEO                    ORDSYS.ORDVIDEO
+ORD_DEMO     ONLINE_MEDIA                   VIDEO_STANDBILD          ORDSYS.ORDIMAGE
+ORD_DEMO     ONLINE_MEDIA                   DOKUMENT                 ORDSYS.ORDDOC
+ORDX         ORDX_VORLAGE_FARBE             SI_AVERAGECOLORSPEC      ORDSYS.SI_COLOR
+ORDX         ORDX_VORLAGE_HISTOGRAMM        SI_COLORSLIST            ORDSYS.COLORSLIST
+ORDX         ORDX_VORLAGE_HISTOGRAMM        SI_FREQUENCIESLIST       ORDSYS.COLORFREQUENCIESLIST
+ORDX         ORDX_VORLAGE_LISTE             AVGCLRFTR_SI             ORDSYS.SI_AVERAGECOLOR
+ORDX         ORDX_VORLAGE_LISTE             CLRHSTGRFTR_SI           ORDSYS.SI_COLORHISTOGRAM
+ORDX         ORDX_VORLAGE_LISTE             PSTNLCLRFTR_SI           ORDSYS.SI_POSITIONALCOLOR
+ORDX         ORDX_VORLAGE_LISTE             TEXTUREFTR_SI            ORDSYS.SI_TEXTURE
+
+=== A4 XMLType-Spalten an einem XML-Schema ===
+
+EIGNER       TABELLE                        SPALTE                   BESITZER   ABLAGE             SCHEMA_URL
+------------ ------------------------------ ------------------------ ---------- ------------------ ------------------------------------------------
+ORD_DEMO     KA_METADATEN                   EXIF                     ORDSYS     OBJECT-RELATIONAL  http://xmlns.oracle.com/ord/meta/exif
+ORD_DEMO     KA_METADATEN                   IPTC                     ORDSYS     OBJECT-RELATIONAL  http://xmlns.oracle.com/ord/meta/iptc
+ORD_DEMO     KA_METADATEN                   MEDIUM                   ORDX       BINARY             http://xmlns.ordx.local/medium-1.xsd
+ORD_DEMO     KA_METADATEN                   ORDIMAGE                 ORDSYS     OBJECT-RELATIONAL  http://xmlns.oracle.com/ord/meta/ordimage
+ORD_DEMO     KA_METADATEN                   XMP                      ORDSYS     OBJECT-RELATIONAL  http://xmlns.oracle.com/ord/meta/xmp
+ORD_DEMO     KA_METADATEN                   XMP_BEARBEITET           ORDSYS     OBJECT-RELATIONAL  http://xmlns.oracle.com/ord/meta/xmp
+ORD_DEMO     KA_ROH                         EIGENSCHAFTEN                       BINARY
+
+=== A5 Was an Oracle Multimedia haengt: jedes Objekt von ORDX und ORD_DEMO ===
+UNGUELTIG = laesst sich ohne ORDSYS nicht mehr uebersetzen (bei Tabellen: Spalten verloren)
+RUMPF     = die Schnittstelle bleibt gueltig, der Paketrumpf nicht
+LAUFZEIT  = bleibt gueltig, ruft aber etwas mit kaputtem Rumpf
+
+ORD_DEMO
+  RUMPF      PACKAGE    KA_ABLEITEN                     ueber: ORD_DEMO.KA_METADATEN
+  RUMPF      PACKAGE    KA_AEHNLICH                     unmittelbar: ORDSYS.ORDIMAGE
+  RUMPF      PACKAGE    KA_LADEN                        unmittelbar: ORDSYS.ORDVIDEO
+  RUMPF      PACKAGE    KA_META                         unmittelbar: ORDSYS.ORDIMAGE
+  RUMPF      PACKAGE    KA_RAUM                         ueber: ORD_DEMO.KA_DOKUMENT
+  LAUFZEIT   PACKAGE    KA_SUCHE                        ueber: ORD_DEMO.KA_VOLLTEXT
+  RUMPF      PACKAGE    KA_VOLLTEXT                     ueber: ORD_DEMO.KA_DOKUMENT
+  UNGUELTIG  PROCEDURE  KA_SUCHTEXT_DOK                 ueber: ORD_DEMO.KA_METADATEN
+  UNGUELTIG  TABLE      KA_ABLEITUNG                    unmittelbar: ORDSYS.ORDIMAGE
+  UNGUELTIG  TABLE      KA_AUDIO                        unmittelbar: ORDSYS.ORDAUDIO
+  UNGUELTIG  TABLE      KA_BILD                         unmittelbar: ORDSYS.TEXTUREENCODING
+  UNGUELTIG  TABLE      KA_DOKUMENT                     unmittelbar: ORDSYS.ORDDOC
+  UNGUELTIG  TABLE      KA_METADATEN                    unmittelbar: ORDSYS.SINGLEFIELD_ORD_IMG_T
+  UNGUELTIG  TABLE      KA_VIDEO                        unmittelbar: ORDSYS.COLORFREQUENCIESLIST
+  UNGUELTIG  TRIGGER    KA_ABLEITUNG_BI                 ueber: ORD_DEMO.KA_ABLEITUNG
+  UNGUELTIG  TRIGGER    KA_METADATEN_SUCHE              ueber: ORD_DEMO.KA_METADATEN
+  UNGUELTIG  VIEW       KA_ABLEITUNGSBAUM               ueber: ORD_DEMO.KA_METADATEN
+  UNGUELTIG  VIEW       KA_BILDMERKMALE                 ueber: ORD_DEMO.KA_BILD
+  UNGUELTIG  VIEW       KA_MEDIUM_UEBERSICHT            ueber: ORD_DEMO.KA_BILD
+  UNGUELTIG  VIEW       KA_METADATENSTAND               ueber: ORD_DEMO.KA_METADATEN
+  UNGUELTIG  VIEW       KA_ROH_VERGLEICH                ueber: ORD_DEMO.KA_MEDIUM_UEBERSICHT
+  UNGUELTIG  VIEW       KA_TEXTSTAND                    ueber: ORD_DEMO.KA_DOKUMENT
+  UNGUELTIG  VIEW       ONLINE_MEDIA                    unmittelbar: ORDSYS.ORDVIDEO
+  23 von 50 haengen an Oracle Multimedia
+  bleibt: KA_ABLEITUNG_SEQ, KA_LADELAUF_SEQ, KA_LADEPROTOKOLL_SEQ, KA_MEDIUM_SEQ, KA_ORT_SEQ, KA_SAMMLUNG_SEQ, KA_SPUR_SEQ, KA_LADELAUF, KA_LADEPROTOKOLL, KA_MEDIUM, KA_MERKMAL, KA_ORT, KA_POSITION, KA_ROH, KA_SAMMLUNG, KA_SPUR, KA_SPURPUNKT, KA_SUCHTEXT, KA_TEXT, KA_MEDIUM_BIU, KA_MEDIUM_SUCHE, KA_ORT_BI, KA_ORT_SUCHE, KA_SAMMLUNG_BI, KA_DUBLETTEN, KA_LADESTAND, KA_POSITIONEN
+
+ORDX
+  UNGUELTIG  PACKAGE    ORDX_AUDIO                      unmittelbar: ORDSYS.ORDAUDIO
+  UNGUELTIG  PACKAGE    ORDX_DOC                        unmittelbar: ORDSYS.ORDDOC
+  UNGUELTIG  PACKAGE    ORDX_FORMAT                     unmittelbar: ORDSYS.ORDSOURCE
+  UNGUELTIG  PACKAGE    ORDX_IMAGE                      unmittelbar: ORDSYS.ORD_STR_LIST
+  RUMPF      PACKAGE    ORDX_INFO                       unmittelbar: ORDSYS.ORDIMAGE
+  UNGUELTIG  PACKAGE    ORDX_SI                         unmittelbar: ORDSYS.SI_AVERAGECOLOR
+  UNGUELTIG  PACKAGE    ORDX_SOURCE                     unmittelbar: ORDSYS.ORDSOURCE
+  UNGUELTIG  PACKAGE    ORDX_VIDEO                      unmittelbar: ORDSYS.ORDSOURCE
+  UNGUELTIG  PACKAGE    ORDX_VORLAGE                    unmittelbar: ORDSYS.SI_FEATURELIST
+  UNGUELTIG  TABLE      ORDX_VORLAGE_FARBE              unmittelbar: ORDSYS.SI_COLOR
+  UNGUELTIG  TABLE      ORDX_VORLAGE_HISTOGRAMM         unmittelbar: ORDSYS.SI_COLOR
+  UNGUELTIG  TABLE      ORDX_VORLAGE_LISTE              unmittelbar: ORDSYS.SI_COLOR
+  UNGUELTIG  VIEW       ORDX_FORMATE                    unmittelbar: ORDSYS.SI_IMAGE_FORMATS
+  13 von 17 haengen an Oracle Multimedia
+  bleibt: ORDX_ENGINE, ORDX_FEHLER, ORDX_INTERN, ORDX_KOMMENTAR
+
+Java-Objekte von ORDX an Oracle Multimedia: 0
+
+=== A6 Andere Benutzer mit Bezug zu Oracle Multimedia ===
+(keine Zeile = nur ORDX und ORD_DEMO)
+
+=== Anmeldung als ORD_DEMO (Passwort) ===
+Connect durchgeführt.
+
+CONTAINER    BENUTZER
+------------ ------------
+PDBORCL      ORD_DEMO
+
+--- Reste eines frueheren Laufs (beim ersten Lauf keine)
+BEGIN
+*
+FEHLER in Zeile 1:
+ORA-00937: keine Gruppenfunktion für Einzelgruppe
+ORA-06512: in Zeile 2
+
+
+
+--- Hilfspaket fuer die Proben (wird am Ende entfernt)
+Keine Fehler.
+
+=== B1 Tabellen mit JSON-Spalte, Regeln ===
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TABELLE   JSON-Spalte ohne Angaben                                        OK     23 ms
+TABELLE   JSON (dok) STORE AS name (TABLESPACE ...)                       OK     6 ms
+TABELLE   LOB (dok) STORE AS SECUREFILE name (TABLESPACE ...)             WIRFT  SQLCODE -904 ORA-00904: "DOK": ungültige ID
+TABELLE   BLOB und JSON in einer Tabelle                                  OK     13 ms
+TABELLE   einfache Tabelle fuer die Regeln                                OK     14 ms
+TABELLE   so steht die Spalte im Dictionary                               OK     INVENTAR8_DOC.DOK JSON(8200), INVENTAR8_DOC2.DOK JSON(8200), INVENTAR8_REGEL.DOK JSON(8200), INVENTAR8_VOLL.DOK JSON(8200) | LOB: INVENTAR8_DOC.DOK SYS_LOB0000128292C00002$$ securefile=YES in_row=YES, INVENTAR8_DOC2.DOK INVENTAR8_DOK2_LOB securefile=YES in_row=YES, INVENTAR8_REGEL.DOK SYS_LOB0000128305C00002$$ securefile=YES in_row=YES, INVENTAR8_VOLL.DOK SYS_LOB0000128299C00003$$ securefile=YES in_row=YES, INVENTAR8_VOLL.INHALT INVENTAR8_INHALT_LOB securefile=YES in_row=YES
+REGEL     CHECK mit JSON_EXISTS                                           OK     16 ms
+REGEL     CHECK mit JSON_VALUE                                            OK     0 ms
+REGEL     IS JSON VALIDATE (JSON-Schema, erwartet: WIRFT)                 WIRFT  SQLCODE -907 ORA-00907: Rechte Klammer fehlt
+REGEL     virtuelle Spalte aus dem Dokument                               OK     27 ms
+REGEL     UNIQUE auf der virtuellen Spalte                                OK     9 ms
+BEGIN
+*
+FEHLER in Zeile 1:
+ORA-00600: Interner Fehlercode, Argumente: [kkdcsaccc2], [], [], [], [], [], [], [], [], [], [], []
+
+
+
+=== B2 Zahlen, Zeiten und Texte im Dokument; PL/SQL ===
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+WERT      JSON_OBJECT RETURNING JSON: Zahl, DATE, TIMESTAMP, Text         OK     z=number d=date t=timestamp x=string | {"z":54.373,"d":"2026-09-12T00:00:00","t":"2026-09-12T07:13:00","x":"Text"}
+WERT      CAST(DATE AS TIMESTAMP) und zurueck als DATE                    OK     2026-09-12 07:13:00
+WERT      JSON_VALUE ... RETURNING DATE PRESERVE TIME                     OK     2026-09-12 07:13:00
+WERT      JSON_VALUE ... RETURNING TIMESTAMP                              OK     2026-09-12 07:13:00
+WERT      Zeit als Text im JSON-Text bleibt Text                          OK     string
+WERT      Zahl genau (54.373, 1E-7, 12 Stellen)                           OK     gleich {"a":54.373,"b":0.0000001,"c":123456789.123}
+WERT      Umlaute und ein Zeichen ausserhalb der BMP                      OK     gleich, 23 Byte
+WERT      NULL: ABSENT ON NULL und leere Liste                            OK     {"b":1}
+WERT      Schluessel doppelt                                              WIRFT  SQLCODE -40473 ORA-40473: Doppelte Schlüsselnamen in JSON-Objekt ORA-06512: in Zeile 1
+LANG      Text mit 73.000 Zeichen als ein Wert (bearbeitetes XMP)         OK     73000 Zeichen, Vergleich 0
+LANG      derselbe Text ueber JSON_OBJECT_T                               OK     73000 Zeichen, Vergleich 0
+PLSQL     JSON -> JSON_OBJECT_T -> JSON                                   OK     {"n":1,"titel":"neu"}
+PLSQL     Liste mit JSON_ARRAY_T, Zeit mit put(DATE)                      OK     {"schlagworte":["Nordsee","Morgen"],"am":"2026-09-12T07:13:00"} am=date
+PLSQL     gespeicherte Funktion mit JSON als Angabe und Rueckgabe         OK     32 ms
+PLSQL     die Funktion aus SQL gerufen                                    OK     {"a":1,"echo":"ja"}
+PLSQL     %ROWTYPE und Sammlung mit JSON                                  OK     0 Zeilen
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B2: 16 Proben   OK: 15   WIRFT: 1
+
+=== B3 Aendern und Vergleichen ===
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+AENDERN   JSON_TRANSFORM: SET, APPEND, REMOVE                             OK     {"titel":"neu","liste":["a","b"]}
+AENDERN   JSON_TRANSFORM: ein Dokument einsetzen                          OK     {"a":1,"meta":{"exif":{"Make":"x"}}}
+AENDERN   JSON_MERGEPATCH mit dem Typ JSON                                OK     {"a":1,"c":3}
+GLEICH    JSON_EQUAL mit dem Typ JSON                                     OK     gleich
+GLEICH    JSON_EQUAL ueber JSON_SERIALIZE                                 OK     gleich
+GLEICH    Reihenfolge der Schluessel bleibt?                              OK     {"z":1,"a":2,"m":{"y":1,"b":2}}
+GLEICH    JSON_SERIALIZE ... ORDERED (erwartet: WIRFT)                    OK     {"a":2,"z":1}
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+B3: 7 Proben   OK: 7   WIRFT: 0
+
+=== C1 EXIF, XMP und comments als Liste von Feldern ===
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+XML       JSON unmittelbar aus XMLType (erwartet: WIRFT)                  WIRFT  SQLCODE -932 ORA-00932: Inkonsistente Datentypen: - erwartet, ANYDATA erhalten ORA-06512: in Zeile 1
+XML       EXIF von B01, Spalte unmittelbar (objektrelational)             OK     23 Felder, 65 ms: TiffIfd.Orientation=top left, TiffIfd.XResolution=72, TiffIfd.YResolution=72, TiffIfd.ResolutionUnit=inches, TiffIfd.DateTime=2026-09-12T07:13:00.000000, TiffIfd.ImageDescription=Leuchtturm Westerheversand im Morgenlicht, TiffIfd.Make=Kuestenarchiv, TiffIfd.Model=ORD_DEMO MedienGenerator, TiffIfd.Software=ORD_DEMO MedienGenerator, TiffIfd.Artist=Kuestenarchiv ORD_DEMO, TiffIfd.Copyright=frei - synthetisch erzeugt, ExifIfd.ExifVersion=0232, ExifIfd.ColorSpace=sRGB, ExifIfd.PixelXDimension=1280, ExifIfd.PixelYDimension=720, ExifIfd.DateTimeOriginal=2026-09-12T07:13:00.000000, ExifIfd.DateTimeDigitized=2026-09-12T07:13:00.000000, GpsIfd.GPSVersionID=2.3.0.0, GpsIfd.GPSLatitudeRef=North latitude, GpsIfd.GPSLatitude=54.373, GpsIfd.GPSLongitudeRef=East longitude, GpsIfd.GPSLongitude=8.641, GpsIfd.GPSMapDatum=WGS-84
+XML       EXIF von B01, vorher als Text gelesen                           OK     23 Felder, 73 ms: TiffIfd.Orientation=top left, TiffIfd.XResolution=72, TiffIfd.YResolution=72, TiffIfd.ResolutionUnit=inches, TiffIfd.DateTime=2026-09-12T07:13:00.000000, TiffIfd.ImageDescription=Leuchtturm Westerheversand im Morgenlicht, TiffIfd.Make=Kuestenarchiv, TiffIfd.Model=ORD_DEMO MedienGenerator, TiffIfd.Software=ORD_DEMO MedienGenerator, TiffIfd.Artist=Kuestenarchiv ORD_DEMO, TiffIfd.Copyright=frei - synthetisch erzeugt, ExifIfd.ExifVersion=0232, ExifIfd.ColorSpace=sRGB, ExifIfd.PixelXDimension=1280, ExifIfd.PixelYDimension=720, ExifIfd.DateTimeOriginal=2026-09-12T07:13:00.000000, ExifIfd.DateTimeDigitized=2026-09-12T07:13:00.000000, GpsIfd.GPSVersionID=2.3.0.0, GpsIfd.GPSLatitudeRef=North latitude, GpsIfd.GPSLatitude=54.373, GpsIfd.GPSLongitudeRef=East longitude, GpsIfd.GPSLongitude=8.641, GpsIfd.GPSMapDatum=WGS-84
+XML       XMP von B01: Eigenschaften mit Praefix, Listen einzeln          OK     16 Werte: dc:title[x-default]=Leuchtturm Westerheversand im Morgenlicht, dc:description[x-default]=Leuchttürme, Leuchtturm Westerheversand (Nordsee), Morgen. Synthetisch erzeugt für das Küstenarchiv., dc:subject=Leuchttürme, dc:subject=Westerhever, dc:subject=Nordsee, dc:subject=Morgen, dc:creator=Küstenarchiv ORD_DEMO, dc:rights[x-default]=frei, synthetisch erzeugt, xmp:CreateDate=2026-09-12T07:13:00, xmp:CreatorTool=ORD_DEMO MedienGenerator, photoshop:City=Westerhever, photoshop:State=Schleswig-Holstein, photoshop:Country=Deutschland, exif:GPSLatitude=54,22.380000N, exif:GPSLongitude=8,38.460000E, exif:GPSMapDatum=WGS-84
+XML       comments von V03: Eigenschaften und Felder                      OK     27 Felder: eigenschaften.kompression=jpeg, eigenschaften.breite=480, eigenschaften.hoehe=270, eigenschaften.farbtiefe=24, eigenschaften.farben=16777216, eigenschaften.aufloesung=72, eigenschaften.bildrate=12, eigenschaften.bildrate_genau=12, eigenschaften.einzelbilder=72, eigenschaften.dauer_ms=6000, eigenschaften.dauer_s=6, eigenschaften.bitrate=1903915, eigenschaften.ton=false, eigenschaften.metadaten=QT-UDTA, eigenschaften.zeichensatz=UTF-8, eigenschaften.gps=true, QT-UDTA.titel=Möwen über dem Niendorfer Hafen, QT-UDTA.kuenstler=Küstenarchiv ORD_DEMO, QT-UDTA.album=Möwen und Seevögel, QT-UDTA.kommentar=Kreisende Möwen, Niendorfer Hafen (Ostsee), Mittag, ohne Ton. Synthetisch erzeugt für das Küstenarchiv., QT-UDTA.datum=2026-05-04, QT-UDTA.ort=+53.9930+010.8110/, QT-UDTA.breite=+53.9930, QT-UDTA.laenge=+010.8110, QT-UDTA.schlagworte=Möwen und Seevögel; Niendorf/Ostsee; Ostsee; Mittag; Film, QT-UDTA.recht
+e=Synthetisch erzeugt, frei verwendbar, QT-UDTA.software=ORD_DEMO MedienGenerator
+XML       wie viele Medien EXIF, IPTC und XMP haben                       OK     EXIF 26, IPTC 0, XMP 31, groesstes XMP 1853 Zeichen
+XML       EXIF-Felder, die in einer Gruppe mehrfach vorkommen             OK     0: keine
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+C1: 7 Proben   OK: 6   WIRFT: 1
+
+=== C2 Ein Dokument je Medium (Entwurf, noch nicht die endgueltige Form) ===
+Keine Fehler.
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+AUFBAU    ein Dokument je Medium (Funktion mit EXIF und XMP)              OK     532 ms, 92 Zeilen
+AUFBAU    Typen im Dokument von B01                                       OK     aufgenommen_am=timestamp breite=number schlagworte=4 Make=Kuestenarchiv dc:title=Leuchtturm Westerheversand im Morgenlicht
+GROESSE   JSON als Text, EXIF und XMP als XML (Summe in Byte)             OK     JSON-Text 104100, groesstes 2228; XML 91632
+GROESSE   OSON: VSIZE(dok)                                                OK     Summe 113916, groesstes 2423
+GROESSE   OSON: JSON_QUERY ... RETURNING BLOB FORMAT OSON                 WIRFT  SQLCODE -907 ORA-00907: Rechte Klammer fehlt ORA-06512: in Zeile 1
+SCHEMA    JSON_DATAGUIDE ueber alle Dokumente                             OK     6483 Zeichen, 92 Pfade: [{"o:path":"$","type":"object","o:length":1},{"o:path":"$.art","type":"string","o:length":8},{"o:path":"$.ort","type":"object","o:length":1},{"o:path":"$.ort.name","type":"string","o:length":32},{"o:path":"$.ort.region","type":"string","o:length":16},{"o:path":"$.ort.kuerzel","type":"string","o:leng
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+C2: 6 Proben   OK: 5   WIRFT: 1
+
+--- C2a Drei Dokumente zum Ansehen (B01, V03, D09)
+
+{
+  "position" :
+  {
+    "breite" : 54.373,
+    "laenge" : 8.641,
+    "quelle" : "EXIF"
+  },
+  "sammlung" :
+  {
+    "kuerzel" : "LEUCHTTURM",
+    "name" : "Leuchttürme"
+  },
+  "aufgenommen_am" : "2026-09-12T07:13:00",
+  "beschreibung" : "Leuchttürme, Leuchtturm Westerheversand (Nordsee), Morgen. Synthetisch erzeugt für das Küstenarchiv.",
+  "art" : "BILD",
+  "datei" :
+  {
+    "name" : "bilder/b01_leuchtturm_westerhever_morgen.jpg",
+    "mime" : "image/jpeg",
+    "format" : "JFIF",
+    "bytes" : 68876,
+    "sha256" : "d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b"
+  },
+  "technik" :
+  {
+    "breite" : 1280,
+    "hoehe" : 720
+  },
+  "metadaten" :
+  {
+    "exif" :
+    {
+      "ExifIfd" :
+      {
+        "DateTimeDigitized" : "2026-09-12T07:13:00.000000",
+        "DateTimeOriginal" : "2026-09-12T07:13:00.000000",
+        "PixelXDimension" : "1280",
+        "ExifVersion" : "0232",
+        "PixelYDimension" : "720",
+        "ColorSpace" : "sRGB"
+      },
+      "GpsIfd" :
+      {
+        "GPSLatitudeRef" : "North latitude",
+        "GPSVersionID" : "2.3.0.0",
+        "GPSLatitude" : "54.373",
+        "GPSMapDatum" : "WGS-84",
+        "GPSLongitude" : "8.641",
+        "GPSLongitudeRef" : "East longitude"
+      },
+      "TiffIfd" :
+      {
+        "ImageDescription" : "Leuchtturm Westerheversand im Morgenlicht",
+        "YResolution" : "72",
+        "DateTime" : "2026-09-12T07:13:00.000000",
+        "Software" : "ORD_DEMO MedienGenerator",
+        "Orientation" : "top left",
+        "XResolution" : "72",
+        "ResolutionUnit" : "inches",
+        "Make" : "Kuestenarchiv",
+        "Copyright" : "frei - synthetisch erzeugt",
+        "Model" : "ORD_DEMO MedienGenerator",
+        "Artist" : "Kuestenarchiv ORD_DEMO"
+      }
+    },
+    "xmp" :
+    {
+      "dc:rights" :
+      [
+        "frei, synthetisch erzeugt"
+      ],
+      "xmp:CreatorTool" :
+      [
+        "ORD_DEMO MedienGenerator"
+      ],
+      "xmp:CreateDate" :
+      [
+        "2026-09-12T07:13:00"
+      ],
+      "dc:description" :
+      [
+        "Leuchttürme, Leuchtturm Westerheversand (Nordsee), Morgen. Synthetisch erzeugt für das Küstenarchiv."
+      ],
+      "exif:GPSMapDatum" :
+      [
+        "WGS-84"
+      ],
+      "exif:GPSLatitude" :
+      [
+        "54,22.380000N"
+      ],
+      "photoshop:Country" :
+      [
+        "Deutschland"
+      ],
+      "dc:subject" :
+      [
+        "Leuchttürme",
+        "Westerhever",
+        "Nordsee",
+        "Morgen"
+      ],
+      "photoshop:State" :
+      [
+        "Schleswig-Holstein"
+      ],
+      "dc:creator" :
+      [
+        "Küstenarchiv ORD_DEMO"
+      ],
+      "exif:GPSLongitude" :
+      [
+        "8,38.460000E"
+      ],
+      "dc:title" :
+      [
+        "Leuchtturm Westerheversand im Morgenlicht"
+      ],
+      "photoshop:City" :
+      [
+        "Westerhever"
+      ]
+    }
+  },
+  "ort" :
+  {
+    "kuerzel" : "WESTERHEVER",
+    "name" : "Leuchtturm Westerheversand",
+    "gemeinde" : "Westerhever",
+    "region" : "Nordsee"
+  },
+  "schlagworte" :
+  [
+    "Leuchttürme",
+    "Westerhever",
+    "Nordsee",
+    "Morgen"
+  ],
+  "titel" : "Leuchtturm Westerheversand im Morgenlicht",
+  "kennung" : "B01"
+}
+
+{
+  "sammlung" :
+  {
+    "kuerzel" : "LEUCHTTURM",
+    "name" : "Leuchttürme"
+  },
+  "aufgenommen_am" : "2026-05-08T12:41:00",
+  "beschreibung" : "PDF-Dokument zu Leuchttürme, Leuchtturm Dahmeshöved (Ostsee). Inhalt fiktiv, synthetisch erzeugt für das Küstenarchiv.",
+  "art" : "DOKUMENT",
+  "datei" :
+  {
+    "name" : "dokumente/d09_leuchtturm_dahmeshoeved_merkblatt.pdf",
+    "mime" : "application/pdf",
+    "format" : "PDF",
+    "bytes" : 4929,
+    "sha256" : "2eb84dcb5c56750dc5e8b717024cd4309bdafc39acf3696038d2182ad5f0155d"
+  },
+  "technik" :
+  {
+  },
+  "metadaten" :
+  {
+  },
+  "ort" :
+  {
+    "kuerzel" : "DAHMESHOEVED",
+    "name" : "Leuchtturm Dahmeshöved",
+    "gemeinde" : "Dahme",
+    "region" : "Ostsee"
+  },
+  "schlagworte" :
+  [
+    "Leuchttürme",
+    "Dahme",
+    "Ostsee",
+    "Mittag",
+    "Dokument",
+    "PDF"
+  ],
+  "titel" : "Merkblatt Leuchttürme im Küstenarchiv",
+  "kennung" : "D09"
+}
+
+{
+  "position" :
+  {
+    "breite" : 53.993,
+    "laenge" : 10.811,
+    "quelle" : "QUICKTIME"
+  },
+  "sammlung" :
+  {
+    "kuerzel" : "VOGEL",
+    "name" : "Möwen und Seevögel"
+  },
+  "aufgenommen_am" : "2026-05-04T12:41:00",
+  "beschreibung" : "Kreisende Möwen, Niendorfer Hafen (Ostsee), Mittag, ohne Ton. Synthetisch erzeugt für das Küstenarchiv.",
+  "art" : "VIDEO",
+  "datei" :
+  {
+    "name" : "video/v03_vogel_niendorf_mittag.mov",
+    "mime" : "video/quicktime",
+    "format" : "MOOV",
+    "bytes" : 1429596,
+    "sha256" : "5302152472e313f3a48032f94067117c743ff12b892e0d4122849596fb68e8be"
+  },
+  "technik" :
+  {
+    "breite" : 480,
+    "hoehe" : 270,
+    "dauer" : 6
+  },
+  "metadaten" :
+  {
+  },
+  "ort" :
+  {
+    "kuerzel" : "NIENDORF",
+    "name" : "Niendorfer Hafen",
+    "gemeinde" : "Niendorf/Ostsee",
+    "region" : "Ostsee"
+  },
+  "schlagworte" :
+  [
+    "Möwen und Seevögel",
+    "Niendorf/Ostsee",
+    "Ostsee",
+    "Mittag",
+    "Film"
+  ],
+  "titel" : "Möwen über dem Niendorfer Hafen",
+  "kennung" : "V03"
+}
+
+
+=== C3 Die Inhalte aus den ORDSYS-Objekten in eine BLOB-Spalte ===
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+INHALT    Bilder                                                          OK     853 ms, 51 Zeilen
+INHALT    Toene                                                           OK     174 ms, 20 Zeilen
+INHALT    Filme                                                           OK     121 ms, 8 Zeilen
+INHALT    Dokumente                                                       OK     16 ms, 13 Zeilen
+INHALT    Byte fuer Byte gleich KA_ROH                                    OK     92 von 92 gleich, 44665047 Byte, ohne Inhalt: 1
+INHALT    Vorschaubilder, Standbilder, Ableitungen: Zahl und Byte         OK     45 Vorschaubilder 124944, 7 Standbilder 166737, 19 Ableitungen 582314
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+C3: 6 Proben   OK: 6   WIRFT: 0
+
+=== D1 Index auf einen Wert, Multivalue-Index ===
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STATISTIK Tabelle vermessen                                               OK     292 ms, 1 Zeilen
+INDEX     JSON_VALUE ... RETURNING NUMBER (technik.breite)                OK     16 ms
+INDEX     JSON_VALUE ... UNIQUE (kennung)                                 OK     0 ms
+INDEX     MULTIVALUE auf schlagworte (Punktschreibweise)                  OK     12 ms
+INDEX     MULTIVALUE mit JSON_TABLE (Wort und Nummer)                     OK     4 ms
+ZUGRIFF   breite > 1000, wie im Index geschrieben                         OK     SELECT STATEMENT < SORT AGGREGATE < INDEX RANGE SCAN INVENTAR8_BREITE_IX
+ZUGRIFF   breite > 1000, kurz geschrieben                                 OK     SELECT STATEMENT < SORT AGGREGATE < INDEX RANGE SCAN INVENTAR8_BREITE_IX
+ZUGRIFF   breite > 1000, Punktschreibweise                                OK     SELECT STATEMENT < SORT AGGREGATE < INDEX RANGE SCAN INVENTAR8_BREITE_IX
+ZUGRIFF   Schlagwort: JSON_EXISTS mit @.string()                          OK     SELECT STATEMENT < SORT AGGREGATE < HASH UNIQUE < INDEX RANGE SCAN (MULTI VALUE) INVENTAR8_WORT2_IX
+ZUGRIFF   dasselbe mit INDEX-Hinweis                                      OK     SELECT STATEMENT < SORT AGGREGATE < HASH UNIQUE < INDEX RANGE SCAN (MULTI VALUE) INVENTAR8_WORT2_IX
+ZUGRIFF   Schlagwort: JSON_EXISTS mit PASSING                             OK     SELECT STATEMENT < SORT AGGREGATE < HASH UNIQUE < INDEX RANGE SCAN (MULTI VALUE) INVENTAR8_WORT2_IX
+SUCHE     Schlagwort mit Umlaut (Leuchttuerme)                            OK     JSON 14, klassisch 14
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D1: 12 Proben   OK: 12   WIRFT: 0
+
+=== D2 JSON-Suchindex ===
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+INDEX     CREATE SEARCH INDEX ... FOR JSON, SYNC (ON COMMIT)              OK     1980 ms
+SUCHE     ohne Vorgaben: JSON_TEXTCONTAINS $ Leuchtturm                   OK     Ergebnis 32; erster Ruf 47 ms, danach 1,2 ms je Ruf
+SUCHE     ohne Vorgaben: JSON_TEXTCONTAINS $ Kutter                       OK     Ergebnis 4; erster Ruf 7 ms, danach 1,2 ms je Ruf
+SUCHE     ohne Vorgaben: JSON_TEXTCONTAINS $ Buesum                       OK     Ergebnis 13; erster Ruf 5 ms, danach 0 ms je Ruf
+SUCHE     ohne Vorgaben: JSON_TEXTCONTAINS $ %turm%                       OK     Ergebnis 38; erster Ruf 16 ms, danach 2 ms je Ruf
+SUCHE     ohne Vorgaben: JSON_TEXTCONTAINS $ ?Kuter                       OK     Ergebnis 6; erster Ruf 15 ms, danach 2 ms je Ruf
+SUCHE     ohne Vorgaben: JSON_TEXTCONTAINS $ Nordsee AND Morgen           OK     Ergebnis 9; erster Ruf 6 ms, danach 1,2 ms je Ruf
+SUCHE     ohne Vorgaben: JSON_TEXTCONTAINS $ Kuestenarchiv                OK     Ergebnis 23; erster Ruf 0 ms, danach 0 ms je Ruf
+SUCHE     ohne Vorgaben: nur im Titel, Leuchtturm                         OK     Ergebnis 5; erster Ruf 21 ms, danach ,8 ms je Ruf
+SUCHE     ohne Vorgaben: nur in dc:title, Leuchtturm                      OK     Ergebnis 6; erster Ruf 23 ms, danach 2,4 ms je Ruf
+ZUGRIFF   ohne Vorgaben: JSON_TEXTCONTAINS                                OK     SELECT STATEMENT < SORT AGGREGATE < DOMAIN INDEX INVENTAR8_SUCH_IX
+ZUGRIFF   ohne Vorgaben: JSON_EXISTS auf ein Feld ohne eigenen Index      OK     SELECT STATEMENT < SORT AGGREGATE < TABLE ACCESS BY INDEX ROWID INVENTAR8_DOC < DOMAIN INDEX INVENTAR8_SUCH_IX
+INDEX     Suchindex wieder entfernen                                      OK     490 ms
+INDEX     mit Lexer, Wortliste und Stoppliste aus 7c                      OK     605 ms
+SUCHE     mit Vorgaben: JSON_TEXTCONTAINS $ Leuchtturm                    OK     Ergebnis 32; erster Ruf 18 ms, danach 1 ms je Ruf
+SUCHE     mit Vorgaben: JSON_TEXTCONTAINS $ Kutter                        OK     Ergebnis 4; erster Ruf 6 ms, danach 1,2 ms je Ruf
+SUCHE     mit Vorgaben: JSON_TEXTCONTAINS $ Buesum                        OK     Ergebnis 13; erster Ruf 6 ms, danach 1,6 ms je Ruf
+SUCHE     mit Vorgaben: JSON_TEXTCONTAINS $ %turm%                        OK     Ergebnis 38; erster Ruf 10 ms, danach 1 ms je Ruf
+SUCHE     mit Vorgaben: JSON_TEXTCONTAINS $ ?Kuter                        OK     Ergebnis 6; erster Ruf 16 ms, danach 2,6 ms je Ruf
+SUCHE     mit Vorgaben: JSON_TEXTCONTAINS $ Nordsee AND Morgen            OK     Ergebnis 9; erster Ruf 7 ms, danach ,8 ms je Ruf
+SUCHE     mit Vorgaben: JSON_TEXTCONTAINS $ Kuestenarchiv                 OK     Ergebnis 78; erster Ruf 8 ms, danach ,8 ms je Ruf
+SUCHE     mit Vorgaben: nur im Titel, Leuchtturm                          OK     Ergebnis 5; erster Ruf 8 ms, danach 1,2 ms je Ruf
+SUCHE     mit Vorgaben: nur in dc:title, Leuchtturm                       OK     Ergebnis 6; erster Ruf 6 ms, danach 1,2 ms je Ruf
+ZUGRIFF   mit Vorgaben: JSON_TEXTCONTAINS                                 OK     SELECT STATEMENT < SORT AGGREGATE < DOMAIN INDEX INVENTAR8_SUCH_IX
+ZUGRIFF   mit Vorgaben: JSON_EXISTS auf ein Feld ohne eigenen Index       OK     SELECT STATEMENT < SORT AGGREGATE < TABLE ACCESS BY INDEX ROWID INVENTAR8_DOC < DOMAIN INDEX INVENTAR8_SUCH_IX
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D2: 25 Proben   OK: 25   WIRFT: 0
+
+=== D3 Aendern bei vorhandenen Indizes ===
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+AENDERN   JSON_TRANSFORM an einem Medium (Titel, Schlagwort)              OK     16 ms, 1 Zeilen
+SUCHE     nach dem COMMIT: Volltext findet das Wort (1)                   OK     Ergebnis 1; erster Ruf 10 ms, danach 0 ms je Ruf
+SUCHE     nach dem COMMIT: Schlagwort findet das Medium (1)               OK     Ergebnis 1; erster Ruf 4 ms, danach 0 ms je Ruf
+INDEX     ausstehende Zeilen im Suchindex                                 OK     0 ausstehend
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D3: 4 Proben   OK: 4   WIRFT: 0
+
+=== D4 Relationale Sicht ueber den Dokumenten ===
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SICHT     Spalten wie KA_MEDIUM_UEBERSICHT (Auszug)                       OK     8 ms
+SICHT     Feld fuer Feld gegen KA_MEDIUM_UEBERSICHT                       OK     92 Medien, 0 mit Abweichung
+SICHT     nutzt die Sicht den Index auf breite?                           OK     SELECT STATEMENT < SORT AGGREGATE < INDEX RANGE SCAN INVENTAR8_BREITE_IX
+SICHT     nutzt die Sicht den Index auf kennung?                          OK     SELECT STATEMENT < TABLE ACCESS BY INDEX ROWID INVENTAR8_DOC < INDEX UNIQUE SCAN INVENTAR8_KENNUNG_IX
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D4: 4 Proben   OK: 4   WIRFT: 0
+
+=== E1 Vier Fragen (das Ergebnis muss je Paar gleich sein) ===
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+KLASSISCH 1 Bilder breiter als 1000 Pixel                                 OK     Ergebnis 22; erster Ruf 0 ms, danach ,3 ms je Ruf
+MODERN    1 Bilder breiter als 1000 Pixel                                 OK     Ergebnis 22; erster Ruf 10 ms, danach 1,25 ms je Ruf
+KLASSISCH 2 Schlagwort Nordsee                                            OK     Ergebnis 31; erster Ruf 1 ms, danach ,1 ms je Ruf
+MODERN    2 Schlagwort Nordsee                                            OK     Ergebnis 31; erster Ruf 3 ms, danach ,05 ms je Ruf
+KLASSISCH 3 EXIF Make = Kuestenarchiv                                     OK     Ergebnis 23; erster Ruf 59 ms, danach 3,2 ms je Ruf
+MODERN    3 EXIF Make = Kuestenarchiv                                     OK     Ergebnis 23; erster Ruf 16 ms, danach ,8 ms je Ruf
+KLASSISCH 4 Byte aller Filme                                              OK     Ergebnis 12244162; erster Ruf 0 ms, danach 0 ms je Ruf
+MODERN    4 Byte aller Filme                                              OK     Ergebnis 12244162; erster Ruf 18 ms, danach ,7 ms je Ruf
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+E1: 8 Proben   OK: 8   WIRFT: 0
+
+=== F1 Platz je Tabelle und Textindex: Tabelle, LOBs, Indizes (MB belegte Segmente) ===
+
+TABELLE                        TABELLE_MB    LOB_MB  INDEX_MB GESAMT_MB
+------------------------------ ---------- --------- --------- ---------
+KA_ROH                               0.13     96.56      0.19     96.88
+INVENTAR8_VOLL                       0.25     56.56      0.19     57.00
+KA_BILD                              0.31     50.38      0.38     51.06
+KA_METADATEN                         0.50     39.81     10.75     51.06
+KA_VIDEO                             0.06     35.69      0.44     36.19
+KA_AUDIO                             0.13     25.56      0.19     25.88
+Index KA_SUCHTEXT_CTX                2.25      1.31      1.19      4.75
+KA_ABLEITUNG                         0.13      3.31      0.63      4.06
+Index INVENTAR8_SUCH_IX              1.31      1.00      1.56      3.88
+KA_DOKUMENT                          0.06      2.63      0.19      2.88
+KA_TEXT                              0.06      1.31      0.13      1.50
+Index KA_TEXT_CTX                    0.38      0.25      0.56      1.19
+KA_ORT                               0.06      0.50      0.31      0.88
+INVENTAR8_DOC                        0.19      0.25      0.38      0.81
+KA_SPUR                              0.06      0.50      0.25      0.81
+KA_SPURPUNKT                         0.06      0.50      0.25      0.81
+KA_POSITION                          0.06      0.50      0.19      0.75
+KA_MEDIUM                            0.06      0.00      0.50      0.56
+KA_LADEPROTOKOLL                     0.19      0.00      0.25      0.44
+KA_SAMMLUNG                          0.06      0.00      0.13      0.19
+KA_LADELAUF                          0.06      0.00      0.06      0.13
+KA_MERKMAL                           0.06      0.00      0.06      0.13
+KA_SUCHTEXT                          0.06      0.00      0.06      0.13
+
+=== F2 Wirklich benutzte Bytes je LOB (DBMS_SPACE) ===
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+PLATZ     INVENTAR8_VOLL INVENTAR8_INHALT_LOB                             OK     Segment 59047936, benutzt 45694976, abgelaufen 12509184, noch gehalten 0
+PLATZ     KA_BILD KA_BILD_BILD_LOB                                        OK     Segment 50659328, benutzt 15769600, abgelaufen 33857536, noch gehalten 0
+PLATZ     KA_ROH KA_ROH_INHALT_LOB                                        OK     Segment 100990976, benutzt 45694976, abgelaufen 54149120, noch gehalten 0
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+F2: 3 Proben   OK: 3   WIRFT: 0
+
+=== F3 Was ORD_DEMO selbst von den Abhaengigkeiten sieht ===
+BEREICH   PROBE                                                           STATUS MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SICHTBAR  USER_DEPENDENCIES: eigene Objekte mit Bezug zu ORDSYS           OK     23: KA_ABLEITEN PACKAGE BODY, KA_ABLEITUNG TABLE, KA_AEHNLICH PACKAGE BODY, KA_AUDIO TABLE, KA_BILD TABLE, KA_DOKUMENT TABLE, KA_LADEN PACKAGE BODY, KA_META PACKAGE BODY, KA_METADATEN TABLE, KA_VIDEO TABLE, ONLINE_MEDIA VIEW, SYS_NT1LW1FMEEKVG3#_44VW6E5GMB TABLE, SYS_NT5D6EJUU6G8X315$W5T5JSTJG TABLE, SYS_NT6__5N6$5SB+H99-OE+$4_B4G TABLE, SYS_NTER1H+EX3AWSK3X++ZPBRMS-D TABLE, SYS_NTF+NU8FNK-GV4BKFUN_-ADFMF TABLE, SYS_NTFAW04IKRDWG6S2#+PAZ9#BXI TABLE, SYS_NTKCC$NQF6X-+A-WX+FMOWS3UO TABLE, SYS_NTLVSW00WGPM6+7C8KE4JZIOFH TABLE, SYS_NTPGW1MQH08+0BL=4WL#OOHDGM TABLE, SYS_NTPO0INVOF1BJQYNSXX+O-MESA TABLE, SYS_NTWPKSNY$Z9XBQD5$=HXYB4YQH TABLE, SYS_NTWPM-4T8DA_Q73Y0KD=J#IVRA TABLE
+SICHTBAR  ALL_DEPENDENCIES: Objekte von ORDX                              OK     9: ORDX_AUDIO PACKAGE, ORDX_DOC PACKAGE, ORDX_FEHLER PACKAGE, ORDX_FORMAT PACKAGE, ORDX_IMAGE PACKAGE, ORDX_INFO PACKAGE, ORDX_SI PACKAGE, ORDX_SOURCE PACKAGE, ORDX_VIDEO PACKAGE
+SICHTBAR  ALL_DEPENDENCIES: davon mit Bezug zu ORDSYS                     OK     8 Pakete
+SICHTBAR  USER_XML_TAB_COLS: Spalten an Oracles Schemata                  OK     5: KA_METADATEN.EXIF, KA_METADATEN.IPTC, KA_METADATEN.ORDIMAGE, KA_METADATEN.XMP, KA_METADATEN.XMP_BEARBEITET
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+F3: 4 Proben   OK: 4   WIRFT: 0
+
+=== Aufraeumen ORD_DEMO ===
+
+OBJEKT_RESTE
+------------
+           0
+DECLARE
+*
+FEHLER in Zeile 1:
+ORA-00937: keine Gruppenfunktion für Einzelgruppe
+ORA-06512: in Zeile 4
+
+
+
+=== Inventar Stufe 8 fertig ===
+Protokoll: doc/pruefung/stufe8_inventar.txt

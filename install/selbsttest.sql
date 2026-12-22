@@ -6,8 +6,8 @@
 --   @install/selbsttest.sql
 --
 -- Arbeitet in einer Transaktion und rollt am Ende alles zurueck (die Teile 97,
--- 99 und 103 schreiben ueber KA_LADEN, KA_ABLEITEN und KA_META fest und
--- raeumen selbst wieder auf).
+-- 99 und 103 bis 105 schreiben ueber KA_LADEN, KA_ABLEITEN, KA_META und
+-- KA_MIGRATION fest und raeumen selbst wieder auf).
 -- Teile: 91 Fundament (Stufe 1), 92 ORDX-Kern mit Manifest-Abgleich (Stufe 3a-3c),
 -- 93 Bilder: ORDX_IMAGE und volle Pruefung mit Pixel-Pruefsumme (Stufe 3b),
 -- 94 Ton, Film, Dokument: ORDX_AUDIO, ORDX_VIDEO, ORDX_DOC, comments als XML,
@@ -46,8 +46,13 @@
 -- 104 Textauszug: der Text aller Dokumente gegen media/texte.json, die
 -- Sollwerte des Generators und die Suchbegriffe (manifest.json ab 7c; Stufe 7c
 -- Teil 1, ORDX 0.7.1), dazu Sprache, beide Text-Indizes und die Suche (KA_SUCHE,
--- Teil 2; vorher @install/volltext.sql).
--- Protokoll: doc/pruefung/stufe7c_selbsttest.txt
+-- Teil 2; vorher @install/volltext.sql),
+-- 105 das Archiv ohne Oracle Multimedia: Inhalte und Bilder in KA_MODERN Byte
+-- fuer Byte, das Dokument Feld fuer Feld gegen das klassische Archiv, Typen im
+-- JSON, veraltet und nachgeholt, ORDX_MODERN gegen ORDX_FORMAT, kein Weg von
+-- ORDX_MODERN, ORDX_INFO und den neuen Tabellen zu ORDSYS (Stufe 8a; vorher
+-- @install/migration.sql; legt ein Medium an und entfernt es wieder).
+-- Protokoll: doc/pruefung/stufe8a_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -60,7 +65,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe7c_selbsttest.txt
+SPOOL doc/pruefung/stufe8a_selbsttest.txt
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
 @install/90_pruefung/92_selbsttest_stufe3.sql
@@ -76,5 +81,6 @@ SPOOL doc/pruefung/stufe7c_selbsttest.txt
 @install/90_pruefung/102_selbsttest_stufe7a.sql
 @install/90_pruefung/103_selbsttest_stufe7b.sql
 @install/90_pruefung/104_selbsttest_stufe7c.sql
+@install/90_pruefung/105_selbsttest_stufe8a.sql
 
 SPOOL OFF

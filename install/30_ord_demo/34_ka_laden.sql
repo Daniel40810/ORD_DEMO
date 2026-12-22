@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 4b / 34: Paket KA_LADEN (Kuestenarchiv laden), Stand 7c
+-- ORD_DEMO - Stufe 4b / 34: Paket KA_LADEN (Kuestenarchiv laden), Stand 8a
 --
 -- Laedt die Medien aus media/manifest.json (ohne die Pruefvarianten) ueber
 -- ORDX in das Archiv. Aufruf als ORD_DEMO, ueblich ueber @install/laden.sql:
@@ -29,7 +29,9 @@
 -- und rechnet Position und Spur (KA_RAUM); Befunde dazu stehen nur im
 -- Protokoll und in KA_METADATEN, nicht in der Meldung des Mediums. Ab 7c
 -- legt er zu jedem Dokument Text und Sprache ab (Paket KA_VOLLTEXT, Tabelle
--- KA_TEXT); Oracle Text zieht beide Indizes beim COMMIT nach.
+-- KA_TEXT); Oracle Text zieht beide Indizes beim COMMIT nach. Ab 8a
+-- ueberfuehrt er am Ende jedes Medium nach KA_MODERN (Paket KA_MIGRATION):
+-- Inhalt als BLOB, alles uebrige als JSON, ohne Oracle Multimedia.
 --
 -- Schritte je Medium (KA_LADEPROTOKOLL), Endstand in KA_MEDIUM:
 --   KOPF        Sammlung und Ort aus dem Manifest; ein Medium gleicher Kennung
@@ -63,10 +65,16 @@
 --               Alles je Medium ist eine Transaktion; bricht sie ab, wird
 --               zurueckgerollt und der Kopfsatz mit FEHLER (ohne Inhalt)
 --               gesichert
--- Nach dem letzten Medium (nur laden, nicht hinzufuegen):
+-- Nach dem letzten Medium (ABLEITEN nur bei laden, nicht bei hinzufuegen):
 --   ABLEITEN    ab 5c, je Medium dieses Laufs mit Rezepten: seine Demo-
 --               Ableitungen (media/ableitungen.json). Erst am Ende, weil ein
 --               Wasserzeichenbild ein spaeteres Medium sein kann
+--   MODERN      ab 8a, jedes Medium dieses Laufs, auch mit FEHLER: Inhalt,
+--               Bilder und Dokument nach KA_MODERN und KA_MODERN_BILD, je
+--               Medium eine eigene Transaktion. Zuletzt, damit die Ableitungen
+--               dabei sind; bei hinzufuegen gleich nach dem Medium. Geht es
+--               nicht, ist das eine WARNUNG im Protokoll, das Medium bleibt, wie
+--               es ist (ka_migration.nachholen holt es nach)
 -- Der Inhalt liegt nie in einem temporaeren LOB (Muster von Oracle Multimedia:
 -- EMPTY_BLOB, FOR UPDATE, laden, set_properties, UPDATE); KA_LADEN gibt keinen
 -- LOB eines Objekts von Hand frei. Der erste Lauf mit temporaeren LOBs brach
@@ -97,7 +105,7 @@ CREATE OR REPLACE PACKAGE ka_laden AUTHID DEFINER AS
 
   -- ------------------------------------------------------------- ab 4d
 
-  -- Stand des Pakets: '7c' (vorher '4d', '5c', '6b', '7b'; aeltere Pakete kennen stand nicht)
+  -- Stand des Pakets: '8a' (vorher '4d', '5c', '6b', '7b', '7c'; aeltere Pakete kennen stand nicht)
   FUNCTION stand RETURN VARCHAR2;
 
   -- Kennungen, die laden(p_filter) laden wuerde, kommagetrennt in
@@ -163,6 +171,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
   g_metadaten  PLS_INTEGER := 0;   -- ab 7b
   g_texte      PLS_INTEGER := 0;   -- ab 7c
   g_abgeleitet PLS_INTEGER := 0;
+  g_modern     PLS_INTEGER := 0;   -- ab 8a
 
   -- Medien des Manifests ohne Pruefvarianten, in der Reihenfolge der Datei
   CURSOR c_medien(p_manifest CLOB, p_filter VARCHAR2) IS
@@ -1245,6 +1254,40 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     END LOOP;
   END demo_ableiten;
 
+  -- -------------------------------------------------------------- MODERN
+  -- ab 8a: ein Medium nach KA_MODERN ueberfuehren, in eigener Transaktion nach
+  -- SPEICHERN und ABLEITEN. Fehler sind Warnungen im Protokoll
+
+  PROCEDURE modern(p_kennung VARCHAR2) IS
+    l_t0   TIMESTAMP := SYSTIMESTAMP;
+    l_id   NUMBER;
+    l_text VARCHAR2(4000);
+    l_w    VARCHAR2(4000);
+    l_c    VARCHAR2(40);
+  BEGIN
+    BEGIN
+      SELECT medium_id INTO l_id FROM ka_medium WHERE kennung = p_kennung;
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        RETURN;                      -- schon KOPF gescheitert, es gibt kein Medium
+    END;
+    ka_migration.anlegen(l_id, l_text, l_w);
+    COMMIT;
+    g_modern := g_modern + 1;
+    IF l_w IS NULL THEN
+      schritt(p_kennung, l_id, 'MODERN', 'OK', NULL, l_text, l_t0);
+    ELSE
+      schritt(p_kennung, l_id, 'MODERN', 'WARNUNG', NULL, kurz(l_w || ' - ' || l_text), l_t0);
+    END IF;
+  EXCEPTION
+    WHEN OTHERS THEN
+      l_text := SQLERRM;
+      l_c    := code_von(SQLCODE, l_text);
+      ROLLBACK;
+      schritt(p_kennung, l_id, 'MODERN', 'WARNUNG', l_c, l_text, l_t0);
+      DBMS_OUTPUT.PUT_LINE('KA_LADEN: ' || p_kennung || ' nicht nach KA_MODERN - ' || SUBSTR(l_text, 1, 200));
+  END modern;
+
   -- ------------------------------------------------------------ oeffentlich
 
   PROCEDURE laden(p_filter VARCHAR2 DEFAULT NULL, p_tiefe VARCHAR2 DEFAULT 'struktur') IS
@@ -1274,6 +1317,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     g_metadaten  := 0;
     g_texte      := 0;
     g_abgeleitet := 0;
+    g_modern     := 0;
     lauf_beginnen(p_filter);
 
     DBMS_OUTPUT.PUT_LINE('KA_LADEN: Lauf ' || g_lauf || ', Filter ' || NVL(p_filter, '(alle)') ||
@@ -1298,6 +1342,16 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       END LOOP;
       IF l_abbruch IS NULL THEN
         demo_ableiten(l_abbruch);
+      END IF;
+      IF l_abbruch IS NULL THEN
+        FOR i IN 1 .. l_medien.COUNT LOOP
+          IF abbruch_gewuenscht THEN
+            l_abbruch := 'vom Benutzer abgebrochen beim Ueberfuehren vor ' || l_medien(i).kennung ||
+                         ' (alle Medien sind geladen)';
+            EXIT;
+          END IF;
+          modern(l_medien(i).kennung);
+        END LOOP;
       END IF;
     EXCEPTION
       WHEN OTHERS THEN
@@ -1337,7 +1391,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
                          '   Dauer: ' || TO_CHAR(ms_seit(l_t0) / 1000, 'FM99990D0') || ' s');
     DBMS_OUTPUT.PUT_LINE('Vorschaubilder: ' || g_vorschau || '   Merkmale: ' || g_merkmale ||
                          '   Metadaten: ' || g_metadaten || '   Texte: ' || g_texte ||
-                         '   Demo-Ableitungen: ' || g_abgeleitet);
+                         '   Demo-Ableitungen: ' || g_abgeleitet || '   KA_MODERN: ' || g_modern);
   END laden;
 
   FUNCTION letzter_lauf RETURN NUMBER IS
@@ -1349,7 +1403,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
 
   FUNCTION stand RETURN VARCHAR2 IS
   BEGIN
-    RETURN '7c';
+    RETURN '8a';
   END stand;
 
   FUNCTION auswahl(p_filter VARCHAR2 DEFAULT NULL) RETURN VARCHAR2 IS
@@ -1455,6 +1509,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     g_metadaten  := 0;
     g_texte      := 0;
     g_abgeleitet := 0;
+    g_modern     := 0;
     g_quelle     := 'HINZUGEFUEGT';
     l_id         := ka_medium_seq.NEXTVAL;
     g_neue_id    := l_id;
@@ -1474,6 +1529,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     BEGIN
       lauf_planen(1);
       medium(p, p_inhalt);
+      modern(p.kennung);
     EXCEPTION
       WHEN OTHERS THEN
         l_text := SQLERRM;
@@ -1512,7 +1568,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       RAISE_APPLICATION_ERROR(-20806, 'KA_LADEN: ' || UPPER(p_kennung) || ' stammt aus dem Manifest -' ||
                                       ' entfernen geht nur bei hinzugefuegten Medien, ein Lauf laedt es neu');
     END IF;
-    -- Detailzeilen, KA_ROH und Ableitungen haengen mit ON DELETE CASCADE am Kopfsatz,
+    -- Detailzeilen, KA_ROH, KA_MODERN und Ableitungen haengen mit ON DELETE CASCADE am Kopfsatz,
     -- Dubletten dieses Mediums verlieren ihren Verweis (ON DELETE SET NULL)
     DELETE FROM ka_medium WHERE medium_id = l_id;
     COMMIT;

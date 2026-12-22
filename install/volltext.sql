@@ -9,7 +9,7 @@
 -- macht das alles von selbst. Das Skript laesst sich wiederholen: Was aktuell
 -- ist, bleibt.
 --
--- Aufruf aus dem Repo-Verzeichnis, nach @install/stufe7c_aktualisieren.sql:
+-- Aufruf aus dem Repo-Verzeichnis, nach @install/stufe8a_aktualisieren.sql:
 --   sqlplus ord_demo@pdborcl
 --   @install/volltext.sql
 --

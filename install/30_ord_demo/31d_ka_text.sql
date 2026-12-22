@@ -22,7 +22,7 @@
 -- Die beiden Indizes legt 35_volltextindex.sql als ORD_DEMO an (CTX_DDL
 -- braucht die Rolle CTXAPP, und eine Rolle gilt nicht in gespeichertem Code).
 --
--- Das Skript laesst sich wiederholen (install.sql, stufe7c_aktualisieren.sql):
+-- Das Skript laesst sich wiederholen (install.sql, stufe8a_aktualisieren.sql):
 -- Was schon da ist, bleibt.
 -- ===========================================================================
 

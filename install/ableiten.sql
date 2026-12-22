@@ -8,7 +8,7 @@
 -- Vorschaubilder bleiben, die Demo-Ableitungen entstehen neu, eigene
 -- Ableitungen werden nicht angefasst.
 --
--- Aufruf aus dem Repo-Verzeichnis, nach @install/stufe6_aktualisieren.sql:
+-- Aufruf aus dem Repo-Verzeichnis:
 --   sqlplus ord_demo@pdborcl
 --   @install/ableiten.sql
 --

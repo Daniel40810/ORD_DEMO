@@ -7,7 +7,8 @@
 -- getMetadata, putMetadata und dem Schema urn:ordx:medium:1 seit 7a: 0.7.0;
 -- Metadaten, Positionen und Spuren im Archiv mit KA_META, KA_RAUM und
 -- Oracle Spatial seit 7b; Textauszug aus Dokumenten seit 7c: ORDX 0.7.1;
--- Volltextsuche mit Oracle Text seit 7c)
+-- Volltextsuche mit Oracle Text seit 7c; das Archiv ohne Oracle Multimedia
+-- mit KA_MODERN und KA_MIGRATION seit 8a: ORDX 0.7.2 mit ORDX_MODERN)
 --
 -- Aufruf als SYS AS SYSDBA direkt in der PDB, aus dem Repo-Verzeichnis:
 --   sqlplus sys@pdborcl as sysdba
@@ -27,16 +28,9 @@
 --
 -- Nur die Engine erneuern (ohne Neuinstallation, das Archiv bleibt geladen):
 --   @install/ordx_aktualisieren.sql  (ebenfalls als SYS in der PDB)
--- Stufe 6 (mit 4d und Stufe 5) auf einer vorhandenen Installation (als SYS in der PDB):
---   @install/stufe6_aktualisieren.sql   (von 6a: @install/stufe6b_aktualisieren.sql)
--- Stufe 7a auf einer Installation mit Stand 6b:
---   @install/stufe7a_aktualisieren.sql
--- Stufe 7b auf einer Installation mit Stand 7a:
---   @install/stufe7b_aktualisieren.sql
--- Stufe 7c Teil 1 (ORDX 0.7.1) auf einer Installation mit Stand 7b:
---   @install/stufe7c_ordx.sql
--- Stufe 7c Teil 2 (Volltext im Archiv) auf einer Installation mit ORDX 0.7.1:
---   @install/stufe7c_aktualisieren.sql
+-- Einen Stand vor 7a hebt kein Nachtrag mehr an: neu installieren und laden.
+-- Stufe 8a auf einer Installation mit Stand 7a, 7b oder 7c:
+--   @install/stufe8a_aktualisieren.sql
 --
 -- Alle Unterskripte werden relativ zum Repo-Verzeichnis aufgerufen
 -- (@install/...); SQL*Plus muss deshalb dort gestartet werden. Fehlt ein
@@ -53,7 +47,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT ORD_DEMO - Installation Stufe 7c (Fundament + ORDX 0.7.1 + KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE)
+PROMPT ORD_DEMO - Installation Stufe 8a (Fundament + ORDX 0.7.2 + KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION)
 PROMPT ===========================================
 PROMPT Vorhandene Benutzer ORD_DEMO und ORDX, die oeffentlichen Synonyme auf ORDX,
 PROMPT die Directories ORD_DEMO_MEDIEN und ORD_DEMO_EXPORT und der Tablespace
@@ -71,7 +65,7 @@ WHENEVER OSERROR EXIT FAILURE ROLLBACK
 SPOOL doc/pruefung/stufe4b_install.txt
 
 PROMPT
-PROMPT Start: Installation Stufe 7c
+PROMPT Start: Installation Stufe 8a
 SELECT SYS_CONTEXT('USERENV', 'CON_NAME') AS container,
        TO_CHAR(SYSDATE, 'DD.MM.YYYY HH24:MI:SS') AS zeitpunkt,
        '&ord_medien' AS medienordner,
@@ -95,6 +89,7 @@ SET DEFINE OFF
 @install/20_ordx/24a_ordx_vorlage.sql
 @install/20_ordx/25_ordx_source.sql
 @install/20_ordx/26_ordx_format.sql
+@install/20_ordx/26a_ordx_modern.sql
 @install/20_ordx/27_ordx_formate.sql
 @install/20_ordx/28_ordx_image.sql
 @install/20_ordx/28a_ordx_kommentar.sql
@@ -110,6 +105,7 @@ SET DEFINE OFF
 @install/30_ord_demo/31b_ka_merkmal.sql
 @install/30_ord_demo/31c_ka_metadaten.sql
 @install/30_ord_demo/31d_ka_text.sql
+@install/30_ord_demo/31e_ka_modern.sql
 @install/30_ord_demo/32_trigger.sql
 @install/30_ord_demo/33_sichten.sql
 @install/30_ord_demo/33a_ka_ableiten.sql
@@ -118,6 +114,7 @@ SET DEFINE OFF
 @install/30_ord_demo/33d_ka_meta.sql
 @install/30_ord_demo/33e_ka_volltext.sql
 @install/30_ord_demo/33f_ka_suche.sql
+@install/30_ord_demo/33g_ka_migration.sql
 @install/30_ord_demo/34_ka_laden.sql
 
 ALTER SESSION SET CURRENT_SCHEMA = SYS;
@@ -125,7 +122,7 @@ ALTER SESSION SET CURRENT_SCHEMA = SYS;
 @install/90_pruefung/90_install_pruefen.sql
 
 PROMPT
-PROMPT Installation Stufe 7c abgeschlossen.
+PROMPT Installation Stufe 8a abgeschlossen.
 PROMPT Naechste Schritte als ORD_DEMO:  @install/laden.sql  und dann  @install/selbsttest.sql
 
 SPOOL OFF

@@ -7,7 +7,7 @@
 -- @install/merkmale.sql); sonst INFO-Zeilen. Teil 99 hat vorher B41 und B06
 -- neu geladen, deren Merkmale stammen also aus KA_LADEN.
 --
--- SCHEMA    Tabelle, Spalten, Sicht, Paket gueltig mit Stand 6b, KA_LADEN 7c
+-- SCHEMA    Tabelle, Spalten, Sicht, Paket gueltig mit Stand 6b, KA_LADEN 8a
 -- MERKMAL   jedes lesbare Bild und jeder Film hat Merkmale wie ausserhalb,
 --           ohne Inhalt, aktuell; Fehlerfaelle haben keine; veraltet, wenn die
 --           Pruefsumme nicht mehr passt, und nach dem Rechnen wieder
@@ -135,12 +135,12 @@ BEGIN
       FROM user_tab_columns
      WHERE table_name IN ('KA_BILD', 'KA_VIDEO') AND column_name = 'STILLIMAGE' AND data_type = 'SI_STILLIMAGE';
     l_text := ka_aehnlich.stand || ', KA_LADEN ' || ka_laden.stand;
-    melde('SCHEMA', 'Tabelle, Spalten, Sicht, Paket (Stand 6b, KA_LADEN 7c)',
-          l_n = 4 AND l_n2 = 2 AND gleich(l_text, '6b, KA_LADEN 7c'),
+    melde('SCHEMA', 'Tabelle, Spalten, Sicht, Paket (Stand 6b, KA_LADEN 8a)',
+          l_n = 4 AND l_n2 = 2 AND gleich(l_text, '6b, KA_LADEN 8a'),
           l_n || ' von 4 Objekten gueltig, ' || l_n2 || ' von 2 Spalten, Stand ' || l_text);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('SCHEMA', 'Tabelle, Spalten, Sicht, Paket (Stand 6b, KA_LADEN 7c)', FALSE, SQLERRM);
+      melde('SCHEMA', 'Tabelle, Spalten, Sicht, Paket (Stand 6b, KA_LADEN 8a)', FALSE, SQLERRM);
   END;
 
   -- ============================================================= MERKMAL
