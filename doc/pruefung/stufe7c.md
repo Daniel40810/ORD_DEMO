@@ -5,7 +5,7 @@ Stand 22.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnit
 Zwei Lieferungen:
 
 - **Teil 1 (fertig):** ORDX 0.7.1 mit `ORDX_FORMAT.textauszug`, Sollwerte vom Generator, Selbsttest Teil 104, Messung für Teil 2.
-- **Teil 2 (dieser Stand):** `KA_TEXT` und `KA_SUCHTEXT`, zwei Text-Indizes, `KA_VOLLTEXT`, `KA_SUCHE`, Schritt `TEXT` in `KA_LADEN`, `volltext.sql`, Teil 104 erweitert.
+- **Teil 2 (fertig):** `KA_TEXT` und `KA_SUCHTEXT`, zwei Text-Indizes, `KA_VOLLTEXT`, `KA_SUCHE`, Schritt `TEXT` in `KA_LADEN`, `volltext.sql`, Teil 104 erweitert.
 
 > **Teil 1 außerhalb der Datenbank geprüft:** Textlauf 19 Dokumente, alle 18 mit Sollwerten Wort für Wort gleich, 41 von 41 Suchbegriffen (Archiv 28, Prüfdokumente 13), F09 wie erwartet ohne Text. `TextFaelle` 69/69. Alle übrigen Fallklassen, Prüflauf, Proben, Rezepte, Merkmale und Metadaten liefern mit 0.7.1 dieselben Werte wie mit 0.7.0. Der Textlauf liefert mit Java 8 und Java 21 dieselben Texte.
 > **Teil 1 in der Datenbank (22.12.2026): bestanden.** `stufe7c_ordx.sql` ohne Fehler, 119 Java-Quellen gültig, Archiv unverändert. Selbsttest 1126 Tests, **0 Fehler**; Teil 104 13/13, alle 19 Texte Zeichen für Zeichen wie außerhalb. Ein Dokument braucht in der OJVM 0 bis 64 ms. (Beim ersten Versuch fehlte der Schritt als SYS; Messung und Teil 104 sagen das seither vorher.)
@@ -14,7 +14,7 @@ Zwei Lieferungen:
 > 1. **SUCHE** brach mit ORA-40556 ab – ein Fehler des Tests: 21c lehnt ein `JSON_TABLE` auf der Spalte eines anderen ab. Behoben mit `NESTED PATH`. Die Prüfungen der Suche selbst liefen deshalb noch nicht; die Beispiele in `volltext.sql` zeigen aber, was erwartet wird (Kutter: D01, D10, A12, B16, V04, B20; bis 30 km um Büsum: D01, B16, V04).
 > 2. **Ein englischer Text blieb unbestimmt** (american 91, danish 90): Am Wortschatz allein fehlt Englisch der Vorsprung, weil dort die häufigen kleinen Wörter nur einmal zählen. Behoben: `KA_VOLLTEXT` misst jetzt zweimal, am Wortschatz und am ganzen Text, und nimmt das deutlichere Ergebnis.
 >
-> **Zweiter Lauf:** steht aus.
+> **Zweiter Lauf (22.12.2026): bestanden.** Selbsttest 1173 Tests, **0 Fehler**, Teil 104 60/60. Alle 28 Suchbegriffe finden ihr Dokument, alle 12 Texte des Archivs werden auch ohne Angabe als deutsch erkannt, der englische Prüftext als englisch; Titel und bearbeitetes XMP sind nach dem `COMMIT` in der Suche. **7c ist fertig, damit Stufe 7.**
 
 ## Textauszug (ORDX_FORMAT.textauszug)
 
