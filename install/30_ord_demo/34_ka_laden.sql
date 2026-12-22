@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 4b / 34: Paket KA_LADEN (Kuestenarchiv laden), Stand 8a
+-- ORD_DEMO - Stufe 4b / 34: Paket KA_LADEN (Kuestenarchiv laden), Stand 9a
 --
 -- Laedt die Medien aus media/manifest.json (ohne die Pruefvarianten) ueber
 -- ORDX in das Archiv. Aufruf als ORD_DEMO, ueblich ueber @install/laden.sql:
@@ -31,7 +31,9 @@
 -- legt er zu jedem Dokument Text und Sprache ab (Paket KA_VOLLTEXT, Tabelle
 -- KA_TEXT); Oracle Text zieht beide Indizes beim COMMIT nach. Ab 8a
 -- ueberfuehrt er am Ende jedes Medium nach KA_MODERN (Paket KA_MIGRATION):
--- Inhalt als BLOB, alles uebrige als JSON, ohne Oracle Multimedia.
+-- Inhalt als BLOB, alles uebrige als JSON, ohne Oracle Multimedia. Ab 9a
+-- gilt das auch fuer einen abgebrochenen Lauf: Was bis dahin geladen ist, wird
+-- noch ueberfuehrt.
 --
 -- Schritte je Medium (KA_LADEPROTOKOLL), Endstand in KA_MEDIUM:
 --   KOPF        Sammlung und Ort aus dem Manifest; ein Medium gleicher Kennung
@@ -74,7 +76,9 @@
 --               Medium eine eigene Transaktion. Zuletzt, damit die Ableitungen
 --               dabei sind; bei hinzufuegen gleich nach dem Medium. Geht es
 --               nicht, ist das eine WARNUNG im Protokoll, das Medium bleibt, wie
---               es ist (ka_migration.nachholen holt es nach)
+--               es ist (ka_migration.nachholen holt es nach). Ab 9a auch nach
+--               einem Abbruchwunsch, dann fuer die Medien, die geladen sind; ein
+--               Abbruchwunsch haelt diesen Schritt nicht mehr auf
 -- Der Inhalt liegt nie in einem temporaeren LOB (Muster von Oracle Multimedia:
 -- EMPTY_BLOB, FOR UPDATE, laden, set_properties, UPDATE); KA_LADEN gibt keinen
 -- LOB eines Objekts von Hand frei. Der erste Lauf mit temporaeren LOBs brach
@@ -105,7 +109,7 @@ CREATE OR REPLACE PACKAGE ka_laden AUTHID DEFINER AS
 
   -- ------------------------------------------------------------- ab 4d
 
-  -- Stand des Pakets: '8a' (vorher '4d', '5c', '6b', '7b', '7c'; aeltere Pakete kennen stand nicht)
+  -- Stand des Pakets: '9a' (vorher '4d', '5c', '6b', '7b', '7c', '8a'; aeltere Pakete kennen stand nicht)
   FUNCTION stand RETURN VARCHAR2;
 
   -- Kennungen, die laden(p_filter) laden wuerde, kommagetrennt in
@@ -118,7 +122,7 @@ CREATE OR REPLACE PACKAGE ka_laden AUTHID DEFINER AS
   -- Abbruchwunsch fuer den laufenden Lauf (p_lauf NULL: jeder Lauf mit Status
   -- LAEUFT), in eigener Transaktion festgeschrieben. Der Lauf prueft ihn vor
   -- jedem Medium und endet dann mit ABGEBROCHEN; das Medium, das gerade
-  -- laedt, wird noch fertig.
+  -- laedt, wird noch fertig, und was geladen ist, kommt noch nach KA_MODERN.
   PROCEDURE abbrechen(p_lauf NUMBER DEFAULT NULL);
 
   -- Laedt einen Inhalt ohne Manifest - dieselben Schritte wie laden (KOPF ...
@@ -1296,6 +1300,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     l_medien t_medien;
     l_text   VARCHAR2(4000);
     l_abbruch VARCHAR2(200);
+    l_geladen PLS_INTEGER := 0;    -- ab 9a: so viele Medien hat der Lauf erreicht
   BEGIN
     IF l_tiefe NOT IN ('STRUKTUR', 'VOLL') THEN
       RAISE_APPLICATION_ERROR(-20800, 'KA_LADEN: Tiefe ' || p_tiefe ||
@@ -1339,20 +1344,16 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
           EXIT;
         END IF;
         medium(l_medien(i));
+        l_geladen := i;
       END LOOP;
       IF l_abbruch IS NULL THEN
         demo_ableiten(l_abbruch);
       END IF;
-      IF l_abbruch IS NULL THEN
-        FOR i IN 1 .. l_medien.COUNT LOOP
-          IF abbruch_gewuenscht THEN
-            l_abbruch := 'vom Benutzer abgebrochen beim Ueberfuehren vor ' || l_medien(i).kennung ||
-                         ' (alle Medien sind geladen)';
-            EXIT;
-          END IF;
-          modern(l_medien(i).kennung);
-        END LOOP;
-      END IF;
+      -- ab 9a auch nach einem Abbruchwunsch: Sonst bliebe KA_MODERN hinter den
+      -- Medien zurueck, die dieser Lauf schon ersetzt hat
+      FOR i IN 1 .. l_geladen LOOP
+        modern(l_medien(i).kennung);
+      END LOOP;
     EXCEPTION
       WHEN OTHERS THEN
         l_text := SQLERRM;
@@ -1403,7 +1404,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
 
   FUNCTION stand RETURN VARCHAR2 IS
   BEGIN
-    RETURN '8a';
+    RETURN '9a';
   END stand;
 
   FUNCTION auswahl(p_filter VARCHAR2 DEFAULT NULL) RETURN VARCHAR2 IS

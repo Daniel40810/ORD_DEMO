@@ -1,0 +1,61 @@
+
+=== Matrix rechnen (KA_MATRIX.pruefen) ===
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Oracle Multimedia: Methoden, Fassungen, Verhalten, Ersatz, geprueft ===
+
+QUELLE               PAKET          METHODEN  FASSUNGEN      WIRFT OHNE_WIRKUNG     LAEUFT NICHT_GERUFEN    ERSETZT   GEPRUEFT
+-------------------- ------------ ---------- ---------- ---------- ------------ ---------- ------------- ---------- ----------
+ORDSOURCE            ORDX_SOURCE          25         27         27            0          0             0         25         25
+ORDIMAGE             ORDX_IMAGE           40         63         63            0          0             0         40         40
+ORDAUDIO             ORDX_AUDIO           61         70         70            0          0             0         61         61
+ORDVIDEO             ORDX_VIDEO           66         75         75            0          0             0         66         66
+ORDDOC               ORDX_DOC             31         38         38            0          0             0         31         31
+ORD_IMAGE            ORDX_IMAGE           17         48         48            0          0             0         17         17
+ORD_AUDIO            ORDX_AUDIO            3          7          7            0          0             0          3          3
+ORD_VIDEO            ORDX_VIDEO            3          7          7            0          0             0          3          3
+ORD_DOC              ORDX_DOC              3          7          7            0          0             0          3          3
+SI_STILLIMAGE        ORDX_SI              11         12         12            0          0             0         11         11
+SI_COLOR             ORDX_SI               1          1          1            0          0             0          1          1
+SI_AVERAGECOLOR      ORDX_SI               1          1          1            0          0             0          1          1
+SI_COLORHISTOGRAM    ORDX_SI               2          2          2            0          0             0          2          2
+SI_POSITIONALCOLOR   ORDX_SI               1          1          1            0          0             0          1          1
+SI_TEXTURE           ORDX_SI               1          1          1            0          0             0          1          1
+SI_FEATURELIST       ORDX_SI              10         13         13            0          0             0         10         10
+SQLMM                ORDX_SI              39         39         39            0          0             0         39         39
+
+17 Zeilen ausgewählt.
+
+
+  METHODEN  FASSUNGEN      WIRFT OHNE_WIRKUNG     LAEUFT NICHT_GERUFEN    ERSETZT   GEPRUEFT
+---------- ---------- ---------- ------------ ---------- ------------- ---------- ----------
+       315        412        412            0          0             0        315        315
+
+1 Zeile wurde ausgewählt.
+
+
+=== Was auffaellt: arbeitet noch, nicht gerufen, ohne Ersatz, ohne Test ===
+
+Es wurden keine Zeilen ausgewählt
+
+
+=== ORDX: Namen je Paket, davon in einem Test ===
+
+PAKET             NAMEN  FASSUNGEN IN_EINEM_TEST
+------------ ---------- ---------- -------------
+ORDX_AUDIO           64         76            64
+ORDX_DOC             33         45            33
+ORDX_FEHLER           4          4             4
+ORDX_FORMAT          16         38            16
+ORDX_IMAGE           53        100            53
+ORDX_INFO             8          8             8
+ORDX_MODERN          12         12            12
+ORDX_SI              72         93            72
+ORDX_SOURCE          30         36            30
+ORDX_VIDEO           70         83            70
+                    362        495           362
+
+11 Zeilen ausgewählt.
+

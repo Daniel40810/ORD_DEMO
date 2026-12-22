@@ -566,7 +566,9 @@ SELECT n.kennung
               SELECT t.wurzel, t.teil, t.segment, SUM(g.bytes) AS bytes
                 FROM teile t
                 JOIN user_segments g ON g.segment_name = t.segment
-               WHERE t.wurzel LIKE 'KA\_%' ESCAPE '\' OR t.wurzel LIKE 'Index KA\_%' ESCAPE '\'
+               WHERE (t.wurzel LIKE 'KA\_%' ESCAPE '\' OR t.wurzel LIKE 'Index KA\_%' ESCAPE '\')
+                 -- die Tabellen des Selbsttests (ab 9a) gehoeren zu keinem Archiv
+                 AND t.wurzel NOT IN ('KA_PRUEFLAUF', 'KA_PRUEFZEILE', 'KA_KOMPATIBILITAET')
                GROUP BY t.wurzel, t.teil, t.segment
                ORDER BY t.wurzel, t.teil DESC, t.segment) LOOP
       p.spur    := spur_von(r.wurzel);
@@ -636,7 +638,12 @@ SELECT n.kennung
       WHEN 'ORDX_VORLAGE_FARBE'   THEN ist('ENTFAELLT', 'gehoert zu ORDX_SI');
       WHEN 'ORDX_VORLAGE_HISTOGRAMM' THEN ist('ENTFAELLT', 'gehoert zu ORDX_SI');
       WHEN 'ORDX_VORLAGE_LISTE'   THEN ist('ENTFAELLT', 'gehoert zu ORDX_SI');
-      ELSE ist('NEIN', 'nicht eingeordnet');
+      ELSE
+        IF p_objekt LIKE 'KA\_TEST\_%' ESCAPE '\' THEN      -- ab 9a
+          ist('ENTFAELLT', 'Selbsttest: prueft, was mit Oracle Multimedia wegfaellt');
+        ELSE
+          ist('NEIN', 'nicht eingeordnet');
+        END IF;
     END CASE;
   END ersatz_von;
 

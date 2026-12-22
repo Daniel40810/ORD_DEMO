@@ -9,7 +9,8 @@
 -- Oracle Spatial seit 7b; Textauszug aus Dokumenten seit 7c: ORDX 0.7.1;
 -- Volltextsuche mit Oracle Text seit 7c; das Archiv ohne Oracle Multimedia
 -- mit KA_MODERN und KA_MIGRATION seit 8a: ORDX 0.7.2 mit ORDX_MODERN; der
--- Vergleich beider Archive mit KA_VERGLEICH seit 8b)
+-- Vergleich beider Archive mit KA_VERGLEICH seit 8b; Selbsttest und
+-- Kompatibilitaetsmatrix im Schema mit KA_SELBSTTEST und KA_MATRIX seit 9a)
 --
 -- Aufruf als SYS AS SYSDBA direkt in der PDB, aus dem Repo-Verzeichnis:
 --   sqlplus sys@pdborcl as sysdba
@@ -29,11 +30,9 @@
 --
 -- Nur die Engine erneuern (ohne Neuinstallation, das Archiv bleibt geladen):
 --   @install/ordx_aktualisieren.sql  (ebenfalls als SYS in der PDB)
--- Einen Stand vor 7a hebt kein Nachtrag mehr an: neu installieren und laden.
--- Stufe 8a auf einer Installation mit Stand 7a, 7b oder 7c:
---   @install/stufe8a_aktualisieren.sql
--- Stufe 8b auf einer Installation mit Stand 8a:
---   @install/stufe8b_aktualisieren.sql
+-- Einen Stand vor 8a hebt kein Nachtrag mehr an: neu installieren und laden.
+-- Stufe 9a auf einer Installation mit Stand 8a oder 8b:
+--   @install/stufe9a_aktualisieren.sql
 --
 -- Alle Unterskripte werden relativ zum Repo-Verzeichnis aufgerufen
 -- (@install/...); SQL*Plus muss deshalb dort gestartet werden. Fehlt ein
@@ -50,7 +49,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT ORD_DEMO - Installation Stufe 8b (Fundament + ORDX 0.7.2 + KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, KA_VERGLEICH)
+PROMPT ORD_DEMO - Installation Stufe 9a (Fundament + ORDX 0.7.2 + KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, KA_VERGLEICH, KA_SELBSTTEST, KA_MATRIX)
 PROMPT ===========================================
 PROMPT Vorhandene Benutzer ORD_DEMO und ORDX, die oeffentlichen Synonyme auf ORDX,
 PROMPT die Directories ORD_DEMO_MEDIEN und ORD_DEMO_EXPORT und der Tablespace
@@ -68,7 +67,7 @@ WHENEVER OSERROR EXIT FAILURE ROLLBACK
 SPOOL doc/pruefung/stufe4b_install.txt
 
 PROMPT
-PROMPT Start: Installation Stufe 8b
+PROMPT Start: Installation Stufe 9a
 SELECT SYS_CONTEXT('USERENV', 'CON_NAME') AS container,
        TO_CHAR(SYSDATE, 'DD.MM.YYYY HH24:MI:SS') AS zeitpunkt,
        '&ord_medien' AS medienordner,
@@ -109,6 +108,7 @@ SET DEFINE OFF
 @install/30_ord_demo/31c_ka_metadaten.sql
 @install/30_ord_demo/31d_ka_text.sql
 @install/30_ord_demo/31e_ka_modern.sql
+@install/30_ord_demo/31f_ka_pruefung.sql
 @install/30_ord_demo/32_trigger.sql
 @install/30_ord_demo/33_sichten.sql
 @install/30_ord_demo/33a_ka_ableiten.sql
@@ -120,13 +120,33 @@ SET DEFINE OFF
 @install/30_ord_demo/33g_ka_migration.sql
 @install/30_ord_demo/33h_ka_vergleich.sql
 @install/30_ord_demo/34_ka_laden.sql
+@install/40_selbsttest/40_ka_selbsttest.sql
+@install/40_selbsttest/41_ka_matrix.sql
+@install/40_selbsttest/ka_test_91.sql
+@install/40_selbsttest/ka_test_92.sql
+@install/40_selbsttest/ka_test_93.sql
+@install/40_selbsttest/ka_test_94.sql
+@install/40_selbsttest/ka_test_95.sql
+@install/40_selbsttest/ka_test_96.sql
+@install/40_selbsttest/ka_test_97.sql
+@install/40_selbsttest/ka_test_98.sql
+@install/40_selbsttest/ka_test_99.sql
+@install/40_selbsttest/ka_test_100.sql
+@install/40_selbsttest/ka_test_101.sql
+@install/40_selbsttest/ka_test_102.sql
+@install/40_selbsttest/ka_test_103.sql
+@install/40_selbsttest/ka_test_104.sql
+@install/40_selbsttest/ka_test_105.sql
+@install/40_selbsttest/ka_test_106.sql
+@install/40_selbsttest/ka_test_107.sql
+@install/40_selbsttest/ka_test_108.sql
 
 ALTER SESSION SET CURRENT_SCHEMA = SYS;
 
 @install/90_pruefung/90_install_pruefen.sql
 
 PROMPT
-PROMPT Installation Stufe 8b abgeschlossen.
+PROMPT Installation Stufe 9a abgeschlossen.
 PROMPT Naechste Schritte als ORD_DEMO:  @install/laden.sql  und dann  @install/selbsttest.sql
 
 SPOOL OFF

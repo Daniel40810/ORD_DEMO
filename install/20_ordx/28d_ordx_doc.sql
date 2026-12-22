@@ -401,7 +401,11 @@ CREATE OR REPLACE PACKAGE BODY ordx_doc AS
   PROCEDURE set_mime_type(p_doc IN OUT NOCOPY ORDSYS.ORDDoc, p_mime VARCHAR2) IS
   BEGIN
     pflicht(p_doc, 'set_mime_type');
+    IF p_mime IS NULL THEN
+      ordx_fehler.aufruf('set_mime_type: Wert ist NULL');
+    END IF;
     p_doc.mimeType := p_mime;
+    ordx_source.set_update_time(p_doc.source);
   END set_mime_type;
 
   PROCEDURE set_source(p_doc          IN OUT NOCOPY ORDSYS.ORDDoc,

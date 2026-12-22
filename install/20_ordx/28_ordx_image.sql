@@ -102,6 +102,7 @@ CREATE OR REPLACE PACKAGE ordx_image AUTHID CURRENT_USER AS
 
   -- --------------------------------------------------------- Setzmethoden
 
+  -- Wie bei Oracle: setzt updateTime, NULL ergibt ORA-20707 (beides ab 9a)
   PROCEDURE set_mime_type(p_bild IN OUT NOCOPY ORDSYS.ORDImage, p_mime VARCHAR2);
   -- Quelle ausserhalb der Datenbank setzen; wie setSource mit clearLocal und setUpdateTime
   PROCEDURE set_source(p_bild         IN OUT NOCOPY ORDSYS.ORDImage,
@@ -610,7 +611,11 @@ CREATE OR REPLACE PACKAGE BODY ordx_image AS
   PROCEDURE set_mime_type(p_bild IN OUT NOCOPY ORDSYS.ORDImage, p_mime VARCHAR2) IS
   BEGIN
     pflicht(p_bild, 'set_mime_type');
+    IF p_mime IS NULL THEN
+      ordx_fehler.aufruf('set_mime_type: Wert ist NULL');
+    END IF;
     p_bild.mimeType := p_mime;
+    ordx_source.set_update_time(p_bild.source);
   END set_mime_type;
 
   PROCEDURE set_source(p_bild         IN OUT NOCOPY ORDSYS.ORDImage,

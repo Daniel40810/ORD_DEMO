@@ -25,10 +25,10 @@ Oracle Multimedia ist seit 19c ohne Support, die Implementierung ist entfernt; i
 | 6 | SQL/MM Still Image, Ähnlichkeitssuche | **fertig** · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 6“ · 6a: ORDX 0.6.0 mit Durchschnittsfarbe, Farbhistogramm, Farbe nach Position und Textur, Scores und dem vollständigen Paket `ORDX_SI` (alle 39 Funktionen und Prozeduren `SI_…` und die Methoden der Typen), Selbsttest Teil 100 ([stufe6a.md](doc/pruefung/stufe6a.md)) – außerhalb der Datenbank `MerkmalFaelle` 75/75, Merkmallauf 52 Medien und 2704 Vergleiche ohne Fehler; in der Datenbank eingespielt, Selbsttest 0 Fehler (954 Tests, Teil 100 131/131) · 6b: Ähnlichkeit im Küstenarchiv – Merkmale in `KA_BILD.STILLIMAGE` und `KA_VIDEO.STILLIMAGE`, Sicht `KA_BILDMERKMALE`, Paket `KA_AEHNLICH` (Suche nach Medium, fremdem Bild oder Farbe, Farbnamen und Paletten aus COLOR_ADMIN), Selbsttest Teil 101 ([stufe6b.md](doc/pruefung/stufe6b.md)) – in der Datenbank eingespielt, 52 Medien mit Merkmalen, Selbsttest 0 Fehler (988 Tests, Teil 101 34/34) |
 | 7 | Metadaten, GPS, Volltext | erledigt · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 7“ · Inventar `install/00_pruefung/44_inventar_stufe7.sql` (als SYS), Befunde in [stufe7.md](doc/pruefung/stufe7.md) · Nachläufe `45_nachlauf_stufe7.sql` und `46_nachlauf2_stufe7.sql` (als SYS) · **7a Teil 1** (ORDX 0.7.0, getMetadata, putMetadata, process mit Metadaten): [stufe7a.md](doc/pruefung/stufe7a.md), einspielen mit `install/stufe7a_aktualisieren.sql` (als SYS), dann `stufe7a_ableiten.sql` (als ORD_DEMO) – in der Datenbank eingespielt, Selbsttest 0 Fehler (1017 Tests, Teil 102 29/29) · **7a Teil 2**: Generator-Nachtrag 7a (Prüfbilder P43–P51, Sollwerte von getMetadata im Manifest), `MetadatenFaelle`, Teil 102 gegen die Sollwerte des Generators – Selbsttest 0 Fehler (1059 Tests, Teil 102 44/44) · **7a fertig** · **7b** (Küstenarchiv: `KA_METADATEN`, Positionen, Spur, Suche mit Oracle Spatial, bearbeitetes XMP als Ableitung): [stufe7b.md](doc/pruefung/stufe7b.md), einspielen mit `install/stufe7b_aktualisieren.sql` (als SYS), dann `metadaten.sql` (als ORD_DEMO) – eingespielt, 139 Dokumente, 37 Positionen, 1 Spur; im ersten Selbsttest 4 Fehler (zwei zu `naechste`, zwei in den Prüfungen selbst), berichtigt; zweiter Lauf 0 Fehler (1113 Tests, Teil 103 53 OK, 1 INFO) · **7b fertig** · **7c Teil 1** (ORDX 0.7.1: `ORDX_FORMAT.textauszug` zieht den Text aus TXT, CSV, HTML, RTF, XML, GPX und PDF; Sollwerte vom Generator, Teil 104): [stufe7c.md](doc/pruefung/stufe7c.md), einspielen mit `install/stufe7c_ordx.sql` (als SYS), dann die Messung `47_messung_stufe7c.sql` (als ORD_DEMO) – eingespielt, Selbsttest 0 Fehler (1126 Tests, Teil 104 13/13) · **7c Teil 2** (Text und Sprache je Dokument in `KA_TEXT`, zwei Text-Indizes, `KA_VOLLTEXT`, Suche `KA_SUCHE` mit Ausschnitt und Umkreis): einspielen mit `install/stufe7c_aktualisieren.sql` (als SYS), dann `volltext.sql` (als ORD_DEMO) – eingespielt, 12 Texte und 92 Medien im Index; im ersten Selbsttest 2 Fehler (einer im Test selbst, einer in der Sprachregel), berichtigt; zweiter Lauf 0 Fehler (1173 Tests, Teil 104 60/60) · **7c und Stufe 7 fertig** |
 | 8 | Migrationsspur SecureFiles + JSON | **abgeschlossen** · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 8“ · Inventar `install/00_pruefung/48_inventar_stufe8.sql` (als SYS, dann ORD_DEMO), Fragen und Befunde in [stufe8.md](doc/pruefung/stufe8.md) · **8a** (Überführen: ORDX 0.7.2 mit `ORDX_MODERN`, `KA_MODERN`, `KA_MODERN_BILD`, `KA_MIGRATION`, Schritt `MODERN`, Selbsttest Teil 105): [stufe8a.md](doc/pruefung/stufe8a.md), einspielen mit `install/stufe8a_aktualisieren.sql` (als SYS), dann `migration.sql` (als ORD_DEMO) – abgeschlossen, 92 Medien und 71 Bilder überführt, SHA-256 gleich, Teil 105 ohne Fehler · **8b** (Vergleichen: `KA_VERGLEICH` mit zehn Fragen, `KA_MODERN_UEBERSICHT`, `KA_PLATZVERGLEICH`, `KA_TROCKENLAUF`, Selbsttest Teil 106): [stufe8b.md](doc/pruefung/stufe8b.md), einspielen mit `install/stufe8b_aktualisieren.sql` (als SYS), dann `vergleich.sql` (als ORD_DEMO) – zehn von zehn Fragen mit derselben Antwort, Selbsttest 1239 Tests, 0 Fehler |
-| 9 | Selbsttest, Kompatibilitätsmatrix, Version 1.0 | offen |
+| 9 | Selbsttest, Kompatibilitätsmatrix, Version 1.0 | Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 9“ · **9a** (Selbsttest als Paket `KA_SELBSTTEST` mit gemerkten Läufen, Matrix `KA_MATRIX`, Teile 107 und 108): [stufe9a.md](doc/pruefung/stufe9a.md), einspielen mit `install/stufe9a_aktualisieren.sql` (als SYS), dann `selbsttest.sql` und `matrix.sql` (als ORD_DEMO) – gebaut · **9b** (Version 1.0) offen |
 
 Konzept, Entscheidungen und Stufenplan: [doc/KONZEPT.md](doc/KONZEPT.md)
-Was ORDSYS noch kann und was ORDX übernimmt: [doc/KOMPATIBILITAET.md](doc/KOMPATIBILITAET.md)
+Was ORDSYS noch kann und was ORDX übernimmt: [doc/KOMPATIBILITAET.md](doc/KOMPATIBILITAET.md), Methode für Methode in `doc/KOMPATIBILITAET_METHODEN.md` (schreibt `install/matrix.sql`)
 
 ## Installation
 
@@ -55,7 +55,7 @@ sqlplus ord_demo@pdborcl
 
 Teilmengen oder die volle Prüfung direkt: `EXEC ka_laden.laden('F%')`, `EXEC ka_laden.laden(p_tiefe => 'voll')`. Ergebnis je Medium in `KA_MEDIUM` (`status`, `meldung`), Schritte in `KA_LADEPROTOKOLL`, Übersicht in den Sichten `KA_LADESTAND`, `KA_DUBLETTEN`, `KA_ROH_VERGLEICH`.
 
-**3. Selbsttest** – als ORD_DEMO (rollt am Ende alles zurück; ab 5a prüft Teil 98 die Bildwerkstatt mit den Sollwerten aus `media/bearbeitung.json`, die der Prüflauf der Engine schreibt – vorher also in NetBeans `ORDX_Engine` mit Run (F6) laufen lassen; Teil 92 gleicht alle Medien mit `media/manifest.json` ab, Teil 93 prüft `ORDX_IMAGE` und dekodiert alle Bilder, Teil 94 prüft `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC` und dekodiert alle Töne und Filme, Teil 95 prüft `import`, `export`, den Zugriff auf die Quelle und die relationale Schnittstelle auf allen Medien – die Medien müssen also mit dem aktuellen Generator erzeugt sein; Teil 95 schreibt kurz nach `export/` und räumt danach auf; Teil 96 prüft das geladene Archiv gegen das Manifest und meldet ohne geladenes Archiv nur eine INFO-Zeile; ab 4d prüft Teil 97 die neuen Teile von `KA_LADEN` – er lädt und entfernt dabei zwei Medien und räumt seine Läufe wieder ab, während des Selbsttests darf also kein Ladelauf laufen; ab 5c prüft Teil 99 den Ableitungsbaum gegen `media/ableitungen.json`, lädt dabei B41 und B06 neu und räumt ebenso auf; ab 6a prüft Teil 100 die Merkmale und Scores von `ORDX_SI` gegen `media/merkmale.json`, ebenfalls vom Prüflauf der Engine; ab 6b prüft Teil 101 die Merkmale im Archiv und die Suche mit `KA_AEHNLICH`; ab 7a prüft Teil 102 `getMetadata`, `putMetadata` und `process` mit Metadaten gegen `media/metadaten.json` und die Sollwerte des Generators im Manifest – also vorher den Medien-Generator ab Nachtrag 7a laufen lassen; ab 7b prüft Teil 103 die Metadaten im Archiv, Positionen, die Spur von D08 (Manifest ab 7b) und die Suche mit `KA_RAUM`, und legt dabei eine Kopie von B01 an und entfernt sie wieder):
+**3. Selbsttest** – als ORD_DEMO (rollt am Ende alles zurück; ab 5a prüft Teil 98 die Bildwerkstatt mit den Sollwerten aus `media/bearbeitung.json`, die der Prüflauf der Engine schreibt – vorher also in NetBeans `ORDX_Engine` mit Run (F6) laufen lassen; Teil 92 gleicht alle Medien mit `media/manifest.json` ab, Teil 93 prüft `ORDX_IMAGE` und dekodiert alle Bilder, Teil 94 prüft `ORDX_AUDIO`, `ORDX_VIDEO`, `ORDX_DOC` und dekodiert alle Töne und Filme, Teil 95 prüft `import`, `export`, den Zugriff auf die Quelle und die relationale Schnittstelle auf allen Medien – die Medien müssen also mit dem aktuellen Generator erzeugt sein; Teil 95 schreibt kurz nach `export/` und räumt danach auf; Teil 96 prüft das geladene Archiv gegen das Manifest und meldet ohne geladenes Archiv nur eine INFO-Zeile; ab 4d prüft Teil 97 die neuen Teile von `KA_LADEN` – er lädt und entfernt dabei zwei Medien und räumt seine Läufe wieder ab, während des Selbsttests darf also kein Ladelauf laufen; ab 5c prüft Teil 99 den Ableitungsbaum gegen `media/ableitungen.json`, lädt dabei B41 und B06 neu und räumt ebenso auf; ab 6a prüft Teil 100 die Merkmale und Scores von `ORDX_SI` gegen `media/merkmale.json`, ebenfalls vom Prüflauf der Engine; ab 6b prüft Teil 101 die Merkmale im Archiv und die Suche mit `KA_AEHNLICH`; ab 7a prüft Teil 102 `getMetadata`, `putMetadata` und `process` mit Metadaten gegen `media/metadaten.json` und die Sollwerte des Generators im Manifest – also vorher den Medien-Generator ab Nachtrag 7a laufen lassen; ab 7b prüft Teil 103 die Metadaten im Archiv, Positionen, die Spur von D08 (Manifest ab 7b) und die Suche mit `KA_RAUM`, und legt dabei eine Kopie von B01 an und entfernt sie wieder; ab 9a stehen die Tests als Prozeduren im Schema, das Ergebnis bleibt in `KA_PRUEFLAUF`, und am Ende zeigt `KA_PRUEFSTAND` den Stand je Teil):
 
 ```
 sqlplus ord_demo@pdborcl
@@ -69,29 +69,22 @@ sqlplus sys@pdborcl as sysdba
 @install/ordx_aktualisieren.sql
 ```
 
-**Von einem Stand vor 7a** führt kein Nachtrag mehr auf den heutigen: neu installieren und laden (Schritte 1 und 2). `stufe4d_`, `stufe5_`, `stufe6_`, `stufe6b_` und `stufe7a_aktualisieren.sql` sind abgelöst und weisen nur noch den Weg, seit 8a auch `stufe7b_aktualisieren.sql`, `stufe7c_ordx.sql` und `stufe7c_aktualisieren.sql`.
+Einzelne Teile gehen auch ohne Skript, in jeder Sitzung von ORD_DEMO: `EXEC ka_selbsttest.laufen('93,107')`. Was sich gegenüber dem Lauf davor geändert hat: `SELECT * FROM ka_pruefvergleich WHERE wechsel <> 'GLEICH'`.
 
-**Von 7a, 7b oder 7c nach 8a** (ORDX 0.7.2 mit `ORDX_MODERN`, das Archiv ohne Oracle Multimedia; das klassische Archiv bleibt) – vorher in NetBeans `ORDX_Engine` mit Clean and Build. Als SYS, Protokoll `doc/pruefung/stufe8a_aktualisieren.txt`; danach als ORD_DEMO `KA_MODERN` füllen (Protokoll `doc/pruefung/stufe8a_migration.txt`). Von 7a aus vor `migration.sql` noch `@install/metadaten.sql` und `@install/volltext.sql`, von 7b aus `@install/volltext.sql`:
+**Von einem Stand vor 8a** führt kein Nachtrag mehr auf den heutigen: neu installieren und laden (Schritte 1 und 2). Alle Nachträge von `stufe4d_` bis `stufe8b_aktualisieren.sql` sind abgelöst und weisen nur noch den Weg.
 
-```
-sqlplus sys@pdborcl as sysdba
-@install/stufe8a_aktualisieren.sql
-
-sqlplus ord_demo@pdborcl
-@install/migration.sql
-@install/selbsttest.sql
-```
-
-**Von 8a nach 8b** (klassisch und modern vergleichen; das Archiv bleibt, die Java-Engine auch) – als SYS, Protokoll `doc/pruefung/stufe8b_aktualisieren.txt`; danach als ORD_DEMO die Indizes auf `KA_MODERN` anlegen und den Vergleich zeigen (Protokoll `doc/pruefung/stufe8b_vergleich.txt`):
+**Von 8a oder 8b nach 9a** (Selbsttest und Matrix im Schema; das Archiv bleibt, die Java-Engine auch) – als SYS, Protokoll `doc/pruefung/stufe9a_aktualisieren.txt`; danach als ORD_DEMO. Von 8a aus vor `selbsttest.sql` noch `@install/vergleich.sql`:
 
 ```
 sqlplus sys@pdborcl as sysdba
-@install/stufe8b_aktualisieren.sql
+@install/stufe9a_aktualisieren.sql
 
 sqlplus ord_demo@pdborcl
-@install/vergleich.sql
 @install/selbsttest.sql
+@install/matrix.sql
 ```
+
+**Kompatibilitätsmatrix** – als ORD_DEMO, ab Stufe 9a: `@install/matrix.sql` ruft jede Methode von Oracle Multimedia einmal und schreibt `doc/KOMPATIBILITAET_METHODEN.md` neu (Zahlen in `doc/pruefung/stufe9a_matrix.txt`).
 
 **Vergleichen** – als ORD_DEMO, ab Stufe 8b: `@install/vergleich.sql` lässt sich jederzeit wiederholen. Einzeln: `SELECT * FROM TABLE(ka_vergleich.vergleichen(7))`, `SELECT * FROM TABLE(ka_vergleich.antwort(7, 'MODERN'))`, `SELECT * FROM ka_trockenlauf WHERE wirkung <> 'BLEIBT'`.
 
@@ -121,12 +114,13 @@ Danach aus ORD_Studio (Modul Laden, Strg+L) oder hier: `EXEC ka_laden.abbrechen`
 install/
   install.sql, laden.sql, selbsttest.sql, deinstall.sql   Einstiegspunkte
   ordx_aktualisieren.sql,
-  stufe8a_aktualisieren.sql, stufe8b_aktualisieren.sql
+  stufe9a_aktualisieren.sql
   (SYS)                                                    Nachträge ohne Neuinstallation
   ableiten.sql, merkmale.sql, stufe7a_ableiten.sql,
   metadaten.sql, volltext.sql, migration.sql,
   vergleich.sql
   (ORD_DEMO)                                               Ableitungen, Merkmale, Metadaten, Volltext, KA_MODERN, Vergleich für ein geladenes Archiv
+  matrix.sql (ORD_DEMO)                                    Kompatibilitätsmatrix, schreibt doc/KOMPATIBILITAET_METHODEN.md
   00_pruefung/    Prüfskripte, Inventare und Messungen (legen höchstens Testobjekte an und räumen sie weg)
   10_fundament/   Vorabprüfung, Aufräumen, Tablespace, Benutzer, Directory
   20_ordx/        Code-Schema ORDX: Java-Engine (21, erzeugt), PL/SQL-API, Rechte
@@ -135,7 +129,9 @@ install/
                   Metadaten KA_META, Raum KA_RAUM, Text KA_VOLLTEXT, Suche KA_SUCHE,
                   ohne Oracle Multimedia KA_MIGRATION, Vergleich KA_VERGLEICH;
                   35 (Text-Indizes) und 36 (Indizes auf KA_MODERN) laufen als ORD_DEMO
-  90_pruefung/    Installationsprüfung und Selbsttest
+  40_selbsttest/  Selbsttest im Schema: Rahmen KA_SELBSTTEST, je Teil eine Prozedur
+                  KA_TEST_nn, Matrix KA_MATRIX
+  90_pruefung/    Installationsprüfung; die Skripte 91–108 rufen je einen Teil des Selbsttests
 java/
   ORDX_Engine/      NetBeans-Projekt: Java-Engine (com.dan.ordx), Prueflauf, SQL-Export
 tools/

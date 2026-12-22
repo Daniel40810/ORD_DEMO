@@ -700,7 +700,11 @@ CREATE OR REPLACE PACKAGE BODY ordx_audio AS
   PROCEDURE set_mime_type(p_audio IN OUT NOCOPY ORDSYS.ORDAudio, p_mime VARCHAR2) IS
   BEGIN
     pflicht(p_audio, 'set_mime_type');
+    IF p_mime IS NULL THEN
+      ordx_fehler.aufruf('set_mime_type: Wert ist NULL');
+    END IF;
     p_audio.mimeType := p_mime;
+    ordx_source.set_update_time(p_audio.source);
   END set_mime_type;
 
   PROCEDURE set_source(p_audio        IN OUT NOCOPY ORDSYS.ORDAudio,

@@ -804,7 +804,11 @@ CREATE OR REPLACE PACKAGE BODY ordx_video AS
   PROCEDURE set_mime_type(p_video IN OUT NOCOPY ORDSYS.ORDVideo, p_mime VARCHAR2) IS
   BEGIN
     pflicht(p_video, 'set_mime_type');
+    IF p_mime IS NULL THEN
+      ordx_fehler.aufruf('set_mime_type: Wert ist NULL');
+    END IF;
     p_video.mimeType := p_mime;
+    ordx_source.set_update_time(p_video.source);
   END set_mime_type;
 
   PROCEDURE set_source(p_video        IN OUT NOCOPY ORDSYS.ORDVideo,

@@ -9,8 +9,8 @@
 SET SERVEROUTPUT ON SIZE UNLIMITED
 
 PROMPT
-PROMPT Einen Stand 7a, 7b oder 7c hebt ein einziges Skript auf 8a. Bitte als SYS in
-PROMPT der PDB (das Archiv bleibt geladen):
-PROMPT   sqlplus sys@pdborcl as sysdba
-PROMPT   @install/stufe8a_aktualisieren.sql
+PROMPT Von diesem Stand fuehrt kein Nachtrag mehr weiter. Bitte neu installieren und das
+PROMPT Archiv neu laden:
+PROMPT   sqlplus sys@pdborcl as sysdba      @install/install.sql
+PROMPT   sqlplus ord_demo@pdborcl           @install/laden.sql
 PROMPT Es wurde nichts geaendert.

@@ -5,11 +5,12 @@
 -- nicht sichtbar ist, Java- und PL/SQL-Seite verschiedene Versionen haben oder
 -- ein Directory (ORD_DEMO_MEDIEN lesend, ORD_DEMO_EXPORT lesend und
 -- schreibend fuer ORD_DEMO) fehlt. Ab 4b: 10 KA_-Tabellen und das Paket
--- KA_LADEN; ab 4d dessen Stand (ka_laden.stand = 8a), ab 5c KA_ABLEITEN, ab
+-- KA_LADEN; ab 4d dessen Stand (ka_laden.stand = 9a), ab 5c KA_ABLEITEN, ab
 -- 6b 12 Tabellen und KA_AEHNLICH, ab 7b 16 Tabellen, KA_RAUM und KA_META;
 -- die Spatial-Indizes zeigt es nur an (laden.sql legt sie notfalls an). Ab 7c
 -- 18 Tabellen, KA_VOLLTEXT und KA_SUCHE, ab 8a 20 Tabellen und KA_MIGRATION, ab 8b
--- KA_VERGLEICH; die beiden Text-Indizes und die Indizes auf KA_MODERN legt erst
+-- KA_VERGLEICH, ab 9a 23 Tabellen, KA_SELBSTTEST, KA_MATRIX und die
+-- Testprozeduren; die beiden Text-Indizes und die Indizes auf KA_MODERN legt erst
 -- laden.sql an (35_volltextindex.sql, 36_modernindex.sql, als ORD_DEMO).
 -- ===========================================================================
 
@@ -129,19 +130,19 @@ BEGIN
   IF l_basic > 0 THEN
     RAISE_APPLICATION_ERROR(-20191, l_basic || ' Medien-LOBs sind keine SecureFiles.');
   END IF;
-  IF l_tabellen <> 20 THEN
-    RAISE_APPLICATION_ERROR(-20192, 'Erwartet 20 KA_-Tabellen, gefunden ' || l_tabellen || '.');
+  IF l_tabellen <> 23 THEN
+    RAISE_APPLICATION_ERROR(-20192, 'Erwartet 23 KA_-Tabellen, gefunden ' || l_tabellen || '.');
   END IF;
 
   SELECT COUNT(*) INTO l_paket
     FROM dba_objects
    WHERE owner = 'ORD_DEMO'
      AND object_name IN ('KA_LADEN', 'KA_ABLEITEN', 'KA_AEHNLICH', 'KA_RAUM', 'KA_META',
-                         'KA_VOLLTEXT', 'KA_SUCHE', 'KA_MIGRATION', 'KA_VERGLEICH')
+                         'KA_VOLLTEXT', 'KA_SUCHE', 'KA_MIGRATION', 'KA_VERGLEICH', 'KA_SELBSTTEST', 'KA_MATRIX')
      AND object_type IN ('PACKAGE', 'PACKAGE BODY')
      AND status = 'VALID';
-  IF l_paket <> 18 THEN
-    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION oder KA_VERGLEICH' ||
+  IF l_paket <> 22 THEN
+    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, KA_VERGLEICH, KA_SELBSTTEST oder KA_MATRIX' ||
                                     ' fehlt oder ist ungueltig.');
   END IF;
   SELECT COUNT(*) INTO l_spatial
@@ -176,8 +177,8 @@ BEGIN
   END IF;
   -- KA_LADEN mit dem Stand des Pakets (ab 4d; Definer-Rechte, auch fuer SYS)
   EXECUTE IMMEDIATE 'BEGIN :s := ord_demo.ka_laden.stand; END;' USING OUT l_stand;
-  IF l_stand IS NULL OR l_stand <> '8a' THEN
-    RAISE_APPLICATION_ERROR(-20198, 'KA_LADEN hat Stand ' || NVL(l_stand, '?') || ', erwartet 8a.');
+  IF l_stand IS NULL OR l_stand <> '9a' THEN
+    RAISE_APPLICATION_ERROR(-20198, 'KA_LADEN hat Stand ' || NVL(l_stand, '?') || ', erwartet 9a.');
   END IF;
   EXECUTE IMMEDIATE 'BEGIN :p := ordx.ordx_info.version; :j := ordx.ordx_info.engine_version; END;'
     USING OUT l_plsql, OUT l_java;
@@ -186,8 +187,8 @@ BEGIN
                             NVL(l_java, '(nicht erreichbar)') || '.');
   END IF;
 
-  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 20 Tabellen, KA_LADEN ' || l_stand || ', KA_ABLEITEN, KA_AEHNLICH, ' ||
-                       'KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, KA_VERGLEICH, alle Objekte gueltig, ' ||
+  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 23 Tabellen, KA_LADEN ' || l_stand || ', KA_ABLEITEN, KA_AEHNLICH, ' ||
+                       'KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, KA_VERGLEICH, KA_SELBSTTEST, KA_MATRIX, alle Objekte gueltig, ' ||
                        'alle Medien-LOBs als SecureFile, beide Directories, ' || l_quellen || ' Java-Quellen, ' ||
                        'Engine ' || l_java || '.');
   IF l_spatial = 4 THEN

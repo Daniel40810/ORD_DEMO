@@ -1,0 +1,397 @@
+
+ORD_DEMO - Stufe 9a einspielen (KA_SELBSTTEST, KA_MATRIX, KA_LADEN 9a)
+======================================================================
+
+Vorher
+
+CONTAINER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BENUTZER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT
+-------------------
+PDBORCL
+SYS
+22.12.2026 21:35:12
+
+
+1 Zeile wurde ausgewählt.
+
+ORDX 0.7.2 (Teilstufe 9a), KA_MIGRATION Stand 8a
+keine offene Sitzung von ORD_DEMO
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Rechte: zwei Sichten von Oracle Text fuer die Testprozeduren ===
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+=== 20 ORDX: Paket ORDX_INFO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Session wurde geändert.
+
+
+=== 28 ORDX: Paket ORDX_IMAGE ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 28b ORDX: Paket ORDX_AUDIO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 28c ORDX: Paket ORDX_VIDEO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 28d ORDX: Paket ORDX_DOC ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 31f ORD_DEMO: Tabellen KA_PRUEFLAUF, KA_PRUEFZEILE, KA_KOMPATIBILITAET ===
+
+Session wurde geändert.
+
+KA_PRUEFLAUF_SEQ schon da
+KA_PRUEFLAUF schon da
+KA_PRUEFLAUF_TEIL_IX schon da
+KA_PRUEFZEILE schon da
+KA_KOMPATIBILITAET schon da
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Trigger wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 33h ORD_DEMO: KA_MODERN_UEBERSICHT, KA_VERGLEICH, KA_PLATZVERGLEICH, KA_TROCKENLAUF ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 34 ORD_DEMO: Paket KA_LADEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 40 ORD_DEMO: Paket KA_SELBSTTEST, Sichten KA_PRUEFSTAND, KA_PRUEFVERGLEICH ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 41 ORD_DEMO: Paket KA_MATRIX, Sichten KA_MATRIXSTAND, KA_ORDX_ABDECKUNG ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== KA_TEST_91: Selbsttest Stufe 1 ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_92: Selbsttest Stufe 3: ORDX-Kern ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_93: Selbsttest Stufe 3b/3c: Bilder (ORDX_IMAGE) ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_94: Selbsttest Stufe 3c: Ton, Film, Dokument (ORDX_AUDIO, ORDX_VIDEO, ORDX_DOC) ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_95: Selbsttest Stufe 4a: import, export, Quelle, relationale Schnittstelle ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_96: Selbsttest Stufe 4b: geladenes Kuestenarchiv ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_97: Selbsttest Stufe 4d: KA_LADEN fuer den Lade-Leitstand ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_98: Selbsttest Stufe 5: Bildwerkstatt (process) ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_99: Selbsttest Stufe 5c: Ableitungsbaum ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_100: Selbsttest Stufe 6a: SQL/MM Still Image (ORDX_SI) ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_101: Selbsttest Stufe 6b: Aehnlichkeit im Archiv (KA_AEHNLICH) ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_102: Selbsttest Stufe 7a: Metadaten (getMetadata, putMetadata) ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_103: Selbsttest Stufe 7b: Metadaten, Positionen, Spur, Suche ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_104: Selbsttest Stufe 7c: Textauszug, Sprache, Volltextsuche ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_105: Selbsttest Stufe 8a: das Archiv ohne Oracle Multimedia ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_106: Selbsttest Stufe 8b: klassisch und modern vergleichen ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_107: Lese- und Setzmethoden, die kein anderer Teil prueft ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_108: Selbsttest und Kompatibilitaetsmatrix ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== Neu uebersetzen und pruefen ===
+ORDX und ORD_DEMO: alle Objekte gueltig.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Nachher ===
+ORDX jetzt: 0.7.2 (Teilstufe 9a, Java 0.7.2), KA_LADEN 9a, KA_SELBSTTEST 9a, KA_MATRIX 9a
+Testprozeduren: 18
+Trockenlauf: 55 von 107 Objekten haengen an Oracle Multimedia, 0 davon ohne Eintrag zum Ersatz
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Stufe 9a eingespielt: KA_SELBSTTEST mit 18 Testprozeduren, KA_MATRIX, KA_LADEN 9a.
+Naechste Schritte als ORD_DEMO:
+@install/selbsttest.sql   (Teile 107 und 108 neu)
+@install/matrix.sql       schreibt doc/KOMPATIBILITAET_METHODEN.md

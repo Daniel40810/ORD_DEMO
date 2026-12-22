@@ -14,6 +14,9 @@
 -- an PUBLIC (Stufe 0c).
 -- CTXAPP (ab 7c): Vorgaben und Indizes fuer Oracle Text legt ORD_DEMO selbst an
 -- (35_volltextindex.sql, Entscheidung 11 der Stufe 7).
+-- Zwei Sichten von Oracle Text (ab 9a) lesen die Testprozeduren KA_TEST_104 und
+-- KA_TEST_106. In gespeicherten Prozeduren zaehlen Rechte aus Rollen nicht, deshalb
+-- gehen sie ausdruecklich an ORD_DEMO.
 -- Erwartet die Substitutionsvariable ord_pw.
 -- ===========================================================================
 
@@ -51,3 +54,5 @@ GRANT CREATE SESSION,
    TO ord_demo;
 
 GRANT CTXAPP TO ord_demo;
+GRANT SELECT ON ctxsys.ctx_user_pending      TO ord_demo;
+GRANT SELECT ON ctxsys.ctx_user_index_errors TO ord_demo;

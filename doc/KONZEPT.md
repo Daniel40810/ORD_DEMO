@@ -596,6 +596,37 @@ Beim Bau festgelegt:
 - **Umkreis** rechnet modern ohne Spatial-Index. `KA_POSITION` hängt nicht an ORDSYS und bleibt mit seinem Index auch nach dem Upgrade der bessere Weg.
 - **Indizes legt ORD_DEMO an** (`36_modernindex.sql`, aus `vergleich.sql` und `laden.sql`), weil Lexer und Wortliste ihm gehören. Fehler ORA-20875 und 20876.
 
+### Stufe 9 – Selbsttest, Matrix, Version 1.0 (22.12.2026)
+
+Elf Entscheidungen, alle wie empfohlen („9 mit 1–11 A“):
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | 9a: Selbsttest und Matrix im Schema, das geladene Archiv bleibt; 9b: Version 1.0 |
+| 2 | Selbsttest | Paket `KA_SELBSTTEST`, je Teil eine gespeicherte Prozedur; die Skripte 91–106 rufen sie nur noch auf, `selbsttest.sql` und der Prüfstand im Studio laufen weiter wie bisher |
+| 3 | Ergebnisse | Läufe und Zeilen in zwei Tabellen, dazu eine Sicht mit den Änderungen gegenüber dem Lauf davor; das Dashboard im Studio (J) liest sie |
+| 4 | Matrix | in der Datenbank: je ORDSYS-Methode, was sie in 21c tut, welcher Ersatz da ist und welcher Testteil ihn prüft; das Markdown dazu entsteht daraus |
+| 5 | Testlücken | neuer Teil 107 prüft die Namen, die bisher kein Test ruft, mit Sollwerten |
+| 6 | Abgebrochener Ladelauf | überführt die schon geladenen Medien noch nach `KA_MODERN` |
+| 7 | Rohpixel (`setProperties(description)`) | bleiben draußen, in der Matrix „nicht vorgesehen“ |
+| 8 | Versionsnummer (9b) | ORDX und ORD_DEMO werden 1.0.0 |
+| 9 | Aufräumen (9b) | die acht abgelösten Nachträge der Stufen 4d bis 7c löschen, Protokolle ohne Stufe im Namen |
+| 10 | Abnahme (9b) | neu installieren, laden, Selbsttest |
+| 11 | Studio | Nachtrag 0.18.1 zusammen mit 9b |
+
+#### Stufe 9a – Festlegungen beim Bau
+
+- **Ein Rahmen, 18 Prozeduren:** `KA_TEST_91` bis `KA_TEST_108` melden nur noch; `KA_SELBSTTEST` zählt, gibt aus und merkt sich das Ergebnis. Die Zeilen und die Summenzeile sehen aus wie vorher.
+- **Dynamischer Aufruf:** Der Rahmen hängt an keinem Test und damit nicht an Oracle Multimedia. Fällt es weg, meldet er die Teile, die nicht mehr laufen.
+- **Gemerkt wird in eigener Transaktion,** weil die Tests zurückrollen. Je Teil bleiben 20 Läufe.
+- **`WECHSEL`** in `KA_PRUEFVERGLEICH`: `ERSTER LAUF`, `NEU`, `NEU FEHLER`, `WIEDER OK`, `ENTFALLEN`, `GLEICH`. Gleiche Namen im selben Lauf zählen der Reihe nach.
+- **Rechte:** In gespeicherten Prozeduren zählen Rechte aus Rollen nicht. ORD_DEMO bekommt deshalb zwei Sichten von Oracle Text ausdrücklich (`CTX_USER_PENDING`, `CTX_USER_INDEX_ERRORS`).
+- **Die Matrix ruft wirklich:** `KA_MATRIX.pruefen` baut aus dem Data Dictionary für jede Fassung jeder Methode einen Aufruf mit passenden Werten und hält fest, ob sie wirft, ohne Wirkung läuft oder arbeitet. Was sie ersetzt, folgt derselben Namensregel wie in den Teilen 95 und 100.
+- **„Geprüft“ heißt: Der Name steht in einem Test.** Das liest `KA_MATRIX` aus dem Quelltext der Testprozeduren. Bei mehreren Fassungen sagt es nicht, dass jede davon läuft.
+- **Zwei Dateien:** `KOMPATIBILITAET.md` bleibt der von Hand geschriebene Überblick mit Formaten und Regeln. `KOMPATIBILITAET_METHODEN.md` schreibt `matrix.sql`.
+- **Fund beim Schreiben von Teil 107:** `set_mime_type` setzte in allen vier Paketen `updateTime` nicht und nahm NULL an. Oracle tut beides anders; ORDX jetzt auch (NULL ergibt ORA-20707).
+- Neue Fehler ORA-20880 (Teil gibt es nicht) und ORA-20881 (in dieser Sitzung läuft schon ein Teil).
+
 ## Architektur
 
 ```
@@ -710,6 +741,10 @@ Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 | `KA_MODERN_BILD` | Vorschaubilder, Standbilder und Ableitungen als BLOB + `JSON`, Nummern wie `KA_ABLEITUNG` | 8a |
 | Sicht `KA_MODERN_UEBERSICHT` | `KA_MODERN` flach, Spalten wie `KA_MEDIUM_UEBERSICHT` ohne `QUELLE` | 8b |
 | Paket `KA_VERGLEICH`, Sichten `KA_PLATZVERGLEICH`, `KA_TROCKENLAUF` | zehn Fragen an beide Archive, Platz je Spur, was ohne Oracle Multimedia fällt und was es ersetzt | 8b |
+| `KA_PRUEFLAUF`, `KA_PRUEFZEILE` | Selbsttest: je Lauf eines Teils eine Zeile, dazu seine Tests; schreibt `KA_SELBSTTEST` | 9a |
+| Sichten `KA_PRUEFSTAND`, `KA_PRUEFVERGLEICH` | der letzte Lauf je Teil; Test für Test gegen den Lauf davor | 9a |
+| `KA_KOMPATIBILITAET` | je Methode von Oracle Multimedia Verhalten, Ersatz und Testteile; schreibt `KA_MATRIX` | 9a |
+| Sichten `KA_MATRIXSTAND`, `KA_ORDX_ABDECKUNG` | die Matrix in Zahlen; jeder Name von ORDX mit den Tests, die ihn nennen | 9a |
 
 `KA_BILD.STILLIMAGE` und `KA_VIDEO.STILLIMAGE` enthalten seit 6b nur Merkmale und Kenndaten, keine Kopie des Bildes (Stufe 6, Entscheidung 7).
 
@@ -745,4 +780,5 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 6b (`KA_AEHNLICH`, `KA_MERKMAL`, `KA_LADEN` 6b, [stufe6b.md](pruefung/stufe6b.md)): abgeschlossen – am 21.12.2026 im ersten Lauf eingespielt, 52 Medien in 2,4 s gerechnet, Selbsttest 988 Tests, 0 Fehler (Teil 101 34/34). Damit ist Stufe 6 fertig; als Nächstes ORD_Studio Stufe G (Ähnlichkeit).
 - Stufe 7a und 7b (Metadaten in ORDX 0.7.0, `KA_METADATEN`, `KA_RAUM`, [stufe7a.md](pruefung/stufe7a.md), [stufe7b.md](pruefung/stufe7b.md)): abgeschlossen – am 22.12.2026 Selbsttest im zweiten Lauf von 7b 1113 Tests, 0 Fehler (Teil 103 53 OK, 1 INFO). 7c Teil 1 (ORDX 0.7.1, Textauszug, [stufe7c.md](pruefung/stufe7c.md)): abgeschlossen – am 22.12.2026 Selbsttest 1126 Tests, 0 Fehler (Teil 104 13/13). 7c Teil 2 (Volltext im Archiv): abgeschlossen – im ersten Selbsttest 2 Fehler in Teil 104 (einer im Test, einer in der Sprachregel für Englisch), berichtigt; zweiter Lauf 1173 Tests, 0 Fehler (Teil 104 60/60). Damit ist Stufe 7 fertig; als Nächstes der Nachtrag für ORD_Studio und sein Stufenplan H.
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).
-- Stufe 8: Plan bestätigt, Inventar am 22.12.2026 gelaufen ([stufe8.md](pruefung/stufe8.md)). Ergebnis: Der Plan trägt; Regeln gehören an echte Spalten statt an das JSON (ORA-00600 beim Einfügen), auch `ORDX_INFO` hängt an ORDSYS, der Platzvergleich muss die benutzten Bytes nennen. 8a ([stufe8a.md](pruefung/stufe8a.md)): abgeschlossen – Archiv überführt, Teil 105 im dritten Lauf 33 OK, 1 INFO, 0 Fehler. 8b (Vergleichen, [stufe8b.md](pruefung/stufe8b.md)): abgeschlossen – im ersten Lauf zehn von zehn Fragen mit derselben Antwort, Selbsttest 1239 Tests, 0 Fehler (Teil 106 31 OK, 1 INFO). Damit ist Stufe 8 fertig. Als Nächstes der Nachtrag 0.16.1 für ORD_Studio und der Plan für Studio I.
+- Stufe 8: Plan bestätigt, Inventar am 22.12.2026 gelaufen ([stufe8.md](pruefung/stufe8.md)). Ergebnis: Der Plan trägt; Regeln gehören an echte Spalten statt an das JSON (ORA-00600 beim Einfügen), auch `ORDX_INFO` hängt an ORDSYS, der Platzvergleich muss die benutzten Bytes nennen. 8a ([stufe8a.md](pruefung/stufe8a.md)): abgeschlossen – Archiv überführt, Teil 105 im dritten Lauf 33 OK, 1 INFO, 0 Fehler. 8b (Vergleichen, [stufe8b.md](pruefung/stufe8b.md)): abgeschlossen – im ersten Lauf zehn von zehn Fragen mit derselben Antwort, Selbsttest 1239 Tests, 0 Fehler (Teil 106 31 OK, 1 INFO). Damit ist Stufe 8 fertig. Danach Studio I (Migration, 0.17.0 und 0.18.0).
+- Stufe 9a (Selbsttest und Matrix im Schema, [stufe9a.md](pruefung/stufe9a.md)): gebaut, noch nicht eingespielt. Danach 9b (Version 1.0).

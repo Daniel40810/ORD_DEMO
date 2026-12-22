@@ -5,6 +5,13 @@
 --   sqlplus ord_demo@pdborcl
 --   @install/selbsttest.sql
 --
+-- Ruft Teil fuer Teil KA_SELBSTTEST.teil auf. Die Tests selbst stehen ab 9a als
+-- Prozeduren im Schema (install/40_selbsttest); das Ergebnis jedes Teils bleibt in
+-- KA_PRUEFLAUF und KA_PRUEFZEILE, KA_PRUEFVERGLEICH sagt, was sich gegenueber dem
+-- Lauf davor geaendert hat. Ohne dieses Skript, in jeder Sitzung von ORD_DEMO:
+--   EXEC ka_selbsttest.laufen            alle Teile
+--   EXEC ka_selbsttest.laufen('93,107')  diese Teile
+--
 -- Arbeitet in einer Transaktion und rollt am Ende alles zurueck (die Teile 97,
 -- 99 und 103 bis 106 schreiben ueber KA_LADEN, KA_ABLEITEN, KA_META und
 -- KA_MIGRATION fest und raeumen selbst wieder auf).
@@ -55,8 +62,13 @@
 -- 106 klassisch und modern im Vergleich: KA_MODERN_UEBERSICHT Feld fuer Feld,
 -- zehn Fragen mit derselben Antwort, die Indizes auf KA_MODERN und ihre
 -- Aktualitaet, Platz je Spur, Trockenlauf ohne Oracle Multimedia (Stufe 8b;
--- vorher @install/vergleich.sql; legt ein Medium an und entfernt es wieder).
--- Protokoll: doc/pruefung/stufe8b_selbsttest.txt
+-- vorher @install/vergleich.sql; legt ein Medium an und entfernt es wieder),
+-- 107 Lese- und Setzmethoden, die kein anderer Teil ruft, gegen Sollwerte (Stufe
+-- 9a; nur lesend),
+-- 108 der Selbsttest selbst und die Kompatibilitaetsmatrix: jede Methode von Oracle
+-- Multimedia einmal gerufen, ihr Ersatz, der Test dazu (Stufe 9a; schreibt
+-- KA_KOMPATIBILITAET neu).
+-- Protokoll: doc/pruefung/stufe9a_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -69,7 +81,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe8b_selbsttest.txt
+SPOOL doc/pruefung/stufe9a_selbsttest.txt
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
 @install/90_pruefung/92_selbsttest_stufe3.sql
@@ -87,5 +99,22 @@ SPOOL doc/pruefung/stufe8b_selbsttest.txt
 @install/90_pruefung/104_selbsttest_stufe7c.sql
 @install/90_pruefung/105_selbsttest_stufe8a.sql
 @install/90_pruefung/106_selbsttest_stufe8b.sql
+@install/90_pruefung/107_selbsttest_stufe9a.sql
+@install/90_pruefung/108_selbsttest_stufe9a.sql
+
+PROMPT
+PROMPT === Stand je Teil, gegenueber dem Lauf davor (KA_PRUEFSTAND) ===
+COLUMN titel  FORMAT A66
+COLUMN status FORMAT A12
+SELECT teil, titel, status, tests, anzahl_ok AS ok, anzahl_fehler AS fehler, anzahl_info AS info, sekunden,
+       neu_fehler, wieder_ok
+  FROM ka_pruefstand
+ ORDER BY teil;
+
+SELECT COUNT(*) AS teile, SUM(tests) AS tests, SUM(anzahl_ok) AS ok, SUM(anzahl_fehler) AS fehler,
+       SUM(anzahl_info) AS info, COUNT(CASE WHEN status <> 'OK' THEN 1 END) AS teile_nicht_ok
+  FROM ka_pruefstand;
+COLUMN titel  CLEAR
+COLUMN status CLEAR
 
 SPOOL OFF

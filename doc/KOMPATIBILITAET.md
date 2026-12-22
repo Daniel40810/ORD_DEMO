@@ -1,9 +1,11 @@
 # Kompatibilitätsmatrix ORDSYS ↔ ORDX
 
 Was bietet Oracle Multimedia auf 21c noch, und was übernimmt ORDX?
-Stand: 21.12.2026, Stufe 6a (SQL/MM Still Image mit `ORDX_SI`, ORDX 0.6.0) in der Datenbank mit Teil 100 bestanden (131 OK, 0 Fehler); 6b (Ähnlichkeitssuche im Küstenarchiv) ändert an der API nichts, Selbsttest danach 988 Tests ohne Fehler. Stufe 5b (Wasserzeichen und Thumbnails, ORDX 0.5.1) und 5a (Bildwerkstatt, ORDX 0.5.0) in der Datenbank mit Teil 98 bestanden (155 OK, 0 Fehler); 5c (ORDX 0.5.2: Ableitungsbaum im Küstenarchiv, an der API nur NULL-Angaben in `ORDX_FEHLER` und bei comments) abgeschlossen, Selbsttest 823 Tests ohne Fehler (Teil 99 45/45). Davor Stufe 4 (4a: Selbsttest 0 Fehler, Teil 95 mit allen 134 Medien; 4b: das Küstenarchiv mit 92 Medien über ORDX geladen, Teil 96 29/29). Wird mit jeder Stufe fortgeschrieben; in Stufe 9 erzeugt ein Selbsttest-Paket diese Tabelle automatisch.
+Stand: 22.12.2026, ORDX 0.7.2 (Stufe 9a).
 
-Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht geprüft
+Dieses Dokument ist der Überblick: Bereiche, Formate, Regeln, Grenzen. **Methode für Methode** steht dasselbe in `KOMPATIBILITAET_METHODEN.md`, erzeugt aus der Datenbank mit `install/matrix.sql` – mit dem Verhalten jeder Fassung, ihrem Ersatz und den Testteilen dazu.
+
+Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ von Hand nicht geprüft, das Ergebnis steht in `KOMPATIBILITAET_METHODEN.md`
 
 ## API
 
@@ -12,25 +14,25 @@ Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht gepr
 | Typen als Datencontainer (Attribut-Konstruktor, Attribute lesen/schreiben) | ✅ | wird direkt genutzt | 1 |
 | Ablage in Tabellen (Objektspalten, LOB im ORDSource, SecureFile) | ✅ | wird direkt genutzt (Selbsttest Stufe 1) | 1 |
 | Konstruktoren mit Logik (`ORDImage()`, `ORDImage(BLOB)`, `init()` …) | ❌ | ORDSource: `ordx_source.init`, `aus_blob` ✅ (3a) · Bild: `ordx_image.init`, `init(src_type, …, p_set_properties)`, `aus_blob` ✅ (3b) · Ton, Film, Dokument: `ordx_audio`/`ordx_video`/`ordx_doc.init`, `init(…)`, `aus_blob` (3c) | 3a / 3b / 3c |
-| Lese- und Setzmethoden (`getMimeType`, `getWidth`, `isLocal`, `getContent`, `setFormat` …) | ❌ | ORDSource: `ordx_source.is_local`, `get_source_name`, `get_content_length` … ✅ (3a) · Bild: `ordx_image.get_height` … ✅ (3b) · Ton, Film, Dokument: alle `get…`/`set…` von ORDAudio, ORDVideo, ORDDoc, auch `setKnownAttributes`, `getFrameSize`; Setzmethoden setzen `updateTime` und lehnen NULL ab wie Oracle (3c) | 3a / 3b / 3c |
+| Lese- und Setzmethoden (`getMimeType`, `getWidth`, `isLocal`, `getContent`, `setFormat` …) | ❌ | ORDSource: `ordx_source.is_local`, `get_source_name`, `get_content_length` … ✅ (3a) · Bild: `ordx_image.get_height` … ✅ (3b) · Ton, Film, Dokument: alle `get…`/`set…` von ORDAudio, ORDVideo, ORDDoc, auch `setKnownAttributes`, `getFrameSize`; Setzmethoden setzen `updateTime` und lehnen NULL ab wie Oracle (3c, `set_mime_type` erst ab 9a) | 3a / 3b / 3c |
 | `setProperties`, `checkProperties` (Bild, Audio, Video, Dokument) | ❌ | Formaterkennung `ordx_format.erkennen` ✅ (3a, Manifest-Abgleich 87/87 in der DB) · Bild: `ordx_image.set_properties`, `check_properties` ✅ (3b, 12 Formate, 62/62 Bilder in der DB) · Ton, Film, Dokument: `ordx_audio`/`ordx_video.set_properties`, `check_properties`, `ordx_doc.set_properties` (3c; Prüflauf 134/134) | 3a / 3b / 3c |
-| `setProperties(ctx, setComments => TRUE)`: Eigenschaften als XML in `comments` | ❌ | XML im Namensraum `urn:ordx:medium:1` mit den Metadaten der Datei; Schema-Registrierung in Stufe 7 | 3c / 7 |
+| `setProperties(ctx, setComments => TRUE)`: Eigenschaften als XML in `comments` | ❌ | XML im Namensraum `urn:ordx:medium:1` mit den Metadaten der Datei; Schema ab 7a registriert (`http://xmlns.ordx.local/medium-1.xsd`) | 3c / 7a |
 | `getAllAttributes`, `getAttribute`, `getContentInLob`, `getContentLength(ctx)` | ❌ | `get_all_attributes` („Name=Wert, …“ in Oracles Reihenfolge), `get_attribute` (anders als Oracle für alle Formate: Oracle-Name oder JSON-Schlüssel), `get_content_in_lob`, `get_content_length` | 3c |
 | comment-Methoden von ORDAudio/ORDVideo (`appendToComments` … `getCommentLength`, seit 9.0.1 abgekündigt) | ❌ | alle elf in `ordx_audio`/`ordx_video`; fehlende Angaben (NULL) melden ab 5c ORA-20707 | 3c |
 | `getProperties` (statische „relationale Schnittstelle“: Eigenschaften eines BLOB/BFILE ohne Objekt, als XML-CLOB oder OUT-Parameter) | ❌ | `ordx_*.get_properties` je BLOB und BFILE: XML (Bild nach Oracles Schema `ordimage`, sonst ORDX-XML), Attribute einzeln, beides; Formatvorgabe wie bei Oracle ✅ (4a, 134 Medien gleich `setProperties`) | 4a |
 | `processAudioCommand`, `processVideoCommand`, `processSourceCommand` (Format- und Quellen-Plugins) | ❌ | nicht vorgesehen: wirft ORA-20706 | – |
-| `setProperties(description)` für Fremdbilder (Rohpixel ohne Kopf) | ❌ | nicht vorgesehen bis Stufe 9 | – |
+| `setProperties(description)` für Fremdbilder (Rohpixel ohne Kopf) | ❌ | nicht vorgesehen (Stufe 9, Entscheidung 7) | – |
 | Lesen über BFILE und Directory `ORD_DEMO_MEDIEN` (Datenbankfunktion, nicht ORDSYS) | ✅ | Grundlage für FILE-Quellen | 1 |
 | `import`, `importFrom`, `export` (FILE-Quellen) | ◻ | `ordx_source`/`ordx_*.import`, `import_from`, `export`: Laden über BFILE, Schreiben mit `UTL_FILE` nach `ORD_DEMO_EXPORT`; Bild mit `setProperties` danach, Dokument mit `set_prop`, Ton/Film mit `p_set_properties` (ORDX-Zusatz) ✅ (4a, Rundreisen byte-gleich) | 4a |
 | Zugriff auf die Quelle (`openSource`, `closeSource`, `readFromSource`, `writeToSource`, `trimSource`; ORDSource `open` … `write`, `getSourceAddress`, `getContentInTempLob`, `deleteLocalContent`) | ◻ | ohne ctx; lokal lesen und schreiben, FILE nur lesen (wie Oracles Datei-Plug-in); ein LOB der Tabelle ohne Sperre wird durch eine temporäre Kopie ersetzt ✅ (4a) | 4a |
-| Relationale Pakete `ORD_IMAGE`, `ORD_AUDIO`, `ORD_VIDEO`, `ORD_DOC` | ❌ | `getProperties`, `importFrom`, `export` als Überladungen in `ORDX_IMAGE` … ✅ (4a); `ORD_IMAGE.process`, `processCopy`, `convert`, `crop`, `flip`, `grayscale`, `mirror`, `page`, `rotate`, `scale` je für BLOB an Ort und Stelle, BFILE → BLOB und BLOB → BLOB (5a), `applyWatermark` (BLOB/Text, BLOB/BLOB, BFILE/Text, BFILE/BFILE) und `thumbnail` in drei Formen (5b), `getMetadata`, `putMetadata` mit Stufe 7 | 4a / 5 / 7 |
+| Relationale Pakete `ORD_IMAGE`, `ORD_AUDIO`, `ORD_VIDEO`, `ORD_DOC` | ❌ | `getProperties`, `importFrom`, `export` als Überladungen in `ORDX_IMAGE` … ✅ (4a); `ORD_IMAGE.process`, `processCopy`, `convert`, `crop`, `flip`, `grayscale`, `mirror`, `page`, `rotate`, `scale` je für BLOB an Ort und Stelle, BFILE → BLOB und BLOB → BLOB (5a), `applyWatermark` (BLOB/Text, BLOB/BLOB, BFILE/Text, BFILE/BFILE) und `thumbnail` in drei Formen (5b), `getMetadata`, `putMetadata` (7a) | 4a / 5 / 7a |
 | `process`, `processCopy` | ❌ | `ordx_image.process` (lokale Daten), `process_copy` (LOCAL und FILE → neues oder vorhandenes ORDImage), statisch mit und ohne Angaben zur Quelle; Process-Sprache vollständig bis auf die Rohpixel-Operatoren (`channelOrder`, `pixelOrder`, `inputChannels` → ORA-20706); `ordx_format.bearbeiten` wirft nie, `ordx_format.befehl_pruefen`/`ordx_image.befehl` zeigen die kanonische Form (5a) | 5a |
 | `applyWatermark` (Methode und statisch, Text und Bild) | ❌ | `ordx_image.apply_watermark` in allen sechs Formen mit `logging` und `ORD_STR_LIST`; alle Eigenschaften aus Tabelle D-2, ungültige werden ignoriert (logging); Text in Hershey-Strichschrift (die OJVM hat keine Schriften), Bild mit Alphakanal; nie werfend `ordx_format.wasserzeichen`/`wasserzeichen_bild` (5b) | 5b |
 | `SI_StillImage(…)`, `SI_MkStillImage1/2`, `ORA_SI_MkStillImage`, `SI_ChgContent`, `SI_ConvertFormat`, `SI_InitFeatures`, `SI_ClearFeatures`, `SI_Get…` | ❌ (Lesefunktionen ◻, mit NULL laufen sie) | `ordx_si.si_still_image`, `si_mk_still_image1` … unter Oracles Namen mit Unterstrichen, Methoden mit dem Objekt als erster Angabe (6a) | 6a |
 | Merkmale `SI_AverageColor`, `SI_ColorHistogram`, `SI_PositionalColor`, `SI_Texture`, Liste `SI_FeatureList`; `SI_Find…`, `SI_Mk…`, `SI_ArrayClrHstgr`, `SI_AppendClrHstgr` | ❌ auch der Attribut-Konstruktor von `SI_AverageColor`, `SI_ColorHistogram`, `SI_FeatureList` (Vorlage in einer Objekttabelle geht) | Merkmalsberechnung in Java für alle 12 Bildformate, `ordx_si.si_find_…`, `si_mk_…` (6a); eigene Rechenregeln, siehe [stufe6a.md](pruefung/stufe6a.md) | 6a |
 | Thumbnails `SI_GetThmbnl`, `SI_GetSizedThmbnl`, `SI_Thumbnail` | ❌ / ◻ | `ordx_si.si_get_thmbnl`, `si_get_sized_thmbnl(image, height, width)` für BLOB, BFILE und ORDImage (5b), für `SI_StillImage` (6a), auch in SQL | 5b / 6a |
 | Ähnlichkeit `SI_ScoreBy…`, `SI_Score` | ◻ (mit NULL laufen sie) | `ordx_si.si_score_by_…`, `si_score`, auch in SQL; `vergleichen` liefert alle vier auf einmal. 0 = gleich, 100 = völlig verschieden wie bei Oracle, die Zahlen selbst sind nicht vergleichbar (6a) | 6a |
-| `getMetadata`, `putMetadata` (EXIF, IPTC, XMP) | ❌ | Metadaten lesen; Schreiben offen | 7 |
+| `getMetadata`, `putMetadata` (EXIF, IPTC, XMP) | ❌ | `ordx_image.get_metadata` nach Oracles Schemata `ordimage`, `exif`, `iptc`, `xmp`; `put_metadata` schreibt XMP in JPEG, PNG, GIF und TIFF; `process` nimmt die Metadaten mit ([stufe7a.md](pruefung/stufe7a.md)) | 7a |
 | SQL/MM-Informationsschema (`SI_VALUES`, Formate, Wandlungen, Merkmale, Thumbnail-Formate) | ✅ | als Katalog genutzt: Sicht `ORDX_FORMATE` gleicht die Bildformate ab; `SI_IMAGE_FORMAT_CONVERSIONS` (240 Paare): 132 Paare zwischen den 12 Formaten von ORDX kann die Werkstatt, 36 haben ein Ziel, das ORDX nicht schreibt (CALS, PICT, RPIX), 72 eine Quelle, die ORDX nicht liest; `SI_THUMBNAIL_FORMATS` (15): aus 12 macht ORDX Thumbnails, CALS, PICT, RPIX ohne Ersatz (Teil 98); `SI_IMAGE_FORMAT_FEATURES` (68 Paare aus Format und Merkmal): 48 kann ORDX, ohne Ersatz CALS, FPIX, PCXF, PICT, RPIX; Grenzen aus `SI_VALUES` gelten auch in ORDX (Teil 100) | 3a / 5a / 5b / 6a |
 | OJVM: JDK 1.8.0_301, headless, ImageIO, Java Sound, XML | ✅ | Grundlage der Engine; Rauchtest 3a: ImageIO lesen/schreiben, Graphics2D, Java Sound, BLOB/BFILE, Java 8 ohne Default-Methoden | 3a |
 | Java-Klassen mit Aufruferrechten (`AUTHID CURRENT_USER`) | – | Einstiegsklasse über öffentliches Synonym sichtbar (sonst ORA-29540) | 3a |
@@ -39,7 +41,7 @@ Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht gepr
 | Ton-Prüfsumme (alle Abtastwerte als 16 Bit, unabhängig vom Container) | – | `ordx_audio.pruefen`, `ordx_video.pruefen` (Tonspur) | 3c |
 | Einzelbild aus einem Film | – | `ordx_video.einzelbild(film, nr)`: JPEG unverändert, DIB/raw als BMP | 3c |
 
-## ORDX-API (Stand 4a)
+## ORDX-API
 
 | Paket | Ersetzt | Inhalt |
 |---|---|---|
