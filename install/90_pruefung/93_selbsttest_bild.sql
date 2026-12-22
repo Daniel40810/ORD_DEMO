@@ -402,7 +402,9 @@ BEGIN
     BEGIN
       l_json := ordx.ordx_image.pruefen(ordx.ordx_image.init('FILE', c_dir, m.datei));
       l_ist := feld(l_json, 'pixel_sha256');
-      l_gleich := feld(l_json, 'status') = 'OK' AND feld(l_json, 'sha256') = feld(m.soll, 'sha256')
+      -- Status OK, ausser das Manifest sagt anderes (ab 7a: P49 warnt wegen des kaputten EXIF)
+      l_gleich := feld(l_json, 'status') = NVL(feld(m.soll, 'erwartung_voll'), NVL(feld(m.soll, 'erwartung'), 'OK'))
+              AND feld(l_json, 'sha256') = feld(m.soll, 'sha256')
               AND (l_soll IS NULL AND l_ist IS NULL OR l_soll = l_ist);
       IF ja(l_gleich) THEN
         l_gut := l_gut + 1;

@@ -192,9 +192,11 @@ public final class Prueflauf {
 
         String status = (String) ist.get("status");
         // Der Prueflauf liest mit tiefe=voll; erwartung_voll gilt fuer Medien, die
-        // ORDX beschreiben, aber nicht dekodieren kann (P25 IMA-ADPCM)
+        // ORDX beschreiben, aber nicht dekodieren kann (P25 IMA-ADPCM); erwartung bei
+        // einem Medium ohne Fehlerfall gilt in jeder Tiefe (ab 7a: P49, kaputtes EXIF)
         String erwartung = fehlerfall ? (String) soll.get("erwartung")
-                : soll.get("erwartung_voll") != null ? (String) soll.get("erwartung_voll") : "OK";
+                : soll.get("erwartung_voll") != null ? (String) soll.get("erwartung_voll")
+                : soll.get("erwartung") != null ? (String) soll.get("erwartung") : "OK";
         String ergebnis;
         if (fehlerfall && SPAETER.containsKey(id)) {
             statusSpaeter++;

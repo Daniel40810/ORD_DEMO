@@ -626,8 +626,12 @@ BEGIN
       END;
       frei(l_ziel2);
       ordx.ordx_image.put_metadata(BFILENAME(c_dir, c_b04), l_ziel2, XMLTYPE(l_gross));
-      melde('PUT', 'PNG mit 64 KB XMP: geht', DBMS_LOB.GETLENGTH(l_ziel2) > DBMS_LOB.GETLENGTH(BFILENAME(c_dir, c_b04)) + 64000,
-            DBMS_LOB.GETLENGTH(l_ziel2) || ' Byte');
+      -- das alte XMP von B04 (rund 1,7 KB) wird ersetzt: gut 62 KB mehr
+      l_folge2 := ordx.ordx_image.get_metadata(l_ziel2, 'XMP');
+      melde('PUT', 'PNG mit 64 KB XMP: geht, liest sich wieder',
+            ja(DBMS_LOB.GETLENGTH(l_ziel2) > DBMS_LOB.GETLENGTH(BFILENAME(c_dir, c_b04)) + 60000
+               AND l_folge2.COUNT = 1 AND DBMS_LOB.GETLENGTH(l_folge2(1).getClobVal()) > 64000),
+            DBMS_LOB.GETLENGTH(l_ziel2) || ' Byte (B04: ' || DBMS_LOB.GETLENGTH(BFILENAME(c_dir, c_b04)) || ')');
       frei(l_ziel2);
     EXCEPTION
       WHEN OTHERS THEN

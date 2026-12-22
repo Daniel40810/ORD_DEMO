@@ -181,7 +181,9 @@ DECLARE
     END LOOP;
 
     l_status := l_ist.get_string('status');
-    l_erw := CASE WHEN p_fehlerfall = 'true' THEN l_soll.get_string('erwartung') ELSE 'OK' END;
+    -- ohne Fehlerfall gilt erwartung in jeder Tiefe (ab 7a: P49 mit kaputtem EXIF warnt)
+    l_erw := CASE WHEN p_fehlerfall = 'true' THEN l_soll.get_string('erwartung')
+                  ELSE NVL(l_soll.get_string('erwartung'), 'OK') END;
     IF p_fehlerfall = 'true' AND l_spaeter.EXISTS(p_id) THEN
       l_hinw := ' (Status ' || l_erw || ' ab ' || l_spaeter(p_id) || ')';
     ELSE

@@ -115,8 +115,8 @@ public final class PruefbildAuftrag extends Auftrag {
         if (pixelSha256 != null) {
             j.feld("pixel_sha256").wert(pixelSha256);
         }
-        if (format.getErwartungVoll() != null) {
-            j.feld("erwartung_voll").wert(format.getErwartungVoll());
+        if (format.getErwartung() != null) {
+            j.feld("erwartung").wert(format.getErwartung());        // Status in jeder Tiefe (P49)
         }
     }
 }

@@ -111,7 +111,7 @@ Der **Metadatenlauf** (Run in NetBeans, nach dem Merkmallauf) liest die Metadate
 **Selbsttest:** Teil 92 erwartet 143 Medien, Teil 93 71 Bilder mit 44 Pixel-Prüfsummen, Teil 94 143 Medien, alle drei das Manifest ab Stand 7a. Teil 102 neu: SOLL (jedes Bild mit Sollwerten in der Datenbank, die neun Prüfbilder einzeln), PUT mit P46, P45 und der Grenze, PROCESS mit P43 nach TIFF.
 
 > **Außerhalb der Datenbank geprüft (Teil 2):** Generator 143 Medien, die 134 alten Byte für Byte gleich; Prüflauf 143/143 (vor der Korrektur P47 `gps`), Metadatenlauf 80 Bilder, 74 Dokumente, 71 mit Sollwerten ohne Abweichung (absichtlich verfälschte Sollwerte werden erkannt); `MetadatenFaelle` 131/131, 74 Dokumente nach Oracles Schemata gültig; alle anderen Fallklassen bestehen.
-> **In der Datenbank:** steht aus.
+> **In der Datenbank (22.12.2026, erster Lauf Teil 2):** Generator 143 Medien, Metadatenlauf 80 Bilder ohne Fehler, `MetadatenFaelle` 131/131 (auch auf dem zweiten Rechner), `stufe7a_aktualisieren.sql` ohne Fehler. Selbsttest: Teile 94–101 bestanden; Teil 102 43 von 44 – SOLL 71 von 71 Bildern mit 550 Feldern gleich, alle neun Prüfbilder einzeln richtig, GIF ersetzt, TIFF behält IPTC, JPEG über der Grenze ORA-20706. Drei Fehlschläge lagen in den Tests: P49 warnt wegen des kaputten EXIF schon beim Lesen der Struktur, das Manifest sagte das nur für die volle Tiefe (`erwartung_voll`), Teil 92 und 93 erwarteten deshalb OK; und die Schwelle „64 KB mehr“ beim PNG übersah, dass das alte XMP von B04 ersetzt wird. Jetzt: `erwartung` gilt bei einem Medium ohne Fehlerfall in jeder Tiefe (Generator, Prüflauf, Teil 92 und 93), die Schwelle ist 60 KB und das XMP wird wieder gelesen. Zweiter Lauf steht aus.
 
 ### Einspielen (Teil 2)
 

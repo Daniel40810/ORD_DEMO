@@ -1,5 +1,5 @@
 ORDX Metadatenlauf (EXIF, IPTC, XMP) - Engine 0.7.0, Teilstufe 7a
-Lauf 22.12.2026 02:30:45 - Java 21.0.8
+Lauf 22.12.2026 02:43:44 - Java 21.0.8
 
 ID   Datei                                            in der Datei    Dok.  SHA-256          Soll     Befunde
 B01  bilder/b01_leuchtturm_westerhever_morgen.jpg     EXIF, XMP          2  da7b5393b3c88f83 Soll ok  []
@@ -83,5 +83,5 @@ P49  varianten/p49_jpeg_metadaten_kaputt.jpg          IPTC, XMP          1  c9ed
 P50  varianten/p50_png_exif_xmp.png                   EXIF, XMP          2  f6192c1c7cffa1f0 Soll ok  []
 P51  varianten/p51_gif_xmp_kaputt.gif                 XMP                0  e5388b6f338aecf6 Soll ok  [ORDX-0210]
 
-Bilder 80  Dokumente 74  mit Sollwerten des Generators 71  Fehler 0  Zeit 180 ms
+Bilder 80  Dokumente 74  mit Sollwerten des Generators 71  Fehler 0  Zeit 179 ms
 -> Metadatenlauf bestanden, Sollwerte in media/metadaten.json

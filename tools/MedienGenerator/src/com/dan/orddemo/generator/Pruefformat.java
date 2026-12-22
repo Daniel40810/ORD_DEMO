@@ -170,8 +170,12 @@ public enum Pruefformat {
         return hatXmp() && this != GIF_XMP_KAPUTT;
     }
 
-    /** Die Analyse warnt (ORDX-0210): das kaputte EXIF verweist hinter das Blockende. */
-    public String getErwartungVoll() {
+    /**
+     * Status der Analyse in jeder Tiefe, wenn er nicht OK ist: Das kaputte
+     * EXIF verweist hinter das Blockende (ORDX-0210, Warnung) - schon beim
+     * Lesen der Struktur, nicht erst beim Dekodieren.
+     */
+    public String getErwartung() {
         return this == JPEG_METADATEN_KAPUTT ? "WARNUNG" : null;
     }
 
