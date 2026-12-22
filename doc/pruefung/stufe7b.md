@@ -12,7 +12,7 @@ ORDX bleibt 0.7.0 – 7b baut nur auf der Datenbankseite (ORD_DEMO) und im Medie
 > 3. **SRID-Prüfung in Teil 91:** Eine Geometrie mit SRID 4326 wird weiter abgewiesen, aber jetzt vom Spatial-Index auf `KA_ORT` (ORA-29875 mit ORA-13365), bevor `KA_ORT_SRID_CK` an der Reihe ist. Der Test lässt beides gelten und prüft, dass die Bedingung noch aktiv ist.
 >
 > Die beiden Meldungen in 103 zeigen jetzt alle Zeilen eines Fehlers. Das Protokoll des Selbsttests heißt ab 7b `stufe7b_selbsttest.txt`; der erste Lauf hatte das von 7a überschrieben (wiederhergestellt, 1059 Tests, 0 Fehler).
-> **Zweiter Lauf:** steht aus.
+> **Zweiter Lauf (22.12.2026): bestanden.** `stufe7b_aktualisieren.sql` ohne Fehler, 4 von 4 Spatial-Indizes, 92 Medien unverändert. Selbsttest 1113 Tests, 1105 OK, **0 Fehler**, 8 INFO; Teil 91 24/24, Teil 103 53 OK und 1 INFO. Die Sollwerte des Generators stimmen: 428 von 428 Feldern an 42 Bildern. `naechste` liefert für B01 und V03 dieselben Medien wie `SDO_DISTANCE` über alle Positionen. **7b ist fertig.**
 
 ## Was abgelegt wird
 
@@ -113,4 +113,4 @@ Für ein vorher geladenes Archiv: `@install/metadaten.sql` (als ORD_DEMO) – Sp
 4. Als ORD_DEMO: `@install/metadaten.sql`.
 5. Als ORD_DEMO: `@install/selbsttest.sql` (Protokoll `stufe7b_selbsttest.txt`).
 
-**Nach dem ersten Lauf** (Korrektur vom 22.12.2026) genügen Schritt 3 und 5: `KA_RAUM` ist geändert, das Archiv und seine Metadaten bleiben.
+**Nach dem ersten Lauf** (Korrektur vom 22.12.2026) genügten Schritt 3 und 5: `KA_RAUM` ist geändert, das Archiv und seine Metadaten bleiben. Das Einspiel-Skript läuft auch mit ORDX 0.7.1.

@@ -13,6 +13,9 @@ media/
   metadaten.json ab 7a: Metadaten aller Bilder, SHA-256 des XML (vom Prüflauf der Engine); die Sollwerte des
                  Generators stehen im Manifest je Bild unter "metadaten"; ab 7b je GPX-Dokument unter
                  "spur" (Name, Punkte, Wegpunkte, Länge in Metern, Beginn, Ende)
+  texte.json     ab 7c: Zeichen, Wörter und SHA-256 des Textes je Dokument (vom Prüflauf der Engine); die
+                 Sollwerte des Generators stehen im Manifest je Dokument unter "text" (Wörter, SHA-256 der
+                 Wortfolge)
   bilder/        JPEG (EXIF/GPS, XMP), PNG (XMP), GIF, BMP, TIFF, PBM/PGM/PPM/PNM, TGA, Sun Raster
   audio/         WAV (PCM 8/16 Bit, RIFF-INFO), AU (PCM, µ-law), AIFF
   video/         AVI (Motion-JPEG, unkomprimiert, mit Ton), QuickTime (MOV)

@@ -76,8 +76,8 @@ BEGIN
                     || ' :l := ord_demo.ka_laden.stand; END;'
     USING OUT l_version, OUT l_teil, OUT l_laden;
   DBMS_OUTPUT.PUT_LINE('  ORDX ' || l_version || ' (Teilstufe ' || l_teil || '), KA_LADEN Stand ' || l_laden);
-  IF l_version <> '0.7.0' OR l_teil < '7a' OR l_laden NOT IN ('6b', '7b') THEN
-    RAISE_APPLICATION_ERROR(-20190, 'Erwartet ORDX 0.7.0 (7a) und KA_LADEN 6b - erst'
+  IF l_version NOT LIKE '0.7.%' OR l_teil < '7a' OR l_laden NOT IN ('6b', '7b') THEN
+    RAISE_APPLICATION_ERROR(-20190, 'Erwartet ORDX 0.7.x (ab 7a) und KA_LADEN 6b - erst'
                                     || ' @install/stufe7a_aktualisieren.sql.');
   END IF;
   SELECT COUNT(*) INTO l_anzahl FROM dba_xml_schemas WHERE schema_url = 'http://xmlns.ordx.local/medium-1.xsd';

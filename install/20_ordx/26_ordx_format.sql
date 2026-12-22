@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 26: Paket ORDX_FORMAT (Stand 7a)
+-- ORD_DEMO - Stufe 3 / 26: Paket ORDX_FORMAT (Stand 7c)
 --
 -- Formaterkennung und Pruefung fuer BLOB, BFILE und ORDSource. Liefert das
 -- Ergebnis als JSON (reines ASCII, hoechstens 32000 Zeichen) und wirft nie;
@@ -61,6 +61,10 @@
 -- Oracles Schemata exif, iptc und xmp; xmp_schreiben setzt XMP in ein Bild
 -- (getMetadata, putMetadata - die oeffentliche API mit Ausnahmen ist ORDX_IMAGE).
 -- Regeln: doc/pruefung/stufe7a.md.
+--
+-- Textauszug (ab 7c): textauszug liefert den sichtbaren Text eines Dokuments
+-- (TXT, CSV, HTML, RTF, XML, GPX, PDF) als CLOB, fuer den Volltext mit Oracle
+-- Text. Regeln: doc/pruefung/stufe7c.md.
 --
 -- AUTHID CURRENT_USER: Dateien oeffnet dieses Paket mit den Rechten des
 -- Aufrufers, bevor die Engine sie liest.
@@ -178,6 +182,16 @@ CREATE OR REPLACE PACKAGE ordx_format AUTHID CURRENT_USER AS
                          p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
   FUNCTION xmp_schreiben(p_datei BFILE, p_name VARCHAR2, p_xmp CLOB, p_kodierung VARCHAR2,
                          p_ziel IN OUT NOCOPY BLOB) RETURN VARCHAR2;
+
+  -- Textauszug (ab 7c): der sichtbare Text eines Dokuments in p_text (neuer
+  -- temporaerer CLOB; NULL bei FEHLER). JSON die Analyse des Dokuments (format,
+  -- zeichensatz, sprache, seiten, Befunde ...) mit text_zeichen und text_woerter
+  -- (Folgen von Buchstaben und Ziffern); dazu ORDX-0520 kein Text (kein Dokument,
+  -- verschluesselt), 0521 Text unvollstaendig, 0522 Zeichen ohne Unicode, 0523 leer.
+  -- Wirft nicht.
+  FUNCTION textauszug(p_quelle ORDSYS.ORDSource, p_text IN OUT NOCOPY CLOB) RETURN VARCHAR2;
+  FUNCTION textauszug(p_inhalt BLOB, p_name VARCHAR2, p_text IN OUT NOCOPY CLOB) RETURN VARCHAR2;
+  FUNCTION textauszug(p_datei BFILE, p_name VARCHAR2, p_text IN OUT NOCOPY CLOB) RETURN VARCHAR2;
 
   -- Ergebnis des letzten Aufrufs in dieser Sitzung (auch nach ORDX_IMAGE.set_properties)
   FUNCTION letztes_ergebnis RETURN VARCHAR2;
@@ -1157,6 +1171,90 @@ CREATE OR REPLACE PACKAGE BODY ordx_format AS
         RETURN merken(ordx_engine.fehler_json('xmp_schreiben: Quelle ohne lesbaren Inhalt (' || l_art || ')'));
     END CASE;
   END xmp_schreiben;
+
+  -- ------------------------------------------------------ Textauszug (ab 7c)
+
+  FUNCTION textauszug(p_inhalt BLOB, p_name VARCHAR2, p_text IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
+    l_json VARCHAR2(32767);
+    l_leer BLOB;
+  BEGIN
+    p_text := NULL;
+    DBMS_LOB.CREATETEMPORARY(p_text, TRUE, DBMS_LOB.SESSION);
+    BEGIN
+      IF p_inhalt IS NULL THEN
+        l_json := ordx_engine.fehler_json('textauszug: BLOB ist NULL');
+      ELSIF DBMS_LOB.GETLENGTH(p_inhalt) = 0 THEN
+        l_leer := neu_blob;
+        l_json := ordx_engine.text_blob(l_leer, p_name, p_text);
+        frei(l_leer);
+      ELSE
+        l_json := ordx_engine.text_blob(p_inhalt, p_name, p_text);
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        frei(l_leer);
+        l_json := ordx_engine.fehler_json('textauszug: ' || SQLERRM);
+    END;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei_clob(p_text);
+    END IF;
+    RETURN merken(l_json);
+  END textauszug;
+
+  FUNCTION textauszug(p_datei BFILE, p_name VARCHAR2, p_text IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
+    l_datei BFILE := p_datei;
+    l_dir   VARCHAR2(128);
+    l_name  VARCHAR2(4000);
+    l_offen BOOLEAN := FALSE;
+    l_json  VARCHAR2(32767);
+  BEGIN
+    p_text := NULL;
+    IF l_datei IS NULL THEN
+      RETURN merken(ordx_engine.fehler_json('textauszug: BFILE ist NULL'));
+    END IF;
+    DBMS_LOB.FILEGETNAME(l_datei, l_dir, l_name);
+    BEGIN
+      IF DBMS_LOB.FILEISOPEN(l_datei) = 0 THEN
+        DBMS_LOB.FILEOPEN(l_datei, DBMS_LOB.FILE_READONLY);
+        l_offen := TRUE;
+      END IF;
+    EXCEPTION
+      WHEN OTHERS THEN
+        RETURN merken(ordx_engine.fehler_json(l_dir || '/' || l_name || ': ' || SQLERRM));
+    END;
+    DBMS_LOB.CREATETEMPORARY(p_text, TRUE, DBMS_LOB.SESSION);
+    BEGIN
+      l_json := ordx_engine.text_bfile(l_datei, NVL(p_name, l_name), p_text);
+    EXCEPTION
+      WHEN OTHERS THEN
+        l_json := ordx_engine.fehler_json('textauszug: ' || SQLERRM);
+    END;
+    IF l_offen THEN
+      DBMS_LOB.FILECLOSE(l_datei);
+    END IF;
+    IF ordx_fehler.status(l_json) = 'FEHLER' THEN
+      frei_clob(p_text);
+    END IF;
+    RETURN merken(l_json);
+  END textauszug;
+
+  FUNCTION textauszug(p_quelle ORDSYS.ORDSource, p_text IN OUT NOCOPY CLOB) RETURN VARCHAR2 IS
+    l_art VARCHAR2(10) := ordx_source.quellart(p_quelle);
+  BEGIN
+    CASE l_art
+      WHEN 'LOCAL' THEN
+        RETURN textauszug(p_quelle.localData, p_quelle.srcName, p_text);
+      WHEN 'FILE' THEN
+        RETURN textauszug(ordx_source.get_bfile(p_quelle), p_quelle.srcName, p_text);
+      WHEN 'HTTP' THEN
+        p_text := NULL;
+        RETURN merken(ordx_engine.fehler_json('HTTP-Quellen liest ORDX nicht ('
+               || ordx_source.get_source_information(p_quelle) || ')'));
+      ELSE
+        p_text := NULL;
+        RETURN merken(ordx_engine.fehler_json('textauszug: Quelle ohne lesbaren Inhalt (' || l_art || ')'));
+    END CASE;
+  END textauszug;
 
   FUNCTION letztes_ergebnis RETURN VARCHAR2 IS
   BEGIN

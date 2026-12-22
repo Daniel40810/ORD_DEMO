@@ -42,8 +42,11 @@
 -- Sollwerte des Generators, Positionen, die Spur von D08 (manifest.json ab
 -- 7b), Umkreis, naechste und entlang mit Oracle Spatial, die Fassung des XMP
 -- als Ableitung (Stufe 7b; legt eine Kopie von B01 an und entfernt sie
--- wieder; ohne Metadaten eine INFO-Zeile - vorher @install/metadaten.sql).
--- Protokoll: doc/pruefung/stufe7b_selbsttest.txt
+-- wieder; ohne Metadaten eine INFO-Zeile - vorher @install/metadaten.sql),
+-- 104 Textauszug: der Text aller Dokumente gegen media/texte.json, die
+-- Sollwerte des Generators und die Suchbegriffe (manifest.json ab 7c; Stufe 7c
+-- Teil 1, ORDX 0.7.1).
+-- Protokoll: doc/pruefung/stufe7c_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -56,7 +59,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe7b_selbsttest.txt
+SPOOL doc/pruefung/stufe7c_selbsttest.txt
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
 @install/90_pruefung/92_selbsttest_stufe3.sql
@@ -71,5 +74,6 @@ SPOOL doc/pruefung/stufe7b_selbsttest.txt
 @install/90_pruefung/101_selbsttest_stufe6b.sql
 @install/90_pruefung/102_selbsttest_stufe7a.sql
 @install/90_pruefung/103_selbsttest_stufe7b.sql
+@install/90_pruefung/104_selbsttest_stufe7c.sql
 
 SPOOL OFF

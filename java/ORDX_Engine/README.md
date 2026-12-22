@@ -1,6 +1,6 @@
 # ORDX_Engine
 
-Java-Engine von ORDX, dem Ersatz für die Logik von Oracle Multimedia (ORDSYS) auf Oracle 21c. Sie erkennt Medien am Inhalt und liest ihre Eigenschaften – Bild, Ton, Film und Dokument – und bearbeitet Bilder nach Oracles Process-Sprache, mit Wasserzeichen und Thumbnails; ab 0.6.0 misst sie Farbe, Farbverteilung und Textur und vergleicht Bilder (SQL/MM Still Image). Engine 0.6.0, Teilstufe 6a. In der Datenbank läuft sie in der OJVM (Schema ORDX). Außerhalb läuft sie als gewöhnliches JAR – so auch in ORD_Studio (`lib/ORDX_Engine.jar`), dessen Struktur-Inspektor sich über einen Beobachter zeigen lässt, wie die Engine eine Datei liest.
+Java-Engine von ORDX, dem Ersatz für die Logik von Oracle Multimedia (ORDSYS) auf Oracle 21c. Sie erkennt Medien am Inhalt und liest ihre Eigenschaften – Bild, Ton, Film und Dokument – und bearbeitet Bilder nach Oracles Process-Sprache, mit Wasserzeichen und Thumbnails; ab 0.6.0 misst sie Farbe, Farbverteilung und Textur und vergleicht Bilder (SQL/MM Still Image), ab 0.7.0 liest und schreibt sie Metadaten, ab 0.7.1 zieht sie den Text aus Dokumenten. Engine 0.7.1, Teilstufe 7c. In der Datenbank läuft sie in der OJVM (Schema ORDX). Außerhalb läuft sie als gewöhnliches JAR – so auch in ORD_Studio (`lib/ORDX_Engine.jar`), dessen Struktur-Inspektor sich über einen Beobachter zeigen lässt, wie die Engine eine Datei liest.
 
 NetBeans-Projekt (Ant), Java-8-kompatibel (`--release 8`), ohne fremde Bibliotheken.
 
@@ -9,7 +9,7 @@ NetBeans-Projekt (Ant), Java-8-kompatibel (`--release 8`), ohne fremde Bibliothe
 | Aktion | NetBeans | Wirkung |
 |---|---|---|
 | Clean and Build | Umschalt+F11 | übersetzt die Engine und schreibt `install/20_ordx/21_ordx_java.sql` neu |
-| Run | F6 | Prüflauf: alle Medien aus `media/manifest.json` gegen ORDX, Protokoll `doc/pruefung/stufe3_prueflauf.txt`; danach (ab 5a) der Probenlauf der Bildwerkstatt: schreibt die Sollwerte `media/bearbeitung.json` für Teil 98 des Selbsttests, Protokoll `doc/pruefung/stufe5_proben.txt`; danach (ab 5c) der Rezeptlauf: rechnet die Demo-Ableitungen aus `rezepte/demo_ableitungen.json` und alle Vorschaubilder und schreibt `media/ableitungen.json` für `KA_ABLEITEN` und Teil 99, Protokoll `doc/pruefung/stufe5_rezepte.txt`; danach (ab 6a) der Merkmallauf: misst alle lesbaren Bilder und Standbilder, vergleicht jedes mit jedem und schreibt `media/merkmale.json` für Teil 100, Protokoll `doc/pruefung/stufe6_merkmale.txt`; danach (ab 7a) der Metadatenlauf: liest die Metadaten aller Bilder des Manifests (Archiv, Fehlerfälle, Prüfbilder), vergleicht sie mit den Sollwerten des Generators (`metadaten` im Manifest, ab Nachtrag 7a) und schreibt `media/metadaten.json` für Teil 102, Protokoll `doc/pruefung/stufe7_metadaten.txt` |
+| Run | F6 | Prüflauf: alle Medien aus `media/manifest.json` gegen ORDX, Protokoll `doc/pruefung/stufe3_prueflauf.txt`; danach (ab 5a) der Probenlauf der Bildwerkstatt: schreibt die Sollwerte `media/bearbeitung.json` für Teil 98 des Selbsttests, Protokoll `doc/pruefung/stufe5_proben.txt`; danach (ab 5c) der Rezeptlauf: rechnet die Demo-Ableitungen aus `rezepte/demo_ableitungen.json` und alle Vorschaubilder und schreibt `media/ableitungen.json` für `KA_ABLEITEN` und Teil 99, Protokoll `doc/pruefung/stufe5_rezepte.txt`; danach (ab 6a) der Merkmallauf: misst alle lesbaren Bilder und Standbilder, vergleicht jedes mit jedem und schreibt `media/merkmale.json` für Teil 100, Protokoll `doc/pruefung/stufe6_merkmale.txt`; danach (ab 7a) der Metadatenlauf: liest die Metadaten aller Bilder des Manifests (Archiv, Fehlerfälle, Prüfbilder), vergleicht sie mit den Sollwerten des Generators (`metadaten` im Manifest, ab Nachtrag 7a) und schreibt `media/metadaten.json` für Teil 102, Protokoll `doc/pruefung/stufe7_metadaten.txt`; danach (ab 7c) der Textlauf: zieht den Text aus allen Dokumenten, vergleicht ihn mit den Sollwerten des Generators (`text` und `suchbegriffe` im Manifest, ab Nachtrag 7c) und schreibt `media/texte.json` für Teil 104, Protokoll `doc/pruefung/stufe7_texte.txt` |
 | Run File auf `test/.../ErkennungsFaelle.java` | Umschalt+F6 | Grenzfälle der Erkennung, die das Archiv nicht abdeckt |
 | Run File auf `test/.../BildFaelle.java` | Umschalt+F6 | Grenzfälle der Bildleser (ab 3b): Endmarken, Prüfsummen, abgeschnittene Daten, Hinweise |
 | Run File auf `test/.../MedienFaelle.java` | Umschalt+F6 | Grenzfälle der Ton-, Film- und Dokumentleser (ab 3c): seltene Kodierungen, MP4 nur mit Ton, PDF-Sonderfälle, Sprachangaben |
@@ -17,6 +17,7 @@ NetBeans-Projekt (Ant), Java-8-kompatibel (`--release 8`), ohne fremde Bibliothe
 | Run File auf `test/.../WerkstattFaelle.java` | Umschalt+F6 | Bildwerkstatt (ab 5a): Befehlssprache, jeder Schreiber mit jedem Inhalts- und Kompressionsformat hin und zurück (BMP mit RLE auch wie JDK 8 gelesen), Operatoren, Fehlerfälle; ab 5b Wasserzeichen und Thumbnails; Protokoll `doc/pruefung/stufe5_werkstattfaelle.txt` |
 | Run File auf `test/.../MerkmalFaelle.java` | Umschalt+F6 | Merkmale und Scores (ab 6a): nachgerechnete Testbilder, Textform, Farbtransport, Fassungen desselben Bildes; Protokoll `doc/pruefung/stufe6_merkmalfaelle.txt` |
 | Run File auf `test/.../MetadatenFaelle.java` | Umschalt+F6 | Metadaten (ab 7a): jedes Bild gegen die Sollwerte des Generators, jedes Dokument gegen Oracles Schemata (wenn `doc/pruefung/lokal/stufe7_ord*.xsd` da sind), die Typen von getMetadata, XMP schreiben in jedes Format mit Kodierungen, Grenze und Fehlern, process mit und ohne Metadaten; Protokoll `doc/pruefung/stufe7a_metadatenfaelle.txt` |
+| Run File auf `test/.../TextFaelle.java` | Umschalt+F6 | Textauszug (ab 7c): Zeichensätze, Entitäten, HTML-Regeln, XML und GPX, RTF mit Codepages und Unicode, PDF mit Kodierungen, Schriften ohne `/ToUnicode`, Wortlücken, Trennung, Fehlerfälle; Protokoll `doc/pruefung/stufe7c_textfaelle.txt` |
 
 Vor dem ersten Build zeigt der Editor im Paket `com.dan.ordx.db` rote Marken. Die verschwinden nach Clean and Build, denn erst dann gibt es `build/stub-classes` (siehe unten).
 
@@ -41,7 +42,10 @@ src/com/dan/ordx/
   film/       FilmLeser (Einstieg, Einzelbild), AviLeser (auch OpenDML), AtomLeser (QuickTime, MP4);
               Filmkontext, Filmbild (JPEG ueber ImageIO, DIB, raw, BMP fuer Einzelbilder)
   dokument/   DokumentLeser (Einstieg), PdfDatei + PdfParser (oeffentlich, auch fuer ORD_Studio)
-              + PdfLeser + PdfStruktur (Aufbau fuer den Beobachter), Sprache, XmlPruefung
+              + PdfLeser + PdfStruktur (Aufbau fuer den Beobachter), Sprache, XmlPruefung;
+              ab 7c PdfText + PdfTextschrift + Schriftkodierung + Glyphnamen (Text der Seiten)
+  text/       Textauszug (Einstieg, ab 7c), Markuptext (HTML, XML, GPX), Rtftext, Textfluss
+              (Leerraum), Textkodierung, Entitaeten
   bearbeitung/ Bildwerkstatt (ab 5a): Werkstatt (Einstieg), Befehl (Process-Sprache: Zerlegen,
               Pruefen, kanonische Form), Rasterleser + RasterSenke + Rasterbild (erste Seite bzw.
               page als ARGB, hoechstens 40 Mio. Pixel), Bildoperationen (cut, Skalieren, rotate,
@@ -61,12 +65,12 @@ src/com/dan/ordx/
   json/       JsonSchreiber (reines ASCII)
   db/         OrdxDb, LobQuelle, BlobSenke - nur in der OJVM, einzige Klassen mit oracle.sql
   werkzeug/   Prueflauf, Probenlauf (ab 5a), Rezeptlauf (ab 5c), Merkmallauf (ab 6a),
-              Metadatenlauf (ab 7a), SqlExport,
+              Metadatenlauf (ab 7a), Textlauf (ab 7c), SqlExport,
               JsonLeser - nicht in der Datenbank
 rezepte/          demo_ableitungen.json (ab 5c): Rezepte der Demo-Ableitungen des Archivs
 stub/oracle/sql/  BLOB, BFILE, CLOB: Kompilier-Platzhalter, nicht im JAR, nicht in der DB
 test/             ErkennungsFaelle, BildFaelle, MedienFaelle, StrukturFaelle, WerkstattFaelle,
-                  MerkmalFaelle, MetadatenFaelle (ohne JUnit)
+                  MerkmalFaelle, MetadatenFaelle, TextFaelle (ohne JUnit)
 ```
 
 - **Einstieg** ist `Ordx.analysieren(quelle, dateiname, optionen)`. Die Methode wirft nie, jedes Problem wird zum Befund.
@@ -81,7 +85,8 @@ test/             ErkennungsFaelle, BildFaelle, MedienFaelle, StrukturFaelle, We
 - **Wasserzeichen (ab 5b):** `Werkstatt.wasserzeichenText(quelle, name, text, eigenschaften)` und `wasserzeichenBild(quelle, name, bild, bildName, eigenschaften)` – Eigenschaften wie Oracles `ORD_STR_LIST`, je Eintrag eine Zeile; Ergebnis mit `wasserzeichen` (wirksame Eigenschaften), `schrift` und `logging`. Text zeichnet ein eigener Rasterer aus den Strichen der Hershey-Schriften (die OJVM hat keine Schriften), ganzzahlig mit 4 × 4 Proben je Pixel. Thumbnails sind Befehle (`maxScale=80 80`, `fixedScale=w h`). Regeln in `doc/pruefung/stufe5b.md`.
 - **Merkmale (ab 6a):** `Merkmalsrechner.ergebnis(quelle, name)` liefert `farbe`, `histogramm`, `positionen` und `textur` in der Textform von `Merkmale`; `Aehnlichkeit.alle(gesucht, bild)` vergleicht zwei davon (0 bis 1000000 = 100, −1 = nicht vergleichbar), `zusammen(scores, gewichte)` bildet das gewogene Mittel. Gerechnet wird in Zehntausendsteln, damit jede JVM auf dieselben Werte kommt. Regeln in `doc/pruefung/stufe6a.md`.
 - **Metadaten (ab 7a):** `Metadatenwerkstatt.lesen(quelle, name, typ)` liefert die Dokumente nach Oracles Schemata `xmp`, `exif` und `iptc` (in dieser Folge, `ordImageAttributes` baut PL/SQL) und Hinweise 0810 für Werte, die das Schema nicht zulässt; `xmpSchreiben(quelle, name, xmpDokument, kodierung)` ersetzt das XMP in JPEG, TIFF, PNG oder GIF und lässt alles andere Byte für Byte. `Mitnahme` trägt EXIF, IPTC und XMP durch `process` (EXIF neu geschrieben mit den neuen Maßen), `nometadata` lässt sie weg. Regeln in `doc/pruefung/stufe7a.md`.
-- **Versionen:** die dritte Stelle ändert keine Ergebnisse (0.4.0 → 0.4.1 nur der Beobachter). In der Datenbank erneuert `install/ordx_aktualisieren.sql` die Engine ohne Neuinstallation; eine neue erste oder zweite Stelle bringt neue Pakete mit und kommt mit dem Nachtrag der Stufe (0.6.0: `install/stufe6_aktualisieren.sql`, 0.7.0: `install/stufe7a_aktualisieren.sql`).
+- **Textauszug (ab 7c):** `Textauszug.lesen(quelle, name)` liefert den sichtbaren Text eines Dokuments und dazu die Analyse mit `text_zeichen` und `text_woerter`; wirft nie, bei `FEHLER` ist der Text `null` (Befunde 0520 bis 0523). HTML und XML liest ein eigener, nachsichtiger Leser, damit auch nicht wohlgeformte Dokumente Text geben und jede JVM denselben. Regeln in `doc/pruefung/stufe7c.md`.
+- **Versionen:** die dritte Stelle ändert keine bisherigen Ergebnisse (0.4.0 → 0.4.1 nur der Beobachter, 0.7.0 → 0.7.1 nur der Textauszug). In der Datenbank erneuert `install/ordx_aktualisieren.sql` die Engine ohne Neuinstallation; eine neue erste oder zweite Stelle bringt neue Pakete mit und kommt mit dem Nachtrag der Stufe (0.6.0: `install/stufe6_aktualisieren.sql`, 0.7.0: `install/stufe7a_aktualisieren.sql`). 0.7.1 bringt neue Aufrufe in `ORDX_ENGINE` und `ORDX_FORMAT` mit und kommt mit `install/stufe7c_ordx.sql`.
 - **comments:** `MediumXml.schreiben(ergebnis)` liefert das Ergebnis als XML mit den Metadaten der Datei im Wortlaut; `OrdxDb` schreibt es in einen CLOB.
 
 ## Regeln für den Quelltext

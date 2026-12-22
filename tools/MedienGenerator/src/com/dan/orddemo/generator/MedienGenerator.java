@@ -42,6 +42,8 @@ import com.dan.orddemo.generator.video.MovSchreiber;
  * die Sollwerte von getMetadata ("metadaten" im Manifest).
  * Nachtrag 7b: Zeitstempel der GPX-Spur (D08) berichtigt, ihre Sollwerte
  * ("spur" im Manifest).
+ * Nachtrag 7c: je Dokument Wortzahl und Pruefsumme der Wortfolge ("text" im
+ * Manifest); keine Datei aendert sich.
  *
  * Erzeugt alle Medien reproduzierbar - gleicher Stand, gleiche Dateien - und
  * schreibt das Manifest media/manifest.json mit den Sollwerten jeder Datei.
@@ -56,7 +58,7 @@ import com.dan.orddemo.generator.video.MovSchreiber;
 public final class MedienGenerator {
 
     /** Stand des Generators; steht im Manifest. */
-    public static final String VERSION = "7b";
+    public static final String VERSION = "7c";
 
     /**
      * Software-Angabe in den Medien - ohne Stand, damit sich die Dateien nicht
@@ -70,6 +72,8 @@ public final class MedienGenerator {
     private final List<Ergebnis> ergebnisse = new ArrayList<Ergebnis>();
     /** Bereits erzeugte Medien nach Kennung - Quellen fuer die Fehlerfaelle. */
     private final Map<String, byte[]> erzeugt = new HashMap<String, byte[]>();
+    /** Sollwerte zum Text nach Kennung, fuer Fehlerfaelle aus einem Dokument (Nachtrag 7c). */
+    private final Map<String, Textsoll> texte = new HashMap<String, Textsoll>();
 
     private MedienGenerator(File ziel) {
         this.ziel = ziel;
@@ -138,6 +142,10 @@ public final class MedienGenerator {
         System.out.println();
         System.out.println("Fehlerfaelle");
         for (FehlerAuftrag a : Katalog.fehlerfaelle()) {
+            // F15 (PDF ohne Querverweise) und F19 (ein schliessendes Element fehlt): der Text der Quelle bleibt lesbar
+            if (a.getEingriff() == Eingriff.PDF_OHNE_XREF || a.getEingriff() == Eingriff.XML_KAPUTT) {
+                a.setTextsoll(texte.get(a.getQuelle()));
+            }
             ablegen(a, Fehlerfaelle.erzeuge(a, erzeugt));
         }
         System.out.println();
@@ -295,6 +303,7 @@ public final class MedienGenerator {
             bild = BildSchreiber.jpegSchlicht(b, 0.85f);
         }
         ablegen(a, Dokumente.erzeuge(a, alle, bild, bw, bh));
+        texte.put(a.getId(), a.getTextsoll());
     }
 
     private void ablegen(Auftrag a, byte[] daten) throws IOException {
@@ -362,6 +371,12 @@ public final class MedienGenerator {
             j.objektZu();
             if (a.getMetadatensoll() != null) {
                 schreibeMetadaten(j, a.getMetadatensoll());
+            }
+            if (a.getTextsoll() != null) {
+                j.feld("text").objektAuf();
+                j.feld("woerter").wert(a.getTextsoll().getWoerter());
+                j.feld("wortfolge_sha256").wert(a.getTextsoll().getWortfolgeSha256());
+                j.objektZu();
             }
             if (a instanceof DokumentAuftrag && ((DokumentAuftrag) a).getSpursoll() != null) {
                 Spursoll s = ((DokumentAuftrag) a).getSpursoll();

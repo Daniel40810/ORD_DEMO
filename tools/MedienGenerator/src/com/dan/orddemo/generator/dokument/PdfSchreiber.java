@@ -39,6 +39,8 @@ final class PdfSchreiber {
     private final List<byte[]> bilder = new ArrayList<byte[]>();
     private final List<int[]> bildMasse = new ArrayList<int[]>();
     private StringBuilder seite;
+    /** Alles, was text() auf die Seiten setzt, in dieser Folge (Nachtrag 7c). */
+    private final StringBuilder gesetzt = new StringBuilder();
 
     // ------------------------------------------------------------- Seiten
 
@@ -51,8 +53,14 @@ final class PdfSchreiber {
 
     /** Text an fester Stelle (y von unten). fett: Helvetica-Bold. */
     void text(double x, double y, double groesse, boolean fett, String text) {
+        gesetzt.append(text).append('\n');
         seite.append("BT /").append(fett ? "F2" : "F1").append(' ').append(z(groesse)).append(" Tf ")
              .append(z(x)).append(' ').append(z(y)).append(" Td (").append(pdfText(text)).append(") Tj ET\n");
+    }
+
+    /** Der Text aller Seiten in der Folge des Inhaltsstroms (Nachtrag 7c). */
+    String gesetzterText() {
+        return gesetzt.toString();
     }
 
     void farbe(double r, double g, double b) {

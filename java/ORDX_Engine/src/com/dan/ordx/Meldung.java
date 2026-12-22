@@ -131,6 +131,15 @@ public enum Meldung {
             "Kopfangabe weicht ab: %s"),
     DOKUMENT_METADATEN(511, Stufe.WARNUNG, Gruppe.KEINE,
             "Metadaten fehlerhaft: %s"),
+    // Textauszug (ab 0.7.1): nur Textauszug meldet sie, nicht die Analyse
+    KEIN_TEXT(520, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "Kein Text: %s"),
+    TEXT_UNVOLLSTAENDIG(521, Stufe.WARNUNG, Gruppe.KEINE,
+            "Text unvollstaendig: %s"),
+    TEXT_OHNE_UNICODE(522, Stufe.OK, Gruppe.KEINE,
+            "%d Zeichen ohne Unicode-Zuordnung ausgelassen (%s)"),
+    TEXT_LEER(523, Stufe.OK, Gruppe.KEINE,
+            "Dokument ohne Text%s"),
 
     // ----------------------------------------- Bildwerkstatt (ab 0.5.0)
     BEFEHL_UNGUELTIG(601, Stufe.FEHLER, Gruppe.AUFRUF,

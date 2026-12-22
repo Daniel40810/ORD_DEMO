@@ -17,12 +17,13 @@ public final class Version {
      * 0.6.0 (die bisherigen Ergebnisse bleiben jeweils gleich). Stufe 7 mit den
      * Metadaten (getMetadata, putMetadata, process nimmt Metadaten mit) ist
      * 0.7.0 - process aendert sich damit: Ergebnisse aus Quellen mit
-     * Metadaten tragen sie jetzt.
+     * Metadaten tragen sie jetzt. 7c mit dem Textauszug aus Dokumenten ist
+     * 0.7.1; alle bisherigen Ergebnisse bleiben gleich.
      */
-    public static final String ENGINE = "0.7.0";
+    public static final String ENGINE = "0.7.1";
 
     /** Ausbaustufe laut Stufenplan (doc/KONZEPT.md). */
-    public static final String TEILSTUFE = "7a";
+    public static final String TEILSTUFE = "7c";
 
     private Version() {
     }

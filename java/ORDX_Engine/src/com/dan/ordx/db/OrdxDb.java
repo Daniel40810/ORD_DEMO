@@ -17,6 +17,7 @@ import com.dan.ordx.metadaten.Metadatenwerkstatt;
 import com.dan.ordx.quelle.PufferQuelle;
 import com.dan.ordx.quelle.Pruefsumme;
 import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.text.Textauszug;
 import com.dan.ordx.xml.MediumXml;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -153,10 +154,15 @@ public final class OrdxDb {
     static void schreiben(CLOB ziel, String text) throws SQLException {
         ziel.truncate(0);
         long pos = 1;
-        for (int i = 0; i < text.length(); i += BLOCK) {
-            String stueck = text.substring(i, Math.min(text.length(), i + BLOCK));
-            ziel.setString(pos, stueck);
-            pos += stueck.length();
+        int i = 0;
+        while (i < text.length()) {
+            int ende = Math.min(text.length(), i + BLOCK);
+            if (ende < text.length() && Character.isHighSurrogate(text.charAt(ende - 1))) {
+                ende--;                    // ein Zeichen aus zwei Einheiten nicht zerschneiden
+            }
+            ziel.setString(pos, text.substring(i, ende));
+            pos += ende - i;
+            i = ende;
         }
     }
 
@@ -560,6 +566,55 @@ public final class OrdxDb {
                 }
             }
         }
+    }
+
+    // --------------------------------------------- Textauszug (ab 0.7.1)
+
+    /**
+     * Der sichtbare Text eines Dokuments nach ziel[0] (temporaerer CLOB). Das
+     * JSON ist die Analyse des Dokuments mit text_zeichen und text_woerter -
+     * oder ein Befund mit Status FEHLER (ORDX-0520 kein Dokument, verschluesselt
+     * ...); dann bleibt ziel[0] unberuehrt.
+     */
+    public static String textBlob(BLOB inhalt, String name, CLOB[] ziel) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return textAusgeben(Textauszug.lesen(new PufferQuelle(new LobQuelle(inhalt)), name), ziel);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie textBlob fuer ein BFILE (PL/SQL hat es in der Regel schon geoeffnet). */
+    public static String textBfile(BFILE datei, String name, CLOB[] ziel) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return textAusgeben(Textauszug.lesen(new PufferQuelle(new LobQuelle(datei)), n), ziel);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            schliessen(datei, selbstGeoeffnet);
+        }
+    }
+
+    private static String textAusgeben(Textauszug.Lesung l, CLOB[] ziel) throws SQLException {
+        if (l.text != null && ziel != null && ziel.length > 0 && ziel[0] != null) {
+            schreiben(ziel[0], l.text);
+        }
+        return json(l.ergebnis);
     }
 
     /** Inhalt eines CLOB als Text; null bei NULL. */

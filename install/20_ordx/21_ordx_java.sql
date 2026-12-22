@@ -5,16 +5,16 @@
 -- Build). Nicht von Hand aendern - die Quellen liegen in
 -- java/ORDX_Engine/src/com/dan/ordx.
 --
--- Engine 0.7.0: 109 Quellen, 22279 Zeilen.
+-- Engine 0.7.1: 119 Quellen, 24940 Zeilen.
 -- Jede Quelle wird per EXECUTE IMMEDIATE angelegt und uebersetzt; die
--- Reihenfolge folgt den Abhaengigkeiten. Reine Annotationszeilen (56)
+-- Reihenfolge folgt den Abhaengigkeiten. Reine Annotationszeilen (57)
 -- entfallen, weil SQL*Plus eine Zeile mit @ am Anfang als Skriptaufruf liest.
 -- Am Ende bricht ein Pruefblock ab, wenn eine Java-Klasse in ORDX ungueltig ist.
 -- Aufruf aus install.sql als SYS.
 -- ===========================================================================
 
 PROMPT
-PROMPT === 21 ORDX: Java-Quellen der Engine (109) ===
+PROMPT === 21 ORDX: Java-Quellen der Engine (119) ===
 SET DEFINE OFF
 SET SQLBLANKLINES ON
 ALTER SESSION SET CURRENT_SCHEMA = ORDX;
@@ -678,6 +678,15 @@ public enum Meldung {
             "Kopfangabe weicht ab: %s"),
     DOKUMENT_METADATEN(511, Stufe.WARNUNG, Gruppe.KEINE,
             "Metadaten fehlerhaft: %s"),
+    // Textauszug (ab 0.7.1): nur Textauszug meldet sie, nicht die Analyse
+    KEIN_TEXT(520, Stufe.FEHLER, Gruppe.NICHT_UNTERSTUETZT,
+            "Kein Text: %s"),
+    TEXT_UNVOLLSTAENDIG(521, Stufe.WARNUNG, Gruppe.KEINE,
+            "Text unvollstaendig: %s"),
+    TEXT_OHNE_UNICODE(522, Stufe.OK, Gruppe.KEINE,
+            "%d Zeichen ohne Unicode-Zuordnung ausgelassen (%s)"),
+    TEXT_LEER(523, Stufe.OK, Gruppe.KEINE,
+            "Dokument ohne Text%s"),
 
     // ----------------------------------------- Bildwerkstatt (ab 0.5.0)
     BEFEHL_UNGUELTIG(601, Stufe.FEHLER, Gruppe.AUFRUF,
@@ -960,12 +969,13 @@ public final class Version {
      * 0.6.0 (die bisherigen Ergebnisse bleiben jeweils gleich). Stufe 7 mit den
      * Metadaten (getMetadata, putMetadata, process nimmt Metadaten mit) ist
      * 0.7.0 - process aendert sich damit: Ergebnisse aus Quellen mit
-     * Metadaten tragen sie jetzt.
+     * Metadaten tragen sie jetzt. 7c mit dem Textauszug aus Dokumenten ist
+     * 0.7.1; alle bisherigen Ergebnisse bleiben gleich.
      */
-    public static final String ENGINE = "0.7.0";
+    public static final String ENGINE = "0.7.1";
 
     /** Ausbaustufe laut Stufenplan (doc/KONZEPT.md). */
-    public static final String TEILSTUFE = "7a";
+    public static final String TEILSTUFE = "7c";
 
     private Version() {
     }
@@ -1748,6 +1758,374 @@ EXCEPTION
 END;
 /
 
+PROMPT   com/dan/ordx/dokument/Glyphnamen
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/dokument/Glyphnamen" AS
+package com.dan.ordx.dokument;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Feste Daten fuer den Text einer PDF-Datei (ab 0.7.1): die Kodierungen aus
+ * ISO 32000-1, Anhang D, gleich als Unicode, die Unicode-Werte der
+ * Glyphennamen fuer /Differences (Auszug aus der Adobe Glyph List) und die
+ * Breiten der Standard-14-Schriften fuer ASCII (Adobe AFM), an denen PdfText
+ * Wortluecken erkennt. Dieselben Quellen wie im PDF-Renderer von ORD_Studio.
+ */
+final class Glyphnamen {
+
+    /** Codes 0x20 bis 0xFF; \0 = nicht belegt. */
+    static final String STANDARD =
+        " !\"#$%&\u2019()*+,-./"
+        + "0123456789:;<=>?"
+        + "@ABCDEFGHIJKLMNO"
+        + "PQRSTUVWXYZ[\\]^_"
+        + "\u2018abcdefghijklmno"
+        + "pqrstuvwxyz{|}\u007e\0"
+        + "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+        + "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+        + "\0\u00a1\u00a2\u00a3\u2044\u00a5\u0192\u00a7\u00a4'\u201c\u00ab\u2039\u203a\ufb01\ufb02"
+        + "\0\u2013\u2020\u2021\u00b7\0\u00b6\u2022\u201a\u201e\u201d\u00bb\u2026\u2030\0\u00bf"
+        + "\0`\u00b4\u02c6\u02dc\u00af\u02d8\u02d9\u00a8\0\u02da\u00b8\0\u02dd\u02db\u02c7"
+        + "\u2014\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+        + "\0\u00c6\0\u00aa\0\0\0\0\u0141\u00d8\u0152\u00ba\0\0\0\0"
+        + "\0\u00e6\0\0\0\u0131\0\0\u0142\u00f8\u0153\u00df\0\0\0\0";
+
+    static final String WINANSI =
+        " !\"#$%&'()*+,-./"
+        + "0123456789:;<=>?"
+        + "@ABCDEFGHIJKLMNO"
+        + "PQRSTUVWXYZ[\\]^_"
+        + "`abcdefghijklmno"
+        + "pqrstuvwxyz{|}\u007e\u2022"
+        + "\u20ac\u2022\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u2022\u017d\u2022"
+        + "\u2022\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u2022\u017e\u0178"
+        + " \u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u00aa\u00ab\u00ac-\u00ae\u00af"
+        + "\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u00ba\u00bb\u00bc\u00bd\u00be\u00bf"
+        + "\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf"
+        + "\u00d0\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00de\u00df"
+        + "\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef"
+        + "\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f7\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00fe\u00ff";
+
+    static final String MACROMAN =
+        " !\"#$%&'()*+,-./"
+        + "0123456789:;<=>?"
+        + "@ABCDEFGHIJKLMNO"
+        + "PQRSTUVWXYZ[\\]^_"
+        + "`abcdefghijklmno"
+        + "pqrstuvwxyz{|}\u007e\0"
+        + "\u00c4\u00c5\u00c7\u00c9\u00d1\u00d6\u00dc\u00e1\u00e0\u00e2\u00e4\u00e3\u00e5\u00e7\u00e9\u00e8"
+        + "\u00ea\u00eb\u00ed\u00ec\u00ee\u00ef\u00f1\u00f3\u00f2\u00f4\u00f6\u00f5\u00fa\u00f9\u00fb\u00fc"
+        + "\u2020\u00b0\u00a2\u00a3\u00a7\u2022\u00b6\u00df\u00ae\u00a9\u2122\u00b4\u00a8\0\u00c6\u00d8"
+        + "\0\u00b1\0\0\u00a5\u00b5\0\0\0\0\0\u00aa\u00ba\0\u00e6\u00f8"
+        + "\u00bf\u00a1\u00ac\0\u0192\0\0\u00ab\u00bb\u2026 \u00c0\u00c3\u00d5\u0152\u0153"
+        + "\u2013\u2014\u201c\u201d\u2018\u2019\u00f7\0\u00ff\u0178\u2044\u00a4\u2039\u203a\ufb01\ufb02"
+        + "\u2021\u00b7\u201a\u201e\u2030\u00c2\u00ca\u00c1\u00cb\u00c8\u00cd\u00ce\u00cf\u00cc\u00d3\u00d4"
+        + "\0\u00d2\u00da\u00db\u00d9\u0131\u02c6\u02dc\u00af\u02d8\u02d9\u02da\u00b8\u02dd\u02db\u02c7";
+
+    static final String SYMBOL =
+        " !\u2200#\u2203%&\u220b()\u2217+,\u2212./"
+        + "0123456789:;<=>?"
+        + "\u2245\u0391\u0392\u03a7\u2206\u0395\u03a6\u0393\u0397\u0399\u03d1\u039a\u039b\u039c\u039d\u039f"
+        + "\u03a0\u0398\u03a1\u03a3\u03a4\u03a5\u03c2\u2126\u039e\u03a8\u0396[\u2234]\u22a5_"
+        + "\uf8e5\u03b1\u03b2\u03c7\u03b4\u03b5\u03c6\u03b3\u03b7\u03b9\u03d5\u03ba\u03bb\u00b5\u03bd\u03bf"
+        + "\u03c0\u03b8\u03c1\u03c3\u03c4\u03c5\u03d6\u03c9\u03be\u03c8\u03b6{|}\u223c\0"
+        + "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+        + "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+        + "\u20ac\u03d2\u2032\u2264\u2044\u221e\u0192\u2663\u2666\u2665\u2660\u2194\u2190\u2191\u2192\u2193"
+        + "\u00b0\u00b1\u2033\u2265\u00d7\u221d\u2202\u2022\u00f7\u2260\u2261\u2248\u2026\uf8e6\uf8e7\u21b5"
+        + "\u2135\u2111\u211c\u2118\u2297\u2295\u2205\u2229\u222a\u2283\u2287\u2284\u2282\u2286\u2208\u2209"
+        + "\u2220\u2207\uf6da\uf6d9\uf6db\u220f\u221a\u22c5\u00ac\u2227\u2228\u21d4\u21d0\u21d1\u21d2\u21d3"
+        + "\u25ca\u2329\uf8e8\uf8e9\uf8ea\u2211\uf8eb\uf8ec\uf8ed\uf8ee\uf8ef\uf8f0\uf8f1\uf8f2\uf8f3\uf8f4"
+        + "\0\u232a\u222b\u2320\uf8f5\u2321\uf8f6\uf8f7\uf8f8\uf8f9\uf8fa\uf8fb\uf8fc\uf8fd\uf8fe\0";
+
+    /** Name=Codepunkt (hex). */
+    private static final String NAMEN =
+        "A=41 AE=c6 AEacute=1fc Aacute=c1 Abreve=102 Acircumflex=c2 Adieresis=c4 Agrave=c0 Alpha=391 "
+        + "Alphatonos=386 Amacron=100 Aogonek=104 Aring=c5 Aringacute=1fa Atilde=c3 B=42 Beta=392 C=43 "
+        + "Cacute=106 Ccaron=10c Ccedilla=c7 Ccircumflex=108 Cdotaccent=10a Chi=3a7 D=44 Dcaron=10e Dcroat=110 "
+        + "Delta=2206 E=45 Eacute=c9 Ebreve=114 Ecaron=11a Ecircumflex=ca Edieresis=cb Edotaccent=116 "
+        + "Egrave=c8 Emacron=112 Eng=14a Eogonek=118 Epsilon=395 Epsilontonos=388 Eta=397 Etatonos=389 Eth=d0 "
+        + "Euro=20ac F=46 G=47 Gamma=393 Gbreve=11e Gcaron=1e6 Gcircumflex=11c Gdotaccent=120 H=48 Hbar=126 "
+        + "Hcircumflex=124 I=49 IJ=132 Iacute=cd Ibreve=12c Icircumflex=ce Idieresis=cf Idotaccent=130 "
+        + "Ifraktur=2111 Igrave=cc Imacron=12a Iogonek=12e Iota=399 Iotadieresis=3aa Iotatonos=38a Itilde=128 "
+        + "J=4a Jcircumflex=134 K=4b Kappa=39a L=4c Lacute=139 Lambda=39b Lcaron=13d Ldot=13f Lslash=141 M=4d "
+        + "Mu=39c N=4e Nacute=143 Ncaron=147 Ntilde=d1 Nu=39d O=4f OE=152 Oacute=d3 Obreve=14e Ocircumflex=d4 "
+        + "Odieresis=d6 Ograve=d2 Ohorn=1a0 Ohungarumlaut=150 Omacron=14c Omega=2126 Omegatonos=38f "
+        + "Omicron=39f Omicrontonos=38c Oslash=d8 Oslashacute=1fe Otilde=d5 P=50 Phi=3a6 Pi=3a0 Psi=3a8 Q=51 "
+        + "R=52 Racute=154 Rcaron=158 Rfraktur=211c Rho=3a1 S=53 Sacute=15a Scaron=160 Scedilla=15e "
+        + "Scircumflex=15c Sigma=3a3 T=54 Tau=3a4 Tbar=166 Tcaron=164 Theta=398 Thorn=de U=55 Uacute=da "
+        + "Ubreve=16c Ucircumflex=db Udieresis=dc Ugrave=d9 Uhorn=1af Uhungarumlaut=170 Umacron=16a "
+        + "Uogonek=172 Upsilon=3a5 Upsilon1=3d2 Upsilondieresis=3ab Upsilontonos=38e Uring=16e Utilde=168 V=56 "
+        + "W=57 Wcircumflex=174 X=58 Xi=39e Y=59 Yacute=dd Ycircumflex=176 Ydieresis=178 Z=5a Zacute=179 "
+        + "Zcaron=17d Zdotaccent=17b Zeta=396 a=61 aacute=e1 abreve=103 acircumflex=e2 acute=b4 adieresis=e4 "
+        + "ae=e6 aeacute=1fd agrave=e0 aleph=2135 alpha=3b1 alphatonos=3ac amacron=101 ampersand=26 angle=2220 "
+        + "angleleft=2329 angleright=232a anoteleia=387 aogonek=105 apple=f8ff approxequal=2248 aring=e5 "
+        + "aringacute=1fb arrowboth=2194 arrowdblboth=21d4 arrowdbldown=21d3 arrowdblleft=21d0 "
+        + "arrowdblright=21d2 arrowdblup=21d1 arrowdown=2193 arrowhorizex=f8e7 arrowleft=2190 arrowright=2192 "
+        + "arrowup=2191 arrowupdn=2195 arrowupdnbse=21a8 arrowvertex=f8e6 asciicircum=5e asciitilde=7e "
+        + "asterisk=2a asteriskmath=2217 at=40 atilde=e3 b=62 backslash=5c bar=7c beta=3b2 braceex=f8f4 "
+        + "braceleft=7b braceleftbt=f8f3 braceleftmid=f8f2 bracelefttp=f8f1 braceright=7d bracerightbt=f8fe "
+        + "bracerightmid=f8fd bracerighttp=f8fc bracketleft=5b bracketleftbt=f8f0 bracketleftex=f8ef "
+        + "bracketlefttp=f8ee bracketright=5d bracketrightbt=f8fb bracketrightex=f8fa bracketrighttp=f8f9 "
+        + "breve=2d8 brokenbar=a6 bullet=2022 c=63 cacute=107 caron=2c7 carriagereturn=21b5 ccaron=10d "
+        + "ccedilla=e7 ccircumflex=109 cdotaccent=10b cedilla=b8 cent=a2 chi=3c7 circlemultiply=2297 "
+        + "circleplus=2295 circumflex=2c6 club=2663 colon=3a colonmonetary=20a1 comma=2c congruent=2245 "
+        + "copyright=a9 copyrightsans=f8e9 copyrightserif=f6d9 currency=a4 d=64 dagger=2020 daggerdbl=2021 "
+        + "dcaron=10f dcroat=111 degree=b0 delta=3b4 diamond=2666 dieresis=a8 dieresistonos=385 divide=f7 "
+        + "dollar=24 dong=20ab dotaccent=2d9 dotlessi=131 dotmath=22c5 e=65 eacute=e9 ebreve=115 ecaron=11b "
+        + "ecircumflex=ea edieresis=eb edotaccent=117 egrave=e8 eight=38 element=2208 ellipsis=2026 "
+        + "emacron=113 emdash=2014 emptyset=2205 endash=2013 eng=14b eogonek=119 epsilon=3b5 epsilontonos=3ad "
+        + "equal=3d equivalence=2261 estimated=212e eta=3b7 etatonos=3ae eth=f0 exclam=21 exclamdbl=203c "
+        + "exclamdown=a1 existential=2203 f=66 ff=fb00 ffi=fb03 ffl=fb04 fi=fb01 figuredash=2012 five=35 "
+        + "fiveeighths=215d fl=fb02 florin=192 four=34 fraction=2044 franc=20a3 g=67 gamma=3b3 gbreve=11f "
+        + "gcaron=1e7 gcircumflex=11d gdotaccent=121 germandbls=df gradient=2207 grave=60 greater=3e "
+        + "greaterequal=2265 guillemotleft=ab guillemotright=bb guilsinglleft=2039 guilsinglright=203a h=68 "
+        + "hbar=127 hcircumflex=125 heart=2665 hungarumlaut=2dd hyphen=2d i=69 iacute=ed ibreve=12d "
+        + "icircumflex=ee idieresis=ef igrave=ec ij=133 imacron=12b infinity=221e integral=222b "
+        + "integralbt=2321 integralex=f8f5 integraltp=2320 intersection=2229 iogonek=12f iota=3b9 "
+        + "iotadieresis=3ca iotadieresistonos=390 iotatonos=3af itilde=129 j=6a jcircumflex=135 k=6b kappa=3ba "
+        + "kgreenlandic=138 l=6c lacute=13a lambda=3bb lcaron=13e ldot=140 less=3c lessequal=2264 lira=20a4 "
+        + "logicaland=2227 logicalnot=ac logicalor=2228 longs=17f lozenge=25ca lslash=142 m=6d macron=af "
+        + "minus=2212 minute=2032 mu=b5 multiply=d7 n=6e nacute=144 napostrophe=149 ncaron=148 nine=39 "
+        + "notelement=2209 notequal=2260 notsubset=2284 ntilde=f1 nu=3bd numbersign=23 o=6f oacute=f3 "
+        + "obreve=14f ocircumflex=f4 odieresis=f6 oe=153 ogonek=2db ograve=f2 ohorn=1a1 ohungarumlaut=151 "
+        + "omacron=14d omega=3c9 omega1=3d6 omegatonos=3ce omicron=3bf omicrontonos=3cc one=31 "
+        + "onedotenleader=2024 oneeighth=215b onehalf=bd onequarter=bc onesuperior=b9 onethird=2153 "
+        + "ordfeminine=aa ordmasculine=ba orthogonal=221f oslash=f8 oslashacute=1ff otilde=f5 p=70 "
+        + "paragraph=b6 parenleft=28 parenleftbt=f8ed parenleftex=f8ec parenlefttp=f8eb parenright=29 "
+        + "parenrightbt=f8f8 parenrightex=f8f7 parenrighttp=f8f6 partialdiff=2202 percent=25 period=2e "
+        + "periodcentered=b7 perpendicular=22a5 perthousand=2030 peseta=20a7 phi=3c6 phi1=3d5 pi=3c0 plus=2b "
+        + "plusminus=b1 prescription=211e product=220f propersubset=2282 propersuperset=2283 proportional=221d "
+        + "psi=3c8 q=71 question=3f questiondown=bf quotedbl=22 quotedblbase=201e quotedblleft=201c "
+        + "quotedblright=201d quoteleft=2018 quotereversed=201b quoteright=2019 quotesinglbase=201a "
+        + "quotesingle=27 r=72 racute=155 radical=221a radicalex=f8e5 rcaron=159 reflexsubset=2286 "
+        + "reflexsuperset=2287 registered=ae registersans=f8e8 registerserif=f6da rho=3c1 ring=2da s=73 "
+        + "sacute=15b scaron=161 scedilla=15f scircumflex=15d second=2033 section=a7 semicolon=3b seven=37 "
+        + "seveneighths=215e sigma=3c3 sigma1=3c2 similar=223c six=36 slash=2f space=20 spade=2660 sterling=a3 "
+        + "suchthat=220b summation=2211 t=74 tau=3c4 tbar=167 tcaron=165 therefore=2234 theta=3b8 theta1=3d1 "
+        + "thorn=fe three=33 threeeighths=215c threequarters=be threesuperior=b3 tilde=2dc tonos=384 "
+        + "trademark=2122 trademarksans=f8ea trademarkserif=f6db two=32 twodotenleader=2025 twosuperior=b2 "
+        + "twothirds=2154 u=75 uacute=fa ubreve=16d ucircumflex=fb udieresis=fc ugrave=f9 uhorn=1b0 "
+        + "uhungarumlaut=171 umacron=16b underscore=5f underscoredbl=2017 union=222a universal=2200 "
+        + "uogonek=173 upsilon=3c5 upsilondieresis=3cb upsilondieresistonos=3b0 upsilontonos=3cd uring=16f "
+        + "utilde=169 v=76 w=77 wcircumflex=175 weierstrass=2118 x=78 xi=3be y=79 yacute=fd ycircumflex=177 "
+        + "ydieresis=ff yen=a5 z=7a zacute=17a zcaron=17e zdotaccent=17c zero=30 zeta=3b6 ";
+
+    /** Breiten fuer 0x20 bis 0x7E in 1/1000 Geviert. */
+    private static final int[][] BREITEN = {
+        // Helvetica
+        {278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556,
+            556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722,
+            667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722,
+            667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278,
+            556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722,
+            500, 500, 500, 334, 260, 334, 584},
+        // Helvetica-Bold
+        {278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556,
+            556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722,
+            667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722,
+            667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333,
+            611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778,
+            556, 556, 500, 389, 280, 389, 584},
+        // Times-Roman
+        {250, 333, 408, 500, 500, 833, 778, 180, 333, 333, 500, 564, 250, 333, 250, 278, 500, 500, 500, 500,
+            500, 500, 500, 500, 500, 500, 278, 278, 564, 564, 564, 444, 921, 722, 667, 667, 722,
+            611, 556, 722, 722, 333, 389, 722, 611, 889, 722, 722, 556, 722, 667, 556, 611, 722,
+            722, 944, 722, 722, 611, 333, 278, 333, 469, 500, 333, 444, 500, 444, 500, 444, 333,
+            500, 500, 278, 278, 500, 278, 778, 500, 500, 500, 500, 333, 389, 278, 500, 500, 722,
+            500, 500, 444, 480, 200, 480, 541},
+        // Times-Bold
+        {250, 333, 555, 500, 500, 1000, 833, 278, 333, 333, 500, 570, 250, 333, 250, 278, 500, 500, 500, 500,
+            500, 500, 500, 500, 500, 500, 333, 333, 570, 570, 570, 500, 930, 722, 667, 722, 722,
+            667, 611, 778, 778, 389, 500, 778, 667, 944, 722, 778, 611, 778, 722, 556, 667, 722,
+            722, 1000, 722, 722, 667, 333, 278, 333, 581, 500, 333, 500, 556, 444, 556, 444, 333,
+            500, 556, 278, 333, 556, 278, 833, 556, 500, 556, 556, 444, 389, 333, 556, 500, 722,
+            500, 500, 444, 394, 220, 394, 520},
+        // Times-Italic
+        {250, 333, 420, 500, 500, 833, 778, 214, 333, 333, 500, 675, 250, 333, 250, 278, 500, 500, 500, 500,
+            500, 500, 500, 500, 500, 500, 333, 333, 675, 675, 675, 500, 920, 611, 611, 667, 722,
+            611, 611, 722, 722, 333, 444, 667, 556, 833, 667, 722, 611, 722, 611, 500, 556, 722,
+            611, 833, 611, 556, 556, 389, 278, 389, 422, 500, 333, 500, 500, 444, 500, 444, 278,
+            500, 500, 278, 278, 444, 278, 722, 500, 500, 500, 500, 389, 389, 278, 500, 444, 667,
+            444, 444, 389, 400, 275, 400, 541},
+        // Times-BoldItalic
+        {250, 389, 555, 500, 500, 833, 778, 278, 333, 333, 500, 570, 250, 333, 250, 278, 500, 500, 500, 500,
+            500, 500, 500, 500, 500, 500, 333, 333, 570, 570, 570, 500, 832, 667, 667, 667, 722,
+            667, 667, 722, 778, 389, 500, 667, 611, 889, 722, 722, 611, 722, 667, 556, 611, 722,
+            667, 889, 667, 611, 611, 333, 278, 333, 570, 500, 333, 500, 500, 444, 500, 444, 333,
+            500, 556, 278, 278, 500, 278, 778, 556, 500, 500, 500, 389, 389, 278, 556, 444, 667,
+            500, 444, 389, 348, 220, 348, 570}
+    };
+
+    /** Grundbuchstaben zu 0xC0 bis 0xFF, fuer die Breite. */
+    private static final String GRUND = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPsaaaaaaaceeeeiiiidnooooo+ouuuuypy";
+
+    private static final Map<String, String> TABELLE = new HashMap<String, String>();
+
+    static {
+        for (String t : NAMEN.trim().split(" ")) {
+            int g = t.indexOf('=');
+            TABELLE.put(t.substring(0, g), new String(Character.toChars(Integer.parseInt(t.substring(g + 1), 16))));
+        }
+    }
+
+    private Glyphnamen() {
+    }
+
+    /** Kodierung nach ihrem Namen in PDF; null, wenn ORDX sie nicht kennt. */
+    static String kodierung(String name) {
+        if ("StandardEncoding".equals(name)) {
+            return STANDARD;
+        }
+        if ("WinAnsiEncoding".equals(name)) {
+            return WINANSI;
+        }
+        if ("MacRomanEncoding".equals(name)) {
+            return MACROMAN;
+        }
+        return null;
+    }
+
+    /**
+     * Unicode eines Glyphennamens: Adobe Glyph List, uniXXXX, uXXXX bis uXXXXXX,
+     * Endungen (a.sc) und Ligaturen (f_i); null, wenn der Name nichts sagt
+     * (g123, cid45).
+     */
+    static String unicode(String glyph) {
+        if (glyph == null || glyph.isEmpty()) {
+            return null;
+        }
+        String u = TABELLE.get(glyph);
+        if (u != null) {
+            return u;
+        }
+        int punkt = glyph.indexOf('.');
+        if (punkt > 0) {
+            return unicode(glyph.substring(0, punkt));
+        }
+        if (glyph.indexOf('_') > 0) {
+            StringBuilder sb = new StringBuilder();
+            for (String t : glyph.split("_")) {
+                String x = unicode(t);
+                if (x == null) {
+                    return null;
+                }
+                sb.append(x);
+            }
+            return sb.toString();
+        }
+        try {
+            if (glyph.startsWith("uni") && glyph.length() >= 7 && (glyph.length() - 3) % 4 == 0) {
+                StringBuilder sb = new StringBuilder();
+                for (int i = 3; i < glyph.length(); i += 4) {
+                    sb.append((char) Integer.parseInt(glyph.substring(i, i + 4), 16));
+                }
+                return sb.toString();
+            }
+            if (glyph.startsWith("u") && glyph.length() >= 5 && glyph.length() <= 7) {
+                return new String(Character.toChars(Integer.parseInt(glyph.substring(1), 16)));
+            }
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+        return null;
+    }
+
+    /**
+     * Type-3-Schriften von TeX (Pixelschriften) nennen ihre Glyphen nach dem
+     * Code: a65 ist A. In der ueblichen Kodierung T1 stehen die Ligaturen bei
+     * 27 bis 31 und das scharfe s bei 255, sonst gilt ISO-8859-1.
+     */
+    static String tex(String glyph) {
+        if (glyph.length() < 2 || glyph.length() > 4 || glyph.charAt(0) != 'a') {
+            return null;
+        }
+        int c = 0;
+        for (int i = 1; i < glyph.length(); i++) {
+            char z = glyph.charAt(i);
+            if (z < '0' || z > '9') {
+                return null;
+            }
+            c = c * 10 + z - '0';
+        }
+        if (c >= 27 && c <= 31) {
+            return new String[] {"ff", "fi", "fl", "ffi", "ffl"}[c - 27];
+        }
+        if (c == 21 || c == 127) {
+            return c == 21 ? "\u2013" : "-";
+        }
+        if (c == 255) {
+            return "\u00df";
+        }
+        return c > 32 && c < 127 || c >= 0xC0 && c < 255 ? String.valueOf((char) c) : null;
+    }
+
+    /**
+     * Standard-14-Schrift zu einem /BaseFont: 0 bis 5 Zeile in BREITEN, 6
+     * Courier, 7 Symbol, 8 ZapfDingbats; -1 = keine. Auch die ueblichen Namen
+     * unter Windows (Arial, TimesNewRoman, CourierNew).
+     */
+    static int schrift(String baseFont) {
+        if (baseFont == null) {
+            return -1;
+        }
+        String k = baseFont.length() > 7 && baseFont.charAt(6) == '+' ? baseFont.substring(7) : baseFont;
+        k = k.replace(" ", "").toLowerCase(Locale.ROOT);
+        boolean fett = k.contains("bold") || k.contains("black");
+~');
+  teil(q'~        boolean kursiv = k.contains("italic") || k.contains("oblique");
+        if (k.startsWith("helvetica") || k.startsWith("arial")) {
+            return fett ? 1 : 0;
+        }
+        if (k.startsWith("times")) {
+            return fett ? (kursiv ? 5 : 3) : (kursiv ? 4 : 2);
+        }
+        if (k.startsWith("courier")) {
+            return 6;
+        }
+        if (k.startsWith("symbol")) {
+            return 7;
+        }
+        if (k.startsWith("zapfdingbats")) {
+            return 8;
+        }
+        return -1;
+    }
+
+    /** Breite eines Zeichens in einer Standard-14-Schrift, in 1/1000 Geviert. */
+    static double breite(int schrift, String zeichen) {
+        if (schrift == 6) {
+            return 600;
+        }
+        if (schrift < 0 || schrift > 5 || zeichen == null || zeichen.isEmpty()) {
+            return 500;
+        }
+        char c = zeichen.charAt(0);
+        if (c >= 0xC0 && c <= 0xFF) {
+            c = GRUND.charAt(c - 0xC0);
+        }
+        return c >= 0x20 && c <= 0x7E ? BREITEN[schrift][c - 0x20] : 556;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/dokument/Glyphnamen: ' || SQLERRM);
+END;
+/
+
 PROMPT   com/dan/ordx/dokument/PdfParser
 DECLARE
   l_ddl CLOB;
@@ -2228,6 +2606,287 @@ public final class PdfParser {
 EXCEPTION
   WHEN OTHERS THEN
     DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/dokument/PdfParser: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/dokument/Schriftkodierung
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/dokument/Schriftkodierung" AS
+package com.dan.ordx.dokument;
+
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Die Kodierung, die eine eingebettete Schrift selbst mitbringt (ab 0.7.1):
+ * Glyphennamen je Zeichencode aus Type 1 (/FontFile, Klartextteil) und aus CFF
+ * (/FontFile3 mit Type1C). PDF-Dateien von LaTeX verlassen sich darauf, wenn
+ * sie weder /ToUnicode noch /Encoding schreiben.
+ */
+final class Schriftkodierung {
+
+    private static final Pattern TYPE1 = Pattern.compile("dup\\s+(\\d{1,3})\\s*/([^\\s/]+)\\s+put");
+
+    /** Die 391 festen Namen von CFF (Adobe Technical Note 5176, Anhang A). */
+    private static final String[] FEST = (
+        ".notdef space exclam quotedbl numbersign dollar percent ampersand quoteright parenleft "
+        + "parenright asterisk plus comma hyphen period slash zero one two three four five six seven eight "
+        + "nine colon semicolon less equal greater question at A B C D E F G H I J K L M N O P Q R S T U V "
+        + "W X Y Z bracketleft backslash bracketright asciicircum underscore quoteleft a b c d e f g h i j "
+        + "k l m n o p q r s t u v w x y z braceleft bar braceright asciitilde exclamdown cent sterling "
+        + "fraction yen florin section currency quotesingle quotedblleft guillemotleft guilsinglleft "
+        + "guilsinglright fi fl endash dagger daggerdbl periodcentered paragraph bullet quotesinglbase "
+        + "quotedblbase quotedblright guillemotright ellipsis perthousand questiondown grave acute "
+        + "circumflex tilde macron breve dotaccent dieresis ring cedilla hungarumlaut ogonek caron emdash "
+        + "AE ordfeminine Lslash Oslash OE ordmasculine ae dotlessi lslash oslash oe germandbls "
+        + "onesuperior logicalnot mu trademark Eth onehalf plusminus Thorn onequarter divide brokenbar "
+        + "degree thorn threequarters twosuperior registered minus eth multiply threesuperior copyright "
+        + "Aacute Acircumflex Adieresis Agrave Aring Atilde Ccedilla Eacute Ecircumflex Edieresis Egrave "
+        + "Iacute Icircumflex Idieresis Igrave Ntilde Oacute Ocircumflex Odieresis Ograve Otilde Scaron "
+        + "Uacute Ucircumflex Udieresis Ugrave Yacute Ydieresis Zcaron aacute acircumflex adieresis agrave "
+        + "aring atilde ccedilla eacute ecircumflex edieresis egrave iacute icircumflex idieresis igrave "
+        + "ntilde oacute ocircumflex odieresis ograve otilde scaron uacute ucircumflex udieresis ugrave "
+        + "yacute ydieresis zcaron exclamsmall Hungarumlautsmall dollaroldstyle dollarsuperior "
+        + "ampersandsmall Acutesmall parenleftsuperior parenrightsuperior twodotenleader onedotenleader "
+        + "zerooldstyle oneoldstyle twooldstyle threeoldstyle fouroldstyle fiveoldstyle sixoldstyle "
+        + "sevenoldstyle eightoldstyle nineoldstyle commasuperior threequartersemdash periodsuperior "
+        + "questionsmall asuperior bsuperior centsuperior dsuperior esuperior isuperior lsuperior "
+        + "msuperior nsuperior osuperior rsuperior ssuperior tsuperior ff ffi ffl parenleftinferior "
+        + "parenrightinferior Circumflexsmall hyphensuperior Gravesmall Asmall Bsmall Csmall Dsmall Esmall "
+        + "Fsmall Gsmall Hsmall Ismall Jsmall Ksmall Lsmall Msmall Nsmall Osmall Psmall Qsmall Rsmall "
+        + "Ssmall Tsmall Usmall Vsmall Wsmall Xsmall Ysmall Zsmall colonmonetary onefitted rupiah "
+        + "Tildesmall exclamdownsmall centoldstyle Lslashsmall Scaronsmall Zcaronsmall Dieresissmall "
+        + "Brevesmall Caronsmall Dotaccentsmall Macronsmall figuredash hypheninferior Ogoneksmall "
+        + "Ringsmall Cedillasmall questiondownsmall oneeighth threeeighths fiveeighths seveneighths "
+        + "onethird twothirds zerosuperior foursuperior fivesuperior sixsuperior sevensuperior "
+        + "eightsuperior ninesuperior zeroinferior oneinferior twoinferior threeinferior fourinferior "
+        + "fiveinferior sixinferior seveninferior eightinferior nineinferior centinferior dollarinferior "
+        + "periodinferior commainferior Agravesmall Aacutesmall Acircumflexsmall Atildesmall "
+        + "Adieresissmall Aringsmall AEsmall Ccedillasmall Egravesmall Eacutesmall Ecircumflexsmall "
+        + "Edieresissmall Igravesmall Iacutesmall Icircumflexsmall Idieresissmall Ethsmall Ntildesmall "
+        + "Ogravesmall Oacutesmall Ocircumflexsmall Otildesmall Odieresissmall OEsmall Oslashsmall "
+        + "Ugravesmall Uacutesmall Ucircumflexsmall Udieresissmall Yacutesmall Thornsmall Ydieresissmall "
+        + "001.000 001.001 001.002 001.003 Black Bold Book Light Medium Regular Roman Semibold ").trim().split(" ");
+
+    private final byte[] b;
+    private final int basis;
+
+    private Schriftkodierung(byte[] b, int basis) {
+        this.b = b;
+        this.basis = basis;
+    }
+
+    /** 256 Namen aus einem Type-1-Programm; null, wenn es die Standardkodierung nennt oder keine da ist. */
+    static String[] type1(byte[] b) {
+        String t = new String(b, 0, Math.min(b.length, 1 << 18), StandardCharsets.ISO_8859_1);
+        int krypto = t.indexOf("eexec");
+        if (krypto > 0) {
+            t = t.substring(0, krypto);
+        }
+        int i = t.indexOf("/Encoding");
+        if (i < 0) {
+            return null;
+        }
+        String[] namen = new String[256];
+        int zahl = 0;
+        Matcher m = TYPE1.matcher(t.substring(i));
+        while (m.find()) {
+            int code = Integer.parseInt(m.group(1));
+            if (code < 256) {
+                namen[code] = m.group(2);
+                zahl++;
+            }
+        }
+        return zahl == 0 ? null : namen;
+    }
+
+    /** 256 Namen aus einem CFF-Programm; null bei der Standardkodierung, bei CID-Schriften und kaputten Daten. */
+    static String[] cff(byte[] b) {
+        if (b.length < 4) {
+            return null;
+        }
+        try {
+            return new Schriftkodierung(b, 0).lesen();
+        } catch (ArrayIndexOutOfBoundsException e) {
+            return null;
+        }
+    }
+
+    private int u8(int p) {
+        return b[basis + p] & 0xFF;
+    }
+
+    private int u16(int p) {
+        return u8(p) << 8 | u8(p + 1);
+    }
+
+    private int zahl(int p, int byteZahl) {
+        int v = 0;
+        for (int i = 0; i < byteZahl; i++) {
+            v = v << 8 | u8(p + i);
+        }
+        return v;
+    }
+
+    /** Lage der Eintraege eines INDEX: count + 1 Stellen; die letzte ist das Ende. */
+    private int[] index(int p) {
+        int n = u16(p);
+        if (n == 0) {
+            return new int[] {p + 2};
+        }
+        int gr = u8(p + 2);
+        int daten = p + 3 + (n + 1) * gr - 1;
+        int[] l = new int[n + 1];
+        for (int i = 0; i <= n; i++) {
+            l[i] = daten + zahl(p + 3 + i * gr, gr);
+        }
+        return l;
+    }
+
+    private String[] lesen() {
+        int[] namen = index(u8(2));
+        int[] dicts = index(namen[namen.length - 1]);
+        int[] texte = index(dicts[dicts.length - 1]);
+        if (dicts.length < 2) {
+            return null;
+        }
+        int charset = 0;
+        int kodierung = 0;
+        int zeichen = 0;
+        int wert = 0;
+        int p = dicts[0];
+        while (p < dicts[1]) {
+            int c = u8(p);
+            if (c == 28) {
+                wert = (short) u16(p + 1);
+                p += 3;
+            } else if (c == 29) {
+                wert = zahl(p + 1, 4);
+                p += 5;
+            } else if (c == 30) {
+                p++;
+                while ((u8(p) & 0x0F) != 0x0F && u8(p) >> 4 != 0x0F) {
+                    p++;
+                }
+                p++;
+            } else if (c >= 32 && c <= 246) {
+                wert = c - 139;
+                p++;
+            } else if (c >= 247 && c <= 250) {
+                wert = (c - 247) * 256 + u8(p + 1) + 108;
+                p += 2;
+            } else if (c >= 251 && c <= 254) {
+                wert = -(c - 251) * 256 - u8(p + 1) - 108;
+                p += 2;
+            } else if (c == 12) {
+                if (u8(p + 1) == 30) {
+                    return null;                     // CID-Schrift: Codes sind keine Zeichen
+                }
+                p += 2;
+            } else {
+                if (c == 15) {
+                    charset = wert;
+                } else if (c == 16) {
+                    kodierung = wert;
+                } else if (c == 17) {
+                    zeichen = wert;
+                }
+                p++;
+            }
+        }
+        if (kodierung <= 1 || zeichen == 0) {
+            return null;
+        }
+        int glyphen = u16(zeichen);
+        int[] sid = charset(charset, glyphen);
+        String[] aus = new String[256];
+        int format = u8(kodierung);
+        int n = u8(kodierung + 1);
+        p = kodierung + 2;
+        int gid = 1;
+        if ((format & 0x7F) == 0) {
+            for (int i = 0; i < n; i++) {
+                setzen(aus, u8(p++), gid++, sid, texte);
+            }
+        } else {
+            for (int i = 0; i < n; i++) {
+                int erster = u8(p++);
+                int rest = u8(p++);
+                for (int k = 0; k <= rest; k++) {
+                    setzen(aus, erster + k, gid++, sid, texte);
+                }
+            }
+        }
+        if ((format & 0x80) != 0) {
+            int m = u8(p++);
+            for (int i = 0; i < m; i++) {
+                aus[u8(p)] = name(u16(p + 1), texte);
+                p += 3;
+            }
+        }
+        return aus;
+    }
+
+    /** Namensnummer (SID) je Glyphe. */
+    private int[] charset(int p, int glyphen) {
+        int[] sid = new int[glyphen];
+        if (p <= 2) {
+            for (int i = 0; i < glyphen; i++) {
+                sid[i] = p == 0 ? i : 0;             // 0 = ISOAdobe; die Expertensaetze (1, 2) haben kaum Text
+            }
+            return sid;
+        }
+        int format = u8(p++);
+        int i = 1;
+        while (i < glyphen) {
+            int s = u16(p);
+            p += 2;
+            int rest = 0;
+            if (format == 1) {
+                rest = u8(p++);
+            } else if (format == 2) {
+                rest = u16(p);
+                p += 2;
+            }
+            for (int k = 0; k <= rest && i < glyphen; k++) {
+                sid[i++] = s + k;
+            }
+        }
+        return sid;
+    }
+
+    private void setzen(String[] aus, int code, int gid, int[] sid, int[] texte) {
+        if (code < 256 && gid < sid.length) {
+            aus[code] = name(sid[gid], texte);
+        }
+    }
+
+    private String name(int sid, int[] texte) {
+        if (sid <= 0) {
+            return null;
+        }
+        if (sid < FEST.length) {
+            return FEST[sid];
+        }
+        int i = sid - FEST.length;
+        return i + 1 < texte.length ? new String(b, basis + texte[i], texte[i + 1] - texte[i],
+                                                 StandardCharsets.ISO_8859_1) : null;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/dokument/Schriftkodierung: ' || SQLERRM);
 END;
 /
 
@@ -6017,6 +6676,330 @@ final class PdfLeser {
 EXCEPTION
   WHEN OTHERS THEN
     DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/dokument/PdfLeser: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/dokument/PdfTextschrift  (nutzt Glyphnamen, PdfDatei, PdfParser, Schriftkodierung)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/dokument/PdfTextschrift" AS
+package com.dan.ordx.dokument;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Eine Schrift einer PDF-Seite, soweit der Text sie braucht (ab 0.7.1; ISO
+ * 32000-1, 9.6 bis 9.10): welcher Unicode hinter einem Zeichencode steht und
+ * wie breit das Zeichen ist. Unicode kommt aus /ToUnicode, sonst aus der
+ * Kodierung samt /Differences, ohne beides aus der Kodierung der
+ * eingebetteten Schrift; zusammengesetzte Schriften (Type0) ohne
+ * /ToUnicode nur bei den Unicode-CMaps (Uni...-UCS2, Uni...-UTF16).
+ */
+final class PdfTextschrift {
+
+    private static final int MAX_BEREICH = 65536;
+
+    final String name;
+    /** Zwei Byte je Zeichen (Type0). */
+    final boolean zweiByte;
+    private final boolean direkt;
+    private final int standard;
+    private final String[] uni = new String[256];
+    private final double[] breite = new double[256];
+    private final Map<Integer, String> toUnicode = new HashMap<Integer, String>();
+    private final Map<Integer, Double> cidBreiten = new HashMap<Integer, Double>();
+    private double vorgabe = -1;
+
+    private PdfTextschrift(String name, boolean zweiByte, boolean direkt) {
+        this.name = name == null ? "?" : name;
+        this.zweiByte = zweiByte;
+        this.direkt = direkt;
+        this.standard = Glyphnamen.schrift(name);
+        Arrays.fill(breite, -1);
+    }
+
+    static PdfTextschrift lesen(PdfDatei d, Map<String, Object> f) throws IOException {
+        String typ = PdfDatei.name(d.aufloesen(f.get("Subtype")));
+        String basis = PdfDatei.name(d.aufloesen(f.get("BaseFont")));
+        if ("Type0".equals(typ)) {
+            String cmap = PdfDatei.name(d.aufloesen(f.get("Encoding")));
+            boolean direkt = cmap != null && cmap.startsWith("Uni")
+                && (cmap.contains("UCS2") || cmap.contains("UTF16"));
+            PdfTextschrift s = new PdfTextschrift(basis, true, direkt);
+            s.cidBreiten(d, f);
+            s.toUnicodeLesen(d, f);
+            return s;
+        }
+        PdfTextschrift s = new PdfTextschrift(basis, false, false);
+        s.kodierung(d, f, typ);
+        s.breiten(d, f, typ);
+        s.toUnicodeLesen(d, f);
+        return s;
+    }
+
+    static double zahl(Object o, double sonst) {
+        return o instanceof Number ? ((Number) o).doubleValue() : sonst;
+    }
+
+    private void kodierung(PdfDatei d, Map<String, Object> f, String typ) throws IOException {
+        String tabelle = standard == 7 ? Glyphnamen.SYMBOL : standard == 8 ? null
+            : "TrueType".equals(typ) ? Glyphnamen.WINANSI : Glyphnamen.STANDARD;
+        Object e = d.aufloesen(f.get("Encoding"));
+        Object unterschiede = null;
+        String benannt = null;
+        if (e instanceof PdfParser.Name) {
+            benannt = ((PdfParser.Name) e).wert;
+        } else if (e instanceof Map) {
+            benannt = PdfDatei.name(d.aufloesen(((Map<?, ?>) e).get("BaseEncoding")));
+            unterschiede = d.aufloesen(((Map<?, ?>) e).get("Differences"));
+        }
+        if (Glyphnamen.kodierung(benannt) != null) {
+            tabelle = Glyphnamen.kodierung(benannt);
+        }
+        String[] eigene = Glyphnamen.kodierung(benannt) != null || "TrueType".equals(typ) ? null
+            : eingebaut(d, d.verzeichnis(f.get("FontDescriptor")));
+        for (int c = 0; c < 0x100; c++) {
+            if (eigene != null) {
+                uni[c] = Glyphnamen.unicode(eigene[c]);
+            } else if (tabelle != null && c >= 0x20) {
+                char u = tabelle.charAt(c - 0x20);
+                uni[c] = u == 0 ? null : String.valueOf(u);
+            }
+        }
+        if (unterschiede instanceof List) {
+            int code = 0;
+            for (Object o : (List<?>) unterschiede) {
+                Object a = d.aufloesen(o);
+                if (a instanceof Number) {
+                    code = ((Number) a).intValue();
+                } else if (a instanceof PdfParser.Name) {
+                    if (code >= 0 && code < 256) {
+                        String glyph = ((PdfParser.Name) a).wert;
+                        uni[code] = Glyphnamen.unicode(glyph);
+                        if (uni[code] == null && "Type3".equals(typ)) {
+                            uni[code] = Glyphnamen.tex(glyph);
+                        }
+                    }
+                    code++;
+                }
+            }
+        }
+    }
+
+    /** Glyphennamen je Code aus dem eingebetteten Schriftprogramm; null, wenn es keine nennt. */
+    private static String[] eingebaut(PdfDatei d, Map<String, Object> beschreibung) throws IOException {
+        if (beschreibung == null) {
+            return null;
+        }
+        try {
+            Object s = d.aufloesen(beschreibung.get("FontFile"));
+            if (s instanceof PdfParser.Strom) {
+                return Schriftkodierung.type1(d.daten((PdfParser.Strom) s));
+            }
+            s = d.aufloesen(beschreibung.get("FontFile3"));
+            if (s instanceof PdfParser.Strom
+                    && "Type1C".equals(PdfDatei.name(d.aufloesen(((PdfParser.Strom) s).dict.get("Subtype"))))) {
+                return Schriftkodierung.cff(d.daten((PdfParser.Strom) s));
+            }
+        } catch (IllegalArgumentException e) {
+            return null;                   // Schriftprogramm nicht lesbar: es bleibt bei der Tabelle
+        }
+        return null;
+    }
+
+    private void breiten(PdfDatei d, Map<String, Object> f, String typ) throws IOException {
+        double faktor = 1;
+        if ("Type3".equals(typ)) {
+            Object m = d.aufloesen(f.get("FontMatrix"));
+            if (m instanceof List && !((List<?>) m).isEmpty()) {
+                faktor = zahl(d.aufloesen(((List<?>) m).get(0)), 0.001) * 1000;
+            }
+        }
+        Map<String, Object> beschreibung = d.verzeichnis(f.get("FontDescriptor"));
+        if (beschreibung != null) {
+            vorgabe = zahl(d.aufloesen(beschreibung.get("MissingWidth")), -1);
+        }
+        long erstes = d.zahl(f.get("FirstChar"), 0);
+        Object w = d.aufloesen(f.get("Widths"));
+        if (w instanceof List) {
+            for (int i = 0; i < ((List<?>) w).size(); i++) {
+                long code = erstes + i;
+                if (code >= 0 && code < 256) {
+                    breite[(int) code] = zahl(d.aufloesen(((List<?>) w).get(i)), 0) * faktor;
+                }
+            }
+        }
+    }
+
+    /** /DW und /W: "c [w1 w2 ...]" oder "c1 c2 w". */
+    private void cidBreiten(PdfDatei d, Map<String, Object> f) throws IOException {
+        vorgabe = 1000;
+        Object nach = d.aufloesen(f.get("DescendantFonts"));
+        Map<String, Object> cid = nach instanceof List && !((List<?>) nach).isEmpty()
+            ? d.verzeichnis(((List<?>) nach).get(0)) : null;
+        if (cid == null) {
+            return;
+        }
+        vorgabe = zahl(d.aufloesen(cid.get("DW")), 1000);
+        Object w = d.aufloesen(cid.get("W"));
+        if (!(w instanceof List)) {
+            return;
+        }
+        List<?> l = (List<?>) w;
+        int i = 0;
+        while (i + 1 < l.size()) {
+            long c1 = d.zahl(l.get(i), -1);
+            Object zweites = d.aufloesen(l.get(i + 1));
+            if (zweites instanceof List) {
+                List<?> ws = (List<?>) zweites;
+                for (int k = 0; k < ws.size(); k++) {
+                    cidBreiten.put((int) c1 + k, zahl(d.aufloesen(ws.get(k)), 0));
+                }
+                i += 2;
+            } else if (i + 2 < l.size()) {
+                long c2 = d.zahl(l.get(i + 1), -1);
+                double b = zahl(d.aufloesen(l.get(i + 2)), 0);
+                for (long c = c1; c <= c2 && c - c1 < MAX_BEREICH; c++) {
+                    cidBreiten.put((int) c, b);
+                }
+                i += 3;
+            } else {
+                break;
+            }
+        }
+    }
+
+    /** /ToUnicode: bfchar und bfrange; was dort steht, gilt vor der Kodierung. */
+    private void toUnicodeLesen(PdfDatei d, Map<String, Object> f) throws IOException {
+        Object t = d.aufloesen(f.get("ToUnicode"));
+        if (!(t instanceof PdfParser.Strom)) {
+            return;
+        }
+        byte[] b;
+        try {
+            b = d.daten((PdfParser.Strom) t);
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+        PdfParser p = new PdfParser(b, 0, true);
+        List<Object> puffer = new ArrayList<Object>();
+        boolean sammeln = false;
+        while (true) {
+            p.leerraum();
+            if (p.pos >= b.length) {
+                break;
+            }
+            int vor = p.pos;
+            Object o;
+            try {
+                o = p.element();
+            } catch (IllegalArgumentException x) {
+                p.pos = Math.max(p.pos, vor + 1);
+                continue;
+            } catch (PdfParser.Ende x) {
+                break;
+            }
+            if (o instanceof PdfParser.Wort && o != PdfParser.NULL) {
+                String w = ((PdfParser.Wort) o).wert;
+                if (w.equals("endbfchar")) {
+                    for (int i = 0; i + 1 < puffer.size(); i += 2) {
+                        eintragen(puffer.get(i), puffer.get(i), puffer.get(i + 1));
+                    }
+                } else if (w.equals("endbfrange")) {
+                    for (int i = 0; i + 2 < puffer.size(); i += 3) {
+                        eintragen(puffer.get(i), puffer.get(i + 1), puffer.get(i + 2));
+                    }
+                }
+                sammeln = w.equals("beginbfchar") || w.equals("beginbfrange");
+                puffer.clear();
+            } else if (sammeln) {
+                puffer.add(o);
+            }
+        }
+    }
+
+    /** Codes von bis; das Ziel ist ein Text (letztes Zeichen zaehlt hoch) oder eine Liste von Texten. */
+    private void eintragen(Object von, Object bis, Object ziel) {
+        if (!(von instanceof byte[]) || !(bis instanceof byte[])) {
+            return;
+        }
+        int a = code((byte[]) von);
+        int e = code((byte[]) bis);
+        for (int c = a; c <= e && c - a < MAX_BEREICH; c++) {
+            String u = null;
+            if (ziel instanceof byte[]) {
+                char[] ch = utf16((byte[]) ziel).toCharArray();
+                if (ch.length > 0) {
+                    ch[ch.length - 1] += (char) (c - a);
+                }
+                u = new String(ch);
+            } else if (ziel instanceof List && c - a < ((List<?>) ziel).size()
+                       && ((List<?>) ziel).get(c - a) instanceof byte[]) {
+                u = utf16((byte[]) ((List<?>) ziel).get(c - a));
+            }
+            if (u != null) {
+                toUnicode.put(c, u);
+            }
+        }
+    }
+
+    private static int code(byte[] b) {
+        int v = 0;
+        for (byte x : b) {
+            v = v << 8 | x & 0xFF;
+        }
+        return v;
+    }
+
+    private static String utf16(byte[] b) {
+        return b.length == 1 ? String.valueOf((char) (b[0] & 0xFF)) : new String(b, StandardCharsets.UTF_16BE);
+    }
+
+    /** Unicode eines Codes; null, wenn die Datei ihn nicht nennt. */
+    String unicode(int code) {
+        String u = toUnicode.get(code);
+        if (u != null) {
+            return u;
+        }
+        if (zweiByte) {
+            return direkt ? String.valueOf((char) code) : null;
+        }
+        return code >= 0 && code < 256 ? uni[code] : null;
+    }
+
+    /** Breite in 1/1000 Geviert. */
+    double breite(int code) {
+        if (zweiByte) {
+            Double b = cidBreiten.get(code);
+            return b != null ? b : vorgabe;
+        }
+        if (code >= 0 && code < 256 && breite[code] >= 0) {
+            return breite[code];
+        }
+        if (standard >= 0 && code >= 0 && code < 256) {
+            return Glyphnamen.breite(standard, uni[code]);
+        }
+        return vorgabe >= 0 ? vorgabe : 500;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/dokument/PdfTextschrift: ' || SQLERRM);
 END;
 /
 
@@ -18975,6 +19958,1821 @@ EXCEPTION
 END;
 /
 
+PROMPT   com/dan/ordx/text/Textfluss
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/text/Textfluss" AS
+package com.dan.ordx.text;
+
+/**
+ * Sammelt Text und haelt den Leerraum klein (ab 0.7.1): Zwischen zwei Zeichen
+ * steht hoechstens ein Leerraum, und zwar der staerkste, der gemeldet wurde -
+ * Leerzeichen, Tabulator (Zelle, Spalte), neue Zeile, Leerzeile (Seite,
+ * Abschnitt). Am Anfang und am Ende steht keiner.
+ */
+public final class Textfluss {
+
+    public static final int LEERZEICHEN = 1;
+    public static final int TABULATOR = 2;
+    public static final int ZEILE = 3;
+    public static final int LEERZEILE = 4;
+
+    private static final String[] RAUM = {"", " ", "\t", "\n", "\n\n"};
+
+    private final StringBuilder sb = new StringBuilder();
+    private int offen;
+
+    /** Meldet Leerraum; er erscheint erst vor dem naechsten Zeichen. */
+    public void leer(int art) {
+        offen = Math.max(offen, art);
+    }
+
+    /** Ein Zeichen; Leerraum wird gemeldet statt geschrieben. */
+    public void zeichen(char c) {
+        if (c == '\t') {
+            leer(TABULATOR);
+        } else if (c <= ' ' || c == 0xA0 || c == 0x2028 || c == 0x2029) {
+            leer(LEERZEICHEN);
+        } else {
+            if (offen > 0 && sb.length() > 0) {
+                sb.append(RAUM[offen]);
+            }
+            offen = 0;
+            sb.append(c);
+        }
+    }
+
+    /** Text; Zeilenumbrueche darin sind nur Leerraum (HTML, XML). */
+    public void text(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            zeichen(s.charAt(i));
+        }
+    }
+
+    /** Text; Zeilenumbrueche bleiben (HTML pre). */
+    public void zeilen(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            if (s.charAt(i) == '\n') {
+                leer(ZEILE);
+            } else {
+                zeichen(s.charAt(i));
+            }
+        }
+    }
+
+    public int laenge() {
+        return sb.length();
+    }
+
+    /** Steht noch nichts da, oder ist gerade Leerraum gemeldet? */
+    public boolean amWortanfang() {
+        return offen > 0 || sb.length() == 0;
+    }
+
+    public String toString() {
+        return sb.toString();
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/text/Textfluss: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/dokument/PdfText  (nutzt Ergebnis, Meldung, Quelle, Textfluss, PdfTextschrift, PdfDatei, PdfParser, PdfLeser)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/dokument/PdfText" AS
+package com.dan.ordx.dokument;
+
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.text.Textfluss;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Text einer PDF-Datei (ab 0.7.1): fuehrt die Inhaltsstroeme der Seiten aus,
+ * soweit sie Text setzen (ISO 32000-1, 9.4), auch in Form-XObjects, und nimmt
+ * die Zeichen in dieser Folge. PDF kennt keine Woerter und Zeilen, nur Orte:
+ * Eine Luecke ab 0,18 Geviert ist ein Leerzeichen, ab 2 Geviert ein
+ * Tabulator, ein Sprung der Grundlinie um mehr als eine halbe Schriftgroesse
+ * oder zurueck eine neue Zeile. /ActualText geht vor den Zeichen, die es
+ * ersetzt. Ein Wort, das am Zeilenende getrennt ist, wird zusammengefuegt.
+ *
+ * Liest auch Dateien ohne brauchbare Querverweise (F15), an denen AUTO_FILTER
+ * von Oracle Text scheitert. Verschluesselte Dateien geben keinen Text.
+ */
+public final class PdfText {
+
+    private static final int MAX_TIEFE = 12;
+    private static final int MAX_BEFEHLE = 5000000;
+    private static final double WORT = 0.18;
+    private static final double SPALTE = 2;
+    private static final double[] EINHEIT = {1, 0, 0, 1, 0, 0};
+    private static final Pattern GETRENNT = Pattern.compile("(\\p{L})-\\n(\\p{Ll}+)");
+    /** Vor diesen Woertern steht ein Ergaenzungsstrich ("Nord- und Ostsee"), keine Trennung. */
+    private static final String NACH_STRICH = " und oder bis sowie bzw beziehungsweise and or to ";
+
+    /** Grafik- und Textzustand (q und Q). */
+    static final class Zustand {
+        double[] ctm = EINHEIT;
+        PdfTextschrift schrift;
+        double groesse = 1;
+        double zeichenabstand;
+        double wortabstand;
+        double skalierung = 1;
+        double zeilenabstand;
+
+        Zustand kopie() {
+            Zustand z = new Zustand();
+            z.ctm = ctm;
+            z.schrift = schrift;
+            z.groesse = groesse;
+            z.zeichenabstand = zeichenabstand;
+            z.wortabstand = wortabstand;
+            z.skalierung = skalierung;
+            z.zeilenabstand = zeilenabstand;
+            return z;
+        }
+    }
+
+    private final PdfDatei d;
+    private final Ergebnis e;
+    private final Textfluss aus = new Textfluss();
+    private final Map<Object, PdfTextschrift> schriften = new HashMap<Object, PdfTextschrift>();
+    private final Set<Object> offeneFormen = new HashSet<Object>();
+    private final Set<String> stumm = new TreeSet<String>();
+    private final Deque<Boolean> markiert = new ArrayDeque<Boolean>();
+    private int ohneUnicode;
+    private int befehle;
+    private int defekt;
+    private String grund;
+
+    private Zustand z = new Zustand();
+    private double[] tm = EINHEIT;
+    private double[] tlm = EINHEIT;
+
+    /** Ende des letzten Zeichens: Ort auf der Seite, Matrix und Groesse; null am Anfang einer Seite. */
+    private double[] vorher;
+    private double vorGroesse;
+
+    /** ActualText eines markierten Bereichs, bis er ausgegeben ist; Bereiche mit ActualText unterdruecken Zeichen. */
+    private String ersatz;
+    private int ersatzTiefe;
+
+    private PdfText(PdfDatei d, Ergebnis e) {
+        this.d = d;
+        this.e = e;
+    }
+
+    /**
+     * @param e Ergebnis der Analyse (DokumentLeser); bekommt die Befunde zum Text
+     * @return der Text, vielleicht leer; null, wenn die Datei keinen hergibt (dann steht der Grund im Ergebnis)
+     */
+    public static String lesen(Quelle q, Ergebnis e) throws IOException {
+        if (Boolean.TRUE.equals(e.wert("verschluesselt"))) {
+            e.befund(Meldung.KEIN_TEXT, "PDF ist verschluesselt");
+            return null;
+        }
+        PdfDatei d = new PdfDatei(q);
+        try {
+            Map<String, Object> katalog = oeffnen(d);
+            if (katalog == null) {
+                e.befund(Meldung.KEIN_TEXT, "Katalog der PDF-Datei nicht gefunden");
+                return null;
+            }
+            PdfText t = new PdfText(d, e);
+            t.seiten(katalog.get("Pages"), new HashMap<String, Object>(), new HashSet<Object>(), 0);
+            t.befunde();
+            return zusammenfuegen(t.aus.toString());
+        } catch (IllegalArgumentException | ClassCastException | PdfParser.Ende x) {
+            e.befund(Meldung.KEIN_TEXT, "PDF nicht lesbar: " + x.getMessage());
+            return null;
+        }
+    }
+
+    /** Wie PdfLeser: Querverweise, sonst Objekte selbst suchen. */
+    private static Map<String, Object> oeffnen(PdfDatei d) throws IOException {
+        d.querverweise();
+        Map<String, Object> katalog = null;
+        if (d.problem == null) {
+            try {
+                katalog = d.verzeichnis(d.trailer.get("Root"));
+            } catch (IllegalArgumentException x) {
+                katalog = null;
+            }
+        }
+        if (katalog == null) {
+            d.wiederherstellen();
+            katalog = d.verzeichnis(d.trailer.get("Root"));
+        }
+        return katalog;
+    }
+
+    private void befunde() {
+        if (ohneUnicode > 0) {
+            e.befund(Meldung.TEXT_OHNE_UNICODE, ohneUnicode, String.join(", ", stumm));
+        }
+        if (defekt > 0) {
+            e.befund(Meldung.TEXT_UNVOLLSTAENDIG, grund + (defekt > 1 ? " (und " + (defekt - 1) + " weitere)" : ""));
+        }
+    }
+
+    private void defekt(String text) {
+        if (defekt++ == 0) {
+            grund = text;
+        }
+    }
+
+    // ------------------------------------------------------------- Seiten
+
+    private void seiten(Object knoten, Map<String, Object> geerbt, Set<Object> gesehen, int tiefe) throws IOException {
+        if (tiefe > 64 || knoten instanceof PdfParser.Ref && !gesehen.add(knoten)) {
+            defekt("Seitenbaum fehlerhaft");
+            return;
+        }
+        Map<String, Object> k = d.verzeichnis(knoten);
+        if (k == null) {
+            defekt("Seite fehlt");
+            return;
+        }
+        Map<String, Object> mittel = d.verzeichnis(k.get("Resources"));
+        if (mittel == null) {
+            mittel = geerbt;
+        }
+        Object kinder = d.aufloesen(k.get("Kids"));
+        if (kinder instanceof List && !"Page".equals(PdfDatei.name(d.aufloesen(k.get("Type"))))) {
+            for (Object kind : (List<?>) kinder) {
+                seiten(kind, mittel, gesehen, tiefe + 1);
+            }
+            return;
+        }
+        byte[] inhalt = inhalt(d.aufloesen(k.get("Contents")));
+        z = new Zustand();
+        vorher = null;
+        ersatz = null;
+        ersatzTiefe = 0;
+        markiert.clear();
+        aus.leer(Textfluss.LEERZEILE);
+        ausfuehren(inhalt, mittel, 0);
+    }
+
+    /** /Contents: ein Strom oder mehrere, die zusammen einer sind. */
+    private byte[] inhalt(Object c) throws IOException {
+        List<Object> stroeme = new ArrayList<Object>();
+        if (c instanceof List) {
+            for (Object o : (List<?>) c) {
+                stroeme.add(d.aufloesen(o));
+            }
+        } else {
+            stroeme.add(c);
+        }
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        for (Object s : stroeme) {
+            if (s instanceof PdfParser.Strom) {
+                try {
+                    byte[] b = d.daten((PdfParser.Strom) s);
+                    o.write(b, 0, b.length);
+                    o.write('\n');
+                } catch (IllegalArgumentException x) {
+                    defekt("Inhalt einer Seite nicht lesbar: " + x.getMessage());
+                }
+            }
+        }
+        return o.toByteArray();
+    }
+
+    // ------------------------------------------------------------ Befehle
+
+    private void ausfuehren(byte[] b, Map<String, Object> mittel, int tiefe) throws IOException {
+        PdfParser p = new PdfParser(b, 0, true);
+        List<Object> operanden = new ArrayList<Object>();
+        Deque<Zustand> stapel = new ArrayDeque<Zustand>();
+        while (true) {
+            p.leerraum();
+            if (p.pos >= b.length) {
+                break;
+            }
+            int vor = p.pos;
+            Object o;
+            try {
+                o = p.element();
+            } catch (IllegalArgumentException x) {
+                p.pos = Math.max(p.pos, vor + 1);
+                continue;
+            } catch (PdfParser.Ende x) {
+                break;
+            }
+            if (!(o instanceof PdfParser.Wort) || o == PdfParser.NULL) {
+                operanden.add(o);
+                continue;
+            }
+            if (++befehle > MAX_BEFEHLE) {
+                defekt("mehr als " + MAX_BEFEHLE + " Befehle");
+                return;
+            }
+            String w = ((PdfParser.Wort) o).wert;
+            if (w.equals("q")) {
+                stapel.push(z.kopie());
+            } else if (w.equals("Q")) {
+                if (!stapel.isEmpty()) {
+                    z = stapel.pop();
+                }
+            } else if (w.equals("BI")) {
+                bildUeberspringen(p);
+            } else if (w.equals("Do")) {
+                form(operanden, mittel, tiefe);
+            } else {
+                befehl(w, operanden, mittel);
+            }
+            operanden.clear();
+        }
+    }
+
+    private void befehl(String w, List<Object> o, Map<String, Object> mittel) throws IOException {
+        switch (w) {
+            case "cm":
+                if (o.size() >= 6) {
+                    z.ctm = mal(matrix(o), z.ctm);
+                }
+                break;
+            case "BT":
+                tm = EINHEIT;
+                tlm = EINHEIT;
+                break;
+            case "Tf":
+                if (o.size() >= 2) {
+                    z.schrift = schrift(o.get(0), mittel);
+                    z.groesse = zahl(o, 1);
+                }
+                break;
+            case "Tc":
+                z.zeichenabstand = zahl(o, 0);
+                break;
+            case "Tw":
+                z.wortabstand = zahl(o, 0);
+                break;
+            case "Tz":
+                z.skalierung = zahl(o, 0) / 100;
+                break;
+            case "TL":
+                z.zeilenabstand = zahl(o, 0);
+                break;
+            case "Td":
+                weiter(zahl(o, 0), zahl(o, 1));
+                break;
+            case "TD":
+                z.zeilenabstand = -zahl(o, 1);
+                weiter(zahl(o, 0), zahl(o, 1));
+                break;
+            case "Tm":
+                if (o.size() >= 6) {
+                    tm = matrix(o);
+                    tlm = tm;
+                }
+                break;
+            case "T*":
+                weiter(0, -z.zeilenabstand);
+                break;
+            case "Tj":
+                zeigen(letzter(o));
+                break;
+            case "'":
+                weiter(0, -z.zeilenabstand);
+                zeigen(letzter(o));
+                break;
+            case "\"":
+                z.wortabstand = zahl(o, 0);
+                z.zeichenabstand = zahl(o, 1);
+                weiter(0, -z.zeilenabstand);
+                zeigen(letzter(o));
+                break;
+            case "TJ":
+                if (letzter(o) instanceof List) {
+                    for (Object x : (List<?>) letzter(o)) {
+                        if (x instanceof Number) {
+                            ruecken(-((Number) x).doubleValue() / 1000 * z.groesse * z.skalierung);
+                        } else {
+                            zeigen(x);
+                        }
+                    }
+                }
+                break;
+            case "BMC":
+                markiert.push(Boolean.FALSE);
+                break;
+            case "BDC":
+                bereich(letzter(o), mittel);
+                break;
+            case "EMC":
+                bereichEnde();
+                break;
+            default:
+                break;                     // malt oder stellt etwas ein, das den Text nicht aendert
+        }
+    }
+
+    private static Object letzter(List<Object> o) {
+        return o.isEmpty() ? null : o.get(o.size() - 1);
+    }
+
+    private static double zahl(List<Object> o, int i) {
+        return i < o.size() ? PdfTextschrift.zahl(o.get(i), 0) : 0;
+    }
+
+    private static double[] matrix(List<Object> o) {
+        double[] m = new double[6];
+        for (int i = 0; i < 6; i++) {
+            m[i] = zahl(o, i);
+        }
+        return m;
+    }
+
+    /** a mal b (erst a, dann b). */
+    private static double[] mal(double[] a, double[] b) {
+        return new double[] {
+            a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3],
+            a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3],
+            a[4] * b[0] + a[5] * b[2] + b[4], a[4] * b[1] + a[5] * b[3] + b[5]};
+    }
+
+    private void weiter(double x, double y) {
+        tlm = mal(new double[] {1, 0, 0, 1, x, y}, tlm);
+        tm = tlm;
+    }
+
+    private void ruecken(double x) {
+        tm = mal(new double[] {1, 0, 0, 1, x, 0}, tm);
+    }
+
+    private PdfTextschrift schrift(Object name, Map<String, Object> mittel) throws IOException {
+        Map<String, Object> alle = mittel == null ? null : d.verzeichnis(mittel.get("Font"));
+        Object o = alle == null || !(name instanceof PdfParser.Name) ? null : alle.get(((PdfParser.Name) name).wert);
+        if (o == null) {
+            return null;
+        }
+        PdfTextschrift s = schriften.get(o);
+        if (s == null) {
+            Map<String, Object> f = d.verzeichnis(o);
+            if (f == null) {
+                return null;
+            }
+            s = PdfTextschrift.lesen(d, f);
+            schriften.put(o, s);
+        }
+        return s;
+    }
+
+    /** Inline-Bild: hinter "ID", ein Leerzeichen und die Daten bis "EI" zwischen Leerraum. */
+    private static void bildUeberspringen(PdfParser p) {
+        byte[] b = p.b;
+        while (p.pos + 1 < b.length) {
+            if (b[p.pos] == 'I' && b[p.pos + 1] == 'D' && p.pos > 0 && PdfParser.leer(b[p.pos - 1] & 0xFF)
+                    && (p.pos + 2 >= b.length || PdfParser.leer(b[p.pos + 2] & 0xFF))) {
+                p.pos += 3;
+                break;
+            }
+            p.pos++;
+        }
+        while (p.pos + 2 < b.length) {
+            if (PdfParser.leer(b[p.pos] & 0xFF) && b[p.pos + 1] == 'E' && b[p.pos + 2] == 'I'
+                    && (p.pos + 3 >= b.length || PdfParser.leer(b[p.pos + 3] & 0xFF))) {
+                p.pos += 3;
+                return;
+            }
+            p.pos++;
+        }
+        p.pos = b.length;
+    }
+
+    private void form(List<Object> operanden, Map<String, Object> mittel, int tiefe) throws IOException {
+        Object name = letzter(operanden);
+        Map<String, Object> alle = mittel == null ? null : d.verzeichnis(mittel.get("XObject"));
+        Object verweis = alle == null || !(name instanceof PdfParser.Name) ? null
+            : alle.get(((PdfParser.Name) name).wert);
+        Object x = d.aufloesen(verweis);
+        if (!(x instanceof PdfParser.Strom)
+                || !"Form".equals(PdfDatei.name(d.aufloesen(((PdfParser.Strom) x).dict.get("Subtype"))))) {
+            return;
+        }
+        if (tiefe >= MAX_TIEFE || !offeneFormen.add(verweis)) {
+            return;
+        }
+        PdfParser.Strom s = (PdfParser.Strom) x;
+        Zustand davor = z;
+        double[] tmDavor = tm;
+        double[] tlmDavor = tlm;
+        z = z.kopie();
+        Object m = d.aufloesen(s.dict.get("Matrix"));
+        if (m instanceof List && ((List<?>) m).size() >= 6) {
+            z.ctm = mal(matrix(new ArrayList<Object>((List<?>) m)), z.ctm);
+        }
+        Map<String, Object> eigene = d.verzeichnis(s.dict.get("Resources"));
+        try {
+            ausfuehren(d.daten(s), eigene == null ? mittel : eigene, tiefe + 1);
+        } catch (IllegalArgumentException f) {
+            defekt("Formular im Inhalt nicht lesbar: " + f.getMessage());
+        }
+        z = davor;
+        tm = tmDavor;
+        tlm = tlmDavor;
+        offeneFormen.remove(verweis);
+    }
+
+    // ------------------------------------------------- markierte Bereiche
+
+    private void bereich(Object eigenschaften, Map<String, Object> mittel) throws IOException {
+        Object v = eigenschaften;
+        if (v instanceof PdfParser.Name && mittel != null) {
+            Map<String, Object> alle = d.verzeichnis(mittel.get("Properties"));
+            v = alle == null ? null : alle.get(((PdfParser.Name) v).wert);
+        }
+        Map<String, Object> m = d.verzeichnis(v);
+        Object t = m == null ? null : d.aufloesen(m.get("ActualText"));
+        boolean mitText = t instanceof byte[];
+        if (mitText) {
+            if (ersatzTiefe == 0) {
+                ersatz = PdfLeser.text((byte[]) t);
+            }
+            ersatzTiefe++;
+        }
+        markiert.push(mitText);
+    }
+
+    private void bereichEnde() {
+        if (markiert.isEmpty() || !markiert.pop()) {
+            return;
+        }
+        ersatzTiefe--;
+        if (ersatzTiefe == 0 && ersatz != null) {
+            aus.text(ersatz);              // ein Bereich ohne Zeichen
+            ersatz = null;
+        }
+    }
+
+    // --------------------------------------------------------------- Text
+
+    private void zeigen(Object o) {
+        if (!(o instanceof byte[]) || z.schrift == null) {
+            if (o instanceof byte[] && ((byte[]) o).length > 0) {
+                ohneUnicode += ((byte[]) o).length;
+                stumm.add("Schrift fehlt");
+            }
+            return;
+        }
+        byte[] b = (byte[]) o;
+        PdfTextschrift f = z.schrift;
+        int schritt = f.zweiByte ? 2 : 1;
+        for (int i = 0; i + schritt <= b.length; i += schritt) {
+            int code = f.zweiByte ? (b[i] & 0xFF) << 8 | b[i + 1] & 0xFF : b[i] & 0xFF;
+            String u = f.unicode(code);
+            setzen(u, f);
+            double w = f.breite(code) / 1000 * z.groesse + z.zeichenabstand
+                + (code == 32 && !f.zweiByte ? z.wortabstand : 0);
+            ruecken(w * z.skalierung);
+            vorher = mal(tm, z.ctm);
+            vorGroesse = Math.abs(z.groesse);
+        }
+    }
+
+    /** Gibt ein Zeichen aus, davor den Leerraum, den sein Ort ergibt. */
+    private void setzen(String u, PdfTextschrift f) {
+        if (ersatzTiefe > 0) {
+            if (ersatz != null) {
+                abstand();
+                aus.text(ersatz);
+                ersatz = null;
+            }
+            return;
+        }
+        if (u == null) {
+            ohneUnicode++;
+            stumm.add(f.name);
+            return;
+        }
+        abstand();
+        aus.text(u);
+    }
+
+    /** Vergleicht den Ort mit dem Ende des letzten Zeichens, gemessen im Textraum des letzten. */
+    private void abstand() {
+        if (vorher == null) {
+            return;
+        }
+        double[] hier = mal(tm, z.ctm);
+        double dx = hier[4] - vorher[4];
+        double dy = hier[5] - vorher[5];
+        double det = vorher[0] * vorher[3] - vorher[1] * vorher[2];
+        double g = Math.max(1e-6, vorGroesse);
+        if (Math.abs(det) < 1e-12) {
+            aus.leer(Textfluss.ZEILE);
+            return;
+        }
+        double quer = (dx * vorher[3] - dy * vorher[2]) / det;
+        double hoch = (dy * vorher[0] - dx * vorher[1]) / det;
+        // die groessere der beiden Schriften zaehlt: nach einer hochgestellten Zahl geht es in derselben Zeile weiter
+        double jetzt = Math.abs(z.groesse) * Math.sqrt(Math.abs((hier[0] * hier[3] - hier[1] * hier[2]) / det));
+        if (Math.abs(hoch) > 0.5 * Math.max(g, jetzt) || quer < -1.5 * g) {
+            aus.leer(Textfluss.ZEILE);
+        } else if (quer > SPALTE * g) {
+            aus.leer(Textfluss.TABULATOR);
+        } else if (quer > WORT * g) {
+~');
+  teil(q'~            aus.leer(Textfluss.LEERZEICHEN);
+        }
+    }
+
+    /** Trennungen am Zeilenende aufheben: weiche immer, Striche nur vor einem kleinen Buchstaben. */
+    static String zusammenfuegen(String t) {
+        String s = t.replace("\u00ad\n", "");
+        if (s.indexOf("-\n") < 0) {
+            return s;
+        }
+        Matcher m = GETRENNT.matcher(s);
+        StringBuffer sb = new StringBuffer(s.length());
+        while (m.find()) {
+            boolean ergaenzung = NACH_STRICH.contains(" " + m.group(2) + " ");
+            m.appendReplacement(sb, Matcher.quoteReplacement(ergaenzung ? m.group() : m.group(1) + m.group(2)));
+        }
+        m.appendTail(sb);
+        return sb.toString();
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/dokument/PdfText: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/text/Textkodierung
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/text/Textkodierung" AS
+package com.dan.ordx.text;
+
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Zeichensaetze beim Herausziehen von Text (ab 0.7.1). Faellt auf windows-1252
+ * zurueck, wenn es einen Zeichensatz in der Java-Umgebung nicht gibt (in der
+ * OJVM fehlen einige); ein falsches Zeichen ist besser als gar kein Text.
+ */
+final class Textkodierung {
+
+    static final Charset WINDOWS_1252 = gibtEs("windows-1252") ? Charset.forName("windows-1252")
+            : StandardCharsets.ISO_8859_1;
+
+    private Textkodierung() {
+    }
+
+    private static boolean gibtEs(String name) {
+        try {
+            return Charset.isSupported(name);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Zeichensatz nach dem Namen aus der Erkennung. ISO-8859-1 und US-ASCII
+     * lesen wir als windows-1252: dieselben Zeichen, dazu 0x80 bis 0x9F, die
+     * Texte mit dieser Angabe oft trotzdem enthalten (ORDX-0504).
+     */
+    static Charset aus(Object name) {
+        if (name == null || !gibtEs(name.toString())) {
+            return WINDOWS_1252;
+        }
+        Charset c = Charset.forName(name.toString());
+        return c.equals(StandardCharsets.ISO_8859_1) || c.equals(StandardCharsets.US_ASCII) ? WINDOWS_1252 : c;
+    }
+
+    /** Zu einer Codepage (RTF ansicpg, cpg). */
+    static Charset codepage(int nr) {
+        if (nr == 65001) {
+            return StandardCharsets.UTF_8;
+        }
+        if (nr == 10000) {
+            return aus("x-MacRoman");
+        }
+        String[] namen = {"windows-" + nr, "Cp" + nr, "IBM" + nr, "MS" + nr};
+        for (String n : namen) {
+            if (gibtEs(n)) {
+                return Charset.forName(n);
+            }
+        }
+        return WINDOWS_1252;
+    }
+
+    /** Zu einer Zeichentabelle (RTF fcharset); null fuer Symbolschriften. */
+    static Charset fcharset(int nr, Charset vorgabe) {
+        switch (nr) {
+            case 0:
+            case 1:
+                return vorgabe;
+            case 2:
+                return null;
+            case 77:
+                return codepage(10000);
+            case 128:
+                return codepage(932);
+            case 129:
+                return codepage(949);
+            case 134:
+                return codepage(936);
+            case 136:
+                return codepage(950);
+            case 161:
+                return codepage(1253);
+            case 162:
+                return codepage(1254);
+            case 163:
+                return codepage(1258);
+            case 177:
+                return codepage(1255);
+            case 178:
+                return codepage(1256);
+            case 186:
+                return codepage(1257);
+            case 204:
+                return codepage(1251);
+            case 222:
+                return codepage(874);
+            case 238:
+                return codepage(1250);
+            default:
+                return vorgabe;
+        }
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/text/Textkodierung: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/text/Entitaeten  (nutzt Textkodierung)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/text/Entitaeten" AS
+package com.dan.ordx.text;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Zeichenverweise in HTML und XML (ab 0.7.1): die 252 Namen von HTML 4 und
+ * apos, dazu Zahlen dezimal und hexadezimal. Zahlen von 128 bis 159 meinen in
+ * HTML windows-1252 (so lesen es alle Browser).
+ */
+final class Entitaeten {
+
+    /** Name=Codepunkt (hex). */
+    private static final String NAMEN =
+        "AElig=c6 Aacute=c1 Acirc=c2 Agrave=c0 Alpha=391 Aring=c5 Atilde=c3 Auml=c4 Beta=392 Ccedil=c7 "
+        + "Chi=3a7 Dagger=2021 Delta=394 ETH=d0 Eacute=c9 Ecirc=ca Egrave=c8 Epsilon=395 Eta=397 Euml=cb "
+        + "Gamma=393 Iacute=cd Icirc=ce Igrave=cc Iota=399 Iuml=cf Kappa=39a Lambda=39b Mu=39c Ntilde=d1 "
+        + "Nu=39d OElig=152 Oacute=d3 Ocirc=d4 Ograve=d2 Omega=3a9 Omicron=39f Oslash=d8 Otilde=d5 Ouml=d6 "
+        + "Phi=3a6 Pi=3a0 Prime=2033 Psi=3a8 Rho=3a1 Scaron=160 Sigma=3a3 THORN=de Tau=3a4 Theta=398 Uacute=da "
+        + "Ucirc=db Ugrave=d9 Upsilon=3a5 Uuml=dc Xi=39e Yacute=dd Yuml=178 Zeta=396 aacute=e1 acirc=e2 "
+        + "acute=b4 aelig=e6 agrave=e0 alefsym=2135 alpha=3b1 amp=26 and=2227 ang=2220 aring=e5 asymp=2248 "
+        + "atilde=e3 auml=e4 bdquo=201e beta=3b2 brvbar=a6 bull=2022 cap=2229 ccedil=e7 cedil=b8 cent=a2 "
+        + "chi=3c7 circ=2c6 clubs=2663 cong=2245 copy=a9 crarr=21b5 cup=222a curren=a4 dArr=21d3 dagger=2020 "
+        + "darr=2193 deg=b0 delta=3b4 diams=2666 divide=f7 eacute=e9 ecirc=ea egrave=e8 empty=2205 emsp=2003 "
+        + "ensp=2002 epsilon=3b5 equiv=2261 eta=3b7 eth=f0 euml=eb euro=20ac exist=2203 fnof=192 forall=2200 "
+        + "frac12=bd frac14=bc frac34=be frasl=2044 gamma=3b3 ge=2265 gt=3e hArr=21d4 harr=2194 hearts=2665 "
+        + "hellip=2026 iacute=ed icirc=ee iexcl=a1 igrave=ec image=2111 infin=221e int=222b iota=3b9 iquest=bf "
+        + "isin=2208 iuml=ef kappa=3ba lArr=21d0 lambda=3bb lang=2329 laquo=ab larr=2190 lceil=2308 ldquo=201c "
+        + "le=2264 lfloor=230a lowast=2217 loz=25ca lrm=200e lsaquo=2039 lsquo=2018 lt=3c macr=af mdash=2014 "
+        + "micro=b5 middot=b7 minus=2212 mu=3bc nabla=2207 nbsp=a0 ndash=2013 ne=2260 ni=220b not=ac "
+        + "notin=2209 nsub=2284 ntilde=f1 nu=3bd oacute=f3 ocirc=f4 oelig=153 ograve=f2 oline=203e omega=3c9 "
+        + "omicron=3bf oplus=2295 or=2228 ordf=aa ordm=ba oslash=f8 otilde=f5 otimes=2297 ouml=f6 para=b6 "
+        + "part=2202 permil=2030 perp=22a5 phi=3c6 pi=3c0 piv=3d6 plusmn=b1 pound=a3 prime=2032 prod=220f "
+        + "prop=221d psi=3c8 quot=22 rArr=21d2 radic=221a rang=232a raquo=bb rarr=2192 rceil=2309 rdquo=201d "
+        + "real=211c reg=ae rfloor=230b rho=3c1 rlm=200f rsaquo=203a rsquo=2019 sbquo=201a scaron=161 "
+        + "sdot=22c5 sect=a7 shy=ad sigma=3c3 sigmaf=3c2 sim=223c spades=2660 sub=2282 sube=2286 sum=2211 "
+        + "sup=2283 sup1=b9 sup2=b2 sup3=b3 supe=2287 szlig=df tau=3c4 there4=2234 theta=3b8 thetasym=3d1 "
+        + "thinsp=2009 thorn=fe tilde=2dc times=d7 trade=2122 uArr=21d1 uacute=fa uarr=2191 ucirc=fb ugrave=f9 "
+        + "uml=a8 upsih=3d2 upsilon=3c5 uuml=fc weierp=2118 xi=3be yacute=fd yen=a5 yuml=ff zeta=3b6 zwj=200d "
+        + "zwnj=200c apos=27 ";
+
+    private static final Map<String, Integer> TABELLE = new HashMap<String, Integer>();
+
+    static {
+        for (String t : NAMEN.trim().split(" ")) {
+            int g = t.indexOf('=');
+            TABELLE.put(t.substring(0, g), Integer.valueOf(Integer.parseInt(t.substring(g + 1), 16)));
+        }
+    }
+
+    private Entitaeten() {
+    }
+
+    /** Zeichen zu einem Verweis ohne "&" und ";" ("uuml", "#252", "#xFC"); null, wenn es ihn nicht gibt. */
+    static String zeichen(String name) {
+        if (name.length() > 1 && name.charAt(0) == '#') {
+            int c;
+            try {
+                boolean hex = name.charAt(1) == 'x' || name.charAt(1) == 'X';
+                c = hex ? Integer.parseInt(name.substring(2), 16) : Integer.parseInt(name.substring(1));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+            if (c >= 0x80 && c <= 0x9F) {
+                return new String(new byte[] {(byte) c}, Textkodierung.WINDOWS_1252);
+            }
+            if (c <= 0 || c > 0x10FFFF || c >= 0xD800 && c <= 0xDFFF) {
+                return "\ufffd";
+            }
+            return new String(Character.toChars(c));
+        }
+        Integer c = TABELLE.get(name);
+        return c == null ? null : new String(Character.toChars(c.intValue()));
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/text/Entitaeten: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/text/Markuptext  (nutzt Textfluss, Entitaeten)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/text/Markuptext" AS
+package com.dan.ordx.text;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Text aus HTML, XML und GPX (ab 0.7.1). Ein eigener, nachsichtiger Leser
+ * statt SAX: So liefert auch ein Dokument Text, das nicht wohlgeformt ist, und
+ * jede Java-Umgebung liefert denselben.
+ *
+ * HTML  title, Text, alt von Bildern; ohne script, style, template, Kommentare
+ *       und meta. Blockelemente beginnen eine Zeile, Zellen einen Tabulator,
+ *       alles andere trennt nicht (&lt;b&gt;Leucht&lt;/b&gt;turm ist ein Wort).
+ * XML   der Inhalt aller Elemente, je Element eine Zeile, und die Attribute,
+ *       die ein Wort ab vier Buchstaben enthalten (name="Helgoland"), ausser
+ *       Verweisen, Kennungen und Namensraeumen.
+ * GPX   nur Inhalte mit zwei Buchstaben hintereinander (Namen, Beschreibungen,
+ *       Schlagworte); Hoehen, Zeiten und alle Attribute sind Messwerte.
+ */
+final class Markuptext {
+
+    static final int HTML = 0;
+    static final int XML = 1;
+    static final int GPX = 2;
+
+    private static final String BLOCK = " address article aside blockquote body br caption center dd details dialog dir "
+        + "div dl dt fieldset figcaption figure footer form frame h1 h2 h3 h4 h5 h6 head header hr html legend li main "
+        + "menu nav noscript ol optgroup option p pre section select summary table tbody textarea tfoot thead title tr "
+        + "ul ";
+    private static final String ZELLE = " td th ";
+    private static final String OHNE_TEXT = " script style template ";
+    private static final String KEIN_TEXTATTRIBUT = " id idref ref href src class style true false ";
+    private static final Pattern EIGENE = Pattern.compile("<!ENTITY\\s+([A-Za-z_][\\w.-]*)\\s+(?:\"([^\"]*)\"|'([^']*)')\\s*>");
+    private static final int MAX_VERWEIS = 32;
+
+    private final String s;
+    private final int n;
+    private final int modus;
+    private final Textfluss aus = new Textfluss();
+    private final StringBuilder knoten = new StringBuilder();
+    private final Map<String, String> eigene = new HashMap<String, String>();
+    private int pre;
+
+    private Markuptext(String s, int modus) {
+        this.s = s;
+        this.n = s.length();
+        this.modus = modus;
+    }
+
+    static String lesen(String s, int modus) {
+        Markuptext m = new Markuptext(s, modus);
+        m.lauf();
+        return m.aus.toString();
+    }
+
+    private void lauf() {
+        int i = 0;
+        while (i < n) {
+            char c = s.charAt(i);
+            if (c == '<') {
+                int j = markup(i);
+                if (j > i) {
+                    i = j;
+                    continue;
+                }
+            } else if (c == '&') {
+                int semikolon = s.indexOf(';', i + 1);
+                if (semikolon > i + 1 && semikolon - i <= MAX_VERWEIS) {
+                    String z = verweis(s.substring(i + 1, semikolon), true);
+                    if (z != null) {
+                        knoten.append(z);
+                        i = semikolon + 1;
+                        continue;
+                    }
+                }
+            }
+            knoten.append(c);
+            i++;
+        }
+        knotenEnde();
+    }
+
+    /** Verarbeitet, was bei i mit "&lt;" beginnt; liefert die Stelle danach oder i, wenn es Text ist. */
+    private int markup(int i) {
+        if (s.startsWith("<!--", i)) {
+            return nach("-->", i + 4);
+        }
+        if (s.startsWith("<![CDATA[", i)) {
+            int ende = s.indexOf("]]>", i + 9);
+            knoten.append(s, i + 9, ende < 0 ? n : ende);
+            return ende < 0 ? n : ende + 3;
+        }
+        if (s.startsWith("<!", i)) {
+            return doctype(i);
+        }
+        if (s.startsWith("<?", i)) {
+            return nach(modus == HTML ? ">" : "?>", i + 2);
+        }
+        int p = i + 1;
+        boolean schluss = p < n && s.charAt(p) == '/';
+        if (schluss) {
+            p++;
+        }
+        if (p >= n || !(Character.isLetter(s.charAt(p)) || s.charAt(p) == '_')) {
+            return i;
+        }
+        int a = p;
+        while (p < n && !leer(s.charAt(p)) && s.charAt(p) != '>' && s.charAt(p) != '/') {
+            p++;
+        }
+        String name = s.substring(a, p);
+        if (modus == HTML) {
+            name = name.toLowerCase(Locale.ROOT);
+        }
+        vorElement(name, schluss);
+        boolean leeresElement = false;
+        while (p < n && s.charAt(p) != '>') {
+            char c = s.charAt(p);
+            if (leer(c) || c == '/') {
+                leeresElement = c == '/';
+                p++;
+                continue;
+            }
+            leeresElement = false;
+            int an = p;
+            while (p < n && !leer(s.charAt(p)) && s.charAt(p) != '=' && s.charAt(p) != '>' && s.charAt(p) != '/') {
+                p++;
+            }
+            String attribut = s.substring(an, p);
+            int q = p;
+            while (q < n && leer(s.charAt(q))) {
+                q++;
+            }
+            String wert = null;
+            if (q < n && s.charAt(q) == '=') {
+                q++;
+                while (q < n && leer(s.charAt(q))) {
+                    q++;
+                }
+                if (q < n && (s.charAt(q) == '"' || s.charAt(q) == '\'')) {
+                    int ende = s.indexOf(s.charAt(q), q + 1);
+                    wert = s.substring(q + 1, ende < 0 ? n : ende);
+                    q = ende < 0 ? n : ende + 1;
+                } else {
+                    int w = q;
+                    while (q < n && !leer(s.charAt(q)) && s.charAt(q) != '>') {
+                        q++;
+                    }
+                    wert = s.substring(w, q);
+                }
+                p = q;
+            } else if (p == an) {
+                p++;                 // ein einzelnes Zeichen, das kein Name ist
+            }
+            if (wert != null && !schluss) {
+                attribut(name, attribut, wert);
+            }
+        }
+        p = Math.min(n, p + 1);
+        if (modus == HTML) {
+            if (!schluss && !leeresElement && in(OHNE_TEXT, name)) {
+                return ueberspringen(name, p);
+            }
+            if (name.equals("pre")) {
+                pre = Math.max(0, pre + (schluss ? -1 : 1));
+            }
+        }
+        return p;
+    }
+
+    /** Beginn oder Ende eines Elements: was davor stand, ist ein fertiges Stueck Text. */
+    private void vorElement(String name, boolean schluss) {
+        knotenEnde();
+        if (modus != HTML || in(BLOCK, name)) {
+            aus.leer(Textfluss.ZEILE);
+        } else if (in(ZELLE, name)) {
+            aus.leer(Textfluss.TABULATOR);
+        }
+    }
+
+    private void knotenEnde() {
+        if (knoten.length() == 0) {
+            return;
+        }
+        String t = knoten.toString();
+        knoten.setLength(0);
+        if (modus == GPX && buchstaben(t) < 2) {
+            return;
+        }
+        if (pre > 0) {
+            aus.zeilen(t);
+        } else {
+            aus.text(t);
+        }
+    }
+
+    private void attribut(String element, String name, String wert) {
+        if (modus == HTML) {
+            if (name.equalsIgnoreCase("alt") && (element.equals("img") || element.equals("area")
+                                                 || element.equals("input"))) {
+                aus.leer(Textfluss.LEERZEICHEN);
+                aus.text(aufloesen(wert));
+                aus.leer(Textfluss.LEERZEICHEN);
+            }
+            return;
+        }
+        if (modus == GPX || name.startsWith("xml") || name.startsWith("xsi:")
+                || in(KEIN_TEXTATTRIBUT, name.toLowerCase(Locale.ROOT)) || wert.contains("://")
+                || wert.startsWith("urn:") || in(KEIN_TEXTATTRIBUT, wert)) {
+            return;
+        }
+        String t = aufloesen(wert);
+        if (buchstaben(t) >= 4) {
+            aus.leer(Textfluss.ZEILE);
+            aus.text(t);
+            aus.leer(Textfluss.ZEILE);
+        }
+    }
+
+    /** Laengste Folge von Buchstaben. */
+    private static int buchstaben(String t) {
+        int lang = 0;
+        int jetzt = 0;
+        for (int i = 0; i < t.length(); i++) {
+            jetzt = Character.isLetter(t.charAt(i)) ? jetzt + 1 : 0;
+            lang = Math.max(lang, jetzt);
+        }
+        return lang;
+    }
+
+    /** Zeichenverweise in einem Attribut. */
+    private String aufloesen(String t) {
+        if (t.indexOf('&') < 0) {
+            return t;
+        }
+        StringBuilder sb = new StringBuilder(t.length());
+        int i = 0;
+        while (i < t.length()) {
+            char c = t.charAt(i);
+            if (c == '&') {
+                int semikolon = t.indexOf(';', i + 1);
+                String z = semikolon > i + 1 && semikolon - i <= MAX_VERWEIS
+                    ? verweis(t.substring(i + 1, semikolon), true) : null;
+                if (z != null) {
+                    sb.append(z);
+                    i = semikolon + 1;
+                    continue;
+                }
+            }
+            sb.append(c);
+            i++;
+        }
+        return sb.toString();
+    }
+
+    /** Eigene Entitaeten des Dokuments nur eine Ebene tief: so bleibt der Text endlich. */
+    private String verweis(String name, boolean mitEigenen) {
+        if (mitEigenen && eigene.containsKey(name)) {
+            return eigene.get(name);
+        }
+        return Entitaeten.zeichen(name);
+    }
+
+    /** DOCTYPE mit seinem inneren Teil; merkt sich dessen einfache Entitaeten. */
+    private int doctype(int i) {
+        int p = i + 2;
+        char ende = 0;
+        int tiefe = 0;
+        while (p < n) {
+            char c = s.charAt(p);
+            if (ende != 0) {
+                if (c == ende) {
+                    ende = 0;
+                }
+            } else if (s.startsWith("<!--", p)) {
+                p = nach("-->", p + 4);
+                continue;
+            } else if (c == '"' || c == '\'') {
+                ende = c;
+            } else if (c == '[') {
+                tiefe++;
+            } else if (c == ']') {
+                tiefe--;
+            } else if (c == '>' && tiefe <= 0) {
+                p++;
+                break;
+            }
+            p++;
+        }
+        if (modus != HTML) {
+            Matcher m = EIGENE.matcher(s.substring(i, Math.min(p, n)));
+            while (m.find()) {
+                String roh = m.group(2) != null ? m.group(2) : m.group(3);
+                if (!eigene.containsKey(m.group(1)) && roh.indexOf('<') < 0) {
+                    eigene.put(m.group(1), aufloesen(roh));
+                }
+            }
+        }
+        return Math.min(p, n);
+    }
+
+    /** Hinter das Schlusselement von script, style oder template. */
+    private int ueberspringen(String name, int p) {
+        String ende = "</" + name;
+        for (int i = p; i <= n - ende.length(); i++) {
+            if (s.charAt(i) == '<' && s.regionMatches(true, i, ende, 0, ende.length())) {
+                return nach(">", i);
+            }
+        }
+        return n;
+    }
+
+    private int nach(String t, int ab) {
+        int i = s.indexOf(t, Math.min(ab, n));
+        return i < 0 ? n : i + t.length();
+    }
+
+    private static boolean leer(char c) {
+        return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f';
+    }
+
+    private static boolean in(String liste, String name) {
+        return !name.isEmpty() && name.indexOf(' ') < 0 && liste.contains(" " + name + " ");
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/text/Markuptext: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/text/Rtftext  (nutzt Textfluss, Textkodierung)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/text/Rtftext" AS
+package com.dan.ordx.text;
+
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Text aus RTF 1.x (ab 0.7.1): Absaetze, Tabellen, Kopf- und Fusszeilen,
+ * Fussnoten; Zeichen hexadezimal in der Codepage der Schrift, als Steuerwort
+ * u mit Zahl und Ersatzzeichen und als Woerter (emdash, ldblquote ...). Ohne
+ * Text bleiben Schrift- und Farbtabelle, Formatvorlagen, Infoverzeichnis,
+ * Bilder, Feldbefehle, verborgener Text und jedes Ziel, das mit Stern beginnt.
+ */
+final class Rtftext {
+
+    /** Ziele ohne sichtbaren Text. */
+    private static final String OHNE_TEXT = " fonttbl colortbl stylesheet info pict objdata filetbl listtable "
+        + "listoverridetable revtbl rsidtbl themedata colorschememapping datastore latentstyles fldinst generator "
+        + "xmlnstbl nonshppict private annotation atnid atnauthor bkmkstart bkmkend tc tcn xe template mmathPr ";
+    /** Ziele, deren Text fuer sich steht. */
+    private static final String EIGENE_ZEILE = " header headerl headerr headerf footer footerl footerr footerf footnote ";
+    private static final String ZEILE = " par line sect page row nestrow column softline ";
+    private static final String ZELLE = " tab cell nestcell ";
+
+    /** Zustand einer Gruppe. */
+    static final class Gruppe {
+        boolean weg;
+        boolean schriften;
+        boolean verborgen;
+        int ersatz = 1;
+        Charset zeichensatz;
+        boolean symbol;
+
+        Gruppe kopie() {
+            Gruppe g = new Gruppe();
+            g.weg = weg;
+            g.schriften = schriften;
+            g.verborgen = verborgen;
+            g.ersatz = ersatz;
+            g.zeichensatz = zeichensatz;
+            g.symbol = symbol;
+            return g;
+        }
+    }
+
+    private final byte[] b;
+    private final Textfluss aus = new Textfluss();
+    private final Deque<Gruppe> stapel = new ArrayDeque<Gruppe>();
+    private final Map<Integer, Integer> schriften = new HashMap<Integer, Integer>();
+    private final ByteArrayOutputStream roh = new ByteArrayOutputStream();
+    private Gruppe g = new Gruppe();
+    private Charset vorgabe = Textkodierung.WINDOWS_1252;
+    private int schrift;
+    private int auslassen;
+    private int pos;
+
+    private Rtftext(byte[] b) {
+        this.b = b;
+        g.zeichensatz = vorgabe;
+    }
+
+    static String lesen(byte[] b) {
+        Rtftext r = new Rtftext(b);
+        r.lauf();
+        return r.aus.toString();
+    }
+
+    private void lauf() {
+        while (pos < b.length) {
+            int c = b[pos] & 0xFF;
+            if (c == '{') {
+                fertig();
+                auslassen = 0;
+                stapel.push(g);
+                g = g.kopie();
+                pos++;
+            } else if (c == '}') {
+                fertig();
+                auslassen = 0;
+                if (!stapel.isEmpty()) {
+                    g = stapel.pop();
+                }
+                pos++;
+            } else if (c == '\\') {
+                pos++;
+                befehl();
+            } else if (c == '\r' || c == '\n' || c == 0) {
+                pos++;
+            } else {
+                zeichen(c);
+                pos++;
+            }
+        }
+        fertig();
+    }
+
+    /** Ein Byte im Zeichensatz der Schrift. */
+    private void zeichen(int c) {
+        if (auslassen > 0) {
+            auslassen--;
+        } else if (!g.weg && !g.verborgen) {
+            roh.write(c);
+        }
+    }
+
+    /** Dekodiert die gesammelten Byte: mehrere hintereinander koennen ein Zeichen sein (ostasiatisch). */
+    private void fertig() {
+        if (roh.size() == 0) {
+            return;
+        }
+        byte[] d = roh.toByteArray();
+        roh.reset();
+        if (g.symbol) {
+            for (byte x : d) {
+                aus.zeichen((x & 0xFF) == 0xB7 ? '\u2022' : ' ');
+            }
+        } else {
+            aus.text(new String(d, g.zeichensatz));
+        }
+    }
+
+    private void unicode(int n) {
+        fertig();
+        if (!g.weg && !g.verborgen) {
+            aus.zeichen((char) (n < 0 ? n + 65536 : n));
+        }
+        auslassen = g.ersatz;
+    }
+
+    private void leer(int art) {
+        fertig();
+        if (!g.weg && !g.verborgen) {
+            aus.leer(art);
+        }
+    }
+
+    private void befehl() {
+        if (pos >= b.length) {
+            return;
+        }
+        int c = b[pos] & 0xFF;
+        if (!(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z')) {
+            pos++;
+            symbol(c);
+            return;
+        }
+        int a = pos;
+        while (pos < b.length && (b[pos] >= 'a' && b[pos] <= 'z' || b[pos] >= 'A' && b[pos] <= 'Z')) {
+            pos++;
+        }
+        String wort = new String(b, a, pos - a, StandardCharsets.US_ASCII);
+        int z = pos;
+        if (z < b.length && b[z] == '-') {
+            z++;
+        }
+        int ziffern = z;
+        while (z < b.length && b[z] >= '0' && b[z] <= '9' && z - ziffern < 10) {
+            z++;
+        }
+        boolean mitZahl = z > ziffern;
+        int zahl = 0;
+        if (mitZahl) {
+            zahl = (int) Long.parseLong(new String(b, pos, z - pos, StandardCharsets.US_ASCII));
+            pos = z;
+        }
+        if (pos < b.length && b[pos] == ' ') {
+            pos++;
+        }
+        auslassen = 0;
+        wort(wort, mitZahl, zahl);
+    }
+
+    /** Backslash mit einem Zeichen, das kein Buchstabe ist. */
+    private void symbol(int c) {
+        if (c == '\'') {
+            if (pos + 1 < b.length) {
+                int h = Character.digit(b[pos], 16);
+                int l = Character.digit(b[pos + 1], 16);
+                if (h >= 0 && l >= 0) {
+                    zeichen(h * 16 + l);
+                    pos += 2;
+                }
+            }
+        } else if (c == '\\' || c == '{' || c == '}') {
+            zeichen(c);
+        } else if (c == 0x7E) {           // Tilde: geschuetztes Leerzeichen
+            leer(Textfluss.LEERZEICHEN);
+        } else if (c == '_') {
+            zeichen('-');
+        } else if (c == '*') {
+            g.weg = true;                 // ein Ziel, das ein Leser weglassen darf
+        } else if (c == '\n' || c == '\r') {
+            leer(Textfluss.ZEILE);
+        }
+        // Trennstelle (-), Formelzeichen (|) und Untereintrag (:) tragen keinen Text
+    }
+
+    private void wort(String w, boolean mitZahl, int zahl) {
+        if (w.equals("u") && mitZahl) {
+            unicode(zahl);
+        } else if (w.equals("uc") && mitZahl) {
+            g.ersatz = Math.max(0, zahl);
+        } else if (w.equals("bin") && mitZahl) {
+            pos = (int) Math.min(b.length, (long) pos + Math.max(0, zahl));
+        } else if (in(ZEILE, w)) {
+            leer(Textfluss.ZEILE);
+        } else if (in(ZELLE, w)) {
+            leer(Textfluss.TABULATOR);
+        } else if (w.equals("f") && mitZahl) {
+            fertig();
+            schrift = zahl;
+            if (!g.schriften) {
+                schriftWaehlen();
+            }
+        } else if (w.equals("fcharset") && g.schriften) {
+            schriften.put(schrift, zahl);
+        } else if (w.equals("plain")) {
+            fertig();
+            g.verborgen = false;
+            g.zeichensatz = vorgabe;
+            g.symbol = false;
+        } else if (w.equals("v")) {
+            fertig();
+            g.verborgen = !mitZahl || zahl != 0;
+        } else if (w.equals("ansicpg") && mitZahl) {
+            vorgabe(Textkodierung.codepage(zahl));
+        } else if (w.equals("mac")) {
+            vorgabe(Textkodierung.codepage(10000));
+        } else if (w.equals("pc")) {
+            vorgabe(Textkodierung.codepage(437));
+        } else if (w.equals("pca")) {
+            vorgabe(Textkodierung.codepage(850));
+        } else if (in(OHNE_TEXT, w)) {
+            g.weg = true;
+            g.schriften = w.equals("fonttbl");
+        } else if (in(EIGENE_ZEILE, w)) {
+            leer(Textfluss.ZEILE);
+        } else {
+            einZeichen(w);
+        }
+    }
+
+    private void einZeichen(String w) {
+        char c;
+        switch (w) {
+            case "emdash":
+                c = '\u2014';
+                break;
+            case "endash":
+                c = '\u2013';
+                break;
+            case "lquote":
+                c = '\u2018';
+                break;
+            case "rquote":
+                c = '\u2019';
+                break;
+            case "ldblquote":
+                c = '\u201c';
+                break;
+            case "rdblquote":
+                c = '\u201d';
+                break;
+            case "bullet":
+                c = '\u2022';
+                break;
+            case "emspace":
+            case "enspace":
+            case "qmspace":
+                c = ' ';
+                break;
+            default:
+                return;                    // Formatierung
+        }
+        fertig();
+        if (!g.weg && !g.verborgen) {
+            aus.zeichen(c);
+        }
+    }
+
+    private void vorgabe(Charset c) {
+        fertig();
+        vorgabe = c;
+        g.zeichensatz = c;
+    }
+
+    private void schriftWaehlen() {
+        Integer fc = schriften.get(schrift);
+        Charset c = fc == null ? vorgabe : Textkodierung.fcharset(fc, vorgabe);
+        g.symbol = c == null;
+        g.zeichensatz = c == null ? vorgabe : c;
+    }
+
+    private static boolean in(String liste, String w) {
+        return liste.contains(" " + w + " ");
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/text/Rtftext: ' || SQLERRM);
+END;
+/
+
+PROMPT   com/dan/ordx/text/Textauszug  (nutzt Art, Ergebnis, Format, Meldung, Optionen, Stufe, DokumentLeser, PdfText, Erkennung, Quelle, Rtftext, Textkodierung, Markuptext)
+DECLARE
+  l_ddl CLOB;
+  PROCEDURE teil(p VARCHAR2) IS
+  BEGIN
+    DBMS_LOB.WRITEAPPEND(l_ddl, LENGTH(p), p);
+  END teil;
+BEGIN
+  DBMS_LOB.CREATETEMPORARY(l_ddl, TRUE);
+  teil(q'~CREATE OR REPLACE AND COMPILE JAVA SOURCE NAMED ordx."com/dan/ordx/text/Textauszug" AS
+package com.dan.ordx.text;
+
+import com.dan.ordx.Art;
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Format;
+import com.dan.ordx.Meldung;
+import com.dan.ordx.Optionen;
+import com.dan.ordx.Stufe;
+import com.dan.ordx.dokument.DokumentLeser;
+import com.dan.ordx.dokument.PdfText;
+import com.dan.ordx.erkennung.Erkennung;
+import com.dan.ordx.quelle.Quelle;
+import java.io.IOException;
+
+/**
+ * Der sichtbare Text eines Dokuments (ab 0.7.1), fuer den Volltext: TXT, CSV,
+ * HTML, RTF, XML, GPX und PDF. Wirft nie: Fehler stehen als Befund im
+ * Ergebnis, der Text ist dann null.
+ *
+ * Das Ergebnis ist die Analyse des Dokuments (Zeichensatz, Sprache, Seiten,
+ * Befunde wie bei Ordx.analysieren), dazu text_zeichen (UTF-16-Einheiten, so
+ * zaehlt auch DBMS_LOB.GETLENGTH in einer Unicode-Datenbank) und text_woerter
+ * (Folgen von Buchstaben und Ziffern, wie im Manifest des Generators).
+ *
+ * Der Text ist bereinigt: Zeilen enden mit LF und ohne Leerraum, hoechstens
+ * eine Leerzeile hintereinander, geschuetzte Leerzeichen sind Leerzeichen,
+ * weiche Trennstriche fallen weg, Ligaturen sind aufgeloest (sonst faende
+ * niemand das "fi" in "Schiff"), Steuerzeichen gibt es nicht.
+ */
+public final class Textauszug {
+
+    /** Groessere Dokumente liest ORDX nicht als Text (Speicher der Sitzung). */
+    static final long MAX_BYTE = 64L * 1024 * 1024;
+
+    private static final String[] LIGATUREN = {"ff", "fi", "fl", "ffi", "ffl", "st", "st"};
+
+    /** Ergebnis und Text. */
+    public static final class Lesung {
+        public final Ergebnis ergebnis;
+        /** null, wenn das Ergebnis den Status FEHLER hat. */
+        public final String text;
+
+        Lesung(Ergebnis ergebnis, String text) {
+            this.ergebnis = ergebnis;
+            this.text = text;
+        }
+    }
+
+    private Textauszug() {
+    }
+
+    /** @param name Dateiname fuer die Endungspruefung oder null */
+    public static Lesung lesen(Quelle q, String name) {
+        Ergebnis e = new Ergebnis();
+        String t = null;
+        try {
+            Erkennung.erkennen(q, name, e);
+            Format f = e.format();
+            if (f == null) {
+                return new Lesung(e, null);
+            }
+            if (e.art() != Art.DOKUMENT) {
+                e.befund(Meldung.KEIN_TEXT, "Inhalt ist " + e.art() + " (" + f + "), Text haben nur Dokumente");
+                return new Lesung(e, null);
+            }
+            DokumentLeser.lesen(q, e, Optionen.standard());
+            if (e.status() == Stufe.FEHLER) {
+                return new Lesung(e, null);
+            }
+            if (q.laenge() > MAX_BYTE) {
+                e.befund(Meldung.KEIN_TEXT, "Dokument zu gross (" + q.laenge() + " Byte, hoechstens " + MAX_BYTE + ")");
+                return new Lesung(e, null);
+            }
+            t = roh(q, e, f);
+            if (t == null) {
+                return new Lesung(e, null);
+            }
+            t = bereinigen(t);
+            e.wert("text_zeichen", t.length());
+            e.wert("text_woerter", woerter(t));
+            if (t.isEmpty()) {
+                e.befund(Meldung.TEXT_LEER, f == Format.PDF ? " (PDF vielleicht nur mit Bildern)" : "");
+            }
+        } catch (IOException x) {
+            e.befund(Meldung.LESEFEHLER, x.getClass().getSimpleName() + ": " + x.getMessage());
+            t = null;
+        } catch (OutOfMemoryError x) {
+            e.befund(Meldung.KEIN_TEXT, "Speicher der Java-Sitzung reicht nicht");
+            t = null;
+        } catch (RuntimeException x) {
+            e.befund(Meldung.INTERN, x.getClass().getSimpleName() + (x.getMessage() == null ? "" : ": "
+                                                                       + x.getMessage()));
+            t = null;
+        }
+        return new Lesung(e, t);
+    }
+
+    private static String roh(Quelle q, Ergebnis e, Format f) throws IOException {
+        if (f == Format.PDF) {
+            return PdfText.lesen(q, e);
+        }
+        byte[] b = q.bytes(0, (int) q.laenge());
+        if (f == Format.RTF) {
+            return Rtftext.lesen(b);
+        }
+        String t = new String(b, Textkodierung.aus(e.wert("zeichensatz")));
+        if (t.length() > 0 && t.charAt(0) == 0xFEFF) {
+            t = t.substring(1);
+        }
+        if (f == Format.HTML) {
+            return Markuptext.lesen(t, Markuptext.HTML);
+        }
+        if (f == Format.XML) {
+            return Markuptext.lesen(t, Markuptext.XML);
+        }
+        if (f == Format.GPX) {
+            return Markuptext.lesen(t, Markuptext.GPX);
+        }
+        return f == Format.CSV ? csv(t) : t;
+    }
+
+    // ----------------------------------------------------------------- CSV
+
+    /** Felder ohne Anfuehrungszeichen, mit Tabulator getrennt; ein Umbruch im Feld wird ein Leerzeichen. */
+    static String csv(String t) {
+        char trenner = trenner(t);
+        StringBuilder sb = new StringBuilder(t.length());
+        boolean zitat = false;
+        boolean feldanfang = true;
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (zitat) {
+                if (c == '"') {
+                    if (i + 1 < t.length() && t.charAt(i + 1) == '"') {
+                        sb.append('"');
+                        i++;
+                    } else {
+                        zitat = false;
+                    }
+                } else {
+                    sb.append(c == '\n' || c == '\r' ? ' ' : c);
+                }
+            } else if (c == '"' && feldanfang) {
+                zitat = true;
+                feldanfang = false;
+            } else if (c == trenner) {
+                sb.append('\t');
+                feldanfang = true;
+            } else {
+                sb.append(c);
+                feldanfang = c == '\n' || c == '\r';
+            }
+        }
+        return sb.toString();
+    }
+
+    /** Das haeufigste der ueblichen Trennzeichen in der ersten Zeile, ausserhalb von Anfuehrungszeichen. */
+    private static char trenner(String t) {
+        String kandidaten = ";,\t|";
+        int[] zahl = new int[kandidaten.length()];
+        boolean zitat = false;
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (c == '"') {
+                zitat = !zitat;
+            } else if (!zitat && c == '\n') {
+                break;
+            } else if (!zitat && kandidaten.indexOf(c) >= 0) {
+                zahl[kandidaten.indexOf(c)]++;
+            }
+        }
+        int bester = 0;
+        for (int k = 1; k < zahl.length; k++) {
+            if (zahl[k] > zahl[bester]) {
+                bester = k;
+            }
+        }
+        return kandidaten.charAt(bester);
+    }
+
+    // ----------------------------------------------------------- Bereinigen
+
+    static String bereinigen(String t) {
+        StringBuilder sb = new StringBuilder(t.length());
+        int leerzeilen = 0;
+        int n = t.length();
+        for (int i = 0; i < n; i++) {
+            char c = t.charAt(i);
+            if (c == '\r' && i + 1 < n && t.charAt(i + 1) == '\n') {
+                continue;
+            }
+            if (c == '\n' || c == '\r' || c == 0x0C || c == 0x0B || c == 0x85 || c == 0x2028
+                    || c == 0x2029) {
+                int k = sb.length();
+                while (k > 0 && (sb.charAt(k - 1) == ' ' || sb.charAt(k - 1) == '\t')) {
+                    k--;
+                }
+                sb.setLength(k);
+                leerzeilen = k > 0 && sb.charAt(k - 1) == '\n' ? leerzeilen + 1 : 0;
+                if (k > 0 && leerzeilen <= 1) {
+                    sb.append('\n');
+                }
+            } else if (c == 0xAD || c == 0xFEFF || c == 0x200B || c == 0x2060) {
+                continue;                  // unsichtbar: weicher Trennstrich, BOM, Leerzeichen ohne Breite
+            } else if (c == '\t') {
+                sb.append(c);
+            } else if (c < ' ' || c >= 0x7F && c < 0xA0 || c == 0xA0 || c == 0x202F || c >= 0x2000
+                       && c <= 0x200A) {
+                sb.append(' ');
+            } else if (c >= 0xFB00 && c <= 0xFB06) {
+                sb.append(LIGATUREN[c - 0xFB00]);
+            } else if (Character.isHighSurrogate(c)) {
+                if (i + 1 < n && Character.isLowSurrogate(t.charAt(i + 1))) {
+                    sb.append(c).append(t.charAt(++i));
+                } else {
+                    sb.append('\ufffd');
+                }
+            } else if (Character.isLowSurrogate(c) || c >= 0xFFFE) {
+                sb.append('\ufffd');
+            } else {
+                sb.append(c);
+            }
+        }
+        return sb.toString().trim();
+    }
+
+    /** Folgen von Buchstaben und Ziffern. */
+    public static int woerter(String t) {
+        int zahl = 0;
+        boolean imWort = false;
+        for (int i = 0; i < t.length();) {
+            int c = t.codePointAt(i);
+            i += Character.charCount(c);
+            boolean w = Character.isLetterOrDigit(c);
+            if (w && !imWort) {
+                zahl++;
+            }
+            imWort = w;
+        }
+        return zahl;
+    }
+}
+~');
+  EXECUTE IMMEDIATE l_ddl;
+  DBMS_LOB.FREETEMPORARY(l_ddl);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('  FEHLER com/dan/ordx/text/Textauszug: ' || SQLERRM);
+END;
+/
+
 PROMPT   com/dan/ordx/ton/Abtastwerte  (nutzt Quelle, Senke)
 DECLARE
   l_ddl CLOB;
@@ -23682,7 +26480,7 @@ EXCEPTION
 END;
 /
 
-PROMPT   com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, Bearbeitungsfehler, Werkstatt, Werkstueck, FilmLeser, JsonSchreiber, Aehnlichkeit, Merkmalsrechner, Metadatenwerkstatt, PufferQuelle, Pruefsumme, Quelle, MediumXml, BlobSenke, LobQuelle)
+PROMPT   com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, Bearbeitungsfehler, Werkstatt, Werkstueck, FilmLeser, JsonSchreiber, Aehnlichkeit, Merkmalsrechner, Metadatenwerkstatt, PufferQuelle, Pruefsumme, Quelle, Textauszug, MediumXml, BlobSenke, LobQuelle)
 DECLARE
   l_ddl CLOB;
   PROCEDURE teil(p VARCHAR2) IS
@@ -23711,6 +26509,7 @@ import com.dan.ordx.metadaten.Metadatenwerkstatt;
 import com.dan.ordx.quelle.PufferQuelle;
 import com.dan.ordx.quelle.Pruefsumme;
 import com.dan.ordx.quelle.Quelle;
+import com.dan.ordx.text.Textauszug;
 import com.dan.ordx.xml.MediumXml;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -23847,10 +26646,15 @@ public final class OrdxDb {
     static void schreiben(CLOB ziel, String text) throws SQLException {
         ziel.truncate(0);
         long pos = 1;
-        for (int i = 0; i < text.length(); i += BLOCK) {
-            String stueck = text.substring(i, Math.min(text.length(), i + BLOCK));
-            ziel.setString(pos, stueck);
-            pos += stueck.length();
+        int i = 0;
+        while (i < text.length()) {
+            int ende = Math.min(text.length(), i + BLOCK);
+            if (ende < text.length() && Character.isHighSurrogate(text.charAt(ende - 1))) {
+                ende--;                    // ein Zeichen aus zwei Einheiten nicht zerschneiden
+            }
+            ziel.setString(pos, text.substring(i, ende));
+            pos += ende - i;
+            i = ende;
         }
     }
 
@@ -24173,14 +26977,14 @@ public final class OrdxDb {
     /** Wie metadatenBlob fuer ein BFILE (PL/SQL hat es in der Regel schon geoeffnet). */
     public static String metadatenBfile(BFILE datei, String name, String typ, CLOB[] xml) {
         if (datei == null) {
-            return fehlt("BFILE ist NULL");
+~');
+  teil(q'~            return fehlt("BFILE ist NULL");
         }
         boolean selbstGeoeffnet = false;
         try {
             if (!datei.isFileOpen()) {
                 if (!datei.fileExists()) {
-~');
-  teil(q'~                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
                 }
                 datei.openFile();
                 selbstGeoeffnet = true;
@@ -24255,6 +27059,55 @@ public final class OrdxDb {
                 }
             }
         }
+    }
+
+    // --------------------------------------------- Textauszug (ab 0.7.1)
+
+    /**
+     * Der sichtbare Text eines Dokuments nach ziel[0] (temporaerer CLOB). Das
+     * JSON ist die Analyse des Dokuments mit text_zeichen und text_woerter -
+     * oder ein Befund mit Status FEHLER (ORDX-0520 kein Dokument, verschluesselt
+     * ...); dann bleibt ziel[0] unberuehrt.
+     */
+    public static String textBlob(BLOB inhalt, String name, CLOB[] ziel) {
+        if (inhalt == null) {
+            return fehlt("BLOB ist NULL");
+        }
+        try {
+            return textAusgeben(Textauszug.lesen(new PufferQuelle(new LobQuelle(inhalt)), name), ziel);
+        } catch (IOException | SQLException | RuntimeException e) {
+            return intern(e);
+        }
+    }
+
+    /** Wie textBlob fuer ein BFILE (PL/SQL hat es in der Regel schon geoeffnet). */
+    public static String textBfile(BFILE datei, String name, CLOB[] ziel) {
+        if (datei == null) {
+            return fehlt("BFILE ist NULL");
+        }
+        boolean selbstGeoeffnet = false;
+        try {
+            if (!datei.isFileOpen()) {
+                if (!datei.fileExists()) {
+                    return fehlt("Datei " + datei.getDirAlias() + "/" + datei.getName() + " nicht gefunden");
+                }
+                datei.openFile();
+                selbstGeoeffnet = true;
+            }
+            String n = name != null ? name : datei.getName();
+            return textAusgeben(Textauszug.lesen(new PufferQuelle(new LobQuelle(datei)), n), ziel);
+        } catch (SQLException | IOException | RuntimeException e) {
+            return intern(e);
+        } finally {
+            schliessen(datei, selbstGeoeffnet);
+        }
+    }
+
+    private static String textAusgeben(Textauszug.Lesung l, CLOB[] ziel) throws SQLException {
+        if (l.text != null && ziel != null && ziel.length > 0 && ziel[0] != null) {
+            schreiben(ziel[0], l.text);
+        }
+        return json(l.ergebnis);
     }
 
     /** Inhalt eines CLOB als Text; null bei NULL. */
@@ -24397,7 +27250,7 @@ BEGIN
     END LOOP;
     RAISE_APPLICATION_ERROR(-20193, l_ungueltig || ' ungueltige Java-Objekte in ORDX.');
   END IF;
-  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (erwartet 109).');
+  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (erwartet 119).');
 END;
 /
 

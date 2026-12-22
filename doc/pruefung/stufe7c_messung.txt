@@ -1,0 +1,279 @@
+
+Messung fuer Stufe 7c Teil 2
+============================
+
+CONTAINER    BENUTZER     JETZT                ORDX
+------------ ------------ -------------------- --------------------
+PDBORCL      ORD_DEMO     2026-12-22 04:34:45  0.7.0 / 7a
+Keine Fehler.
+    l_json := ordx.ordx_format.textauszug(BFILENAME('ORD_DEMO_MEDIEN', m.datei), NULL, l_text);
+                               *
+FEHLER in Zeile 36:
+ORA-06550: Zeile 36, Spalte 32:
+PLS-00302: Komponente 'TEXTAUSZUG' muss deklariert werden
+ORA-06550: Zeile 36, Spalte 5:
+PL/SQL: Statement ignored
+
+
+
+=== S Sprache: AUTO_LEXER an drei Fassungen (alle Dokumente sind deutsch) ===
+BEREICH   PROBE                                                     STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SPRACHE   Richtlinie M7C_SPRACHE (AUTO_LEXER)                       OK     ok
+
+=== S Sprache: Kontrolltexte ===
+BEREICH   PROBE                                                     STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+KONTROLLE deutsch: ein Satz                                         INFO   german=93 dutch=90 danish=88 swedish=88 (Abstand 3) german Rang 1 mit 93
+KONTROLLE deutsch: zwei Saetze                                      INFO   german=94 dutch=89 swedish=88 danish=87 (Abstand 5) german Rang 1 mit 94
+KONTROLLE englisch: ein Satz                                        INFO   american=93 dutch=90 danish=90 swedish=90 (Abstand 3) german Rang 7 mit 89
+KONTROLLE englisch: zwei Saetze                                     INFO   american=93 danish=90 dutch=90 bokmal=90 (Abstand 3) german Rang 7 mit 89
+KONTROLLE daenisch: ein Satz                                        INFO   bokmal=91 nynorsk=91 danish=91 swedish=89 (Abstand 0) german Rang 7 mit 79
+KONTROLLE daenisch: zwei Saetze                                     INFO   danish=91 bokmal=91 nynorsk=91 swedish=89 (Abstand 0) german Rang 8 mit 80
+KONTROLLE niederlaendisch: ein Satz                                 INFO   dutch=96 danish=93 swedish=93 german=92 (Abstand 3) german Rang 4 mit 92
+KONTROLLE niederlaendisch: zwei Saetze                              INFO   dutch=95 danish=91 german=91 bokmal=90 (Abstand 4) german Rang 3 mit 91
+KONTROLLE franzoesisch: ein Satz                                    INFO   french=95 american=92 italian=92 dutch=91 (Abstand 3) german Rang 11 mit 90
+KONTROLLE franzoesisch: zwei Saetze                                 INFO   french=95 catalan=89 portuguese=89 spanish=88 (Abstand 6) german Rang 5 mit 88
+KONTROLLE polnisch: ein Satz                                        INFO   polish=92 hungarian=73 slovak=72 portuguese=72 (Abstand 19) german Rang 20 mit 68
+KONTROLLE polnisch: zwei Saetze                                     INFO   polish=92 slovak=80 slovenian=79 czech=79 (Abstand 12) german Rang 19 mit 76
+
+=== S Sprache: Funktionswoerter je hundert Worte ===
+BEREICH   PROBE                                                     STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+=== I Index: Vorgaben der Datenbank, Wortliste, Stoppliste ===
+BEREICH   PROBE                                                     STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+VORGABE   CTXSYS.DEFAULT_STOPLIST                                   OK     114 Woerter: Mr Mrs Ms a all almost also although an and any are as at be because been both but by can could d did do
+VORGABE   CTXSYS.DEFAULT_LEXER und DEFAULT_WORDLIST                 OK     DEFAULT_WORDLIST.FUZZY_MATCH=GENERIC DEFAULT_WORDLIST.STEMMER=ENGLISH
+VORGABE   Parameter von CTX_DOC.SNIPPET                             OK     INDEX_NAME VARCHAR2, TEXTKEY VARCHAR2, TEXT_QUERY VARCHAR2, STARTTAG VARCHAR2, ENDTAG VARCHAR2, ENTITY_TRANSLATION PL/SQL BOOLEAN, SEPARATOR VARCHAR2, RADIUS NUMBER, MAX_LENGTH NUMBER, USE_SAVED_COPY NUMBER
+INDEX     Wortliste M7C_WL: Stamm und unscharf GERMAN, SUBSTRING_INDEX OK     ok
+INDEX     Stoppliste M7C_STOPP: deutsche Funktionswoerter           OK     ok
+INDEX     Lexer M7C_LEX1: Umschrift GERMAN                          OK     ok
+INDEX     Lexer M7C_LEX2: Umschrift GERMAN, BASE_LETTER             OK     ok
+INDEX     Lexer M7C_LEX3: wie 2, OVERRIDE_BASE_LETTER               OK     ok
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+I Vorgaben: 8 Proben   OK: 8   WIRFT: 0
+
+=== I Index: Lexer 1 (Umschrift) ===
+BEREICH   PROBE                                                     STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+INDEX     M7C_IX anlegen                                            OK     1790 ms
+INDEX     Zeilen mit Fehler, Tokens, Tokens mit TURM oder T?RM      OK     0 Fehler, 0 Tokens:
+BEGRIFFE  Suchbegriffe finden ihr Dokument                          INFO   0 von 0, dazu 0 Treffer in anderen Dokumenten
+SUCHE     {Leuchttürme}                                             OK     kein Treffer
+SUCHE     {Leuchttuerme}                                            OK     kein Treffer
+SUCHE     {Leuchtturme}                                             OK     kein Treffer
+SUCHE     {Büsum}                                                   OK     kein Treffer
+SUCHE     {Buesum}                                                  OK     kein Treffer
+SUCHE     {Busum}                                                   OK     kein Treffer
+SUCHE     {Sturmböen}                                               OK     kein Treffer
+SUCHE     {Sturmboeen}                                              OK     kein Treffer
+SUCHE     {Sturmboen}                                               OK     kein Treffer
+SUCHE     ${Leuchtturm}                                             OK     kein Treffer
+SUCHE     ${Seehund}                                                OK     kein Treffer
+SUCHE     ${Salzwiese}                                              OK     kein Treffer
+SUCHE     ${Kutter}                                                 OK     kein Treffer
+SUCHE     fuzzy({Kuter},60,20,weight)                               OK     kein Treffer
+SUCHE     fuzzy({Seeschwalbe},60,20,weight)                         OK     kein Treffer
+SUCHE     fuzzy({Westerhefer},60,20,weight)                         OK     kein Treffer
+SUCHE     fuzzy({Strandkorp},60,20,weight)                          OK     kein Treffer
+SUCHE     %turm%                                                    OK     kein Treffer
+SUCHE     %tuerm%                                                   OK     kein Treffer
+SUCHE     %hund%                                                    OK     kein Treffer
+SUCHE     Strand%                                                   OK     kein Treffer
+SUCHE     %protokoll                                                OK     kein Treffer
+SUCHE     {Turm}                                                    OK     kein Treffer
+SUCHE     {Protokoll}                                               OK     kein Treffer
+SUCHE     {Wanderung}                                               OK     kein Treffer
+SUCHE     {Kutter} AND {Krabben}                                    OK     kein Treffer
+SUCHE     NEAR(({Kutter},{Krabben}),10)                             OK     kein Treffer
+SUCHE     {Kutter Seeschwalbe}                                      OK     kein Treffer
+SUCHE     {in den Salzwiesen}                                       OK     kein Treffer
+SUCHE     {Westerhever Leuchtturm}                                  OK     kein Treffer
+SUCHE     {54}                                                      OK     kein Treffer
+SUCHE     {1.4}                                                     OK     kein Treffer
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+I Lexer 1: 34 Proben   OK: 34   WIRFT: 0
+
+=== I Index: Lexer 2 (Umschrift, BASE_LETTER) ===
+BEREICH   PROBE                                                     STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+INDEX     M7C_IX entfernen                                          OK     279 ms
+INDEX     M7C_IX anlegen                                            OK     263 ms
+INDEX     Zeilen mit Fehler, Tokens, Tokens mit TURM oder T?RM      OK     0 Fehler, 0 Tokens:
+BEGRIFFE  Suchbegriffe finden ihr Dokument                          INFO   0 von 0, dazu 0 Treffer in anderen Dokumenten
+SUCHE     {Leuchttürme}                                             OK     kein Treffer
+SUCHE     {Leuchttuerme}                                            OK     kein Treffer
+SUCHE     {Leuchtturme}                                             OK     kein Treffer
+SUCHE     {Büsum}                                                   OK     kein Treffer
+SUCHE     {Buesum}                                                  OK     kein Treffer
+SUCHE     {Busum}                                                   OK     kein Treffer
+SUCHE     {Sturmböen}                                               OK     kein Treffer
+SUCHE     {Sturmboeen}                                              OK     kein Treffer
+SUCHE     {Sturmboen}                                               OK     kein Treffer
+SUCHE     ${Leuchtturm}                                             OK     kein Treffer
+SUCHE     ${Seehund}                                                OK     kein Treffer
+SUCHE     ${Salzwiese}                                              OK     kein Treffer
+SUCHE     ${Kutter}                                                 OK     kein Treffer
+SUCHE     fuzzy({Kuter},60,20,weight)                               OK     kein Treffer
+SUCHE     fuzzy({Seeschwalbe},60,20,weight)                         OK     kein Treffer
+SUCHE     fuzzy({Westerhefer},60,20,weight)                         OK     kein Treffer
+SUCHE     fuzzy({Strandkorp},60,20,weight)                          OK     kein Treffer
+SUCHE     %turm%                                                    OK     kein Treffer
+SUCHE     %tuerm%                                                   OK     kein Treffer
+SUCHE     %hund%                                                    OK     kein Treffer
+SUCHE     Strand%                                                   OK     kein Treffer
+SUCHE     %protokoll                                                OK     kein Treffer
+SUCHE     {Turm}                                                    OK     kein Treffer
+SUCHE     {Protokoll}                                               OK     kein Treffer
+SUCHE     {Wanderung}                                               OK     kein Treffer
+SUCHE     {Kutter} AND {Krabben}                                    OK     kein Treffer
+SUCHE     NEAR(({Kutter},{Krabben}),10)                             OK     kein Treffer
+SUCHE     {Kutter Seeschwalbe}                                      OK     kein Treffer
+SUCHE     {in den Salzwiesen}                                       OK     kein Treffer
+SUCHE     {Westerhever Leuchtturm}                                  OK     kein Treffer
+SUCHE     {54}                                                      OK     kein Treffer
+SUCHE     {1.4}                                                     OK     kein Treffer
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+I Lexer 2: 35 Proben   OK: 35   WIRFT: 0
+
+=== I Index: Lexer 3 (Umschrift, BASE_LETTER, OVERRIDE_BASE_LETTER) ===
+BEREICH   PROBE                                                     STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+INDEX     M7C_IX entfernen                                          OK     158 ms
+INDEX     M7C_IX anlegen                                            OK     254 ms
+INDEX     Zeilen mit Fehler, Tokens, Tokens mit TURM oder T?RM      OK     0 Fehler, 0 Tokens:
+BEGRIFFE  Suchbegriffe finden ihr Dokument                          INFO   0 von 0, dazu 0 Treffer in anderen Dokumenten
+SUCHE     {Leuchttürme}                                             OK     kein Treffer
+SUCHE     {Leuchttuerme}                                            OK     kein Treffer
+SUCHE     {Leuchtturme}                                             OK     kein Treffer
+SUCHE     {Büsum}                                                   OK     kein Treffer
+SUCHE     {Buesum}                                                  OK     kein Treffer
+SUCHE     {Busum}                                                   OK     kein Treffer
+SUCHE     {Sturmböen}                                               OK     kein Treffer
+SUCHE     {Sturmboeen}                                              OK     kein Treffer
+SUCHE     {Sturmboen}                                               OK     kein Treffer
+SUCHE     ${Leuchtturm}                                             OK     kein Treffer
+SUCHE     ${Seehund}                                                OK     kein Treffer
+SUCHE     ${Salzwiese}                                              OK     kein Treffer
+SUCHE     ${Kutter}                                                 OK     kein Treffer
+SUCHE     fuzzy({Kuter},60,20,weight)                               OK     kein Treffer
+SUCHE     fuzzy({Seeschwalbe},60,20,weight)                         OK     kein Treffer
+SUCHE     fuzzy({Westerhefer},60,20,weight)                         OK     kein Treffer
+SUCHE     fuzzy({Strandkorp},60,20,weight)                          OK     kein Treffer
+SUCHE     %turm%                                                    OK     kein Treffer
+SUCHE     %tuerm%                                                   OK     kein Treffer
+SUCHE     %hund%                                                    OK     kein Treffer
+SUCHE     Strand%                                                   OK     kein Treffer
+SUCHE     %protokoll                                                OK     kein Treffer
+SUCHE     {Turm}                                                    OK     kein Treffer
+SUCHE     {Protokoll}                                               OK     kein Treffer
+SUCHE     {Wanderung}                                               OK     kein Treffer
+SUCHE     {Kutter} AND {Krabben}                                    OK     kein Treffer
+SUCHE     NEAR(({Kutter},{Krabben}),10)                             OK     kein Treffer
+SUCHE     {Kutter Seeschwalbe}                                      OK     kein Treffer
+SUCHE     {in den Salzwiesen}                                       OK     kein Treffer
+SUCHE     {Westerhever Leuchtturm}                                  OK     kein Treffer
+SUCHE     {54}                                                      OK     kein Treffer
+SUCHE     {1.4}                                                     OK     kein Treffer
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+I Lexer 3: 35 Proben   OK: 35   WIRFT: 0
+
+=== F Suchsprache: Klammern, Sonderzeichen, Gewichte ===
+BEREICH   PROBE                                                     STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+EINGABE   {und}                                                     OK     kein Treffer
+EINGABE   {Kutter} AND {und}                                        OK     kein Treffer
+EINGABE   {und} OR {Kutter}                                         OK     kein Treffer
+EINGABE   {}                                                        OK     kein Treffer
+EINGABE   { }                                                       OK     kein Treffer
+EINGABE   {100 %}                                                   OK     kein Treffer
+EINGABE   {*}                                                       OK     kein Treffer
+EINGABE   {a-b}                                                     OK     kein Treffer
+EINGABE   {GPX-Datei}                                               OK     kein Treffer
+EINGABE   {Tim's}                                                   OK     kein Treffer
+EINGABE   {Kutter)}                                                 OK     kein Treffer
+EINGABE   {Kutter}}}                                                OK     kein Treffer
+EINGABE   {"Kutter"}                                                OK     kein Treffer
+EINGABE   {near}                                                    OK     kein Treffer
+EINGABE   {Kutter;Krabben}                                          OK     kein Treffer
+EINGABE   Kutter)                                                   OK     kein Treffer
+EINGABE   Kutter AND                                                OK     kein Treffer
+EINGABE   %                                                         OK     kein Treffer
+EINGABE   %%                                                        OK     kein Treffer
+EINGABE   %a%                                                       OK     kein Treffer
+EINGABE   _                                                         OK     kein Treffer
+EINGABE   ({Kutter})*3, (${Kutter})*2, fuzzy({Kutter},60,20,weight) OK     kein Treffer
+EINGABE   ({Seehund})*3, (${Seehund})*2, fuzzy({Seehund},60,20,weight) OK     kein Treffer
+EINGABE   DEFINEMERGE((({Seehund}),(${Seehund}),(fuzzy({Seehund},60,20,weight))),OR,MAX) OK     kein Treffer
+EINGABE   (NULL)                                                    OK     kein Treffer
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+F: 25 Proben   OK: 25   WIRFT: 0
+
+=== A Ausschnitt: CTX_DOC.SNIPPET ===
+BEREICH   PROBE                                                     STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SNIPPET   Funktion m7c_ausschnitt (Definer Rights)                  OK     12 ms
+SNIPPET   Uebersetzungsfehler (USER_ERRORS)                         OK     keiner
+SNIPPET   D01 {Krabben}, Radius 40, hoechstens 200                  WIRFT  SQLCODE 100 ORA-01403: Keine Daten gefunden ORA-01403: Keine Daten gefunden ORA-06512: in Zeile 1
+SNIPPET   D01 {Krabben}, Radius 0 (ganze Saetze), hoechstens 300    WIRFT  SQLCODE 100 ORA-01403: Keine Daten gefunden ORA-01403: Keine Daten gefunden ORA-06512: in Zeile 1
+SNIPPET   D06 ${Seehund} (Stamm)                                    WIRFT  SQLCODE 100 ORA-01403: Keine Daten gefunden ORA-01403: Keine Daten gefunden ORA-06512: in Zeile 1
+SNIPPET   D09 %turm% (Platzhalter)                                  WIRFT  SQLCODE 100 ORA-01403: Keine Daten gefunden ORA-01403: Keine Daten gefunden ORA-06512: in Zeile 1
+SNIPPET   D07 {Sturmboeen} (Umschrift)                              WIRFT  SQLCODE 100 ORA-01403: Keine Daten gefunden ORA-01403: Keine Daten gefunden ORA-06512: in Zeile 1
+SNIPPET   D05 {Seeschwalbe} (Wort steht nicht im Dokument)          WIRFT  SQLCODE 100 ORA-01403: Keine Daten gefunden ORA-01403: Keine Daten gefunden ORA-06512: in Zeile 1
+SNIPPET   aus SQL, alle Treffer fuer {Leuchtturm}                   OK     -
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+A: 9 Proben   OK: 3   WIRFT: 6
+
+=== M Metadaten: Index ueber alle Medien des Archivs ===
+BEREICH   PROBE                                                     STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+AUFBAU    Tabelle M7C_MEDIUM                                        OK     0 ms
+AUFBAU    Zeilen aus KA_MEDIUM                                      OK     14 ms
+AUFBAU    Prozedur m7c_medium_dok                                   OK     35 ms
+AUFBAU    Uebersetzungsfehler (USER_ERRORS)                         OK     keiner
+DOKUMENT  A01: wie der Index es sieht                               OK     1902 Zeichen, wohlgeformt ja: <ka><titel>Brandung am Westerheversand</titel><beschreibung>Brechende Wellen mit Rauschen und Gischt, Leuchtturm Westerheversand (Nordsee), Mittag. Synthetisch erzeugt für das Küstenarchiv.</beschreibung><schlagworte>Strand und Dünen, Westerhever, Nordsee, Mittag, Brandung, Ton</schlagworte><ort>Leuchtturm Westerheversand</ort><datei>audio/a01_strand_westerhever_brandung.wav</datei> <medium xmlns="urn:ordx:medium:1" ordx="0.4.0" status="OK"> <art>AUDIO</art> <format>WAVE</format> <mime>audio/x-wav</mime> <bytes>3528456</bytes> <endung>wav</endung> <eigenschaften> <eigenschaft name="kodierung">PCM_SIGNED</eigenschaft> <eigenschaft name="kompression">MS_PCM</eigenschaft>
+DOKUMENT  B01: wie der Index es sieht                               OK     3609 Zeichen, wohlgeformt ja: <ka><titel>Leuchtturm Westerheversand im Morgenlicht</titel><beschreibung>Leuchttürme, Leuchtturm Westerheversand (Nordsee), Morgen. Synthetisch erzeugt für das Küstenarchiv.</beschreibung><schlagworte>Leuchttürme, Westerhever, Nordsee, Morgen</schlagworte><ort>Leuchtturm Westerheversand</ort><datei>bilder/b01_leuchtturm_westerhever_morgen.jpg</datei><xmpMetadata xmlns="http://xmlns.oracle.com/ord/meta/xmp"> <rdf:RDF xmlns="" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:x="adobe:ns:meta/"> <rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:exif="http://ns.adobe
+DOKUMENT  B21: wie der Index es sieht                               OK     325 Zeichen, wohlgeformt ja: <ka><titel>Hafen im Frühnebel</titel><beschreibung>Hafen und Schiffe, Büsumer Hafen (Nordsee), Morgen, Nebel. Synthetisch erzeugt für das Küstenarchiv.</beschreibung><schlagworte>Hafen und Schiffe, Büsum, Nordsee, Morgen, Nebel</schlagworte><ort>Büsumer Hafen</ort><datei>bilder/b21_hafen_buesum_morgen_nebel.ras</datei></ka>
+DOKUMENT  D09: wie der Index es sieht                               OK     1649 Zeichen, wohlgeformt ja: <ka><titel>Merkblatt Leuchttürme im Küstenarchiv</titel><beschreibung>PDF-Dokument zu Leuchttürme, Leuchtturm Dahmeshöved (Ostsee). Inhalt fiktiv, synthetisch erzeugt für das Küstenarchiv.</beschreibung><schlagworte>Leuchttürme, Dahme, Ostsee, Mittag, Dokument, PDF</schlagworte><ort>Leuchtturm Dahmeshöved</ort><datei>dokumente/d09_leuchtturm_dahmeshoeved_merkblatt.pdf</datei> <medium xmlns="urn:ordx:medium:1" ordx="0.4.1" status="OK"> <art>DOKUMENT</art> <format>PDF</format> <mime>application/pdf</mime> <bytes>4929</bytes> <endung>pdf</endung> <eigenschaften> <eigenschaft name="bom">false</eigenschaft> <eigenschaft name="seiten">1</eigenschaft> <eigenschaft name="pdf_
+DOKUMENT  V03: wie der Index es sieht                               OK     2300 Zeichen, wohlgeformt ja: <ka><titel>Möwen über dem Niendorfer Hafen</titel><beschreibung>Kreisende Möwen, Niendorfer Hafen (Ostsee), Mittag, ohne Ton. Synthetisch erzeugt für das Küstenarchiv.</beschreibung><schlagworte>Möwen und Seevögel, Niendorf/Ostsee, Ostsee, Mittag, Film</schlagworte><ort>Niendorfer Hafen</ort><datei>video/v03_vogel_niendorf_mittag.mov</datei> <medium xmlns="urn:ordx:medium:1" ordx="0.4.1" status="OK"> <art>VIDEO</art> <format>MOOV</format> <mime>video/quicktime</mime> <bytes>1429596</bytes> <endung>mov</endung> <eigenschaften> <eigenschaft name="kompression">jpeg</eigenschaft> <eigenschaft name="breite">480</eigenschaft> <eigenschaft name="hoehe">270</eigenschaft>
+AUFBAU    Datastore M7C_UDS                                         OK     ok
+AUFBAU    Index M7C_MEDIUM_IX (PATH_SECTION_GROUP, Lexer 3)         OK     519 ms
+AUFBAU    Zeilen mit Fehler, Tokens                                 OK     0 Fehler , 1037 verschiedene Tokens
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+M Aufbau: 12 Proben   OK: 12   WIRFT: 0
+
+=== M Metadaten: Suchen ===
+BEREICH   PROBE                                                     STATUS MELDUNG
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+MEDIUM    {Leuchtturm}                                              OK     32 Treffer (37 ms) B01:31 B05:31 B04:26 A04:22 A05:22 D04:22 B02:18 B03:18 D08:18 D09:18 F02:18 F14:18
+MEDIUM    {Leuchtturm} INPATH(/ka/titel)                            OK     5 Treffer (0 ms) B01:4 B04:4 B05:4 D04:4 D08:4
+MEDIUM    {Kutter}                                                  OK     4 Treffer (0 ms) A12:28 V04:28 B16:21 B20:7
+MEDIUM    {Buesum}                                                  OK     11 Treffer (0 ms) A13:29 V04:29 B16:23 B19:23 A03:17 D02:17 B21:12 B35:12 B42:12 D01:12 F04:6
+MEDIUM    {Buesum} INPATH(//photoshop:City)                         OK     2 Treffer (0 ms) B16:6 B19:6
+MEDIUM    {Buesum} INPATH(//ort)                                    OK     0 Treffer (0 ms)
+MEDIUM    {Nordsee} INPATH(//dc:subject)                            OK     12 Treffer (0 ms) B01:4 B02:4 B03:4 B09:4 B11:4 B16:4 B19:4 B26:4 B30:4 B38:4 F05:4 F14:4
+MEDIUM    {Westerhever} INPATH(//dc:title)                          OK     1 Treffer (0 ms) B26:5
+MEDIUM    {Kuestenarchiv} INPATH(//Make)                            OK     23 Treffer (0 ms) B01:3 B02:3 B03:3 B05:3 B09:3 B10:3 B12:3 B15:3 B16:3 B17:3 B19:3 B23:3
+MEDIUM    {Kuestenarchiv}                                           OK     83 Treffer (16 ms) B01:16 B02:16 B03:16 B05:16 B09:16 B10:16 B12:16 B15:16 B16:16 B17:16 B19:16 B23:16
+MEDIUM    HASPATH(//GpsIfd)                                         OK     23 Treffer (0 ms) B01:100 B02:100 B03:100 B05:100 B09:100 B10:100 B12:100 B15:100 B16:100 B17:100 B19:100 B23:100
+MEDIUM    %turm%                                                    OK     38 Treffer (0 ms) B06:33 B19:33 A13:29 B01:29 B05:29 B04:25 A04:21 A05:21 B31:21 B36:21 D04:21 V05:21
+MEDIUM    ${Seehund}                                                OK     7 Treffer (0 ms) B09:31 B11:25 A09:19 F05:12 V06:12 B13:6 F08:6
+MEDIUM    fuzzy({Kuter},60,20,weight)                               OK     7 Treffer (16 ms) A12:100 B16:100 V04:100 A08:71 B20:56 D01:41 F08:29
+MEDIUM    {jpg}                                                     OK     24 Treffer (0 ms) F03:19 F01:10 B01:5 B02:5 B03:5 B05:5 B09:5 B10:5 B12:5 B15:5 B16:5 B17:5
+MEDIUM    {http}                                                    OK     1 Treffer (0 ms) D10:36
+MEDIUM    {urn}                                                     OK     0 Treffer (0 ms)
+MEDIUM    {mpeg}                                                    OK     0 Treffer (0 ms)
+MEDIUM    ({Buesum} INPATH(//titel))*5, ({Buesum} INPATH(//schlagworte))*3, {Buesum} OK     11 Treffer (0 ms) A13:90 D02:90 V04:90 A03:34 B16:34 B19:34 B21:34 B35:34 B42:34 D01:34 F04:1
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+M Suche: 19 Proben   OK: 19   WIRFT: 0
+
+=== Aufraeumen ===
+
+OBJEKT_RESTE  CTX_RESTE     MEDIEN
+------------ ---------- ----------
+           0          0         92
+
+=== Messung fuer Stufe 7c Teil 2 fertig ===
+Protokoll: doc/pruefung/stufe7c_messung.txt

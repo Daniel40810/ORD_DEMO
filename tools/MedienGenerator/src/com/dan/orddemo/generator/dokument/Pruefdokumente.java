@@ -7,10 +7,13 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 
 import com.dan.orddemo.generator.PruefdokumentAuftrag;
+import com.dan.orddemo.generator.Textsoll;
 
 /**
  * Erzeugt die Pruef-Dokumente (Nachtrag 3c). Die Inhalte sind kurz und
- * erfunden; die Suchbegriffe des Auftrags stehen im sichtbaren Text.
+ * erfunden; die Suchbegriffe des Auftrags stehen im sichtbaren Text. Ab
+ * Nachtrag 7c steht hier auch der Text, den ORDX herausziehen muss - neben der
+ * Datei von Hand geschrieben, nicht aus ihr gelesen.
  */
 public final class Pruefdokumente {
 
@@ -27,17 +30,21 @@ public final class Pruefdokumente {
         switch (a.getFormat()) {
             case PDF15:            return pdf15(a);
             case PDF_INKREMENTELL: return pdfInkrementell(a);
-            case TXT_UTF16:        return txtUtf16();
-            case XML_LATIN1:       return xmlLatin1();
-            case HTML_1252:        return html1252();
-            default:               return rtfUnicode();
+            case TXT_UTF16:        return txtUtf16(a);
+            case XML_LATIN1:       return xmlLatin1(a);
+            case HTML_1252:        return html1252(a);
+            default:               return rtfUnicode(a);
         }
     }
 
     // ------------------------------------------------------------ PDF 1.5
 
-    /** Seiteninhalt: Ueberschrift und Zeilen in Helvetica (WinAnsi). */
-    private static byte[] seite(String titel, String... zeilen) {
+    /** Seiteninhalt: Ueberschrift und Zeilen in Helvetica (WinAnsi); der Text geht auch nach voll. */
+    private static byte[] seite(StringBuilder voll, String titel, String... zeilen) {
+        voll.append(titel).append('\n');
+        for (String z : zeilen) {
+            voll.append(z).append('\n');
+        }
         StringBuilder sb = new StringBuilder();
         sb.append("BT /F1 18 Tf 62 770 Td (").append(PdfSchreiber.pdfText(titel)).append(") Tj ET\n");
         double y = 735;
@@ -65,14 +72,17 @@ public final class Pruefdokumente {
                 + ") /Keywords (Querverweis; Objektstrom; Seitenbaum) /Producer (" + SOFTWARE
                 + ") /CreationDate (D:20261220064000+01'00') >>"
         };
+        StringBuilder voll = new StringBuilder();
         byte[][] inhalte = {
-            seite("Seite 1: Querverweis", "Dieses Pr\u00fcfdokument (fiktiv) hat keinen klassischen Querverweis.",
+            seite(voll, "Seite 1: Querverweis", "Dieses Pr\u00fcfdokument (fiktiv) hat keinen klassischen Querverweis.",
                   "Der Querverweis steht als Strom mit Pr\u00e4diktor 12 am Ende der Datei."),
-            seite("Seite 2: Objektstrom", "Katalog, Seitenbaum, Seiten, Schrift und Infoverzeichnis",
+            seite(voll, "Seite 2: Objektstrom", "Katalog, Seitenbaum, Seiten, Schrift und Infoverzeichnis",
                   "liegen gemeinsam in einem Objektstrom (Typ ObjStm)."),
-            seite("Seite 3: Seitenbaum", "Der Seitenbaum ist verschachtelt: zwei Seiten unter einem",
+            seite(voll, "Seite 3: Seitenbaum", "Der Seitenbaum ist verschachtelt: zwei Seiten unter einem",
                   "eigenen Knoten, die dritte direkt unter der Wurzel.")
         };
+
+        a.setTextsoll(new Textsoll(voll.toString()));
 
         Out out = new Out();
         out.ascii("%PDF-1.5\n");
@@ -155,6 +165,7 @@ public final class Pruefdokumente {
             {"Producer", SOFTWARE},
             {"CreationDate", "D:20261220064000+01'00'"}
         };
+        a.setTextsoll(new Textsoll(p.gesetzterText()));
         byte[] basis = p.fertig(info, null);
         String text = new String(basis, LATIN1);
         int sx = text.lastIndexOf("startxref\n");
@@ -182,7 +193,7 @@ public final class Pruefdokumente {
 
     // ------------------------------------------------------------- Texte
 
-    private static byte[] txtUtf16() {
+    private static byte[] txtUtf16(PruefdokumentAuftrag a) {
         String t = "Seezeichen im K\u00fcstenarchiv (fiktiv)\r\n"
                  + "====================================\r\n"
                  + "\r\n"
@@ -191,6 +202,7 @@ public final class Pruefdokumente {
                  + "Leuchtt\u00fcrme, Baken und Tonnen hei\u00dfen zusammen Seezeichen.\r\n"
                  + "\r\n"
                  + "Diese Datei ist UTF-16 (Little-Endian) mit Byte-Order-Mark.\r\n";
+        a.setTextsoll(new Textsoll(t));
         byte[] b = t.getBytes(UTF16LE);
         byte[] d = new byte[b.length + 2];
         d[0] = (byte) 0xFF;
@@ -199,7 +211,7 @@ public final class Pruefdokumente {
         return d;
     }
 
-    private static byte[] xmlLatin1() {
+    private static byte[] xmlLatin1(PruefdokumentAuftrag a) {
         String t = "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>\n"
                  + "<!-- Pegelstaende Buesum (fiktiv) - Pruefdokument fuer ORDX, Stufe 3c -->\n"
                  + "<pegel xmlns=\"urn:ord-demo:kuestenarchiv:pegel:1\" xml:lang=\"de\" station=\"B\u00fcsum\">\n"
@@ -210,10 +222,14 @@ public final class Pruefdokumente {
                  + "  <hinweis xml:lang=\"en\">Sample data, not for navigation.</hinweis>\n"
                  + "  <hinweis>Fiktive Werte, nicht f\u00fcr die Schifffahrt. Gr\u00f6\u00dfter Pegelstand: 512 cm.</hinweis>\n"
                  + "</pegel>\n";
+        // Attribute mit einem Wort ab vier Buchstaben (station, art), sonst der Text der Elemente
+        a.setTextsoll(new Textsoll("B\u00fcsum Pegelstand am B\u00fcsumer Hafen (fiktiv) Hochwasser Niedrigwasser Hochwasser "
+                 + "Sample data, not for navigation. "
+                 + "Fiktive Werte, nicht f\u00fcr die Schifffahrt. Gr\u00f6\u00dfter Pegelstand: 512 cm."));
         return t.getBytes(LATIN1);
     }
 
-    private static byte[] html1252() {
+    private static byte[] html1252(PruefdokumentAuftrag a) {
         String t = "<!DOCTYPE html>\r\n"
                  + "<html>\r\n"
                  + "<head>\r\n"
@@ -232,10 +248,15 @@ public final class Pruefdokumente {
                  + "Content-Language-Vermerk.</p>\r\n"
                  + "</body>\r\n"
                  + "</html>\r\n";
+        a.setTextsoll(new Textsoll("Kurtaxe und Strandkorbmiete (fiktiv) "
+                 + "Kurtaxe und Strandkorbmiete am Timmendorfer Strand "
+                 + "\u201eStrandkorb am Meer\u201c \u2013 Preise 2026 (fiktiv): "
+                 + "Kurtaxe je Tag: 3,50 \u20ac Strandkorbmiete je Tag: 14,00 \u20ac, je Woche 75,00 \u20ac "
+                 + "Pr\u00fcfdokument f\u00fcr ORDX: Zeichensatz windows-1252, Sprache nur im Content-Language-Vermerk."));
         return t.getBytes(WIN1252);
     }
 
-    private static byte[] rtfUnicode() {
+    private static byte[] rtfUnicode(PruefdokumentAuftrag a) {
         String t = "{\\rtf1\\ansi\\ansicpg1252\\deff0{\\fonttbl{\\f0\\fswiss Helvetica;}}\r\n"
                  + "{\\info{\\title Robbenstation (fiktiv)}{\\author K\\'fcstenarchiv ORD_DEMO}}\r\n"
                  + "\\pard\\plain\\lang1031\\f0\\fs28\\b Robbenstation Friedrichskoog (fiktiv)\\b0\\par\r\n"
@@ -243,6 +264,9 @@ public final class Pruefdokumente {
                  + "(fiktiv).\\par\r\n"
                  + "Gr\\'fc\\'dfe von der K\\'fcste \\u8211? Pr\\'fcfdokument f\\'fcr ORDX (\\\\uN-Zeichen).\\par\r\n"
                  + "}\r\n";
+        a.setTextsoll(new Textsoll("Robbenstation Friedrichskoog (fiktiv) "
+                 + "Im Aufzuchtbecken schwimmen heute vier Heuler. Die Pflege kostet \u20ac 12 je Tag (fiktiv). "
+                 + "Gr\u00fc\u00dfe von der K\u00fcste \u2013 Pr\u00fcfdokument f\u00fcr ORDX (\\uN-Zeichen)."));
         return t.getBytes(ASCII);
     }
 

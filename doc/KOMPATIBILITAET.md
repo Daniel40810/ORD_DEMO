@@ -53,6 +53,8 @@ Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ noch nicht gepr
 | `ORDX_FEHLER` | Ausnahmen von `ORDImageExceptions` … | ORA-20701 leer · 20702 unbekannt · 20703 falsche Art · 20704 beschädigt · 20705 Quelle · 20706 nicht unterstützt · 20707 Aufruf · 20709 Engine; `pruefen(ergebnis)` löst aus, ab 4a `ausloesen(nummer, text)`; ab 5c `status(NULL)` = NULL, `pruefen(NULL)` = ORA-20707 |
 | Sicht `ORDX_FORMATE` | `SI_IMAGE_FORMATS` | 27 Formate der Engine (Spalte `NAME` eindeutig, `FORMAT` = Kennung; MP4 als Ton und als Film) mit Abgleich gegen den SQL/MM-Katalog |
 
+Ab 7c: `ORDX_FORMAT.textauszug` (ORDSource, BLOB, BFILE; der sichtbare Text eines Dokuments in einem temporären CLOB, JSON mit `text_zeichen` und `text_woerter`, wirft nie) – dafür gibt es bei Oracle Multimedia kein Gegenstück; dort las Oracle Text die Dokumente mit `AUTO_FILTER`.
+
 Ab 6a: `ORDX_FORMAT.merkmale` (ORDSource, BLOB, BFILE; JSON mit `farbe`, `histogramm`, `positionen`, `textur`) und `aehnlichkeit` (zwei Merkmale in Textform; beide werfen nie); `ORDX_SI` vollständig: alle 32 Funktionen und 7 Prozeduren `SI_…` von ORDSYS und die Methoden der sieben SI-Typen, dazu `merkmalsbild`, `merkmalstext`, `vergleichen`, `si_retain_features_nr`.
 
 Ab 5b: `ORDX_FORMAT.wasserzeichen` und `wasserzeichen_bild` (werfen nie, JSON mit `wasserzeichen`, `schrift`, `logging`), `eigenschaften(ORD_STR_LIST)`; `ORDX_IMAGE.apply_watermark` (6 Formen) und `thumbnail` (3 Formen); neues Paket `ORDX_SI` mit `si_get_thmbnl` und `si_get_sized_thmbnl` (BLOB, BFILE, ORDImage).
@@ -108,7 +110,7 @@ Java kennt von sich aus kein Videoformat. ORDX liest die Container selbst; Einze
 
 ## Dokumente (Stand 3c)
 
-ORDDoc nimmt beliebige Inhalte auf; `ordx_doc.set_properties` setzt wie Oracle format, mimeType und contentLength, das XML in `comments` trägt alles Weitere. Den sichtbaren Text für den Volltext zieht Stufe 7 heraus.
+ORDDoc nimmt beliebige Inhalte auf; `ordx_doc.set_properties` setzt wie Oracle format, mimeType und contentLength, das XML in `comments` trägt alles Weitere. Den sichtbaren Text für den Volltext liefert ab 7c `ordx_format.textauszug` (alle Formate der Tabelle, Regeln in [stufe7c.md](pruefung/stufe7c.md)).
 
 | Format | ORDX 3c | Prüffälle |
 |---|---|---|

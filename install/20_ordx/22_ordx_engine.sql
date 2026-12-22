@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 3 / 22: Paket ORDX_ENGINE (Aufrufspezifikationen der Java-Engine, Stand 7a)
+-- ORD_DEMO - Stufe 3 / 22: Paket ORDX_ENGINE (Aufrufspezifikationen der Java-Engine, Stand 7c)
 --
 -- Duenne Schicht ueber com.dan.ordx.db.OrdxDb. Nur fuer die ORDX-Pakete
 -- gedacht, nicht fuer Anwendungen (kein Recht an ORD_DEMO); die oeffentliche
@@ -22,6 +22,7 @@
 -- sie (SI_Score).
 -- Ab 7a liest Java EXIF, IPTC und XMP als XML nach Oracles Schemata und
 -- schreibt XMP in JPEG, TIFF, PNG und GIF (getMetadata, putMetadata).
+-- Ab 7c zieht Java den sichtbaren Text aus Dokumenten (fuer den Volltext).
 -- ===========================================================================
 
 PROMPT
@@ -100,6 +101,12 @@ CREATE OR REPLACE PACKAGE ordx_engine AUTHID CURRENT_USER AS
                               p_ziel IN OUT BLOB) RETURN VARCHAR2;
   FUNCTION xmp_schreiben_bfile(p_datei BFILE, p_name VARCHAR2, p_xmp CLOB, p_kodierung VARCHAR2,
                                p_ziel IN OUT BLOB) RETURN VARCHAR2;
+
+  -- Textauszug (ab 7c): der sichtbare Text eines Dokuments nach p_text (temporaerer
+  -- CLOB); JSON die Analyse des Dokuments mit text_zeichen und text_woerter oder
+  -- ein Befund (dann bleibt p_text unberuehrt). Siehe ORDX_FORMAT.textauszug
+  FUNCTION text_blob(p_inhalt BLOB, p_name VARCHAR2, p_text IN OUT CLOB) RETURN VARCHAR2;
+  FUNCTION text_bfile(p_datei BFILE, p_name VARCHAR2, p_text IN OUT CLOB) RETURN VARCHAR2;
 
   -- Ergebnis-JSON mit Status FEHLER fuer eine fehlende oder unlesbare Quelle
   FUNCTION fehler_json(p_text VARCHAR2) RETURN VARCHAR2;
@@ -199,6 +206,14 @@ CREATE OR REPLACE PACKAGE BODY ordx_engine AS
                                p_ziel IN OUT BLOB) RETURN VARCHAR2
     AS LANGUAGE JAVA
     NAME 'com.dan.ordx.db.OrdxDb.xmpSchreibenBfile(oracle.sql.BFILE, java.lang.String, oracle.sql.CLOB, java.lang.String, oracle.sql.BLOB[]) return java.lang.String';
+
+  FUNCTION text_blob(p_inhalt BLOB, p_name VARCHAR2, p_text IN OUT CLOB) RETURN VARCHAR2
+    AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.textBlob(oracle.sql.BLOB, java.lang.String, oracle.sql.CLOB[]) return java.lang.String';
+
+  FUNCTION text_bfile(p_datei BFILE, p_name VARCHAR2, p_text IN OUT CLOB) RETURN VARCHAR2
+    AS LANGUAGE JAVA
+    NAME 'com.dan.ordx.db.OrdxDb.textBfile(oracle.sql.BFILE, java.lang.String, oracle.sql.CLOB[]) return java.lang.String';
 
   FUNCTION fehler_json(p_text VARCHAR2) RETURN VARCHAR2 AS LANGUAGE JAVA
     NAME 'com.dan.ordx.db.OrdxDb.fehlerJson(java.lang.String) return java.lang.String';

@@ -475,6 +475,34 @@ ORDX bleibt 0.7.0. Pakete `KA_META` (Ablage, Fassung, Ableitung) und `KA_RAUM` (
 - **Ältere Selbsttest-Teile:** Schritt `METADATEN` in 96, 97, 99; Stand 7b in 97, 99, 101 und `90_install_pruefen` (16 Tabellen, fünf Pakete).
 - **Nach dem ersten Lauf berichtigt** (22.12.2026, [stufe7b.md](pruefung/stufe7b.md)): `SDO_NN` ohne `unit` (21c weist `sdo_batch_size=10 unit=M` mit ORA-13207 ab), Abstand mit `SDO_DISTANCE`; typisierte Sollwerte vergleicht Teil 103 in PL/SQL statt in XQuery; Teil 91 lässt gelten, dass der Spatial-Index auf `KA_ORT` eine falsche SRID vor der Bedingung abweist.
 
+#### Stufe 7c – Bauplan (22.12.2026)
+
+Zehn Entscheidungen, alle wie empfohlen („1–10 A“):
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | zwei Lieferungen: erst der Textauszug in ORDX, dann Indizes und Suche im Archiv |
+| 2 | Version | ORDX 0.7.1 (dritte Stelle), damit Ableitungen, Merkmale und Metadaten gültig bleiben |
+| 3 | Text | ORDX zieht den Text aus allen Dokumentformaten (TXT, CSV, HTML, RTF, XML, GPX, PDF), PDF nach dem Vorbild von ORD_Studio; liest auch F15, an dem `AUTO_FILTER` scheitert |
+| 4 | Ablage | Tabelle `KA_TEXT`: Text, Sprache, Prüfsumme des Originals, ORDX-Version |
+| 5 | Index der Dokumente | deutscher Lexer mit Umschrift, Wortstamm und unscharfer Suche; Teile von Wörtern nur mit Platzhalter (`*turm*`), Komposita findet Oracle nicht |
+| 6 | Index aller Medien | Titel, Schlagworte und Metadaten mit Pfadsuche (`USER_DATASTORE`, `PATH_SECTION_GROUP`); bearbeitetes XMP gilt vor dem Original |
+| 7 | Sprache | die Angabe in der Datei zuerst, sonst Erkennung am Text ohne Zahlen; bei knappem Abstand „unbestimmt“ |
+| 8 | Suche | Paket `KA_SUCHE` über beide Indizes mit Textausschnitt, auf Wunsch mit Umkreis („Kutter“ bis 30 km um Büsum) |
+| 9 | Laden | Schritt `TEXT` in `KA_LADEN`, dazu `volltext.sql` für das geladene Archiv |
+| 10 | Prüfen | Selbsttest Teil 104: alle 28 Suchbegriffe finden ihr Dokument, keine falsche Sprache; die Sollwerte zum Text schreibt der Generator |
+
+#### Stufe 7c – Festlegungen beim Bau (Teil 1)
+
+Einzelheiten in [stufe7c.md](pruefung/stufe7c.md).
+
+- **Sieben Formate**, nicht acht, wie im Plan stand.
+- **API:** `ORDX_FORMAT.textauszug` (BLOB, BFILE, ORDSource) mit dem Text in einem temporären CLOB und der Analyse als JSON; wirft nicht. `analysieren` bleibt unverändert.
+- **HTML, XML und GPX** liest ein eigener, nachsichtiger Leser statt SAX: Auch F19 (nicht wohlgeformt) gibt Text, und das Ergebnis hängt nicht vom XML-Parser der OJVM ab. Aus GPX kommen nur Namen und Beschreibungen; die Messwerte stehen in `KA_SPURPUNKT`.
+- **Bereinigter Text:** Ligaturen aufgelöst, weiche Trennstriche weg, Trennung am Zeilenende in PDF zusammengefügt – sonst fände die Suche die Wörter nicht.
+- **Sollwerte aus zwei Quellen:** Wortzahl und Wortfolge vom Generator (Manifest `text`), Zeichen und SHA-256 vom Textlauf der Engine (`media/texte.json`); Teil 104 prüft gegen beide.
+- **Messung vor Teil 2** (`47_messung_stufe7c.sql`): Sprachregel, Lexer, Suchsprache, Ausschnitt und Metadaten-Index werden an den echten Texten gemessen, bevor `KA_TEXT` und `KA_SUCHE` entstehen.
+
 ## Architektur
 
 ```
@@ -619,4 +647,5 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 5c (Ableitungsbaum, ORDX 0.5.2, `KA_ABLEITEN`, `KA_LADEN` 5c, [stufe5c.md](pruefung/stufe5c.md)): abgeschlossen – am 21.12.2026 im ersten Lauf eingespielt, 52 Vorschaubilder und 12 Demo-Ableitungen ohne Fehler, Selbsttest 823 Tests, 0 Fehler (Teil 99 45/45). Damit ist Stufe 5 fertig; als Nächstes ORD_Studio Stufe F (Werkstatt), danach Stufe 6 (Still Image).
 - Stufe 6a (ORDX 0.6.0, Merkmale, Scores, `ORDX_SI`, [stufe6a.md](pruefung/stufe6a.md)): abgeschlossen – am 21.12.2026 eingespielt, Selbsttest im zweiten Lauf 954 Tests, 0 Fehler (Teil 100 131/131). Der erste Lauf fand einen Fehler in der Textform gespeicherter Merkmale.
 - Stufe 6b (`KA_AEHNLICH`, `KA_MERKMAL`, `KA_LADEN` 6b, [stufe6b.md](pruefung/stufe6b.md)): abgeschlossen – am 21.12.2026 im ersten Lauf eingespielt, 52 Medien in 2,4 s gerechnet, Selbsttest 988 Tests, 0 Fehler (Teil 101 34/34). Damit ist Stufe 6 fertig; als Nächstes ORD_Studio Stufe G (Ähnlichkeit).
+- Stufe 7a und 7b (Metadaten in ORDX 0.7.0, `KA_METADATEN`, `KA_RAUM`, [stufe7a.md](pruefung/stufe7a.md), [stufe7b.md](pruefung/stufe7b.md)): abgeschlossen – am 22.12.2026 Selbsttest im zweiten Lauf von 7b 1113 Tests, 0 Fehler (Teil 103 53 OK, 1 INFO). 7c Teil 1 (ORDX 0.7.1, Textauszug, [stufe7c.md](pruefung/stufe7c.md)) ist außerhalb der Datenbank geprüft, der Lauf in der Datenbank steht aus.
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).

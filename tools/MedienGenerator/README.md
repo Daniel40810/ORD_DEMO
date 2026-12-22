@@ -1,6 +1,6 @@
 # MedienGenerator
 
-Erzeugt die Medien des Küstenarchivs (ORD_DEMO, Stufe 2: Bilder, Audio, Video, Dokumente, Fehlerfälle; Nachtrag 3b: Prüfbilder; Nachtrag 3c: Prüftöne, Prüffilme, Prüfdokumente, Fehlerfälle F15–F19; Nachtrag 7a: Prüfbilder für die Metadaten und die Sollwerte von getMetadata; Nachtrag 7b: GPX-Zeiten berichtigt, Sollwerte der Spur) – reproduzierbar: gleicher Stand, Byte für Byte gleiche Dateien. Dazu das Manifest `media/manifest.json` mit den Sollwerten jeder Datei.
+Erzeugt die Medien des Küstenarchivs (ORD_DEMO, Stufe 2: Bilder, Audio, Video, Dokumente, Fehlerfälle; Nachtrag 3b: Prüfbilder; Nachtrag 3c: Prüftöne, Prüffilme, Prüfdokumente, Fehlerfälle F15–F19; Nachtrag 7a: Prüfbilder für die Metadaten und die Sollwerte von getMetadata; Nachtrag 7b: GPX-Zeiten berichtigt, Sollwerte der Spur; Nachtrag 7c: Sollwerte zum Text der Dokumente) – reproduzierbar: gleicher Stand, Byte für Byte gleiche Dateien. Dazu das Manifest `media/manifest.json` mit den Sollwerten jeder Datei.
 
 NetBeans-Projekt (Ant), Paket `com.dan.orddemo.generator`, Java-8-kompatibel, ohne fremde Bibliotheken.
 
@@ -140,3 +140,15 @@ Die 134 Medien bis Nachtrag 3c bleiben Byte für Byte gleich; im Manifest kommen
 ```
 
 Die Länge rechnet `Spursoll` aus den Koordinaten, wie sie in der Datei stehen, Abschnitt für Abschnitt nach Vincenty auf dem WGS84-Ellipsoid – wie Oracle Spatial mit SRID 8307 (zur Probe: GeographicLib 3261,94 m). Prüft der Selbsttest Teil 103. Stand `7b`.
+
+## Nachtrag 7c: Sollwerte zum Text der Dokumente
+
+Neben `soll` steht bei jedem Dokument mit Text (Archiv, Prüfdokumente, dazu F15 und F19 mit dem Text ihrer Quelle) ein Objekt `text`:
+
+```json
+"text": {"woerter": 220, "wortfolge_sha256": "e6180709…"}
+```
+
+Ein Wort ist eine Folge von Buchstaben und Ziffern. `wortfolge_sha256` ist die SHA-256 aller Wörter in ihrer Folge, mit je einem Leerzeichen dazwischen, in UTF-8. So zählt nur, welche Wörter in welcher Folge dastehen, nicht Zeilenumbrüche und Satzzeichen. Die Werte stammen aus dem Text, den der Generator schreibt (bei PDF aus den gesetzten Zeilen des `PdfSchreiber`), nicht aus der fertigen Datei – sie prüfen also die Engine und nicht sich selbst. Rechnet `Textsoll`.
+
+Alle 143 Medien bleiben Byte für Byte gleich, nur das Manifest ändert sich. Prüfen: der Textlauf der Engine (F6), `TextFaelle` und der Selbsttest Teil 104. Stand `7c`.

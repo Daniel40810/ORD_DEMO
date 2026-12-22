@@ -40,7 +40,9 @@ import java.util.TreeMap;
  * der Rezeptlauf (Ableitungen des Archivs: Rezepte und Sollwerte nach
  * media/ableitungen.json, Protokoll doc/pruefung/stufe5_rezepte.txt), ab 6a
  * der Merkmallauf (Merkmale und Aehnlichkeit: Sollwerte nach
- * media/merkmale.json, Protokoll doc/pruefung/stufe6_merkmale.txt).
+ * media/merkmale.json, Protokoll doc/pruefung/stufe6_merkmale.txt), ab 7a
+ * der Metadatenlauf (media/metadaten.json, stufe7_metadaten.txt), ab 7c der
+ * Textlauf (Text der Dokumente: media/texte.json, stufe7_texte.txt).
  *
  * Aufruf: in NetBeans F6 (Hauptklasse des Projekts) oder
  * java -cp ORDX_Engine.jar com.dan.ordx.werkzeug.Prueflauf [Repo-Verzeichnis]
@@ -95,7 +97,10 @@ public final class Prueflauf {
         // ab 7a: Metadaten der Bilder, Sollwerte fuer den Selbsttest Teil 102
         System.out.println();
         boolean metadaten = new Metadatenlauf().laufen(repo);
-        System.exit(ok && proben && rezepte && merkmale && metadaten ? 0 : 1);
+        // ab 7c: Text der Dokumente, Sollwerte fuer den Selbsttest Teil 104
+        System.out.println();
+        boolean texte = new Textlauf().laufen(repo);
+        System.exit(ok && proben && rezepte && merkmale && metadaten && texte ? 0 : 1);
     }
 
     /** Sucht aufwaerts das Verzeichnis mit media/manifest.json. */

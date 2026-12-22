@@ -16,6 +16,7 @@ import com.dan.orddemo.generator.DokumentAuftrag;
 import com.dan.orddemo.generator.Ort;
 import com.dan.orddemo.generator.Sammlung;
 import com.dan.orddemo.generator.Spursoll;
+import com.dan.orddemo.generator.Textsoll;
 
 /**
  * Erzeugt die Begleitdokumente des K\u00fcstenarchivs. Alle Inhalte sind erfunden
@@ -36,6 +37,12 @@ public final class Dokumente {
     private final Random r;
     /** Sichtbarer Text des Dokuments, f\u00fcr die Pr\u00fcfung der Suchbegriffe. */
     private final StringBuilder sichtbar = new StringBuilder();
+    /**
+     * Der ganze Text, den ein Leser aus der Datei herausziehen muss, in der
+     * Folge der Datei (Nachtrag 7c): bei HTML mit title und alt, bei XML mit
+     * Zahlen und Attributen, die ein Wort ab vier Buchstaben enthalten.
+     */
+    private final StringBuilder voll = new StringBuilder();
 
     private Dokumente(DokumentAuftrag d, List<Auftrag> archiv) {
         this.d = d;
@@ -52,9 +59,9 @@ public final class Dokumente {
         Dokumente x = new Dokumente(d, archiv);
         byte[] daten;
         switch (d.getInhalt()) {
-            case LOGBUCH:          daten = x.textdatei(x.logbuch()); break;
-            case GEZEITEN:         daten = x.textdatei(x.gezeiten()); break;
-            case ROBBENZAEHLUNG:   daten = x.textdatei(x.robbenzaehlung()); break;
+            case LOGBUCH:          daten = x.textdatei(x.ganz(x.logbuch())); break;
+            case GEZEITEN:         daten = x.textdatei(x.ganz(x.gezeiten())); break;
+            case ROBBENZAEHLUNG:   daten = x.textdatei(x.ganz(x.robbenzaehlung())); break;
             case LEUCHTTURM_SEITE: daten = x.textdatei(x.leuchtturmSeite()); break;
             case STRANDFUEHRER:    daten = x.textdatei(x.strandfuehrer()); break;
             case PROTOKOLL:        daten = x.textdatei(x.protokoll()); break;
@@ -67,7 +74,11 @@ public final class Dokumente {
             if (x.sichtbar.indexOf(begriff) < 0) {
                 throw new IOException(d.getId() + ": Suchbegriff fehlt im Text: " + begriff);
             }
+            if (x.voll.indexOf(begriff) < 0) {
+                throw new IOException(d.getId() + ": Suchbegriff fehlt im ganzen Text: " + begriff);
+            }
         }
+        d.setTextsoll(new Textsoll(x.voll.toString()));
         return daten;
     }
 
@@ -98,11 +109,31 @@ public final class Dokumente {
     /** Zeile, die auch im sichtbaren Text z\u00e4hlt. */
     private String sicht(String s) {
         sichtbar.append(s).append('\n');
+        return t(s);
+    }
+
+    /** Text, der beim Herausziehen dazugeh\u00f6rt (Nachtrag 7c). */
+    private String t(String s) {
+        voll.append(s).append('\n');
         return s;
+    }
+
+    /** Reiner Text (TXT, CSV): die ganze Datei z\u00e4hlt, Trennzeichen sind keine W\u00f6rter. */
+    private List<String> ganz(List<String> zeilen) {
+        voll.setLength(0);
+        for (String z : zeilen) {
+            t(z);
+        }
+        return zeilen;
     }
 
     private static String komma(double v, int stellen) {
         return String.format(DE, "%." + stellen + "f", v);
+    }
+
+    /** Eine Nachkommastelle mit Punkt. */
+    private static String punkt(double v) {
+        return String.format(Locale.ROOT, "%.1f", v);
     }
 
     private static String html(String s) {
@@ -287,7 +318,7 @@ public final class Dokumente {
         z.add("<html lang=\"de\">");
         z.add("<head>");
         z.add("<meta charset=\"utf-8\">");
-        z.add("<title>" + html(d.getTitel()) + "</title>");
+        z.add("<title>" + html(t(d.getTitel())) + "</title>");
         z.add("<meta name=\"description\" content=\"Begleittext zum Leuchtturm Westerheversand auf Eiderstedt \u2013 "
               + "fiktiver Beispieltext des K\u00fcstenarchivs.\">");
         z.add("<meta name=\"keywords\" content=\"Leuchtturm, Westerhever, Eiderstedt, Nordsee, Salzwiesen, K\u00fcstenarchiv\">");
@@ -316,7 +347,7 @@ public final class Dokumente {
         }
         if (titelbild != null) {
             z.add("<figure>");
-            z.add("<img src=\"../" + html(titelbild.getDatei()) + "\" alt=\"" + html(titelbild.getTitel()) + "\">");
+            z.add("<img src=\"../" + html(titelbild.getDatei()) + "\" alt=\"" + html(t(titelbild.getTitel())) + "\">");
             z.add("<figcaption>" + sichtH(titelbild.getId() + " \u2013 " + titelbild.getTitel()) + "</figcaption>");
             z.add("</figure>");
         }
@@ -328,15 +359,16 @@ public final class Dokumente {
               + "Zweiton-Nebelsignal als Tonaufnahme und eine Deichwanderung als GPX-Strecke.") + "</p>");
         z.add("<h2>" + sichtH("Medien vom Westerheversand im Archiv") + "</h2>");
         z.add("<table>");
+        t("Kennung Art Titel");
         z.add("<thead><tr><th>Kennung</th><th>Art</th><th>Titel</th></tr></thead>");
         z.add("<tbody>");
         for (Auftrag a : medienAm(ort)) {
-            z.add("<tr><td>" + a.getId() + "</td><td>" + artName(a.getArt()) + "</td><td><a href=\"../"
+            z.add("<tr><td>" + t(a.getId()) + "</td><td>" + t(artName(a.getArt())) + "</td><td><a href=\"../"
                   + html(a.getDatei()) + "\">" + sichtH(a.getTitel()) + "</a></td></tr>");
         }
         z.add("</tbody>");
         z.add("</table>");
-        z.add("<h2>Hinweis</h2>");
+        z.add("<h2>" + t("Hinweis") + "</h2>");
         z.add("<p>" + sichtH("Dieser Text ist ein Begleittext f\u00fcr das Beispielarchiv und erhebt keinen Anspruch auf "
               + "Vollst\u00e4ndigkeit. Alle Medien sind synthetisch erzeugt.") + "</p>");
         z.add("<footer><p class=\"unter\">" + sichtH(ARCHIV + " \u00b7 " + d.getAufnahmedatum()) + "</p></footer>");
@@ -348,7 +380,7 @@ public final class Dokumente {
     /** HTML-escapter Text, der zugleich in den sichtbaren Text eingeht. */
     private String sichtH(String s) {
         sichtbar.append(s).append('\n');
-        return html(s);
+        return html(t(s));
     }
 
     // ------------------------------------------------ HTML 4.01 (ISO-8859-1)
@@ -359,7 +391,7 @@ public final class Dokumente {
         z.add("<HTML LANG=\"de\">");
         z.add("<HEAD>");
         z.add("<META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=ISO-8859-1\">");
-        z.add("<TITLE>" + html(d.getTitel()) + "</TITLE>");
+        z.add("<TITLE>" + html(t(d.getTitel())) + "</TITLE>");
         z.add("<META NAME=\"keywords\" CONTENT=\"Strand, Strandkorb, Ostsee, Timmendorfer Strand, K&uuml;stenarchiv\">");
         z.add("<META NAME=\"author\" CONTENT=\"" + ARCHIV + "\">");
         z.add("</HEAD>");
@@ -385,9 +417,10 @@ public final class Dokumente {
         z.add("</UL>");
         z.add("<H2>" + sichtH("Im Archiv") + "</H2>");
         z.add("<TABLE BORDER=\"1\" CELLPADDING=\"4\" CELLSPACING=\"0\">");
+        t("Kennung Art Titel");
         z.add("<TR><TH>Kennung</TH><TH>Art</TH><TH>Titel</TH></TR>");
         for (Auftrag a : medienAm(d.getOrt())) {
-            z.add("<TR><TD>" + a.getId() + "</TD><TD>" + artName(a.getArt()) + "</TD><TD><A HREF=\"../"
+            z.add("<TR><TD>" + t(a.getId()) + "</TD><TD>" + t(artName(a.getArt())) + "</TD><TD><A HREF=\"../"
                   + html(a.getDatei()) + "\">" + sichtH(a.getTitel()) + "</A></TD></TR>");
         }
         z.add("</TABLE>");
@@ -399,8 +432,13 @@ public final class Dokumente {
 
     // ---------------------------------------------------------------- RTF
 
-    /** RTF-Text: Sonderzeichen als \'xx in Windows-1252, Steuerzeichen maskiert. */
+    /** RTF-Text im Dokument: z\u00e4hlt zum sichtbaren und zum ganzen Text. */
     private String rtf(String s) {
+        return rtfInfo(t(s));
+    }
+
+    /** RTF-Text: Sonderzeichen als \'xx in Windows-1252, Steuerzeichen maskiert; so allein nur in \info. */
+    private String rtfInfo(String s) {
         sichtbar.append(s).append('\n');
         StringBuilder sb = new StringBuilder();
         byte[] b = s.getBytes(Charset.forName("windows-1252"));
@@ -423,9 +461,10 @@ public final class Dokumente {
         z.add("{\\rtf1\\ansi\\ansicpg1252\\deff0\\deflang1031");
         z.add("{\\fonttbl{\\f0\\fswiss\\fcharset0 Arial;}{\\f1\\fmodern\\fcharset0 Courier New;}}");
         z.add("{\\colortbl;\\red31\\green78\\blue121;\\red110\\green127\\blue128;\\red200\\green30\\blue30;}");
-        z.add("{\\info{\\title " + rtf(d.getTitel()) + "}{\\subject " + rtf("Robbenz\u00e4hlung " + d.getOrt().getName())
-              + "}{\\author " + rtf(ARCHIV) + "}{\\keywords " + rtf("Seehunde, Heuler, Kegelrobben, Wattenmeer")
-              + "}{\\comment " + rtf("Fiktiver Beispieltext") + "}"
+        z.add("{\\info{\\title " + rtfInfo(d.getTitel()) + "}{\\subject "
+              + rtfInfo("Robbenz\u00e4hlung " + d.getOrt().getName())
+              + "}{\\author " + rtfInfo(ARCHIV) + "}{\\keywords " + rtfInfo("Seehunde, Heuler, Kegelrobben, Wattenmeer")
+              + "}{\\comment " + rtfInfo("Fiktiver Beispieltext") + "}"
               + String.format(Locale.ROOT, "{\\creatim\\yr%d\\mo%d\\dy%d\\hr%d\\min%d}}", z0[0], z0[1], z0[2], z0[3], z0[4]));
         z.add("\\paperw11906\\paperh16838\\margl1417\\margr1417\\margt1417\\margb1134");
         z.add("\\pard\\sa120\\f0\\fs36\\b\\cf1 " + rtf("Beobachtungsprotokoll") + "\\b0\\cf0\\par");
@@ -461,7 +500,8 @@ public final class Dokumente {
         LocalDateTime start = LocalDateTime.of(2026, 9, 25, 0, 0);
         z.add("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
         z.add("<!-- " + d.getTitel() + " - fiktiv, synthetisch erzeugt fuer das " + ARCHIV + " -->");
-        z.add("<wetterdaten xmlns=\"urn:ord-demo:kuestenarchiv:wetter:1\" version=\"1.0\" erzeugt_von=\"" + SOFTWARE + "\">");
+        z.add("<wetterdaten xmlns=\"urn:ord-demo:kuestenarchiv:wetter:1\" version=\"1.0\" erzeugt_von=\"" + t(SOFTWARE) + "\">");
+        t("HELG");
         z.add(String.format(Locale.ROOT, "  <station kennung=\"HELG\" name=\"%s\" breite=\"%.3f\" laenge=\"%.3f\" hoehe_m=\"4\"/>",
                             sicht(ort.getName()), ort.getBreite(), ort.getLaenge()));
         z.add("  <zeitraum von=\"" + start + ":00\" bis=\"" + start.plusHours(47) + ":00\" schritt=\"PT1H\"/>");
@@ -478,11 +518,11 @@ public final class Dokumente {
             double regen = front > 0.3 ? 2 + 9 * front * r.nextDouble() : (r.nextInt(8) == 0 ? 0.2 : 0.0);
             int sicht = (int) Math.round(Math.max(1, 25 - 22 * front));
             z.add("  <messung zeit=\"" + start.plusHours(h) + ":00\">");
-            z.add(String.format(Locale.ROOT, "    <temperatur einheit=\"\u00b0C\">%.1f</temperatur>", temp));
+            z.add("    <temperatur einheit=\"\u00b0C\">" + t(punkt(temp)) + "</temperatur>");
             z.add(String.format(Locale.ROOT, "    <wind richtung=\"%s\" staerke_bft=\"%d\" boeen_kmh=\"%d\"/>", richtung, bft, boeen));
-            z.add(String.format(Locale.ROOT, "    <luftdruck einheit=\"hPa\">%.1f</luftdruck>", druck));
-            z.add(String.format(Locale.ROOT, "    <niederschlag einheit=\"mm\">%.1f</niederschlag>", regen));
-            z.add(String.format(Locale.ROOT, "    <sicht einheit=\"km\">%d</sicht>", sicht));
+            z.add("    <luftdruck einheit=\"hPa\">" + t(punkt(druck)) + "</luftdruck>");
+            z.add("    <niederschlag einheit=\"mm\">" + t(punkt(regen)) + "</niederschlag>");
+            z.add("    <sicht einheit=\"km\">" + t(String.valueOf(sicht)) + "</sicht>");
             if (h == 37 || h == 38) {
                 z.add("    <bemerkung>" + sicht("Gewitter mit Starkregen und Sturmb\u00f6en") + "</bemerkung>");
             } else if (bft >= 8) {
@@ -535,19 +575,19 @@ public final class Dokumente {
         z.add("    <name>" + sicht(d.getTitel()) + "</name>");
         z.add("    <desc>" + sicht("Fiktive Deichwanderung vom Parkplatz \u00fcber den Deich und durch die Salzwiesen "
               + "zum Leuchtturm. Koordinaten ungef\u00e4hr.") + "</desc>");
-        z.add("    <author><name>" + ARCHIV + "</name></author>");
+        z.add("    <author><name>" + t(ARCHIV) + "</name></author>");
         z.add("    <time>" + UTC.format(start) + "</time>");
-        z.add("    <keywords>Deichwanderung, Leuchtturm, Westerhever, Eiderstedt</keywords>");
+        z.add("    <keywords>" + t("Deichwanderung, Leuchtturm, Westerhever, Eiderstedt") + "</keywords>");
         z.add(String.format(Locale.ROOT, "    <bounds minlat=\"%.6f\" minlon=\"%.6f\" maxlat=\"%.6f\" maxlon=\"%.6f\"/>",
                             minB, minL, maxB, maxL));
         z.add("  </metadata>");
-        z.add(String.format(Locale.ROOT, "  <wpt lat=\"%.6f\" lon=\"%.6f\"><ele>3</ele><name>%s</name><sym>Parking Area</sym></wpt>",
-                            wegpunkte[0][0], wegpunkte[0][1], sicht("Parkplatz am Deich (fiktiv)")));
-        z.add(String.format(Locale.ROOT, "  <wpt lat=\"%.6f\" lon=\"%.6f\"><ele>2</ele><name>%s</name><sym>Lighthouse</sym></wpt>",
-                            ziel.getBreite(), ziel.getLaenge(), sicht(ziel.getName())));
+        z.add(String.format(Locale.ROOT, "  <wpt lat=\"%.6f\" lon=\"%.6f\"><ele>3</ele><name>%s</name><sym>%s</sym></wpt>",
+                            wegpunkte[0][0], wegpunkte[0][1], sicht("Parkplatz am Deich (fiktiv)"), t("Parking Area")));
+        z.add(String.format(Locale.ROOT, "  <wpt lat=\"%.6f\" lon=\"%.6f\"><ele>2</ele><name>%s</name><sym>%s</sym></wpt>",
+                            ziel.getBreite(), ziel.getLaenge(), sicht(ziel.getName()), t("Lighthouse")));
         z.add("  <trk>");
         z.add("    <name>" + sicht("Deichwanderung") + "</name>");
-        z.add("    <type>Wanderung</type>");
+        z.add("    <type>" + t("Wanderung") + "</type>");
         z.add("    <trkseg>");
         // Nachtrag 7b: bis 7a stand hier start.plusSeconds(30 * i) + ":00Z" - LocalDateTime
         // laesst bei vollen Minuten die Sekunden weg, bei halben stand "05:28:30:00Z" (ungueltig)
@@ -650,6 +690,7 @@ public final class Dokumente {
         if (y[0] < 70) {
             throw new IllegalStateException("Merkblatt passt nicht auf eine Seite");
         }
+        t(pdf.gesetzterText());
         return pdf.fertig(info(), null);
     }
 
@@ -744,6 +785,7 @@ public final class Dokumente {
             ay -= 34;
         }
         fuss(pdf, 2, 2);
+        t(pdf.gesetzterText());
         return pdf.fertig(info(), xmp());
     }
 

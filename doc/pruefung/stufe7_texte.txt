@@ -1,0 +1,26 @@
+ORDX Textlauf (Text der Dokumente) - Engine 0.7.1, Teilstufe 7c
+Lauf 22.12.2026 04:33:10 - Java 21.0.8
+
+ID   Datei                                                    Form. Zeichen Woerter  SHA-256          Soll     Befunde
+D01  dokumente/d01_hafen_buesum_logbuch.txt                   TXT      1688     271  f461b197fb118e32 Soll ok  []
+D02  dokumente/d02_hafen_buesum_gezeiten.txt                  TXT      2837     761  4dd5145864afeb27 Soll ok  []
+D03  dokumente/d03_robbe_friedrichskoog_robbenzaehlung.csv    CSV      3538     752  1018d78b6522457d Soll ok  []
+D04  dokumente/d04_leuchtturm_westerhever_leuchtturm_seite.h+ HTML     1574     204  c90433013728a091 Soll ok  []
+D05  dokumente/d05_strand_timmendorf_strandfuehrer.html       HTML     1087     157  ccf16b1931897288 Soll ok  []
+D06  dokumente/d06_robbe_friedrichskoog_protokoll.rtf         RTF      1296     260  b023ee3ab433fb41 Soll ok  []
+D07  dokumente/d07_wetter_helgoland_wetterdaten.xml           XML      1226     384  af10699629af74ae Soll ok  []
+D08  dokumente/d08_leuchtturm_westerhever_wanderung.gpx       GPX       338      37  436e3abed1a40d84 Soll ok  []
+D09  dokumente/d09_leuchtturm_dahmeshoeved_merkblatt.pdf      PDF      1515     220  d7e65a88a9eb2e91 Soll ok  []
+D10  dokumente/d10_hafen_niendorf_postkarte.pdf               PDF       623     100  dfffbc88d6fc9565 Soll ok  []
+F09  fehlerfaelle/f09_text_mit_endung_pdf.pdf                 -           -       -  -                -        [ORDX-0112]
+F15  fehlerfaelle/f15_pdf_ohne_querverweise.pdf               PDF      1515     220  d7e65a88a9eb2e91 Soll ok  [ORDX-0506]
+F19  fehlerfaelle/f19_xml_nicht_wohlgeformt.xml               XML      1226     384  af10699629af74ae Soll ok  [ORDX-0508]
+P37  varianten/p37_pdf15_objektstroeme.pdf                    PDF       415      57  1d627b5581ee6fac Soll ok  []
+P38  varianten/p38_pdf_inkrementell.pdf                       PDF       227      32  3ca06d84b2405724 Soll ok  [ORDX-0509]
+P39  varianten/p39_txt_utf16le.txt                            TXT       326      40  1d03522faa83a587 Soll ok  []
+P40  varianten/p40_xml_latin1_lang.xml                        XML       181      24  3a64282634e5be60 Soll ok  []
+P41  varianten/p41_html_windows1252.html                      HTML      295      42  84aa3ee0b8cc6eb9 Soll ok  []
+P42  varianten/p42_rtf_unicode_lang.rtf                       RTF       183      25  1e1f032ba24994ca Soll ok  []
+
+Dokumente 19  mit Sollwerten des Generators 18  Suchbegriffe 41  Fehler 0  Zeit 96 ms
+-> Textlauf bestanden, Sollwerte in media/texte.json

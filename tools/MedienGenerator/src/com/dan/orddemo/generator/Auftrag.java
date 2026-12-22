@@ -18,6 +18,7 @@ public abstract class Auftrag {
     protected final Ort ort;
     protected final Tageszeit tageszeit;
     protected final String titel;
+    private Textsoll textsoll;
 
     protected Auftrag(int nummer, Sammlung sammlung, Ort ort, Tageszeit tageszeit, String titel) {
         this.nummer = nummer;
@@ -58,6 +59,20 @@ public abstract class Auftrag {
      */
     public Metadatensoll getMetadatensoll() {
         return null;
+    }
+
+    /** Vom Generator beim Schreiben eines Dokuments gesetzt (Nachtrag 7c). */
+    public void setTextsoll(Textsoll textsoll) {
+        this.textsoll = textsoll;
+    }
+
+    /**
+     * Sollwerte zum Text (Nachtrag 7c) fuer jedes Dokument, aus dem ORDX Text
+     * liest, auch Pruef-Dokumente und Fehlerfaelle; sonst null. Steht im
+     * Manifest als "text" neben "soll".
+     */
+    public Textsoll getTextsoll() {
+        return textsoll;
     }
 
     /** Gezielt fehlerhafte Datei (Stufe 2c)? */
