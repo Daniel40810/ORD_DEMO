@@ -4,12 +4,12 @@ Stand 22.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnit
 
 Zwei Lieferungen:
 
-- **Teil 1 (dieser Stand):** ORDX 0.7.1 mit `ORDX_FORMAT.textauszug`, Sollwerte vom Generator, Selbsttest Teil 104, Messung für Teil 2.
-- **Teil 2 (nach grünem Lauf von Teil 1):** `KA_TEXT`, die beiden Indizes, `KA_SUCHE`, Schritt `TEXT` in `KA_LADEN`, `volltext.sql`, Teil 104 erweitert.
+- **Teil 1 (fertig):** ORDX 0.7.1 mit `ORDX_FORMAT.textauszug`, Sollwerte vom Generator, Selbsttest Teil 104, Messung für Teil 2.
+- **Teil 2 (dieser Stand):** `KA_TEXT` und `KA_SUCHTEXT`, zwei Text-Indizes, `KA_VOLLTEXT`, `KA_SUCHE`, Schritt `TEXT` in `KA_LADEN`, `volltext.sql`, Teil 104 erweitert.
 
-> **Außerhalb der Datenbank geprüft:** Textlauf 19 Dokumente, alle 18 mit Sollwerten Wort für Wort gleich, 41 von 41 Suchbegriffen (Archiv 28, Prüfdokumente 13), F09 wie erwartet ohne Text. `TextFaelle` 69/69. Alle übrigen Fallklassen, Prüflauf, Proben, Rezepte, Merkmale und Metadaten liefern mit 0.7.1 dieselben Werte wie mit 0.7.0. Gegenprobe an fremden PDF-Dateien mit `pdftotext`: siehe unten. Der SQL-Export hat 119 Quellen ohne Regelverstoß.
-> **Auf dem Rechner des Archivs (22.12.2026):** Generator 7c und Prüflauf bestanden; der Textlauf liefert dort (Java 21) dieselben 19 Texte wie mit Java 8.
-> **In der Datenbank:** steht aus. Beim ersten Versuch fehlte Schritt 3 (`stufe7c_ordx.sql` als SYS), ORDX stand noch auf 0.7.0: Teil 104 ließ sich nicht übersetzen, die Messung hatte keine Texte. Die Teile 91 bis 103 sind auch damit bestanden (0 Fehler). Brauchbar aus dem ersten Lauf der Messung ist, was keine Texte braucht – der Abschnitt „Vorab gemessen“. Messung und Teil 104 sagen jetzt vorher, wenn ORDX 0.7.1 fehlt.
+> **Teil 1 außerhalb der Datenbank geprüft:** Textlauf 19 Dokumente, alle 18 mit Sollwerten Wort für Wort gleich, 41 von 41 Suchbegriffen (Archiv 28, Prüfdokumente 13), F09 wie erwartet ohne Text. `TextFaelle` 69/69. Alle übrigen Fallklassen, Prüflauf, Proben, Rezepte, Merkmale und Metadaten liefern mit 0.7.1 dieselben Werte wie mit 0.7.0. Der Textlauf liefert mit Java 8 und Java 21 dieselben Texte.
+> **Teil 1 in der Datenbank (22.12.2026): bestanden.** `stufe7c_ordx.sql` ohne Fehler, 119 Java-Quellen gültig, Archiv unverändert. Selbsttest 1126 Tests, **0 Fehler**; Teil 104 13/13, alle 19 Texte Zeichen für Zeichen wie außerhalb. Ein Dokument braucht in der OJVM 0 bis 64 ms. (Beim ersten Versuch fehlte der Schritt als SYS; Messung und Teil 104 sagen das seither vorher.)
+> **Teil 2:** noch nicht in der Datenbank gelaufen. Geprüft sind nur Klammern, Texte und Blöcke der Skripte; die Muster der Anfragen, der Datastore und der Ausschnitt aus dem Text stammen aus der Messung.
 
 ## Textauszug (ORDX_FORMAT.textauszug)
 
@@ -67,7 +67,89 @@ Die dritte Stelle: Ableitungen, Merkmale und Metadaten im Archiv gelten weiter, 
 - **Vom Generator** (Nachtrag 7c): im Manifest je Dokument `"text": {"woerter": …, "wortfolge_sha256": …}` – gezählt aus dem, was der Generator selbst geschrieben hat, nicht aus der Engine. Die Mediendateien ändern sich nicht.
 - **Vom Textlauf der Engine:** `media/texte.json` mit Zeichen, Wörtern, SHA-256 des Textes und Befunden je Dokument. Der Textlauf vergleicht vorher mit den Sollwerten des Generators und schreibt die Datei nur, wenn alles stimmt.
 
-## Selbsttest Teil 104 (Teil 1)
+## Messung (47_messung_stufe7c.sql, 22.12.2026)
+
+Protokoll [stufe7c_messung.txt](stufe7c_messung.txt), an den Texten aller 16 Dokumente mit Suchbegriffen und an den Angaben der 92 Medien.
+
+| Frage | Ergebnis | Folge |
+|---|---|---|
+| Sprache am ganzen Text | 15 von 16 deutsch; D02 (Gezeitentafel) dänisch = schwedisch 84, deutsch auf Rang 8 | wiederholte Wörter führen Oracle irre |
+| Sprache ohne Zahlen | dasselbe Ergebnis | Zahlen stören nicht, die Wiederholung tut es |
+| **Jedes Wort nur einmal** | **16 von 16 deutsch**, D02 mit 91 vor 89; Vorsprung 2 bis 5 Punkte | so wird erkannt, Mindestvorsprung 2 |
+| Kontrolltexte | Deutsch, Englisch, Niederländisch, Französisch, Polnisch richtig; Dänisch gleichauf mit Bokmål und Nynorsk (91) | Bokmål und Nynorsk zählen als eine Sprache; Dänisch gegen Norwegisch bleibt offen |
+| Lexer | alle drei Fassungen finden 41 von 41 Suchbegriffen. Mit `BASE_LETTER` findet auch „Busum“ „Büsum“ und `%turm%` „Leuchttürme“; `OVERRIDE_BASE_LETTER` nimmt das wieder weg | Fassung 2 |
+| Stamm, unscharf | `$Seehund` findet „Seehunde“; `fuzzy(Kuter)` „Kutter“, daneben Fernes (P41, P42) | unscharf nur, wenn genau nichts da ist |
+| Wortteile | `%turm%` findet „Leuchtturm“ und „Sturmböen“; „Protokoll“ und „Wanderung“ ohne Platzhalter finden die Zusammensetzungen nicht | Stern in der Eingabe |
+| Eingaben | in geschweiften Klammern bricht nur `{}`; ohne Klammern werfen `Kutter)` und `Kutter AND`. Ein Füllwort allein findet nichts, neben anderen stört es nicht | `KA_SUCHE` baut die Anfrage selbst |
+| Ausschnitt | `CTX_DOC.SNIPPET` geht aus gespeichertem Code und aus SQL | Spalte `AUSSCHNITT` |
+| Metadaten | 92 Medien in 0,65 s, 0 Fehler, 1037 Tokens; Pfade treffen | wie geplant |
+| Nachziehen beim `COMMIT` | 10 Texte 350 ms, 10 Medien 457 ms | rund 40 ms je Medium, beim Laden vertretbar |
+
+## Text und Sprache im Archiv (KA_TEXT, KA_VOLLTEXT)
+
+`KA_TEXT` hat eine Zeile je Dokument mit Inhalt: Text, Zeichen, Wörter, Sprache und ihre Herkunft, Befunde, Prüfsumme des Originals, ORDX-Version. F09 gibt keinen Text her und hat eine Zeile mit leerem Text und dem Befund ORDX-0112. Aktuell ist eine Zeile, solange Prüfsumme und die ersten beiden Stellen der ORDX-Version gleich sind (`KA_TEXTSTAND.AKTUELL`).
+
+**Sprache:** Die Angabe im Dokument gilt (`SPRACHE_QUELLE` = `DATEI`). Ohne sie erkennt Oracle Text die Sprache am Wortschatz (`ERKANNT`): jedes Wort ab drei Buchstaben einmal, mindestens 10 verschiedene Wörter, mindestens 2 Punkte Vorsprung vor der nächsten anderen Sprache. Sonst `UNBESTIMMT` mit leerer `SPRACHE`; `SPRACHEN` nennt die ersten vier mit ihren Punkten.
+
+| Aufruf | Wirkung |
+|---|---|
+| `ka_volltext.nachholen(p_alles)` | fehlende und veraltete Texte lesen |
+| `ka_volltext.lesen('D09')` | ein Dokument neu lesen, liefert die Meldung |
+| `ka_volltext.sprache_von(clob)` | Sprache eines Textes, `NULL` = unbestimmt |
+| `ka_volltext.angaben('B01')` | was der Index der Angaben von einem Medium kennt, lesbar in einer Zeile |
+
+## Indizes
+
+| Index | auf | Inhalt |
+|---|---|---|
+| `KA_TEXT_CTX` | `KA_TEXT.TEXT` | Text der Dokumente |
+| `KA_SUCHTEXT_CTX` | `KA_SUCHTEXT.SUCHE` | je Medium ein XML-Dokument aus der Prozedur `KA_SUCHTEXT_DOK`: `/ka/kennung`, `titel`, `schlagworte`, `beschreibung`, `ort`, `gemeinde`, `region`, `datei`, `aufgenommen`, dazu XMP (die bearbeitete Fassung vor dem Original), IPTC, EXIF und das `comments`-XML |
+
+- **Eigene Ankertabelle** `KA_SUCHTEXT` statt einer Spalte in `KA_MEDIUM`: Eine Änderung an den Metadaten fasst den Kopfsatz nicht an, und ein gestörter Index sperrt nicht das Archiv (ORA-29861).
+- **Nachziehen:** beide mit `SYNC (ON COMMIT)`. Drei Trigger (`KA_MEDIUM_SUCHE`, `KA_METADATEN_SUCHE`, `KA_ORT_SUCHE`) fassen die Zeile in `KA_SUCHTEXT` an, wenn sich Angaben, Metadaten oder der Ort ändern.
+- **Anlegen nur als ORD_DEMO** (`30_ord_demo/35_volltextindex.sql`, aus `laden.sql` und `volltext.sql`): `CTX_DDL` braucht die Rolle `CTXAPP`, und eine Rolle gilt nicht in gespeichertem Code. Ein Index, der beim Anlegen scheitert, wird sofort entfernt.
+- **Vorgaben:** `KA_LEXER` (Umschrift, `BASE_LETTER`), `KA_WORTLISTE` (Stamm und unscharf deutsch, Teilwort-Index), `KA_STOPPLISTE` (deutsche Füllwörter), `KA_DATASTORE`, Richtlinien `KA_SPRACHE` und `KA_ANGABEN`. Punkt und Komma in Zahlen sind fest gesetzt, sonst hinge der Index an den NLS-Einstellungen der Sitzung, die ihn anlegt.
+
+## Suche (KA_SUCHE)
+
+```sql
+SELECT kennung, titel, punkte, fundstelle, ausschnitt FROM TABLE(ka_suche.suche('Kutter Krabben'));
+SELECT kennung, titel, abstand_m FROM TABLE(ka_suche.suche_umkreis('Kutter', 'BUESUM', 30000));
+SELECT kennung, titel FROM TABLE(ka_suche.suche_feld('Büsum', '//photoshop:City'));
+```
+
+| Eingabe | findet |
+|---|---|
+| `Kutter Krabben` | Medien mit allen Wörtern, egal ob im Text oder in den Angaben |
+| `"Kutter Seeschwalbe"` | genau diese Folge |
+| `*turm*`, `Strand*` | Teile von Wörtern, mindestens zwei Buchstaben |
+| `-Sturm` | ohne dieses Wort |
+
+- **Ein Wort** findet auch seine Beugungen; der genaue Treffer zählt mehr. Umlaut, Umschrift und Umlaut ohne Punkte sind gleich. Füllwörter zählen nicht.
+- **Unscharf** (`p_unscharf`): `AUTO` sucht erst genau und nur, wenn gar nichts passt, unscharf; `JA`, `NEIN`. Die Spalte `UNSCHARF` sagt es je Treffer.
+- **Punkte** 1 bis 100: je Wort der bessere der beiden Indizes, Titel vor Schlagworten vor dem Rest, gemittelt über die Wörter. `FUNDSTELLE` ist `TEXT`, `ANGABEN` oder `BEIDE`.
+- **Umkreis:** Abstand zur Position in der Datei, ohne sie zum Fundort laut Manifest. Dokumente tragen keine Position und kommen so trotzdem vor.
+- **Ausschnitt:** Fundworte in eckigen Klammern, aus dem Text, sonst aus den Angaben.
+- **Sicherheit:** Die Eingabe geht nie als Suchsprache an Oracle Text; Sonderzeichen trennen Wörter oder fallen weg.
+
+| Paket | Nummer | Bedeutung |
+|---|---|---|
+| KA_SUCHE | ORA-20850 | kein Suchwort (leer, nur Füllwörter, nur mit Minus) |
+| | ORA-20851 | Angabe ungültig (Muster zu kurz, über zwölf Wörter, `p_unscharf`, `p_art`, `p_anzahl`, Feld) |
+| | ORA-20852 | Oracle Text lehnt die Anfrage ab |
+| | ORA-20853 | Text-Index fehlt oder ist gestört |
+| | ORA-20854 | Ort oder Meter ungültig |
+| | ORA-20855 | Medium gibt es nicht |
+| KA_VOLLTEXT | ORA-20860 | Medium gibt es nicht |
+| | ORA-20861 | kein Dokument |
+
+## Laden
+
+`KA_LADEN` 7c hat den Schritt `TEXT` nach `METADATEN`, bei jedem Dokument mit Inhalt, in der Transaktion des Mediums. Ein Dokument ohne Text ist kein Fehler; der Befund steht im Protokoll und in `KA_TEXT`, Status und Meldung der Medien bleiben wie in 7b. `laden.sql` richtet vorher die Indizes ein. Für ein schon geladenes Archiv: `@install/volltext.sql`.
+
+**Ältere Selbsttest-Teile:** 96 lässt `TEXT` im Protokoll zu; 97, 101, 103 und `90_install_pruefen` erwarten `KA_LADEN` 7c, `90_install_pruefen` zählt 18 Tabellen und sieben Pakete. `stufe7b_aktualisieren.sql` ruft nur noch `stufe7c_aktualisieren.sql` auf.
+
+## Selbsttest Teil 104
 
 | Bereich | Prüfung |
 |---|---|
@@ -77,28 +159,19 @@ Die dritte Stelle: Ableitungen, Merkmale und Metadaten im Archiv gelten weiter, 
 | QUELLE | D09 aus BFILE, BLOB, ORDSource (lokal, Datei) und aus dem Archiv: derselbe Text |
 | JSON | `analysieren` bleibt ohne `text_…` |
 | FEHLER | Bild (20706), leer (20701), NULL und fehlende Datei (20705), Text mit Endung `.pdf` (20702): Status `FEHLER`, Text `NULL`, keine Ausnahme |
+| SCHEMA | Tabellen, Sicht, Trigger, Pakete, Stand 7c; beide Indizes gültig, ohne Fehlerzeilen |
+| ABLAGE | jedes Dokument mit Inhalt hat eine aktuelle Zeile, jeder Text wie in `texte.json`; jedes Medium hat seine Suchzeile |
+| SPRACHE | Sprache wie im Manifest, keine falsche; Kontrolltexte in sechs Sprachen; vier Wörter genügen nicht |
+| SUCHE | alle 28 Suchbegriffe finden ihr Dokument; alle Wörter, über Text und Angaben hinweg, Folge, Muster, Minus, Beugung, Umschrift, unscharf, Art, Feld, Anzahl, Umkreis gegen `SDO_DISTANCE`, Ausschnitt |
+| EINGABE | 33 Eingaben mit Sonderzeichen brechen keine Suche; ORA-20850, 20851, 20854, 20855, 20860, 20861 |
+| NACHZUG | an einer Kopie von B01: gefunden nach dem Laden, nach neuem Titel, nach bearbeitetem XMP, wieder nach dem Verwerfen, weg nach dem Entfernen; ein neuer englischer Text: Schritt `TEXT`, Sprache `en`, im Text gefunden |
 
-## Messung für Teil 2 (47_messung_stufe7c.sql)
+## Reihenfolge zum Einspielen
 
-Der Nachlauf zum Inventar hat gezeigt, dass Oracles Spracherkennung knapp entscheidet (2 bis 4 Punkte Abstand) und D02 und D08 nicht als deutsch erkennt. Bevor die Regel feststeht, misst dieses Skript an den echten Texten:
+**Teil 1** (ORDX 0.7.1, erledigt): NetBeans MedienGenerator Run, ORDX_Engine Clean and Build und Run; als SYS `@install/stufe7c_ordx.sql`; als ORD_DEMO `@install/00_pruefung/47_messung_stufe7c.sql`.
 
-- **Sprache:** ganzer Text, nur Worte ohne Zahlen, jedes Wort einmal; dazu der Anteil an Funktionswörtern und Kontrolltexte in sechs Sprachen. Daraus folgen Mindestabstand und Fassung für „unbestimmt“ (Entscheidung 7).
-- **Index:** drei Fassungen des deutschen Lexers (Umschrift; dazu `BASE_LETTER`; dazu `OVERRIDE_BASE_LETTER`) mit allen Suchbegriffen, Stamm, unscharfer Suche und Platzhaltern (Entscheidung 5).
-- **Suchsprache und Ausschnitt:** welche Eingaben eine Anfrage brechen, `CTX_DOC.SNIPPET` aus gespeichertem Code (Entscheidung 8).
-- **Metadaten:** ein Probe-Index über alle Medien aus `KA_MEDIUM` und `KA_METADATEN` (Entscheidung 6).
+**Teil 2:**
 
-Das Skript legt nur Testobjekte `M7C_…` und das Paket `MESSUNG7C` an und entfernt sie am Ende. Das Archiv liest es nur. Zeilen mit `WIRFT` sind Messwerte.
-
-### Vorab gemessen (erster Lauf, ohne Texte)
-
-- **Sprache an Kontrolltexten:** Deutsch, Englisch, Niederländisch, Französisch und Polnisch richtig, mit 3 bis 19 Punkten Abstand. Dänisch liegt gleichauf mit den beiden norwegischen Sprachen (91, 91, 91) – ein Mindestabstand allein genügt also nicht, verwandte Sprachen brauchen eine eigene Regel.
-- **Metadaten-Index:** 92 Medien in 0,5 s, 0 Fehler, 1037 verschiedene Tokens; die fünf gezeigten Dokumente sind wohlgeformt. Pfade treffen wie erwartet (`{Buesum} INPATH(//photoshop:City)`: B16, B19), `Buesum` findet „Büsum“, `$Seehund` 7 Medien, `fuzzy(Kuter)` die Kutter. Mit Gewichten je Feld stehen Medien mit dem Wort im Titel oben.
-- **Vorgaben der Datenbank** passen nicht: Stoppliste, Wortstamm und unscharfe Suche sind englisch bzw. allgemein eingestellt. Teil 2 bringt eigene Vorgaben mit.
-
-## Reihenfolge zum Einspielen (Teil 1)
-
-1. NetBeans **MedienGenerator**: Run (Manifest 7c, keine Mediendatei ändert sich).
-2. NetBeans **ORDX_Engine**: Clean and Build, dann Run (Prüflauf, zuletzt der Textlauf: schreibt `media/texte.json`).
-3. Als SYS in der PDB: `@install/stufe7c_ordx.sql` (Protokoll `stufe7c_ordx.txt`).
-4. Als ORD_DEMO: `@install/00_pruefung/47_messung_stufe7c.sql` (Protokoll `stufe7c_messung.txt`).
-5. Als ORD_DEMO: `@install/selbsttest.sql` (Protokoll `stufe7c_selbsttest.txt`).
+1. Als SYS in der PDB: `@install/stufe7c_aktualisieren.sql` (Protokoll `stufe7c_aktualisieren.txt`).
+2. Als ORD_DEMO: `@install/volltext.sql` (Protokoll `stufe7c_volltext.txt`).
+3. Als ORD_DEMO: `@install/selbsttest.sql` (Protokoll `stufe7c_selbsttest.txt`).

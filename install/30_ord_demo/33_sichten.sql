@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 33: Sichten (Stand 7b)
+-- ORD_DEMO - Stufe 1 / 33: Sichten (Stand 7c)
 --
 -- KA_MEDIUM_UEBERSICHT  flache Liste aller Medien ohne LOBs - die Kenndaten
 --                       werden direkt aus den Attributen der ORDSYS-Objekte
@@ -22,6 +22,8 @@
 --                       Fassung des XMP, Position, Spur und AKTUELL
 -- KA_POSITIONEN         ab 7b: Positionen (Punkte) und Spuren (Linien) der
 --                       Medien mit Fundort und Abstand zu ihm in Metern
+-- KA_TEXTSTAND          ab 7c: je Dokument Umfang und Sprache seines Textes,
+--                       Befunde und AKTUELL
 -- ===========================================================================
 
 PROMPT
@@ -452,5 +454,37 @@ SELECT m.medium_id,
 
 COMMENT ON TABLE ka_positionen IS
   'Kuestenarchiv: Positionen (Punkte) und Spuren (Linien) der Medien mit Fundort und Abstand zu ihm in Metern, ab 7b';
+
+-- ------------------------------------------------------------ KA_TEXTSTAND
+-- Je Dokument mit einer Zeile in KA_TEXT: Umfang, Sprache und woher sie kommt,
+-- der Anfang des Textes. AKTUELL wie bei KA_METADATENSTAND; ka_volltext.
+-- nachholen liest veraltete neu.
+CREATE OR REPLACE VIEW ka_textstand AS
+SELECT m.medium_id,
+       m.kennung,
+       m.titel,
+       m.status,
+       d.dokument.format                                             AS format,
+       t.zeichen,
+       t.woerter,
+       t.sprache,
+       t.sprache_quelle,
+       t.sprache_abstand,
+       t.sprachen,
+       CASE WHEN t.pruefsumme = m.pruefsumme
+             AND REGEXP_SUBSTR(t.ordx_version, '^[0-9]+[.][0-9]+')
+                 = REGEXP_SUBSTR(ordx.ordx_info.version, '^[0-9]+[.][0-9]+')
+            THEN 'JA' ELSE 'NEIN' END                                AS aktuell,
+       DBMS_LOB.SUBSTR(t.text, 200, 1)                               AS anfang,
+       t.befunde,
+       t.ordx_version,
+       t.dauer_ms,
+       t.gelesen_am
+  FROM ka_text t
+  JOIN ka_medium m        ON m.medium_id = t.medium_id
+  LEFT JOIN ka_dokument d ON d.medium_id = t.medium_id;
+
+COMMENT ON TABLE ka_textstand IS
+  'Kuestenarchiv: je Dokument Umfang und Sprache des Textes, Befunde und AKTUELL, ab 7c';
 
 ALTER SESSION SET CURRENT_SCHEMA = SYS;

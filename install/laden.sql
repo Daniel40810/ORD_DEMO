@@ -14,10 +14,12 @@
 -- Protokoll: doc/pruefung/stufe4b_laden.txt
 -- Danach den Selbsttest ausfuehren: @install/selbsttest.sql (Teil 96 prueft
 -- das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit,
--- Teil 103 Metadaten, Positionen und Spur).
+-- Teil 103 Metadaten, Positionen und Spur, Teil 104 Text und Suche).
 -- Ab 6b rechnet der Lauf auch die Merkmale fuer die Aehnlichkeitssuche, ab
 -- 7b legt er die Metadaten ab (KA_METADATEN) und rechnet Positionen und
--- Spuren (KA_POSITION, KA_SPUR); vorher richtet er die Spatial-Indizes ein.
+-- Spuren (KA_POSITION, KA_SPUR); vorher richtet er die Spatial-Indizes ein. Ab
+-- 7c legt er Text und Sprache der Dokumente ab (KA_TEXT); vorher richtet das
+-- Skript die beiden Indizes fuer Oracle Text ein (35_volltextindex.sql).
 -- Ab 5c entstehen dabei auch die Vorschaubilder und die Demo-Ableitungen
 -- (Rezepte aus media/ableitungen.json, vom Prueflauf der Engine).
 -- ===========================================================================
@@ -41,6 +43,10 @@ BEGIN
   ka_raum.einrichten;
 END;
 /
+
+PROMPT
+PROMPT === Oracle Text (ab 7c; schon da: bleibt) ===
+@install/30_ord_demo/35_volltextindex.sql
 
 PROMPT
 PROMPT === Kuestenarchiv laden (KA_LADEN) ===
@@ -142,6 +148,13 @@ SELECT x.art, COUNT(*) AS medien, SUM(x.dokumente) AS dokumente,
  ORDER BY x.art;
 
 PROMPT
+PROMPT === Text der Dokumente (KA_TEXT, ab 7c) ===
+SELECT sprache, sprache_quelle, COUNT(*) AS dokumente, SUM(woerter) AS woerter, SUM(dauer_ms) AS ms
+  FROM ka_textstand
+ GROUP BY sprache, sprache_quelle
+ ORDER BY sprache, sprache_quelle;
+
+PROMPT
 PROMPT === Platz in ORD_DEMO_DATA ===
 SELECT NVL(seg, 'gesamt') AS segment, mb
   FROM (SELECT seg, ROUND(SUM(bytes) / 1024 / 1024, 1) AS mb
@@ -155,6 +168,6 @@ SELECT NVL(seg, 'gesamt') AS segment, mb
  ORDER BY mb DESC;
 
 PROMPT
-PROMPT Naechster Schritt:  @install/selbsttest.sql  (Teil 96 prueft das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit, Teil 103 die Metadaten)
+PROMPT Naechster Schritt:  @install/selbsttest.sql  (Teil 96 prueft das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit, Teil 103 die Metadaten, Teil 104 Text und Suche)
 
 SPOOL OFF

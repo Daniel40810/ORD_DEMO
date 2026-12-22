@@ -45,7 +45,8 @@
 -- wieder; ohne Metadaten eine INFO-Zeile - vorher @install/metadaten.sql),
 -- 104 Textauszug: der Text aller Dokumente gegen media/texte.json, die
 -- Sollwerte des Generators und die Suchbegriffe (manifest.json ab 7c; Stufe 7c
--- Teil 1, ORDX 0.7.1).
+-- Teil 1, ORDX 0.7.1), dazu Sprache, beide Text-Indizes und die Suche (KA_SUCHE,
+-- Teil 2; vorher @install/volltext.sql).
 -- Protokoll: doc/pruefung/stufe7c_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF

@@ -1,0 +1,388 @@
+
+ORD_DEMO - Stufe 7c Teil 2 einspielen (Volltext im Archiv: KA_VOLLTEXT, KA_SUCHE)
+===============================================================================
+
+Vorher
+
+CONTAINER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BENUTZER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT
+-------------------
+PDBORCL
+SYS
+22.12.2026 05:54:40
+
+
+1 Zeile wurde ausgewählt.
+
+ORDX 0.7.1 (Teilstufe 7c), KA_LADEN Stand 7b
+keine offene Sitzung von ORD_DEMO
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+MEDIEN_VORHER
+-------------
+           92
+
+1 Zeile wurde ausgewählt.
+
+
+=== Rolle CTXAPP fuer ORD_DEMO ===
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+=== 31c ORD_DEMO: KA_METADATEN, KA_POSITION, KA_SPUR, KA_SPURPUNKT ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+KA_METADATEN schon da
+KA_POSITION schon da
+KA_SPUR schon da
+KA_SPURPUNKT schon da
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Prozedur wurde gelöscht.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 31d ORD_DEMO: KA_TEXT, KA_SUCHTEXT ===
+
+Session wurde geändert.
+
+KA_TEXT angelegt
+KA_SUCHTEXT angelegt
+KA_SUCHTEXT: 92 Medien nachgetragen
+KA_LADEPROTOKOLL: Schritt TEXT erlaubt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 32 ORD_DEMO: Trigger ===
+
+Session wurde geändert.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33 ORD_DEMO: Sichten ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 33a ORD_DEMO: Paket KA_ABLEITEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33c ORD_DEMO: Paket KA_RAUM ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Session wurde geändert.
+
+
+=== 33d ORD_DEMO: Paket KA_META ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33e ORD_DEMO: KA_SUCHTEXT_DOK, Paket KA_VOLLTEXT ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33f ORD_DEMO: Paket KA_SUCHE ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 34 ORD_DEMO: Paket KA_LADEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+Session wurde geändert.
+
+
+=== Neu uebersetzen und pruefen ===
+ORDX und ORD_DEMO: alle Objekte gueltig.
+KA_LADEN 7c, KA_VOLLTEXT 7c, KA_SUCHE 7c, KA_META 7b, KA_RAUM 7b, KA_ABLEITEN 7b; 6 von 6 Tabellen der Stufe 7, 3 von 3 Triggern, 4 von 4 Spatial-Indizes, 0 von 2 Text-Indizes
+Text-Indizes fehlen noch - @install/volltext.sql (als ORD_DEMO) legt sie an.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+MEDIEN_NACHHER
+--------------
+            92
+
+1 Zeile wurde ausgewählt.
+
+
+Stufe 7c Teil 2 eingespielt: KA_TEXT, KA_SUCHTEXT, KA_VOLLTEXT, KA_SUCHE, KA_LADEN 7c.
+Das Archiv ist unveraendert. Naechste Schritte als ORD_DEMO:
+@install/volltext.sql    Text-Indizes anlegen, Texte und Sprachen nachholen
+@install/selbsttest.sql  (Teil 104 erweitert)
+Kommt das Archiv von 7a: vorher @install/metadaten.sql

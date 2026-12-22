@@ -503,6 +503,17 @@ Einzelheiten in [stufe7c.md](pruefung/stufe7c.md).
 - **Sollwerte aus zwei Quellen:** Wortzahl und Wortfolge vom Generator (Manifest `text`), Zeichen und SHA-256 vom Textlauf der Engine (`media/texte.json`); Teil 104 prüft gegen beide.
 - **Messung vor Teil 2** (`47_messung_stufe7c.sql`): Sprachregel, Lexer, Suchsprache, Ausschnitt und Metadaten-Index werden an den echten Texten gemessen, bevor `KA_TEXT` und `KA_SUCHE` entstehen.
 
+#### Stufe 7c – Festlegungen beim Bau (Teil 2)
+
+- **Sprache am Wortschatz:** Entscheidung 7 sah „Text ohne Zahlen“ vor. Die Messung zeigt, dass die Wiederholung stört, nicht die Zahlen (D02). Gezählt wird jedes Wort einmal; Mindestvorsprung 2 Punkte, mindestens 10 verschiedene Wörter. Bokmål und Nynorsk gelten als eine Sprache, Dänisch gegen Norwegisch bleibt unbestimmt.
+- **Lexer mit `BASE_LETTER`:** So findet `*turm*` auch „Leuchttürme“ und „Busum“ „Büsum“.
+- **Ankertabelle `KA_SUCHTEXT`** für den Index der Angaben statt einer Spalte in `KA_MEDIUM`; drei Trigger halten ihn nach.
+- **Indizes und Vorgaben** legt `35_volltextindex.sql` als ORD_DEMO an, aufgerufen von `laden.sql` und `volltext.sql`; `install.sql` gibt nur die Rolle `CTXAPP`.
+- **Zwei Pakete:** `KA_VOLLTEXT` (ablegen, Sprache) und `KA_SUCHE` (suchen, liest nur). Fehler ORA-20850 … 20855 und 20860, 20861.
+- **Jedes Wort für sich:** `KA_SUCHE` fragt beide Indizes je Wort und verknüpft selbst. So findet „Krabben TXT“ ein Dokument, bei dem ein Wort im Text und eins in den Schlagworten steht. Unscharf wird nur gesucht, wenn genau nichts passt.
+- **Umkreis über den Fundort:** Medien ohne eigene Position zählen mit dem Ort laut Manifest, sonst käme kein Dokument vor.
+- **`stufe7c_aktualisieren.sql`** nimmt auch einen Stand 7a; das Skript von 7b ruft es nur noch auf.
+
 ## Architektur
 
 ```
@@ -647,5 +658,5 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 5c (Ableitungsbaum, ORDX 0.5.2, `KA_ABLEITEN`, `KA_LADEN` 5c, [stufe5c.md](pruefung/stufe5c.md)): abgeschlossen – am 21.12.2026 im ersten Lauf eingespielt, 52 Vorschaubilder und 12 Demo-Ableitungen ohne Fehler, Selbsttest 823 Tests, 0 Fehler (Teil 99 45/45). Damit ist Stufe 5 fertig; als Nächstes ORD_Studio Stufe F (Werkstatt), danach Stufe 6 (Still Image).
 - Stufe 6a (ORDX 0.6.0, Merkmale, Scores, `ORDX_SI`, [stufe6a.md](pruefung/stufe6a.md)): abgeschlossen – am 21.12.2026 eingespielt, Selbsttest im zweiten Lauf 954 Tests, 0 Fehler (Teil 100 131/131). Der erste Lauf fand einen Fehler in der Textform gespeicherter Merkmale.
 - Stufe 6b (`KA_AEHNLICH`, `KA_MERKMAL`, `KA_LADEN` 6b, [stufe6b.md](pruefung/stufe6b.md)): abgeschlossen – am 21.12.2026 im ersten Lauf eingespielt, 52 Medien in 2,4 s gerechnet, Selbsttest 988 Tests, 0 Fehler (Teil 101 34/34). Damit ist Stufe 6 fertig; als Nächstes ORD_Studio Stufe G (Ähnlichkeit).
-- Stufe 7a und 7b (Metadaten in ORDX 0.7.0, `KA_METADATEN`, `KA_RAUM`, [stufe7a.md](pruefung/stufe7a.md), [stufe7b.md](pruefung/stufe7b.md)): abgeschlossen – am 22.12.2026 Selbsttest im zweiten Lauf von 7b 1113 Tests, 0 Fehler (Teil 103 53 OK, 1 INFO). 7c Teil 1 (ORDX 0.7.1, Textauszug, [stufe7c.md](pruefung/stufe7c.md)) ist außerhalb der Datenbank geprüft, der Lauf in der Datenbank steht aus.
+- Stufe 7a und 7b (Metadaten in ORDX 0.7.0, `KA_METADATEN`, `KA_RAUM`, [stufe7a.md](pruefung/stufe7a.md), [stufe7b.md](pruefung/stufe7b.md)): abgeschlossen – am 22.12.2026 Selbsttest im zweiten Lauf von 7b 1113 Tests, 0 Fehler (Teil 103 53 OK, 1 INFO). 7c Teil 1 (ORDX 0.7.1, Textauszug, [stufe7c.md](pruefung/stufe7c.md)): abgeschlossen – am 22.12.2026 Selbsttest 1126 Tests, 0 Fehler (Teil 104 13/13). 7c Teil 2 (Volltext im Archiv) ist gebaut, der Lauf in der Datenbank steht aus.
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).

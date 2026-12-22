@@ -23,7 +23,7 @@ Oracle Multimedia ist seit 19c ohne Support, die Implementierung ist entfernt; i
 | 4 | Laden und Befüllen | erledigt · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 4“ · 4a gebaut: ORDX 0.4.0 mit `import`, `importFrom`, `export`, Zugriff auf die Quelle und relationaler Schnittstelle (`getProperties`, Pakete `ORD_*`), Directory `ORD_DEMO_EXPORT`, Selbsttest Teil 95 ([stufe4a.md](doc/pruefung/stufe4a.md)) – Selbsttest 0 Fehler · 4b gebaut: Lader `KA_LADEN` (92 Medien, Dubletten, relationale Spur `KA_ROH`, Ladeprotokoll), Selbsttest Teil 96 ([stufe4b.md](doc/pruefung/stufe4b.md)) – 92 Medien in 2,2 s geladen, Selbsttest 0 Fehler (Teil 96 29/29) · 4c gebaut: ORDX 0.4.1 mit Struktur-Beobachter (Blöcke und Befunde an ihrer Stelle, für den Struktur-Inspektor von ORD_Studio C3), gleiche Ergebnisse wie 0.4.0, Erneuern ohne Neuinstallation mit `ordx_aktualisieren.sql` ([stufe4c.md](doc/pruefung/stufe4c.md)) – Strukturfälle 14/14, alle 134 Medien mit und ohne Beobachter gleich; in der Datenbank eingespielt, 92 Medien gleich der Engine außerhalb (ORD_Studio `C3Check`) · 4d gebaut: `KA_LADEN` für den Lade-Leitstand von ORD_Studio D – Abbruchwunsch zwischen zwei Medien, ein Lauf zur Zeit, Auswahl als Vorschau, Medien hinzufügen und entfernen, Selbsttest Teil 97 ([stufe4d.md](doc/pruefung/stufe4d.md)) – eingespielt mit `stufe4d_aktualisieren.sql`, Selbsttest 0 Fehler (Teil 96 29/29, Teil 97 22/22) |
 | 5 | Process-Sprache, Thumbnails, Ableitungen | erledigt · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 5“ · 5a gebaut: ORDX 0.5.0 mit der Bildwerkstatt – `process`, `processCopy`, die Bildbefehle von `ORD_IMAGE`, Schreiber für alle 12 Bildformate, Selbsttest Teil 98 ([stufe5a.md](doc/pruefung/stufe5a.md)) – außerhalb der Datenbank `WerkstattFaelle` 186/186, Probenlauf 46/46; in der Datenbank eingespielt, Selbsttest 0 Fehler (Teil 98 116 OK; im ersten Lauf behoben: BMP mit RLE und der BMP-Leser von Java 8 in der OJVM) · 5b gebaut: ORDX 0.5.1 mit `applyWatermark` (Text in Hershey-Strichschrift und Bild, alle sechs Formen), `ORD_IMAGE.thumbnail` und dem Paket `ORDX_SI` für die SQL/MM-Thumbnails ([stufe5b.md](doc/pruefung/stufe5b.md)) – außerhalb der Datenbank `WerkstattFaelle` 230/230, Probenlauf 60/60; in der Datenbank eingespielt, Selbsttest 0 Fehler (777 Tests, Teil 98 155 OK) · 5c abgeschlossen: Ableitungsbaum im Küstenarchiv – `KA_ABLEITUNG`, Sicht `KA_ABLEITUNGSBAUM`, Paket `KA_ABLEITEN`, Vorschaubilder und 12 Demo-Ableitungen, Selbsttest Teil 99, ORDX 0.5.2 ([stufe5c.md](doc/pruefung/stufe5c.md)) – Rezeptlauf 12 Rezepte und 52 Vorschaubilder ohne Fehler, Selbsttest ohne Fehler (823 Tests, Teil 99 45/45) |
 | 6 | SQL/MM Still Image, Ähnlichkeitssuche | **fertig** · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 6“ · 6a: ORDX 0.6.0 mit Durchschnittsfarbe, Farbhistogramm, Farbe nach Position und Textur, Scores und dem vollständigen Paket `ORDX_SI` (alle 39 Funktionen und Prozeduren `SI_…` und die Methoden der Typen), Selbsttest Teil 100 ([stufe6a.md](doc/pruefung/stufe6a.md)) – außerhalb der Datenbank `MerkmalFaelle` 75/75, Merkmallauf 52 Medien und 2704 Vergleiche ohne Fehler; in der Datenbank eingespielt, Selbsttest 0 Fehler (954 Tests, Teil 100 131/131) · 6b: Ähnlichkeit im Küstenarchiv – Merkmale in `KA_BILD.STILLIMAGE` und `KA_VIDEO.STILLIMAGE`, Sicht `KA_BILDMERKMALE`, Paket `KA_AEHNLICH` (Suche nach Medium, fremdem Bild oder Farbe, Farbnamen und Paletten aus COLOR_ADMIN), Selbsttest Teil 101 ([stufe6b.md](doc/pruefung/stufe6b.md)) – in der Datenbank eingespielt, 52 Medien mit Merkmalen, Selbsttest 0 Fehler (988 Tests, Teil 101 34/34) |
-| 7 | Metadaten, GPS, Volltext | in Arbeit · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 7“ · Inventar `install/00_pruefung/44_inventar_stufe7.sql` (als SYS), Befunde in [stufe7.md](doc/pruefung/stufe7.md) · Nachläufe `45_nachlauf_stufe7.sql` und `46_nachlauf2_stufe7.sql` (als SYS) · **7a Teil 1** (ORDX 0.7.0, getMetadata, putMetadata, process mit Metadaten): [stufe7a.md](doc/pruefung/stufe7a.md), einspielen mit `install/stufe7a_aktualisieren.sql` (als SYS), dann `stufe7a_ableiten.sql` (als ORD_DEMO) – in der Datenbank eingespielt, Selbsttest 0 Fehler (1017 Tests, Teil 102 29/29) · **7a Teil 2**: Generator-Nachtrag 7a (Prüfbilder P43–P51, Sollwerte von getMetadata im Manifest), `MetadatenFaelle`, Teil 102 gegen die Sollwerte des Generators – Selbsttest 0 Fehler (1059 Tests, Teil 102 44/44) · **7a fertig** · **7b** (Küstenarchiv: `KA_METADATEN`, Positionen, Spur, Suche mit Oracle Spatial, bearbeitetes XMP als Ableitung): [stufe7b.md](doc/pruefung/stufe7b.md), einspielen mit `install/stufe7b_aktualisieren.sql` (als SYS), dann `metadaten.sql` (als ORD_DEMO) – eingespielt, 139 Dokumente, 37 Positionen, 1 Spur; im ersten Selbsttest 4 Fehler (zwei zu `naechste`, zwei in den Prüfungen selbst), berichtigt; zweiter Lauf 0 Fehler (1113 Tests, Teil 103 53 OK, 1 INFO) · **7b fertig** · **7c Teil 1** (ORDX 0.7.1: `ORDX_FORMAT.textauszug` zieht den Text aus TXT, CSV, HTML, RTF, XML, GPX und PDF; Sollwerte vom Generator, Teil 104): [stufe7c.md](doc/pruefung/stufe7c.md), einspielen mit `install/stufe7c_ordx.sql` (als SYS), dann die Messung `47_messung_stufe7c.sql` (als ORD_DEMO) – außerhalb der Datenbank geprüft, Lauf in der Datenbank steht aus · 7c Teil 2 (`KA_TEXT`, zwei Text-Indizes, `KA_SUCHE`) folgt danach |
+| 7 | Metadaten, GPS, Volltext | in Arbeit · Plan und Entscheidungen in [KONZEPT.md](doc/KONZEPT.md), Abschnitt „Stufe 7“ · Inventar `install/00_pruefung/44_inventar_stufe7.sql` (als SYS), Befunde in [stufe7.md](doc/pruefung/stufe7.md) · Nachläufe `45_nachlauf_stufe7.sql` und `46_nachlauf2_stufe7.sql` (als SYS) · **7a Teil 1** (ORDX 0.7.0, getMetadata, putMetadata, process mit Metadaten): [stufe7a.md](doc/pruefung/stufe7a.md), einspielen mit `install/stufe7a_aktualisieren.sql` (als SYS), dann `stufe7a_ableiten.sql` (als ORD_DEMO) – in der Datenbank eingespielt, Selbsttest 0 Fehler (1017 Tests, Teil 102 29/29) · **7a Teil 2**: Generator-Nachtrag 7a (Prüfbilder P43–P51, Sollwerte von getMetadata im Manifest), `MetadatenFaelle`, Teil 102 gegen die Sollwerte des Generators – Selbsttest 0 Fehler (1059 Tests, Teil 102 44/44) · **7a fertig** · **7b** (Küstenarchiv: `KA_METADATEN`, Positionen, Spur, Suche mit Oracle Spatial, bearbeitetes XMP als Ableitung): [stufe7b.md](doc/pruefung/stufe7b.md), einspielen mit `install/stufe7b_aktualisieren.sql` (als SYS), dann `metadaten.sql` (als ORD_DEMO) – eingespielt, 139 Dokumente, 37 Positionen, 1 Spur; im ersten Selbsttest 4 Fehler (zwei zu `naechste`, zwei in den Prüfungen selbst), berichtigt; zweiter Lauf 0 Fehler (1113 Tests, Teil 103 53 OK, 1 INFO) · **7b fertig** · **7c Teil 1** (ORDX 0.7.1: `ORDX_FORMAT.textauszug` zieht den Text aus TXT, CSV, HTML, RTF, XML, GPX und PDF; Sollwerte vom Generator, Teil 104): [stufe7c.md](doc/pruefung/stufe7c.md), einspielen mit `install/stufe7c_ordx.sql` (als SYS), dann die Messung `47_messung_stufe7c.sql` (als ORD_DEMO) – eingespielt, Selbsttest 0 Fehler (1126 Tests, Teil 104 13/13) · **7c Teil 2** (Text und Sprache je Dokument in `KA_TEXT`, zwei Text-Indizes, `KA_VOLLTEXT`, Suche `KA_SUCHE` mit Ausschnitt und Umkreis): einspielen mit `install/stufe7c_aktualisieren.sql` (als SYS), dann `volltext.sql` (als ORD_DEMO) – Lauf in der Datenbank steht aus |
 | 8 | Migrationsspur SecureFiles + JSON | offen |
 | 9 | Selbsttest, Kompatibilitätsmatrix, Version 1.0 | offen |
 
@@ -114,6 +114,16 @@ sqlplus ord_demo@pdborcl
 @install/selbsttest.sql
 ```
 
+**7c Teil 2** (Volltext im Archiv; das Archiv bleibt) – als SYS, Protokoll `doc/pruefung/stufe7c_aktualisieren.txt`; danach als ORD_DEMO die Text-Indizes anlegen und die Texte nachholen (Protokoll `doc/pruefung/stufe7c_volltext.txt`):
+
+```
+sqlplus sys@pdborcl as sysdba
+@install/stufe7c_aktualisieren.sql
+
+sqlplus ord_demo@pdborcl
+@install/volltext.sql
+```
+
 **Merkmale nachholen** – als ORD_DEMO, ab Stufe 6b, für ein Archiv, das vorher geladen wurde: rechnet Farbe, Histogramm, Position und Textur aller lesbaren Bilder und Standbilder und zeigt eine Übersicht mit ein paar Suchen. Protokoll `doc/pruefung/stufe6b_merkmale.txt`.
 
 ```
@@ -139,17 +149,19 @@ install/
   install.sql, laden.sql, selbsttest.sql, deinstall.sql   Einstiegspunkte
   ordx_aktualisieren.sql, stufe6_aktualisieren.sql,
   stufe6b_aktualisieren.sql, stufe7a_aktualisieren.sql,
-  stufe7b_aktualisieren.sql, stufe7c_ordx.sql
+  stufe7b_aktualisieren.sql, stufe7c_ordx.sql,
+  stufe7c_aktualisieren.sql
   (SYS)                                                    Nachträge ohne Neuinstallation
   ableiten.sql, merkmale.sql, stufe7a_ableiten.sql,
-  metadaten.sql
-  (ORD_DEMO)                                               Ableitungen, Merkmale, Metadaten für ein geladenes Archiv
+  metadaten.sql, volltext.sql
+  (ORD_DEMO)                                               Ableitungen, Merkmale, Metadaten, Volltext für ein geladenes Archiv
   00_pruefung/    Prüfskripte, Inventare und Messungen (legen höchstens Testobjekte an und räumen sie weg)
   10_fundament/   Vorabprüfung, Aufräumen, Tablespace, Benutzer, Directory
   20_ordx/        Code-Schema ORDX: Java-Engine (21, erzeugt), PL/SQL-API, Rechte
   30_ord_demo/    Daten-Schema ORD_DEMO: Sequenzen, Tabellen, Trigger, Sichten,
                   Lader KA_LADEN, Ableitungen KA_ABLEITEN, Ähnlichkeit KA_AEHNLICH,
-                  Metadaten KA_META, Raum KA_RAUM
+                  Metadaten KA_META, Raum KA_RAUM, Text KA_VOLLTEXT, Suche KA_SUCHE;
+                  35 (Text-Indizes) läuft als ORD_DEMO
   90_pruefung/    Installationsprüfung und Selbsttest
 java/
   ORDX_Engine/      NetBeans-Projekt: Java-Engine (com.dan.ordx), Prueflauf, SQL-Export

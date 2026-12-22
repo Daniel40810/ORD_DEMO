@@ -12,6 +12,8 @@
 -- Rechte an ORDSYS sind nicht noetig: PUBLIC hat EXECUTE auf alle ORDSYS-Typen
 -- und -Pakete, und INHERIT PRIVILEGES auf neue Benutzer geht standardmaessig
 -- an PUBLIC (Stufe 0c).
+-- CTXAPP (ab 7c): Vorgaben und Indizes fuer Oracle Text legt ORD_DEMO selbst an
+-- (35_volltextindex.sql, Entscheidung 11 der Stufe 7).
 -- Erwartet die Substitutionsvariable ord_pw.
 -- ===========================================================================
 
@@ -47,3 +49,5 @@ GRANT CREATE SESSION,
       CREATE TYPE,
       CREATE SYNONYM
    TO ord_demo;
+
+GRANT CTXAPP TO ord_demo;

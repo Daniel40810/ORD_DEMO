@@ -27,7 +27,7 @@
 -- (Rechte des Eigentuemers - so wurde KA_METADATEN im Inventar als ORD_DEMO
 -- erprobt), danach wird sie wieder entfernt.
 --
--- Das Skript laesst sich wiederholen (install.sql, stufe7b_aktualisieren.sql):
+-- Das Skript laesst sich wiederholen (install.sql, stufe7c_aktualisieren.sql):
 -- Was schon da ist, bleibt.
 -- ===========================================================================
 

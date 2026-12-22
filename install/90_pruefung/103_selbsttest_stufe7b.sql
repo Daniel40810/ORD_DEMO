@@ -314,12 +314,12 @@ BEGIN
        AND status = 'VALID';
     l_text := 'KA_META ' || ka_meta.stand || ', KA_RAUM ' || ka_raum.stand || ', KA_LADEN ' || ka_laden.stand
               || ', KA_ABLEITEN ' || ka_ableiten.stand;
-    melde('SCHEMA', 'Tabellen, Sichten, Pakete gueltig, Stand 7b',
-          l_n = 11 AND l_text = 'KA_META 7b, KA_RAUM 7b, KA_LADEN 7b, KA_ABLEITEN 7b',
+    melde('SCHEMA', 'Tabellen, Sichten, Pakete gueltig, Stand 7b (KA_LADEN 7c)',
+          l_n = 11 AND l_text = 'KA_META 7b, KA_RAUM 7b, KA_LADEN 7c, KA_ABLEITEN 7b',
           l_n || ' von 11 Objekten gueltig, ' || l_text);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('SCHEMA', 'Tabellen, Sichten, Pakete gueltig, Stand 7b', FALSE, SQLERRM);
+      melde('SCHEMA', 'Tabellen, Sichten, Pakete gueltig, Stand 7b (KA_LADEN 7c)', FALSE, SQLERRM);
   END;
   BEGIN
     SELECT LISTAGG(column_name || ':' || REGEXP_SUBSTR(storage_type, '^[A-Z]+') || ':' ||

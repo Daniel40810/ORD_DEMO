@@ -5,9 +5,11 @@
 -- nicht sichtbar ist, Java- und PL/SQL-Seite verschiedene Versionen haben oder
 -- ein Directory (ORD_DEMO_MEDIEN lesend, ORD_DEMO_EXPORT lesend und
 -- schreibend fuer ORD_DEMO) fehlt. Ab 4b: 10 KA_-Tabellen und das Paket
--- KA_LADEN; ab 4d dessen Stand (ka_laden.stand = 7b), ab 5c KA_ABLEITEN, ab
+-- KA_LADEN; ab 4d dessen Stand (ka_laden.stand = 7c), ab 5c KA_ABLEITEN, ab
 -- 6b 12 Tabellen und KA_AEHNLICH, ab 7b 16 Tabellen, KA_RAUM und KA_META;
--- die Spatial-Indizes zeigt es nur an (laden.sql legt sie notfalls an).
+-- die Spatial-Indizes zeigt es nur an (laden.sql legt sie notfalls an). Ab 7c
+-- 18 Tabellen, KA_VOLLTEXT und KA_SUCHE; die beiden Text-Indizes legt erst
+-- laden.sql an (35_volltextindex.sql, als ORD_DEMO).
 -- ===========================================================================
 
 PROMPT
@@ -126,18 +128,19 @@ BEGIN
   IF l_basic > 0 THEN
     RAISE_APPLICATION_ERROR(-20191, l_basic || ' Medien-LOBs sind keine SecureFiles.');
   END IF;
-  IF l_tabellen <> 16 THEN
-    RAISE_APPLICATION_ERROR(-20192, 'Erwartet 16 KA_-Tabellen, gefunden ' || l_tabellen || '.');
+  IF l_tabellen <> 18 THEN
+    RAISE_APPLICATION_ERROR(-20192, 'Erwartet 18 KA_-Tabellen, gefunden ' || l_tabellen || '.');
   END IF;
 
   SELECT COUNT(*) INTO l_paket
     FROM dba_objects
    WHERE owner = 'ORD_DEMO'
-     AND object_name IN ('KA_LADEN', 'KA_ABLEITEN', 'KA_AEHNLICH', 'KA_RAUM', 'KA_META')
+     AND object_name IN ('KA_LADEN', 'KA_ABLEITEN', 'KA_AEHNLICH', 'KA_RAUM', 'KA_META',
+                         'KA_VOLLTEXT', 'KA_SUCHE')
      AND object_type IN ('PACKAGE', 'PACKAGE BODY')
      AND status = 'VALID';
-  IF l_paket <> 10 THEN
-    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM oder KA_META' ||
+  IF l_paket <> 14 THEN
+    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT oder KA_SUCHE' ||
                                     ' fehlt oder ist ungueltig.');
   END IF;
   SELECT COUNT(*) INTO l_spatial
@@ -172,8 +175,8 @@ BEGIN
   END IF;
   -- KA_LADEN mit dem Stand des Pakets (ab 4d; Definer-Rechte, auch fuer SYS)
   EXECUTE IMMEDIATE 'BEGIN :s := ord_demo.ka_laden.stand; END;' USING OUT l_stand;
-  IF l_stand IS NULL OR l_stand <> '7b' THEN
-    RAISE_APPLICATION_ERROR(-20198, 'KA_LADEN hat Stand ' || NVL(l_stand, '?') || ', erwartet 7b.');
+  IF l_stand IS NULL OR l_stand <> '7c' THEN
+    RAISE_APPLICATION_ERROR(-20198, 'KA_LADEN hat Stand ' || NVL(l_stand, '?') || ', erwartet 7c.');
   END IF;
   EXECUTE IMMEDIATE 'BEGIN :p := ordx.ordx_info.version; :j := ordx.ordx_info.engine_version; END;'
     USING OUT l_plsql, OUT l_java;
@@ -182,8 +185,8 @@ BEGIN
                             NVL(l_java, '(nicht erreichbar)') || '.');
   END IF;
 
-  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 16 Tabellen, KA_LADEN ' || l_stand || ', KA_ABLEITEN, KA_AEHNLICH, ' ||
-                       'KA_RAUM, KA_META, alle Objekte gueltig, ' ||
+  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 18 Tabellen, KA_LADEN ' || l_stand || ', KA_ABLEITEN, KA_AEHNLICH, ' ||
+                       'KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, alle Objekte gueltig, ' ||
                        'alle Medien-LOBs als SecureFile, beide Directories, ' || l_quellen || ' Java-Quellen, ' ||
                        'Engine ' || l_java || '.');
   IF l_spatial = 4 THEN
@@ -191,5 +194,6 @@ BEGIN
   ELSE
     DBMS_OUTPUT.PUT_LINE('Spatial: ' || l_spatial || ' von 4 Indizes - laden.sql (als ORD_DEMO) legt sie an.');
   END IF;
+  DBMS_OUTPUT.PUT_LINE('Oracle Text: die beiden Indizes legt laden.sql (als ORD_DEMO) an.');
 END;
 /

@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 4b / 34: Paket KA_LADEN (Kuestenarchiv laden), Stand 7b
+-- ORD_DEMO - Stufe 4b / 34: Paket KA_LADEN (Kuestenarchiv laden), Stand 7c
 --
 -- Laedt die Medien aus media/manifest.json (ohne die Pruefvarianten) ueber
 -- ORDX in das Archiv. Aufruf als ORD_DEMO, ueblich ueber @install/laden.sql:
@@ -27,7 +27,9 @@
 -- KA_AEHNLICH, Spalten STILLIMAGE), ebenso nur mit Warnung bei Fehlern. Ab 7b
 -- legt er je Medium die Metadaten ab (Paket KA_META, Tabelle KA_METADATEN)
 -- und rechnet Position und Spur (KA_RAUM); Befunde dazu stehen nur im
--- Protokoll und in KA_METADATEN, nicht in der Meldung des Mediums.
+-- Protokoll und in KA_METADATEN, nicht in der Meldung des Mediums. Ab 7c
+-- legt er zu jedem Dokument Text und Sprache ab (Paket KA_VOLLTEXT, Tabelle
+-- KA_TEXT); Oracle Text zieht beide Indizes beim COMMIT nach.
 --
 -- Schritte je Medium (KA_LADEPROTOKOLL), Endstand in KA_MEDIUM:
 --   KOPF        Sammlung und Ort aus dem Manifest; ein Medium gleicher Kennung
@@ -52,6 +54,9 @@
 --               KA_METADATEN, Position nach KA_POSITION, bei GPX die Spur
 --               nach KA_SPUR und KA_SPURPUNKT. WARNUNG, wenn ein Dokument
 --               nicht abgelegt werden konnte
+--   TEXT        ab 7c, jedes Dokument mit Inhalt: der sichtbare Text und
+--               seine Sprache nach KA_TEXT. Ein Dokument ohne Text (F09) ist
+--               kein Fehler, der Befund steht im Protokoll und in KA_TEXT
 --   ROH         relationale Spur: get_properties(BLOB) mit XML -> KA_ROH;
 --               Vergleich mit der Objektspur (Warnung bei Abweichung)
 --   SPEICHERN   Status, Meldung, Pruefsumme, Dublette in den Kopfsatz, Commit.
@@ -92,7 +97,7 @@ CREATE OR REPLACE PACKAGE ka_laden AUTHID DEFINER AS
 
   -- ------------------------------------------------------------- ab 4d
 
-  -- Stand des Pakets: '7b' (vorher '4d', '5c', '6b'; aeltere Pakete kennen stand nicht)
+  -- Stand des Pakets: '7c' (vorher '4d', '5c', '6b', '7b'; aeltere Pakete kennen stand nicht)
   FUNCTION stand RETURN VARCHAR2;
 
   -- Kennungen, die laden(p_filter) laden wuerde, kommagetrennt in
@@ -156,6 +161,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
   g_vorschau   PLS_INTEGER := 0;
   g_merkmale   PLS_INTEGER := 0;   -- ab 6b
   g_metadaten  PLS_INTEGER := 0;   -- ab 7b
+  g_texte      PLS_INTEGER := 0;   -- ab 7c
   g_abgeleitet PLS_INTEGER := 0;
 
   -- Medien des Manifests ohne Pruefvarianten, in der Reihenfolge der Datei
@@ -612,6 +618,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
         -- aber als leer
         ka_ableiten.lader_leeren(l_id);
         ka_meta.leeren(l_id);   -- ab 7b; eine bearbeitete Fassung des XMP bleibt
+        ka_volltext.leeren(l_id);   -- ab 7c
         DELETE FROM ka_merkmal  WHERE medium_id = l_id;
         DELETE FROM ka_roh      WHERE medium_id = l_id;
         DELETE FROM ka_bild     WHERE medium_id = l_id;
@@ -1002,6 +1009,28 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
       END;
     END IF;
 
+    -- ================================================================ TEXT
+    -- ab 7c: KA_VOLLTEXT legt Text und Sprache eines Dokuments ab, in der
+    -- Transaktion dieses Mediums. Was dabei nicht ging, ist eine Warnung des
+    -- Schritts; die Meldung des Mediums bleibt davon frei
+    IF l_geladen AND p.art = 'DOKUMENT' THEN
+      l_t0 := SYSTIMESTAMP;
+      BEGIN
+        ka_volltext.anlegen(l_id, l_sha, l_text, l_w);
+        g_texte := g_texte + 1;
+        IF l_w IS NULL THEN
+          schritt(p.kennung, l_id, 'TEXT', 'OK', NULL, l_text, l_t0);
+        ELSE
+          schritt(p.kennung, l_id, 'TEXT', 'WARNUNG', NULL, kurz(l_w || ' - ' || l_text), l_t0);
+        END IF;
+      EXCEPTION
+        WHEN OTHERS THEN
+          l_meldung := SQLERRM;
+          l_c       := code_von(SQLCODE, l_meldung);
+          schritt(p.kennung, l_id, 'TEXT', 'WARNUNG', l_c, l_meldung, l_t0);
+      END;
+    END IF;
+
     -- Kenndaten der Objektspur (fuer ROH und die Ausgabe)
     IF l_geladen THEN
       l_mime := CASE p.art WHEN 'BILD'  THEN l_bild.mimeType  WHEN 'AUDIO' THEN l_audio.mimeType
@@ -1243,6 +1272,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     g_vorschau   := 0;
     g_merkmale   := 0;
     g_metadaten  := 0;
+    g_texte      := 0;
     g_abgeleitet := 0;
     lauf_beginnen(p_filter);
 
@@ -1306,7 +1336,8 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
                          CASE WHEN g_22288 > 0 THEN '   ORA-22288: ' || g_22288 END ||
                          '   Dauer: ' || TO_CHAR(ms_seit(l_t0) / 1000, 'FM99990D0') || ' s');
     DBMS_OUTPUT.PUT_LINE('Vorschaubilder: ' || g_vorschau || '   Merkmale: ' || g_merkmale ||
-                         '   Metadaten: ' || g_metadaten || '   Demo-Ableitungen: ' || g_abgeleitet);
+                         '   Metadaten: ' || g_metadaten || '   Texte: ' || g_texte ||
+                         '   Demo-Ableitungen: ' || g_abgeleitet);
   END laden;
 
   FUNCTION letzter_lauf RETURN NUMBER IS
@@ -1318,7 +1349,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
 
   FUNCTION stand RETURN VARCHAR2 IS
   BEGIN
-    RETURN '7b';
+    RETURN '7c';
   END stand;
 
   FUNCTION auswahl(p_filter VARCHAR2 DEFAULT NULL) RETURN VARCHAR2 IS
@@ -1422,6 +1453,7 @@ CREATE OR REPLACE PACKAGE BODY ka_laden AS
     g_vorschau   := 0;
     g_merkmale   := 0;
     g_metadaten  := 0;
+    g_texte      := 0;
     g_abgeleitet := 0;
     g_quelle     := 'HINZUGEFUEGT';
     l_id         := ka_medium_seq.NEXTVAL;

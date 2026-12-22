@@ -1,0 +1,240 @@
+
+=== 35 ORD_DEMO: Vorgaben und Indizes fuer Oracle Text ===
+KA_LEXER angelegt
+KA_WORTLISTE angelegt
+KA_STOPPLISTE angelegt (58 Woerter)
+KA_DATASTORE angelegt
+Richtlinie KA_SPRACHE angelegt
+Richtlinie KA_ANGABEN angelegt
+KA_TEXT_CTX angelegt (302 ms, 0 Zeilen mit Fehler)
+KA_SUCHTEXT_CTX angelegt (548 ms, 0 Zeilen mit Fehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Text und Sprache der Dokumente (KA_VOLLTEXT.nachholen) ===
+D01      TEXT      1688 Zeichen, 271 Woerter, Sprache de (erkannt, Vorsprung 3)
+D02      TEXT      2837 Zeichen, 761 Woerter, Sprache de (erkannt, Vorsprung 2)
+D03      TEXT      3538 Zeichen, 752 Woerter, Sprache de (erkannt, Vorsprung 4)
+D04      TEXT      1574 Zeichen, 204 Woerter, Sprache de (Angabe in der Datei)
+D05      TEXT      1087 Zeichen, 157 Woerter, Sprache de (Angabe in der Datei)
+D06      TEXT      1296 Zeichen, 260 Woerter, Sprache de (Angabe in der Datei)
+D07      TEXT      1226 Zeichen, 384 Woerter, Sprache de (erkannt, Vorsprung 2)
+D08      TEXT      338 Zeichen, 37 Woerter, Sprache de (erkannt, Vorsprung 3)
+D09      TEXT      1515 Zeichen, 220 Woerter, Sprache de (erkannt, Vorsprung 4)
+D10      TEXT      623 Zeichen, 100 Woerter, Sprache de (erkannt, Vorsprung 4)
+F09      TEXT      kein Text: ORDX-0112: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
+F15      TEXT      1515 Zeichen, 220 Woerter, Sprache de (erkannt, Vorsprung 4); ORDX-0506: Querverweise fehlen oder sind fehlerhaft, Objekte selbst gesucht: startxref fehlt
+F19      TEXT      1226 Zeichen, 384 Woerter, Sprache de (erkannt, Vorsprung 2); ORDX-0508: XML nicht wohlgeformt: Zeile 352, Spalte 3: Elementtyp "hinweis" muss mit dem entsprechenden Endtag "</hinweis>" beendet werden
+--------------------------------------------------------------------------------------------------------------
+Texte: 13 gelesen (0 mit Warnung), 0 waren aktuell   Fehler: 0   Archiv: 12 Dokumente mit Text   Dauer: 11,1 s
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Zustand der Indizes ===
+
+INDEX_NAME         TABELLE      STATUS     DOMIDX MIT_FEHLER AUSSTEHEND
+------------------ ------------ ---------- ------ ---------- ----------
+KA_TEXT_CTX        KA_TEXT      VALID      VALID           0          0
+KA_SUCHTEXT_CTX    KA_SUCHTEXT  VALID      VALID           0          0
+
+2 Zeilen ausgewählt.
+
+
+Es wurden keine Zeilen ausgewählt
+
+
+=== Text je Dokument (KA_TEXTSTAND) ===
+
+KENNUNG  FORMAT STATUS        ZEICHEN    WOERTER SPRACHE QUELLE         VORSPR SPRACHEN                                     AKTUELL         MS ANFANG
+-------- ------ ---------- ---------- ---------- ------- ---------- ---------- -------------------------------------------- ------- ---------- ------------------------------------------------------------
+BEFUNDE
+------------------------------------------------------------
+D01      TXT    ANALYSIERT       1688        271 de      ERKANNT             3 german 91, dutch 88, danish 87, swedish 87   JA           10326 LOGBUCH  Kutter „Seeschwalbe“ (fiktiv) · Heimathafen Büsum =
+
+
+D02      TXT    ANALYSIERT       2837        761 de      ERKANNT             2 german 91, dutch 89, danish 88, swedish 88   JA              33 Gezeitentafel Büsum - Juni 2026 (fiktiv, vereinfachte Rechnu
+
+
+D03      CSV    ANALYSIERT       3538        752 de      ERKANNT             4 german 91, dutch 87, danish 86, swedish 86   JA              97 Datum	Ort	Sandbank	Seehunde	davon Heuler	Kegelrobben	Dauer (
+
+
+D04      HTML   ANALYSIERT       1574        204 de      DATEI                                                              JA               6 Leuchtturm Westerheversand - Begleittext Leuchtturm Westerhe
+
+
+D05      HTML   ANALYSIERT       1087        157 de      DATEI                                                              JA               2 Strandführer Timmendorfer Strand Strandführer Timmendorfer S
+
+
+D06      RTF    ANALYSIERT       1296        260 de      DATEI                                                              JA              16 Beobachtungsprotokoll Seehundstation Friedrichskoog · Saison
+
+
+D07      XML    ANALYSIERT       1226        384 de      ERKANNT             2 german 91, dutch 89, swedish 89, danish 88   JA              49 ORD_DEMO MedienGenerator HELG Helgoland, Düne Fiktive Messre
+
+
+D08      GPX    ANALYSIERT        338         37 de      ERKANNT             3 german 90, dutch 87, danish 87, swedish 86   JA              17 Deichwanderung zum Leuchtturm Westerheversand Fiktive Deichw
+
+
+D09      PDF    ANALYSIERT       1515        220 de      ERKANNT             4 german 91, dutch 87, danish 87, swedish 87   JA              54 Merkblatt: Leuchttürme im Küstenarchiv Küstenarchiv ORD_DEMO
+
+
+D10      PDF    ANALYSIERT        623        100 de      ERKANNT             4 german 92, dutch 88, danish 88, swedish 87   JA              15 Grüße vom Niendorfer Hafen Kutter im Niendorfer Hafen am Abe
+
+
+F09             FEHLER                                   UNBESTIMMT                                                         JA               0
+ORDX-0112: Endung .pdf verspricht PDF, der Inhalt hat keine
+
+F15      PDF    ANALYSIERT       1515        220 de      ERKANNT             4 german 91, dutch 87, danish 87, swedish 87   JA              47 Merkblatt: Leuchttürme im Küstenarchiv Küstenarchiv ORD_DEMO
+ORDX-0506: Querverweise fehlen oder sind fehlerhaft, Objekte
+
+F19      XML    ANALYSIERT       1226        384 de      ERKANNT             2 german 91, dutch 89, swedish 89, danish 88   JA              36 ORD_DEMO MedienGenerator HELG Helgoland, Düne Fiktive Messre
+ORDX-0508: XML nicht wohlgeformt: Zeile 352, Spalte 3: Eleme
+
+
+13 Zeilen ausgewählt.
+
+
+=== Was der Index der Angaben von B01 kennt (KA_VOLLTEXT.angaben) ===
+
+ANGABEN
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+kennung: B01 | titel: Leuchtturm Westerheversand im Morgenlicht | schlagworte: Leuchttürme, Westerhever, Nordsee, Morgen | beschreibung: Leuchttürme, Leuchtturm Westerheversand (Nordsee), Morgen.
+Synthetisch erzeugt für das Küstenarchiv. | ort: Leuchtturm Westerheversand | gemeinde: Westerhever | region: Nordsee | datei: bilder/b01_leuchtturm_westerhever_morgen.jpg | aufgenommen: 2026-09-12 |
+title: Leuchtturm Westerheversand im Morgenlicht | description: Leuchttürme, Leuchtturm Westerheversand (Nordsee), Morgen. Synthetisch erzeugt für das Küstenarchiv. | subject: Leuchttürme | subject:
+Westerhever | subject: Nordsee | subject: Morgen | creator: Küstenarchiv ORD_DEMO | rights: frei, synthetisch erzeugt | CreateDate: 2026-09-12T07:13:00 | CreatorTool: ORD_DEMO MedienGenerator | City:
+Westerhever | State: Schleswig-Holstein | Country: Deutschland | GPSLatitude: 54,22.380000N | GPSLongitude: 8,38.460000E | GPSMapDatum: WGS-84 | Orientation: top left | XResolution: 72 | YResolution:
+72 | ResolutionUnit: inches | DateTime: 2026-09-12T07:13:00.000000 | ImageDescription: Leuchtturm Westerheversand im Morgenlicht | Make: Kuestenarchiv | Model: ORD_DEMO MedienGenerator | Software:
+ORD_DEMO MedienGenerator | Artist: Kuestenarchiv ORD_DEMO | Copyright: frei - synthetisch erzeugt | ExifVersion: 0232 | ColorSpace: sRGB | PixelXDimension: 1280 | PixelYDimension: 720 |
+DateTimeOriginal: 2026-09-12T07:13:00.000000 | DateTimeDigitized: 2026-09-12T07:13:00.000000 | GPSVersionID: 2.3.0.0 | GPSLatitudeRef: North latitude | GPSLatitude: 54.373 | GPSLongitudeRef: East
+longitude | GPSLongitude: 8.641 | GPSMapDatum: WGS-84
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== Suche: Kutter ===
+
+KENNUNG  ART      TITEL                                        ORT                PUNKTE FUNDSTELLE UNSCHARF AUSSCHNITT
+-------- -------- -------------------------------------------- -------------- ---------- ---------- -------- --------------------------------------------------------------------------------------------------------------
+D01      DOKUMENT Logbuch des Kutters Seeschwalbe (fiktiv)     BUESUM                 83 BEIDE      NEIN     LOGBUCH [Kutter] „Seeschwalbe“ (fiktiv) · Heimathafen Büsum
+                                                                                                             ================================================================== Fanggebiet ... 31 16:02 N 5 4 366 Möwen
+                                                                                                             folgen dem [Kutter] beim Sieben 2026-06-16 04:43 15:38 SW 5 4 228
+
+D10      DOKUMENT Postkarte vom Niendorfer Hafen               NIENDORF               82 TEXT       NEIN     Grüße vom Niendorfer Hafen [Kutter] im Niendorfer Hafen am Abend · Postkarte aus dem ... Moin aus Niendorf!
+                                                                                                             Heute Abend lagen die [Kutter] dicht an dicht im Hafen, die Möwen saßen auf den
+
+A12      AUDIO    Kutter läuft aus (Niendorf)                  NIENDORF               65 ANGABEN    NEIN     kennung: A12 | titel: [Kutter] läuft aus (Niendorf) | schlagworte: Hafen und ... Morgen, Kuttermotor, Ton |
+                                                                                                             beschreibung: Vorbeifahrender [Kutter] mit Dieselmotor, Niendorfer Hafen (Ostsee ... UTF-8 | titel: [Kutter]
+                                                                                                             läuft aus (Niendorf
+
+B16      BILD     Kutter im Büsumer Hafen am Morgen            BUESUM                 65 ANGABEN    NEIN     kennung: B16 | titel: [Kutter] im Büsumer Hafen am Morgen | schlagworte: Hafen ... morgen.jpg | aufgenommen:
+                                                                                                             2026-06-09 | title: [Kutter] im Büsumer Hafen am Morgen | description: Hafen ... ImageDescription: [Kutter] im
+                                                                                                             Buesumer Hafen am Morgen | Make
+
+V04      VIDEO    Kutter läuft aus (Büsum)                     BUESUM                 65 ANGABEN    NEIN     kennung: V04 | titel: [Kutter] läuft aus (Büsum) | schlagworte: Hafen und ... Morgen, Film | beschreibung:
+                                                                                                             Auslaufender [Kutter], Büsumer Hafen (Nordsee), Morgen, ohne Ton. ... UTF-8 | gps: true | titel: [Kutter]
+                                                                                                             läuft aus (Büsum) | kuenstler
+
+B20      BILD     Kutter an der Kaimauer                       NIENDORF               64 ANGABEN    NEIN     kennung: B20 | titel: [Kutter] an der Kaimauer | schlagworte: Hafen und Schiffe, Niendorf
+
+6 Zeilen ausgewählt.
+
+
+=== Suche: Kutter bis 30 km um Buesum ===
+
+KENNUNG  ART      TITEL                                        ORT                PUNKTE FUNDSTELLE  ABSTAND_M
+-------- -------- -------------------------------------------- -------------- ---------- ---------- ----------
+D01      DOKUMENT Logbuch des Kutters Seeschwalbe (fiktiv)     BUESUM                 83 BEIDE               0
+B16      BILD     Kutter im Büsumer Hafen am Morgen            BUESUM                 65 ANGABEN             0
+V04      VIDEO    Kutter läuft aus (Büsum)                     BUESUM                 65 ANGABEN             0
+
+3 Zeilen ausgewählt.
+
+
+=== Suche: Kuter (vertippt, unscharf) ===
+
+KENNUNG  ART      TITEL                                            PUNKTE UNSCHARF AUSSCHNITT
+-------- -------- -------------------------------------------- ---------- -------- --------------------------------------------------------------------------------------------------------------
+D01      DOKUMENT Logbuch des Kutters Seeschwalbe (fiktiv)             17 JA       LOGBUCH [Kutter] „Seeschwalbe“ (fiktiv) · Heimathafen Büsum
+                                                                                   ================================================================== Fanggebiet ... 31 16:02 N 5 4 366 Möwen
+                                                                                   folgen dem [Kutter] beim Sieben 2026-06-16 04:43 15:38 SW 5 4 228
+
+D10      DOKUMENT Postkarte vom Niendorfer Hafen                       17 JA       Grüße vom Niendorfer Hafen [Kutter] im Niendorfer Hafen am Abend · Postkarte aus dem ... Moin aus Niendorf!
+                                                                                   Heute Abend lagen die [Kutter] dicht an dicht im Hafen, die Möwen saßen auf den ... Herzliche Grüße von der
+                                                                                   [Küste] An das Küstenarchiv ORD
+
+A12      AUDIO    Kutter läuft aus (Niendorf)                           8 JA       kennung: A12 | titel: [Kutter] läuft aus (Niendorf) | schlagworte: Hafen und ... Morgen, Kuttermotor, Ton |
+                                                                                   beschreibung: Vorbeifahrender [Kutter] mit Dieselmotor, Niendorfer Hafen (Ostsee ... 8 | titel: [Kutter] läuft
+                                                                                   aus (Niendorf) | [kuenstler]
+
+B16      BILD     Kutter im Büsumer Hafen am Morgen                     8 JA       kennung: B16 | titel: [Kutter] im Büsumer Hafen am Morgen | schlagworte: Hafen ... morgen.jpg | aufgenommen:
+                                                                                   2026-06-09 | title: [Kutter] im Büsumer Hafen am Morgen | description: Hafen ... ImageDescription: [Kutter] im
+                                                                                   Buesumer Hafen am Morgen | Make
+
+V04      VIDEO    Kutter läuft aus (Büsum)                              8 JA       kennung: V04 | titel: [Kutter] läuft aus (Büsum) | schlagworte: Hafen und ... Morgen, Film | beschreibung:
+                                                                                   Auslaufender [Kutter], Büsumer Hafen (Nordsee), Morgen, ohne Ton. ... 8 | gps: true | titel: [Kutter] läuft
+                                                                                   aus (Büsum) | [kuenstler]: Küstenarchiv ORD
+
+A08      AUDIO    Einzelner Möwenruf (8 Bit)                            6 JA       Mittag, Möwe, Ton | beschreibung: Einzelner [kurzer] Möwenruf, Alter Leuchtturm Travemünde (Ostsee ...
+                                                                                   Möwenruf (8 Bit) | [kuenstler]: Küstenarchiv ORD_DEMO | album: Möwen und Seevögel | kommentar: Einzelner
+                                                                                   [kurzer] Möwenruf, Alter Leuchtturm Travemünde
+
+F08      AUDIO    Abgeschnittenes WAV                                   5 JA       1 | titel: Rufende Heuler in Friedrichskoog | [kuenstler]: Küstenarchiv ORD_DEMO | album: Robben ... ORD_DEMO
+                                                                                   MedienGenerator | befund: Tondaten [kuerzer] als angegeben: data nennt 441000 Byte, vorhanden
+
+B20      BILD     Kutter an der Kaimauer                                4 JA       kennung: B20 | titel: [Kutter] an der Kaimauer | schlagworte: Hafen und Schiffe, Niendorf
+
+8 Zeilen ausgewählt.
+
+
+=== Suche: *turm* nur in Dokumenten ===
+
+KENNUNG  TITEL                                            PUNKTE FUNDSTELLE AUSSCHNITT
+-------- -------------------------------------------- ---------- ---------- --------------------------------------------------------------------------------------------------------------
+D09      Merkblatt Leuchttürme im Küstenarchiv                39 BEIDE      Merkblatt: [Leuchttürme] im Küstenarchiv Küstenarchiv ORD_DEMO · Sammlung [Leuchttürme] · Stand 2026-05-08
+                                                                            Wozu dieses Merkblatt? ... [Leuchttürme] im Archiv vorkommen und welche Medien zu ihnen gehören. Die
+                                                                            [Leuchttürme] im Archiv [Leuchtturm]
+
+D04      Leuchtturm Westerheversand - Begleittext             35 BEIDE      [Leuchtturm] Westerheversand - Begleittext [Leuchtturm] Westerheversand Begleittext zum Küstenarchiv ORD_DEMO
+                                                                            · Sammlung [Leuchttürme] [Leuchtturm] Westerheversand im Morgenlicht B01 – [Leuchtturm] Westerheversand im
+
+D07      Wetterbeobachtungen Helgoland (fiktiv)               35 TEXT       HELG Helgoland, Düne Fiktive Messreihe: Ein [Sturmtief] zieht am zweiten Tag mit Gewitter durch. ... 13
+                                                                            [Sturmböen] aus W 13.5 1003.6 4.8 10 [Sturmböen] aus WNW 13.5 1003.1 4.1 6 [Sturmböen] aus WNW 13.5 1002.8 6.2
+                                                                            4 Gewitter mit Starkregen und [Sturmböen]
+
+F15      PDF ohne Querverweise                                35 BEIDE      Merkblatt: [Leuchttürme] im Küstenarchiv Küstenarchiv ORD_DEMO · Sammlung [Leuchttürme] · Stand 2026-05-08
+                                                                            Wozu dieses Merkblatt? ... [Leuchttürme] im Archiv vorkommen und welche Medien zu ihnen gehören. Die
+                                                                            [Leuchttürme] im Archiv [Leuchtturm]
+
+F19      XML nicht wohlgeformt                                35 TEXT       HELG Helgoland, Düne Fiktive Messreihe: Ein [Sturmtief] zieht am zweiten Tag mit Gewitter durch. ... 13
+                                                                            [Sturmböen] aus W 13.5 1003.6 4.8 10 [Sturmböen] aus WNW 13.5 1003.1 4.1 6 [Sturmböen] aus WNW 13.5 1002.8 6.2
+                                                                            4 Gewitter mit Starkregen und [Sturmböen]
+
+D08      Deichwanderung zum Leuchtturm Westerheversan         23 BEIDE      Deichwanderung zum [Leuchtturm] Westerheversand Fiktive Deichwanderung vom ... [Leuchtturm]. Koordinaten
+                                                                            ungefähr. Küstenarchiv ORD_DEMO Deichwanderung, [Leuchtturm], Westerhever, Eiderstedt Parkplatz am Deich
+                                                                            (fiktiv) Parking Area [Leuchtturm]
+
+D01      Logbuch des Kutters Seeschwalbe (fiktiv)              7 TEXT       07 --:-- --:-- S 7 5 - Hafentag wegen [Sturm] 2026-06-09 04:16 14:29 NW 2 1 231 ... 11 --:-- --:-- W 7 5 -
+                                                                            Hafentag wegen [Sturm] 2026-06-12 05:48 15:54 S 2 1 167
+
+
+7 Zeilen ausgewählt.
+
+
+=== Suche: Buesum im XMP-Feld photoshop:City ===
+
+KENNUNG  ART      TITEL                                            PUNKTE AUSSCHNITT
+-------- -------- -------------------------------------------- ---------- --------------------------------------------------------------------------------------------------------------
+B16      BILD     Kutter im Büsumer Hafen am Morgen                    81 Hafen am Morgen | schlagworte: Hafen und Schiffe, [Büsum], Nordsee, Morgen | beschreibung: Hafen und ... ort:
+                                                                          Büsumer Hafen | gemeinde: [Büsum] | region: Nordsee | datei: bilder/b16_hafen_[buesum]_morgen.jpg |
+                                                                          aufgenommen: 2026-06-09
+
+B19      BILD     Sturm über dem Büsumer Hafen                         81 Büsumer Hafen | schlagworte: Hafen und Schiffe, [Büsum], Nordsee, Mittag, Sturm | beschreibung: Hafen und
+                                                                          Schiffe ... ort: Büsumer Hafen | gemeinde: [Büsum] | region: Nordsee | datei:
+                                                                          bilder/b19_hafen_[buesum]_mittag_sturm.jpg | aufgenommen
+
+
+2 Zeilen ausgewählt.
+
+
+Naechster Schritt:  @install/selbsttest.sql  (Teil 104 prueft Text, Sprache und Suche)

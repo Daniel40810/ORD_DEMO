@@ -3,7 +3,7 @@
 -- (als ORD_DEMO)
 --
 -- SCHEMA     neue Spalten (HERKUNFT, QUELLE, GEPLANT, ABBRUCH_AM, SITZUNG),
---            ka_laden.stand = 7b, Medien des Manifests mit HERKUNFT MANIFEST
+--            ka_laden.stand = 7c, Medien des Manifests mit HERKUNFT MANIFEST
 -- AUSWAHL    anzahl und auswahl gegen das Manifest (alle, F0%, nichts)
 -- HINZU      eine Kopie von B01 als hinzugefuegtes Bild: Kennung M<id>,
 --            HERKUNFT, Art aus ORDX, ANALYSIERT, Dublette von B01, Quelle
@@ -180,11 +180,11 @@ BEGIN
       FROM user_objects
      WHERE object_name = 'KA_LADEN' AND object_type IN ('PACKAGE', 'PACKAGE BODY') AND status = 'VALID';
     l_text := ka_laden.stand;
-    melde('SCHEMA', 'Spalten aus 4d, KA_LADEN mit Stand 7b', l_n = 5 AND l_n2 = 2 AND gleich(l_text, '7b'),
+    melde('SCHEMA', 'Spalten aus 4d, KA_LADEN mit Stand 7c', l_n = 5 AND l_n2 = 2 AND gleich(l_text, '7c'),
           l_n || ' von 5 Spalten, Paket gueltig ' || l_n2 || '/2, Stand ' || l_text);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('SCHEMA', 'Spalten aus 4d, KA_LADEN mit Stand 7b', FALSE, SQLERRM);
+      melde('SCHEMA', 'Spalten aus 4d, KA_LADEN mit Stand 7c', FALSE, SQLERRM);
   END;
 
   BEGIN
