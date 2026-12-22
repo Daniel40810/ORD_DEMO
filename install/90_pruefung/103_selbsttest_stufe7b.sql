@@ -237,6 +237,50 @@ DECLARE
     RETURN p_doc.getClobVal();
   END ser;
 
+  -- alle Zeilen eines Fehlers (SQLERRM gibt bei ORA-19112 und ORA-29902 nur
+  -- die erste, der Grund steht darunter)
+  FUNCTION fehlertext RETURN VARCHAR2 IS
+  BEGIN
+    RETURN SUBSTR(DBMS_UTILITY.FORMAT_ERROR_STACK, 1, 2000);
+  END fehlertext;
+
+  -- Text als Zahl ("54.373", "5.4373E+001"); NULL, wenn es keine ist
+  FUNCTION als_zahl(p_text VARCHAR2) RETURN NUMBER IS
+    l_komma VARCHAR2(1) := SUBSTR(TO_CHAR(0.5, 'FM0D0'), 2, 1);   -- Dezimalzeichen der Sitzung
+  BEGIN
+    IF p_text IS NULL OR LENGTH(p_text) > 60
+       OR NOT REGEXP_LIKE(p_text, '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]{1,3})?$') THEN
+      RETURN NULL;
+    END IF;
+    RETURN TO_NUMBER(REPLACE(p_text, '.', l_komma));
+  EXCEPTION
+    WHEN OTHERS THEN
+      RETURN NULL;
+  END als_zahl;
+
+  -- derselbe Wert? Text ohne ueberzaehlige Leerzeichen, Zahl auf 1E-6
+  -- (relativ), Zeit ohne angehaengte Nullen (07:13:00.000000)
+  FUNCTION gleicher_wert(p_ist VARCHAR2, p_soll VARCHAR2) RETURN BOOLEAN IS
+    c_nullen CONSTANT VARCHAR2(100) :=
+      '^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})[.]0+(Z|[+-][0-9]{2}:[0-9]{2})?$';
+    l_ist  VARCHAR2(4000) := TRIM(REGEXP_REPLACE(p_ist, '[[:space:]]+', ' '));
+    l_soll VARCHAR2(4000) := TRIM(REGEXP_REPLACE(p_soll, '[[:space:]]+', ' '));
+    l_a    NUMBER;
+    l_b    NUMBER;
+  BEGIN
+    IF l_ist IS NULL OR l_soll IS NULL THEN
+      RETURN l_ist IS NULL AND l_soll IS NULL;
+    ELSIF l_ist = l_soll THEN
+      RETURN TRUE;
+    END IF;
+    l_a := als_zahl(l_ist);
+    l_b := als_zahl(l_soll);
+    IF l_a IS NOT NULL AND l_b IS NOT NULL THEN
+      RETURN ABS(l_a - l_b) <= 0.000001 * ABS(l_b) + 0.000000001;
+    END IF;
+    RETURN ja(REGEXP_REPLACE(l_ist, c_nullen, '\1\2') = REGEXP_REPLACE(l_soll, c_nullen, '\1\2'));
+  END gleicher_wert;
+
   PROCEDURE weg(p_kennung VARCHAR2) IS
   BEGIN
     IF p_kennung IS NOT NULL THEN
@@ -436,7 +480,10 @@ BEGIN
     -- ============================================================== SOLL
     -- Sollwerte des Generators gegen die gespeicherten Spalten. Typisierte
     -- Werte kommen aus der objektrelationalen Speicherung anders geschrieben
-    -- zurueck (Zeit mit .000000, Gleitkomma); verglichen wird der Wert
+    -- zurueck (Zeit mit .000000, Gleitkomma); verglichen wird der Wert, und
+    -- zwar in PL/SQL (gleicher_wert): XQuery darf beide Seiten eines "and"
+    -- auswerten, xs:double an einer Zeit bricht dann trotz castable ab - so der
+    -- erste Lauf mit ORA-19112
     BEGIN
       DECLARE
         l_bilder PLS_INTEGER := 0;
@@ -473,26 +520,18 @@ BEGIN
               l_doc := NULL;
             END IF;
             IF l_doc IS NULL THEN
-              l_r := '0(kein Dokument)';
+              l_r := '(kein Dokument)';
             ELSE
-              SELECT XMLCAST(XMLQUERY(
-                       'let $v := normalize-space(string(($d//*[local-name() = $f])[position() = $n]))
-                        let $s := normalize-space($w)
-                        return if ($v = $s) then "1"
-                               else if ($v castable as xs:double and $s castable as xs:double
-                                        and abs(xs:double($v) - xs:double($s)) <= 0.000001 * abs(xs:double($s)) + 0.000000001)
-                               then "1"
-                               else if (replace($v, "\.0+(Z|[+-]\d\d:\d\d)?$", "$1") = $s) then "1"
-                               else concat("0", $v)'
-                       PASSING l_doc AS "d", f.feld AS "f", f.nr AS "n", f.wert AS "w"
-                       RETURNING CONTENT) AS VARCHAR2(4000))
+              SELECT XMLCAST(XMLQUERY('string(($d//*[local-name() = $f])[position() = $n])'
+                                      PASSING l_doc AS "d", f.feld AS "f", f.nr AS "n"
+                                      RETURNING CONTENT) AS VARCHAR2(4000))
                 INTO l_r FROM dual;
             END IF;
-            IF l_r = '1' THEN
+            IF gleicher_wert(l_r, f.wert) THEN
               l_gleich := l_gleich + 1;
             ELSE
               dazu(l_abw, m.id || ' ' || f.dokument || ' ' || f.feld || CASE WHEN f.nr > 1 THEN '[' || f.nr || ']' END
-                          || ' = "' || SUBSTR(l_r, 2, 60) || '", soll "' || SUBSTR(f.wert, 1, 60) || '"');
+                          || ' = "' || SUBSTR(l_r, 1, 60) || '", soll "' || SUBSTR(f.wert, 1, 60) || '"');
             END IF;
           END LOOP;
         END LOOP;
@@ -507,7 +546,7 @@ BEGIN
       END;
     EXCEPTION
       WHEN OTHERS THEN
-        melde('SOLL', 'Felder in den gespeicherten Spalten', FALSE, SQLERRM);
+        melde('SOLL', 'Felder in den gespeicherten Spalten', FALSE, fehlertext);
     END;
 
     -- ========================================================== POSITION
@@ -728,7 +767,7 @@ BEGIN
               l_text || ' (soll ' || l_text2 || '); ' || l_abw);
       EXCEPTION
         WHEN OTHERS THEN
-          melde('SUCHE', 'naechste(' || t.k || ')', FALSE, SQLERRM);
+          melde('SUCHE', 'naechste(' || t.k || ')', FALSE, fehlertext);
       END;
     END LOOP;
     BEGIN

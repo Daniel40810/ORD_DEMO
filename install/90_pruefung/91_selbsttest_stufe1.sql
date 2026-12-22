@@ -52,6 +52,7 @@ DECLARE
   l_dok    ORDSYS.ORDDoc;
 
   l_n      NUMBER;
+  l_code   PLS_INTEGER;
   l_text   VARCHAR2(4000);
   l_text2  VARCHAR2(4000);
   l_datum  DATE;
@@ -182,7 +183,16 @@ BEGIN
             MDSYS.SDO_GEOMETRY(2001, 4326, MDSYS.SDO_POINT_TYPE(8.64, 54.37, NULL), NULL, NULL));
     melde('STAMM', 'SRID-Pruefung (muss abweisen)', FALSE, 'SRID 4326 wurde angenommen');
   EXCEPTION WHEN OTHERS THEN
-    melde('STAMM', 'SRID-Pruefung (muss abweisen)', SQLCODE = -2290, SQLERRM);
+    -- ab 7b prueft der Spatial-Index auf KA_ORT.GEOMETRIE zuerst (ORA-29875
+    -- mit ORA-13365), ohne Index die Bedingung KA_ORT_SRID_CK (ORA-02290)
+    l_code := SQLCODE;
+    l_text := SQLERRM;
+    SELECT COUNT(*) INTO l_n FROM user_constraints
+     WHERE constraint_name = 'KA_ORT_SRID_CK' AND status = 'ENABLED';
+    melde('STAMM', 'SRID-Pruefung (muss abweisen)',
+          l_n = 1 AND (l_code = -2290 OR l_code = -29875 AND INSTR(l_text, 'ORA-13365') > 0),
+          CASE WHEN l_code = -29875 THEN 'vom Spatial-Index abgewiesen, ' END ||
+          'KA_ORT_SRID_CK ' || CASE WHEN l_n = 1 THEN 'aktiv' ELSE 'FEHLT' END || ': ' || l_text);
   END;
 
   -- ---------------------------------------------------------------- BILD

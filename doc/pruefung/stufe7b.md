@@ -5,7 +5,14 @@ Stand 22.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnit
 ORDX bleibt 0.7.0 – 7b baut nur auf der Datenbankseite (ORD_DEMO) und im Medien-Generator.
 
 > **Außerhalb der Datenbank geprüft:** Der Medien-Generator 7b ändert nur D08 (9145 → 9028 Byte; alle 143 anderen Dateien gleich). Die 79 Zeitstempel der Spur sind jetzt gültiges `xsd:dateTime` in UTC (`2026-06-25T05:28:00Z` … `06:07:00Z`, alle 30 s); die Datei bleibt wohlgeformt. Die Sollwerte im Manifest (`spur`: Name, 79 Punkte, 2 Wegpunkte, 3261,9 m, Beginn, Ende) rechnet der Generator selbst (Vincenty auf WGS 84 über die geschriebenen Koordinaten); GeographicLib kommt auf 3261,94 m.
-> **In der Datenbank:** steht aus.
+> **In der Datenbank (22.12.2026, erster Lauf):** `stufe7b_aktualisieren.sql` ohne Fehler, 92 Medien unverändert. `metadaten.sql`: D08 neu geladen, 92 Medien gelesen in 3,2 s, 139 Dokumente (alle gültig), 37 Positionen (0 m vom Fundort), 1 Spur (3261,9 m). Selbsttest 1113 Tests, **4 Fehler** ([stufe7b_selbsttest.txt](stufe7b_selbsttest.txt)): Teile 92–102 bestanden, Teil 103 50 von 54, 3 Fehler, 1 INFO; Teil 91 23 von 24.
+>
+> 1. **`naechste` ging gar nicht** (zwei Tests und die Übersicht in `metadaten.sql`): `SDO_NN` weist `'sdo_batch_size=10 unit=M'` mit ORA-13207 (INVALID UNITS) ab. Das Inventar hatte nur `'sdo_num_res=4 unit=KM'` erprobt. Behoben: Der Operator bekommt keine Einheit mehr, den Abstand rechnet `SDO_GEOM.SDO_DISTANCE` in Metern wie bei `umkreis` und `entlang`.
+> 2. **Sollwerte (SOLL)** brachen mit ORA-19112 ab – ein Fehler des Tests, nicht der Ablage: Der Vergleich stand in XQuery und wandelte offenbar auch Zeiten in Zahlen (XQuery darf beide Seiten eines `and` auswerten, `castable` davor schützt nicht). Behoben: XQuery holt nur den Text, verglichen wird in PL/SQL (`gleicher_wert`). Ob die Sollwerte stimmen, zeigt erst der zweite Lauf.
+> 3. **SRID-Prüfung in Teil 91:** Eine Geometrie mit SRID 4326 wird weiter abgewiesen, aber jetzt vom Spatial-Index auf `KA_ORT` (ORA-29875 mit ORA-13365), bevor `KA_ORT_SRID_CK` an der Reihe ist. Der Test lässt beides gelten und prüft, dass die Bedingung noch aktiv ist.
+>
+> Die beiden Meldungen in 103 zeigen jetzt alle Zeilen eines Fehlers. Das Protokoll des Selbsttests heißt ab 7b `stufe7b_selbsttest.txt`; der erste Lauf hatte das von 7a überschrieben (wiederhergestellt, 1059 Tests, 0 Fehler).
+> **Zweiter Lauf:** steht aus.
 
 ## Was abgelegt wird
 
@@ -50,7 +57,7 @@ Spatial-Metadaten mit Toleranz 0,05 m und Indizes `SPATIAL_INDEX_V2` auf `KA_ORT
 | `umkreis(breite, laenge, meter)` | Medien mit Position im Umkreis eines Punkts (`SDO_WITHIN_DISTANCE`) |
 | `umkreis_ort(kuerzel, meter)` | … um einen Fundort |
 | `umkreis_medium(kennung, meter)` | … um die Position eines Mediums, ohne es selbst |
-| `naechste(kennung, anzahl)` | die nächsten (`SDO_NN` mit `sdo_batch_size`, ohne das Medium selbst; gleicher Abstand nach Kennung) |
+| `naechste(kennung, anzahl)` | die nächsten (`SDO_NN` mit `sdo_batch_size`, ohne das Medium selbst; Abstand mit `SDO_DISTANCE`, gleicher Abstand nach Kennung) |
 | `entlang(kennung, meter)` | Medien bis `meter` neben der Spur eines GPX-Dokuments, mit den Metern ab Start bis zum nächsten Spurpunkt |
 
 Alle liefern Kennung, Art, Titel, Ort, Quelle, Breite, Länge, Abstand in Metern (und bei `entlang` die Strecke). Erwartet im Archiv: 30 km um Büsum finden Büsum und Friedrichskoog (Westerhever liegt 30,85 km weit), entlang D08 finden sich die Medien am Leuchtturm Westerheversand am Ende der Spur.
@@ -104,4 +111,6 @@ Für ein vorher geladenes Archiv: `@install/metadaten.sql` (als ORD_DEMO) – Sp
 2. NetBeans **ORDX_Engine**: Clean and Build, dann Run (Prüflauf; die Engine selbst ist unverändert).
 3. Als SYS in der PDB: `@install/stufe7b_aktualisieren.sql`.
 4. Als ORD_DEMO: `@install/metadaten.sql`.
-5. Als ORD_DEMO: `@install/selbsttest.sql`.
+5. Als ORD_DEMO: `@install/selbsttest.sql` (Protokoll `stufe7b_selbsttest.txt`).
+
+**Nach dem ersten Lauf** (Korrektur vom 22.12.2026) genügen Schritt 3 und 5: `KA_RAUM` ist geändert, das Archiv und seine Metadaten bleiben.

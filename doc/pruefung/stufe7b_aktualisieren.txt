@@ -12,7 +12,7 @@ ZEITPUNKT
 -------------------
 PDBORCL
 SYS
-22.12.2026 03:41:43
+22.12.2026 03:55:37
 
 
 1 Zeile wurde ausgewählt.
@@ -200,9 +200,6 @@ Package wurde erstellt.
 
 Package Body wurde erstellt.
 
-Spatial-Metadaten KA_ORT.GEOMETRIE (8307, 0.05 m)
-HINWEIS: ORA-20845: KA_RAUM: Spatial-Metadaten fuer KA_ORT sind nicht bei ORD_DEMO eingetragen - ka_raum.einrichten als ORD_DEMO aufrufen
--> als ORD_DEMO: EXEC ka_raum.einrichten  (macht auch @install/metadaten.sql)
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -243,8 +240,7 @@ Session wurde geändert.
 
 === Neu uebersetzen und pruefen ===
 ORDX und ORD_DEMO: alle Objekte gueltig.
-KA_LADEN 7b, KA_ABLEITEN 7b, KA_META 7b, KA_RAUM 7b; 4 von 4 neuen Tabellen, 0 von 4 Spatial-Indizes
-Spatial-Indizes fehlen noch - @install/metadaten.sql (als ORD_DEMO) legt sie an.
+KA_LADEN 7b, KA_ABLEITEN 7b, KA_META 7b, KA_RAUM 7b; 4 von 4 neuen Tabellen, 4 von 4 Spatial-Indizes
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 

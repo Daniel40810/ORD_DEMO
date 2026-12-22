@@ -43,7 +43,7 @@
 -- 7b), Umkreis, naechste und entlang mit Oracle Spatial, die Fassung des XMP
 -- als Ableitung (Stufe 7b; legt eine Kopie von B01 an und entfernt sie
 -- wieder; ohne Metadaten eine INFO-Zeile - vorher @install/metadaten.sql).
--- Protokoll: doc/pruefung/stufe7a_selbsttest.txt
+-- Protokoll: doc/pruefung/stufe7b_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -56,7 +56,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe7a_selbsttest.txt
+SPOOL doc/pruefung/stufe7b_selbsttest.txt
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
 @install/90_pruefung/92_selbsttest_stufe3.sql

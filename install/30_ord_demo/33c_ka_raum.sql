@@ -351,14 +351,17 @@ CREATE OR REPLACE PACKAGE BODY ka_raum AS
     END IF;
     l_ref := position_von(l_id, p_kennung);
     -- SDO_NN liefert das Medium selbst mit Abstand 0: ausgeschlossen. Mit
-    -- sdo_batch_size holt der Operator so lange nach, bis die Anzahl steht
+    -- sdo_batch_size holt der Operator nach, bis die Abfrage genug hat. Ohne
+    -- unit im Parameter: "sdo_batch_size=10 unit=M" weist 21c mit ORA-13207
+    -- (INVALID UNITS) ab. Den Abstand rechnet SDO_DISTANCE in Metern wie bei
+    -- umkreis und entlang, nicht SDO_NN_DISTANCE (die darf auf der Kugel rechnen)
     FOR r IN (SELECT /*+ INDEX(p ka_position_sx) */
                      m.kennung, m.art, m.titel, o.kuerzel AS ort, p.quelle, p.breite, p.laenge,
-                     ROUND(SDO_NN_DISTANCE(1), 2) AS abstand_m
+                     ROUND(SDO_GEOM.SDO_DISTANCE(p.punkt, l_ref, c_toleranz, 'unit=M'), 2) AS abstand_m
                 FROM ka_position p
                 JOIN ka_medium m   ON m.medium_id = p.medium_id
                 LEFT JOIN ka_ort o ON o.ort_id    = m.ort_id
-               WHERE SDO_NN(p.punkt, l_ref, 'sdo_batch_size=10 unit=M', 1) = 'TRUE'
+               WHERE SDO_NN(p.punkt, l_ref, 'sdo_batch_size=10') = 'TRUE'
                  AND p.medium_id <> l_id
                ORDER BY abstand_m, m.kennung
                FETCH FIRST p_anzahl ROWS ONLY) LOOP

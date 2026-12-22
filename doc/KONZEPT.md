@@ -473,6 +473,7 @@ ORDX bleibt 0.7.0. Pakete `KA_META` (Ablage, Fassung, Ableitung) und `KA_RAUM` (
 - **Zahlen aus Text** (XMP, `comments`, GPX) ohne NLS: nur Ziffern gehen an `TO_NUMBER`. EXIF-Werte kommen typisiert aus der objektrelationalen Spalte.
 - **Aufräumen** (`11_aufraeumen.sql`): erst ORD_DEMO (KA_METADATEN hängt am Schema), dann die Spatial-Metadaten von ORD_DEMO, das Schema `urn:ordx:medium:1`, zuletzt ORDX.
 - **Ältere Selbsttest-Teile:** Schritt `METADATEN` in 96, 97, 99; Stand 7b in 97, 99, 101 und `90_install_pruefen` (16 Tabellen, fünf Pakete).
+- **Nach dem ersten Lauf berichtigt** (22.12.2026, [stufe7b.md](pruefung/stufe7b.md)): `SDO_NN` ohne `unit` (21c weist `sdo_batch_size=10 unit=M` mit ORA-13207 ab), Abstand mit `SDO_DISTANCE`; typisierte Sollwerte vergleicht Teil 103 in PL/SQL statt in XQuery; Teil 91 lässt gelten, dass der Spatial-Index auf `KA_ORT` eine falsche SRID vor der Bedingung abweist.
 
 ## Architektur
 
