@@ -8,8 +8,9 @@
 -- KA_LADEN; ab 4d dessen Stand (ka_laden.stand = 8a), ab 5c KA_ABLEITEN, ab
 -- 6b 12 Tabellen und KA_AEHNLICH, ab 7b 16 Tabellen, KA_RAUM und KA_META;
 -- die Spatial-Indizes zeigt es nur an (laden.sql legt sie notfalls an). Ab 7c
--- 18 Tabellen, KA_VOLLTEXT und KA_SUCHE, ab 8a 20 Tabellen und KA_MIGRATION; die beiden Text-Indizes legt erst
--- laden.sql an (35_volltextindex.sql, als ORD_DEMO).
+-- 18 Tabellen, KA_VOLLTEXT und KA_SUCHE, ab 8a 20 Tabellen und KA_MIGRATION, ab 8b
+-- KA_VERGLEICH; die beiden Text-Indizes und die Indizes auf KA_MODERN legt erst
+-- laden.sql an (35_volltextindex.sql, 36_modernindex.sql, als ORD_DEMO).
 -- ===========================================================================
 
 PROMPT
@@ -136,11 +137,11 @@ BEGIN
     FROM dba_objects
    WHERE owner = 'ORD_DEMO'
      AND object_name IN ('KA_LADEN', 'KA_ABLEITEN', 'KA_AEHNLICH', 'KA_RAUM', 'KA_META',
-                         'KA_VOLLTEXT', 'KA_SUCHE', 'KA_MIGRATION')
+                         'KA_VOLLTEXT', 'KA_SUCHE', 'KA_MIGRATION', 'KA_VERGLEICH')
      AND object_type IN ('PACKAGE', 'PACKAGE BODY')
      AND status = 'VALID';
-  IF l_paket <> 16 THEN
-    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE oder KA_MIGRATION' ||
+  IF l_paket <> 18 THEN
+    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION oder KA_VERGLEICH' ||
                                     ' fehlt oder ist ungueltig.');
   END IF;
   SELECT COUNT(*) INTO l_spatial
@@ -186,7 +187,7 @@ BEGIN
   END IF;
 
   DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 20 Tabellen, KA_LADEN ' || l_stand || ', KA_ABLEITEN, KA_AEHNLICH, ' ||
-                       'KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, alle Objekte gueltig, ' ||
+                       'KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, KA_VERGLEICH, alle Objekte gueltig, ' ||
                        'alle Medien-LOBs als SecureFile, beide Directories, ' || l_quellen || ' Java-Quellen, ' ||
                        'Engine ' || l_java || '.');
   IF l_spatial = 4 THEN
@@ -194,6 +195,6 @@ BEGIN
   ELSE
     DBMS_OUTPUT.PUT_LINE('Spatial: ' || l_spatial || ' von 4 Indizes - laden.sql (als ORD_DEMO) legt sie an.');
   END IF;
-  DBMS_OUTPUT.PUT_LINE('Oracle Text: die beiden Indizes legt laden.sql (als ORD_DEMO) an.');
+  DBMS_OUTPUT.PUT_LINE('Oracle Text und KA_MODERN: die fuenf Indizes legt laden.sql (als ORD_DEMO) an.');
 END;
 /

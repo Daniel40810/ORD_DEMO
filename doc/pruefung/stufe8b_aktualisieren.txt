@@ -1,0 +1,94 @@
+
+ORD_DEMO - Stufe 8b einspielen (KA_VERGLEICH, KA_MODERN_UEBERSICHT, KA_TROCKENLAUF)
+===================================================================================
+
+Vorher
+
+CONTAINER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BENUTZER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT
+-------------------
+PDBORCL
+SYS
+22.12.2026 18:04:59
+
+
+1 Zeile wurde ausgewählt.
+
+ORDX 0.7.2 (Teilstufe 8a), KA_MIGRATION Stand 8a
+keine offene Sitzung von ORD_DEMO
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 20 ORDX: Paket ORDX_INFO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Session wurde geändert.
+
+
+=== 33h ORD_DEMO: KA_MODERN_UEBERSICHT, KA_VERGLEICH, KA_PLATZVERGLEICH, KA_TROCKENLAUF ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+Session wurde geändert.
+
+
+=== Neu uebersetzen und pruefen ===
+ORDX und ORD_DEMO: alle Objekte gueltig.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Nachher ===
+ORDX jetzt: 0.7.2 (Teilstufe 8b, Java 0.7.2), KA_VERGLEICH Stand 8b
+Trockenlauf: 38 von 78 Objekten haengen an Oracle Multimedia, 0 davon ohne Eintrag zum Ersatz
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Stufe 8b eingespielt: KA_MODERN_UEBERSICHT, KA_VERGLEICH, KA_PLATZVERGLEICH, KA_TROCKENLAUF.
+Naechste Schritte als ORD_DEMO:
+@install/vergleich.sql   Indizes auf KA_MODERN anlegen, Vergleich zeigen
+@install/selbsttest.sql  (Teil 106 neu)

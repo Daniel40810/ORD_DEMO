@@ -422,11 +422,15 @@ BEGIN
       melde('TYPEN', 'number, timestamp; ExifVersion bleibt string', l_n > 0 AND l_n2 > 0 AND l_n3 > 0 AND l_text IS NULL,
             NVL(l_text, l_n || ' mal breite, ' || l_n2 || ' mal DateTimeOriginal, ' || l_n3 || ' mal ExifVersion'));
       SELECT MAX(JSON_VALUE(n.dok, '$.metadaten.exif.GpsIfd.GPSLatitude' RETURNING NUMBER)),
-             MAX(TO_CHAR(JSON_VALUE(n.dok, '$.metadaten.exif.ExifIfd.DateTimeOriginal' RETURNING DATE), 'YYYY-MM-DD HH24:MI:SS'))
-        INTO l_id, l_text
+             MAX(TO_CHAR(JSON_VALUE(n.dok, '$.metadaten.exif.ExifIfd.DateTimeOriginal' RETURNING TIMESTAMP),
+                         'YYYY-MM-DD HH24:MI:SS')),
+             MAX(TO_CHAR(JSON_VALUE(n.dok, '$.metadaten.exif.ExifIfd.DateTimeOriginal' RETURNING DATE PRESERVE TIME),
+                         'YYYY-MM-DD HH24:MI:SS'))
+        INTO l_id, l_text, l_text2
         FROM ka_modern n WHERE n.kennung = 'B01';
       melde('TYPEN', 'B01: 54.373 genau, Aufnahme mit Uhrzeit', ja(l_id = 54373 / 1000) AND gleich(l_text, '2026-09-12 07:13:00'),
-            TO_CHAR(l_id, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''') || ', ' || l_text);
+            TO_CHAR(l_id, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''') || ', als TIMESTAMP ' || l_text ||
+            ', als DATE PRESERVE TIME ' || l_text2);
     EXCEPTION
       WHEN OTHERS THEN
         melde('TYPEN', 'number, timestamp; ExifVersion bleibt string', FALSE, fehlertext);

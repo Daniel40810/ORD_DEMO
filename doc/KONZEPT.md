@@ -1,6 +1,6 @@
 # ORD_DEMO – Konzept
 
-Stand: 22.12.2026 (Stufe 7 abgeschlossen: Metadaten, Positionen, Volltext; Stufe 8 Migration: Inventar gelaufen, 8a eingespielt, zweiter Selbsttest steht aus)
+Stand: 22.12.2026 (Stufe 7 abgeschlossen: Metadaten, Positionen, Volltext; Stufe 8 Migration: 8a abgeschlossen, 8b gebaut und noch nicht eingespielt)
 
 ## Ziel
 
@@ -565,8 +565,36 @@ Beim Bau festgelegt:
 - **XMP in PDF-Dateien** steht wie bei Bildern unter `metadaten.xmp`.
 - **Einspielen:** `stufe8a_aktualisieren.sql` hebt 7a, 7b und 7c in einem Zug; `stufe7b_aktualisieren.sql`, `stufe7c_ordx.sql` und `stufe7c_aktualisieren.sql` sind abgelöst und weisen nur noch den Weg. Es prüft als SYS die ganze Hülle der Abhängigkeiten, denn ORD_DEMO sieht von ORDX nur die Schnittstellen.
 - **Java:** nur die neue Nummer 0.7.2.
-- **Form (nach dem ersten Lauf):** `KA_MODERN.FORM` zählt den Aufbau des Dokuments; ändert er sich, gilt die Zeile als veraltet (ergänzt Nr. 9). Zeitpunkte in EXIF stehen als `timestamp`, nicht als `date` – sonst liest `RETURNING DATE` die Uhrzeit nicht mit.
+- **Form (nach dem ersten Lauf):** `KA_MODERN.FORM` zählt den Aufbau des Dokuments; ändert er sich, gilt die Zeile als veraltet (ergänzt Nr. 9). Zeitpunkte in EXIF stehen als `timestamp` wie `aufgenommen_am`. Gelesen werden sie mit `RETURNING TIMESTAMP`; `RETURNING DATE` lässt die Uhrzeit weg.
 - **Regel für den Typ `JSON`:** nie dieselbe Variable als Wert im `SELECT` und hinter `INTO`; und `JSON_MERGEPATCH` verschweigt Fehler (`NULL ON ERROR`).
+
+#### Stufe 8b – Bauplan (22.12.2026)
+
+Elf Entscheidungen, alle wie empfohlen („8b mit 1–11 A“):
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Lieferung | ein Skript als SYS (`stufe8b_aktualisieren.sql`), dann `vergleich.sql` als ORD_DEMO |
+| 2 | Übersicht | Sicht `KA_MODERN_UEBERSICHT` mit den Spalten von `KA_MEDIUM_UEBERSICHT`; Anlage- und Änderungsdatum aus `KA_MEDIUM`; `QUELLE` entfällt, das gibt es nur in ORDSYS |
+| 3 | Indizes | Schlagworte (Multivalue), Bildbreite und ein JSON-Suchindex mit den Vorgaben aus 7c, aktuell nach jedem COMMIT |
+| 4 | Moderne Suche | Suchindex und der vorhandene Index auf `KA_TEXT` |
+| 5 | Fragen | zehn, siehe [stufe8b.md](pruefung/stufe8b.md); weichen Antworten ab, zeigt es der Vergleich |
+| 6 | Form | Paket `KA_VERGLEICH`: je Frage beide SQL, Treffer, gleich oder nicht, Zugriffsweg; Studio I kann es unmittelbar zeigen |
+| 7 | Zeiten | Median aus 20 Aufrufen, als Größenordnung bezeichnet |
+| 8 | Platz | belegt und wirklich benutzt, je Spur |
+| 9 | Trockenlauf 26ai | Sicht `KA_TROCKENLAUF`: was fällt, was bleibt, was es ersetzt |
+| 10 | Ersatz für `KA_SUCHE`, `KA_AEHNLICH`, `KA_RAUM` | nur als SQL in den Fragen; der Trockenlauf nennt offen, was noch keinen Ersatz hat |
+| 11 | Prüfen | neuer Teil 106 |
+
+Beim Bau festgelegt:
+
+- **Die Fragen stehen als Text im Paket** und laufen als dynamisches SQL. `KA_VERGLEICH` hängt deshalb selbst nicht an ORDSYS: Fällt es weg, antwortet die moderne Seite weiter, die klassische meldet ihren Fehler in `FEHLER`.
+- **Eine Spalte je Frage (`ZEILE`):** Gleich heißt, beide Seiten liefern dieselben Zeilen gleich oft. Was nur eine Seite hat, steht in `NUR_KLASSISCH` und `NUR_MODERN`.
+- **Abhängigkeiten von ORDX** liefert `ORDX_INFO` (`objekte`, `kanten`), kein eigenes Paket: ORD_DEMO sieht dort keine Paketrümpfe, und die Selbstauskunft gehört dorthin. ORDX bleibt 0.7.2, Teilstufe 8b.
+- **Vierte Spur `GEMEINSAM`** im Platzvergleich: Kopfsatz, Orte, Text, Positionen und Protokoll brauchen beide Archive.
+- **Ersatz** (`JA`, `TEILS`, `NEIN`, `ENTFAELLT`) ist von Hand eingeordnet; ein neues Objekt, das an ORDSYS hängt, meldet sich mit „nicht eingeordnet“, und Teil 106 scheitert.
+- **Umkreis** rechnet modern ohne Spatial-Index. `KA_POSITION` hängt nicht an ORDSYS und bleibt mit seinem Index auch nach dem Upgrade der bessere Weg.
+- **Indizes legt ORD_DEMO an** (`36_modernindex.sql`, aus `vergleich.sql` und `laden.sql`), weil Lexer und Wortliste ihm gehören. Fehler ORA-20875 und 20876.
 
 ## Architektur
 
@@ -680,6 +708,8 @@ Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 |---|---|:---:|
 | `KA_MODERN` | je Medium SecureFile-BLOB + ein Dokument `JSON` (Migrationsspur), ohne ORDSYS; schreibt `KA_MIGRATION` | 8a |
 | `KA_MODERN_BILD` | Vorschaubilder, Standbilder und Ableitungen als BLOB + `JSON`, Nummern wie `KA_ABLEITUNG` | 8a |
+| Sicht `KA_MODERN_UEBERSICHT` | `KA_MODERN` flach, Spalten wie `KA_MEDIUM_UEBERSICHT` ohne `QUELLE` | 8b |
+| Paket `KA_VERGLEICH`, Sichten `KA_PLATZVERGLEICH`, `KA_TROCKENLAUF` | zehn Fragen an beide Archive, Platz je Spur, was ohne Oracle Multimedia fällt und was es ersetzt | 8b |
 
 `KA_BILD.STILLIMAGE` und `KA_VIDEO.STILLIMAGE` enthalten seit 6b nur Merkmale und Kenndaten, keine Kopie des Bildes (Stufe 6, Entscheidung 7).
 
@@ -715,4 +745,4 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 6b (`KA_AEHNLICH`, `KA_MERKMAL`, `KA_LADEN` 6b, [stufe6b.md](pruefung/stufe6b.md)): abgeschlossen – am 21.12.2026 im ersten Lauf eingespielt, 52 Medien in 2,4 s gerechnet, Selbsttest 988 Tests, 0 Fehler (Teil 101 34/34). Damit ist Stufe 6 fertig; als Nächstes ORD_Studio Stufe G (Ähnlichkeit).
 - Stufe 7a und 7b (Metadaten in ORDX 0.7.0, `KA_METADATEN`, `KA_RAUM`, [stufe7a.md](pruefung/stufe7a.md), [stufe7b.md](pruefung/stufe7b.md)): abgeschlossen – am 22.12.2026 Selbsttest im zweiten Lauf von 7b 1113 Tests, 0 Fehler (Teil 103 53 OK, 1 INFO). 7c Teil 1 (ORDX 0.7.1, Textauszug, [stufe7c.md](pruefung/stufe7c.md)): abgeschlossen – am 22.12.2026 Selbsttest 1126 Tests, 0 Fehler (Teil 104 13/13). 7c Teil 2 (Volltext im Archiv): abgeschlossen – im ersten Selbsttest 2 Fehler in Teil 104 (einer im Test, einer in der Sprachregel für Englisch), berichtigt; zweiter Lauf 1173 Tests, 0 Fehler (Teil 104 60/60). Damit ist Stufe 7 fertig; als Nächstes der Nachtrag für ORD_Studio und sein Stufenplan H.
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).
-- Stufe 8: Plan bestätigt, Inventar am 22.12.2026 gelaufen ([stufe8.md](pruefung/stufe8.md)). Ergebnis: Der Plan trägt; Regeln gehören an echte Spalten statt an das JSON (ORA-00600 beim Einfügen), auch `ORDX_INFO` hängt an ORDSYS, der Platzvergleich muss die benutzten Bytes nennen. 8a ist eingespielt und das Archiv überführt ([stufe8a.md](pruefung/stufe8a.md)); drei Fehler aus dem ersten Selbsttest sind berichtigt, der zweite Lauf steht aus. Danach 8b (Vergleichen).
+- Stufe 8: Plan bestätigt, Inventar am 22.12.2026 gelaufen ([stufe8.md](pruefung/stufe8.md)). Ergebnis: Der Plan trägt; Regeln gehören an echte Spalten statt an das JSON (ORA-00600 beim Einfügen), auch `ORDX_INFO` hängt an ORDSYS, der Platzvergleich muss die benutzten Bytes nennen. 8a ([stufe8a.md](pruefung/stufe8a.md)): abgeschlossen – Archiv überführt, Teil 105 im dritten Lauf 33 OK, 1 INFO, 0 Fehler. 8b (Vergleichen, [stufe8b.md](pruefung/stufe8b.md)): gebaut, noch nicht eingespielt. Danach der Nachtrag 0.16.1 für ORD_Studio und der Plan für Studio I.

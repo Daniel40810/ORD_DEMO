@@ -6,7 +6,7 @@
 --   @install/selbsttest.sql
 --
 -- Arbeitet in einer Transaktion und rollt am Ende alles zurueck (die Teile 97,
--- 99 und 103 bis 105 schreiben ueber KA_LADEN, KA_ABLEITEN, KA_META und
+-- 99 und 103 bis 106 schreiben ueber KA_LADEN, KA_ABLEITEN, KA_META und
 -- KA_MIGRATION fest und raeumen selbst wieder auf).
 -- Teile: 91 Fundament (Stufe 1), 92 ORDX-Kern mit Manifest-Abgleich (Stufe 3a-3c),
 -- 93 Bilder: ORDX_IMAGE und volle Pruefung mit Pixel-Pruefsumme (Stufe 3b),
@@ -51,8 +51,12 @@
 -- fuer Byte, das Dokument Feld fuer Feld gegen das klassische Archiv, Typen im
 -- JSON, veraltet und nachgeholt, ORDX_MODERN gegen ORDX_FORMAT, kein Weg von
 -- ORDX_MODERN, ORDX_INFO und den neuen Tabellen zu ORDSYS (Stufe 8a; vorher
--- @install/migration.sql; legt ein Medium an und entfernt es wieder).
--- Protokoll: doc/pruefung/stufe8a_selbsttest.txt
+-- @install/migration.sql; legt ein Medium an und entfernt es wieder),
+-- 106 klassisch und modern im Vergleich: KA_MODERN_UEBERSICHT Feld fuer Feld,
+-- zehn Fragen mit derselben Antwort, die Indizes auf KA_MODERN und ihre
+-- Aktualitaet, Platz je Spur, Trockenlauf ohne Oracle Multimedia (Stufe 8b;
+-- vorher @install/vergleich.sql; legt ein Medium an und entfernt es wieder).
+-- Protokoll: doc/pruefung/stufe8b_selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -65,7 +69,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe8a_selbsttest.txt
+SPOOL doc/pruefung/stufe8b_selbsttest.txt
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
 @install/90_pruefung/92_selbsttest_stufe3.sql
@@ -82,5 +86,6 @@ SPOOL doc/pruefung/stufe8a_selbsttest.txt
 @install/90_pruefung/103_selbsttest_stufe7b.sql
 @install/90_pruefung/104_selbsttest_stufe7c.sql
 @install/90_pruefung/105_selbsttest_stufe8a.sql
+@install/90_pruefung/106_selbsttest_stufe8b.sql
 
 SPOOL OFF

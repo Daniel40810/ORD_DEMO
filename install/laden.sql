@@ -15,14 +15,15 @@
 -- Danach den Selbsttest ausfuehren: @install/selbsttest.sql (Teil 96 prueft
 -- das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit,
 -- Teil 103 Metadaten, Positionen und Spur, Teil 104 Text und Suche, Teil 105
--- KA_MODERN).
+-- KA_MODERN, Teil 106 den Vergleich klassisch und modern).
 -- Ab 6b rechnet der Lauf auch die Merkmale fuer die Aehnlichkeitssuche, ab
 -- 7b legt er die Metadaten ab (KA_METADATEN) und rechnet Positionen und
 -- Spuren (KA_POSITION, KA_SPUR); vorher richtet er die Spatial-Indizes ein. Ab
 -- 7c legt er Text und Sprache der Dokumente ab (KA_TEXT); vorher richtet das
 -- Skript die beiden Indizes fuer Oracle Text ein (35_volltextindex.sql).
 -- Ab 8a ueberfuehrt der Lauf am Ende jedes Medium nach KA_MODERN (Inhalt als
--- BLOB, alles uebrige als JSON).
+-- BLOB, alles uebrige als JSON); ab 8b richtet das Skript vorher auch die drei
+-- Indizes auf KA_MODERN ein (36_modernindex.sql).
 -- Ab 5c entstehen dabei auch die Vorschaubilder und die Demo-Ableitungen
 -- (Rezepte aus media/ableitungen.json, vom Prueflauf der Engine).
 -- ===========================================================================
@@ -50,6 +51,10 @@ END;
 PROMPT
 PROMPT === Oracle Text (ab 7c; schon da: bleibt) ===
 @install/30_ord_demo/35_volltextindex.sql
+
+PROMPT
+PROMPT === Indizes auf KA_MODERN (ab 8b; schon da: bleibt) ===
+@install/30_ord_demo/36_modernindex.sql
 
 PROMPT
 PROMPT === Kuestenarchiv laden (KA_LADEN) ===
@@ -179,6 +184,6 @@ SELECT NVL(seg, 'gesamt') AS segment, mb
  ORDER BY mb DESC;
 
 PROMPT
-PROMPT Naechster Schritt:  @install/selbsttest.sql  (Teil 96 prueft das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit, Teil 103 die Metadaten, Teil 104 Text und Suche, Teil 105 KA_MODERN)
+PROMPT Naechster Schritt:  @install/selbsttest.sql  (Teil 96 prueft das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit, Teil 103 die Metadaten, Teil 104 Text und Suche, Teil 105 KA_MODERN, Teil 106 den Vergleich)
 
 SPOOL OFF

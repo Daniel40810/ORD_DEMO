@@ -1,11 +1,13 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 20: ORDX-Grundgeruest, Paket ORDX_INFO (Stand 8a)
+-- ORD_DEMO - Stufe 1 / 20: ORDX-Grundgeruest, Paket ORDX_INFO (Stand 8b)
 --
 -- ORDX ist eine Bibliothek wie ORDSYS: Sie arbeitet auf uebergebenen
 -- Objekten (ORDImage, ORDAudio ...) und kennt die Tabellen von ORD_DEMO
 -- nicht. ORDX_INFO liefert die Selbstauskunft der Engine. Es nennt ORDSYS nur
 -- in dynamischem SQL (ab 0.7.2) und bleibt gueltig, wenn Oracle Multimedia
--- entfernt wird.
+-- entfernt wird. Ab 8b nennt es auch die Objekte von ORDX und was woran haengt:
+-- KA_VERGLEICH in ORD_DEMO rechnet daraus den Trockenlauf und sieht selbst
+-- keine Paketruempfe von ORDX.
 -- ===========================================================================
 
 PROMPT
@@ -18,7 +20,7 @@ CREATE OR REPLACE PACKAGE ordx_info AUTHID DEFINER AS
 
   c_version   CONSTANT VARCHAR2(20) := '0.7.2';
   c_stufe     CONSTANT PLS_INTEGER  := 8;
-  c_teilstufe CONSTANT VARCHAR2(5)  := '8a';
+  c_teilstufe CONSTANT VARCHAR2(5)  := '8b';
 
   -- Versionsnummer der PL/SQL-Seite, z. B. 0.3.0. Die dritte Stelle aendert
   -- keine Ergebnisse (0.4.1 liefert dieselben JSON und comments wie 0.4.0).
@@ -41,6 +43,14 @@ CREATE OR REPLACE PACKAGE ordx_info AUTHID DEFINER AS
   -- auch dann, wenn es ORDSYS nicht mehr gibt
   -- (auf 21c erwartungsgemaess 'NEIN', siehe doc/KOMPATIBILITAET.md)
   FUNCTION ordsys_methoden_aktiv RETURN VARCHAR2;
+
+  -- Objekte von ORDX, je Zeile ART|NAME (Rumpf und Schnittstelle eines Pakets
+  -- zaehlen als eines), dazu eine Zeile JAVA|Zahl der Java-Quellen
+  FUNCTION objekte RETURN SYS.ODCIVARCHAR2LIST;
+
+  -- Was woran haengt, je Zeile ART|NAME|EIGNER|ART|NAME; die Art ist beim Rumpf
+  -- PACKAGE BODY. Ohne die Abhaengigkeiten von SYS
+  FUNCTION kanten RETURN SYS.ODCIVARCHAR2LIST;
 END ordx_info;
 /
 
@@ -94,6 +104,35 @@ CREATE OR REPLACE PACKAGE BODY ordx_info AS
     WHEN OTHERS THEN
       RETURN 'NEIN';
   END ordsys_methoden_aktiv;
+
+  FUNCTION objekte RETURN SYS.ODCIVARCHAR2LIST IS
+    l_liste SYS.ODCIVARCHAR2LIST;
+  BEGIN
+    SELECT z.zeile BULK COLLECT INTO l_liste
+      FROM (SELECT o.object_type || '|' || o.object_name AS zeile
+              FROM user_objects o
+             WHERE o.object_type IN ('TABLE', 'VIEW', 'PACKAGE', 'PROCEDURE', 'FUNCTION', 'TRIGGER', 'TYPE', 'SEQUENCE')
+               AND o.generated = 'N'
+               AND o.secondary = 'N'
+               AND o.object_name NOT LIKE 'SYS\_%' ESCAPE '\'
+            UNION ALL
+            SELECT 'JAVA|' || COUNT(*)
+              FROM user_objects j
+             WHERE j.object_type = 'JAVA SOURCE') z
+     ORDER BY z.zeile;
+    RETURN l_liste;
+  END objekte;
+
+  FUNCTION kanten RETURN SYS.ODCIVARCHAR2LIST IS
+    l_liste SYS.ODCIVARCHAR2LIST;
+  BEGIN
+    SELECT DISTINCT d.type || '|' || d.name || '|' || d.referenced_owner || '|' || d.referenced_type || '|' ||
+                    d.referenced_name
+      BULK COLLECT INTO l_liste
+      FROM user_dependencies d
+     WHERE d.referenced_owner <> 'SYS';
+    RETURN l_liste;
+  END kanten;
 
 END ordx_info;
 /

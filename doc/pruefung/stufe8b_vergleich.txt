@@ -1,0 +1,404 @@
+
+=== 36 ORD_DEMO: Indizes auf KA_MODERN ===
+  KA_MODERN_BREITE_IX angelegt (22 ms)
+  KA_MODERN_WORT_IX angelegt (0 ms)
+  KA_MODERN_SUCH_IX angelegt (840 ms)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Indizes auf KA_MODERN ===
+
+INDEX_NAME           INDEX_TYPE                 UNIQUENES STATUS   DOMIDX
+-------------------- -------------------------- --------- -------- ------
+KA_MODERN_BREITE_IX  FUNCTION-BASED NORMAL      NONUNIQUE VALID
+KA_MODERN_SUCH_IX    DOMAIN                     NONUNIQUE VALID    VALID
+KA_MODERN_WORT_IX    FUNCTION-BASED NORMAL      NONUNIQUE VALID
+
+3 Zeilen ausgewählt.
+
+
+=== Zehn Fragen: dieselbe Antwort? (Zeiten aus 20 Rufen, nur Groessenordnung) ===
+
+                                                                           KLASSISCH KLASSISCH KLASSISCH    MODERN    MODERN    MODERN
+ NR FRAGE                                          KLASSISCH MODERN GLEICH 1. RUF MS MEDIAN MS MITTEL MS 1. RUF MS MEDIAN MS MITTEL MS
+--- ---------------------------------------------- --------- ------ ------ --------- --------- --------- --------- --------- ---------
+  1 Bilder breiter als 1000 Pixel                         22     22 JA           0.0       0.0       0.5       7.0       0.0       0.0
+  2 Medien mit dem Schlagwort Nordsee                     31     31 JA           2.0       0.0       0.1       2.0       0.0       0.2
+  3 Bilder mit dem EXIF-Hersteller Kuestenarchiv          23     23 JA          63.0       0.0       0.1      47.0       0.0       0.8
+  4 Byte aller Filme je Format                             3      3 JA           0.0       0.0       0.4       0.0       0.0       0.0
+  5 Medien bis 30 km um Buesum                             6      6 JA          13.0       0.0       3.2      32.0      16.0      15.6
+  6 Aufnahmen zwischen 5 und 8 Uhr (EXIF)                  6      6 JA          96.0      24.0      23.6       0.0       0.0       0.8
+  7 Volltext: Kutter                                       6      6 JA          80.0      30.5      26.8      38.0       2.5       2.7
+  8 Die fuenf aehnlichsten Bilder zu B01                   5      5 JA         101.0      47.0      46.7      72.0      61.0      58.9
+  9 Der Ableitungsbaum von B01                             6      6 JA          32.0       0.0       0.8       0.0       0.0       0.8
+ 10 XMP-Titel mit Leuchtturm                               6      6 JA         304.0     272.0     273.5     157.0      78.5      76.2
+
+10 Zeilen ausgewählt.
+
+
+=== Wo die Antworten sich unterscheiden oder scheitern (erwartet: keine Zeile) ===
+
+Es wurden keine Zeilen ausgewählt
+
+
+=== Zugriffswege nach EXPLAIN PLAN, von aussen nach innen ===
+
+ NR SEITE     WEG
+--- --------- --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  1 klassisch MERGE JOIN < TABLE ACCESS BY INDEX ROWID KA_BILD < INDEX FULL SCAN KA_BILD_PK < SORT JOIN < VIEW index$_join$_002 < HASH JOIN < INDEX FAST FULL SCAN KA_MEDIUM_ART_UK <
+              INDEX FAST FULL SCAN KA_MEDIUM_KENNUNG_UK
+
+  1 modern    TABLE ACCESS BY INDEX ROWID BATCHED KA_MODERN < INDEX RANGE SCAN KA_MODERN_BREITE_IX
+  2 klassisch TABLE ACCESS FULL KA_MEDIUM
+  2 modern    TABLE ACCESS BY INDEX ROWID BATCHED KA_MODERN < HASH UNIQUE < INDEX RANGE SCAN (MULTI VALUE) KA_MODERN_WORT_IX
+  3 klassisch HASH JOIN < TABLE ACCESS FULL KA_METADATEN < VIEW index$_join$_002 < HASH JOIN < INDEX FAST FULL SCAN KA_MEDIUM_ART_UK < INDEX FAST FULL SCAN KA_MEDIUM_KENNUNG_UK
+  3 modern    TABLE ACCESS BY INDEX ROWID KA_MODERN < DOMAIN INDEX KA_MODERN_SUCH_IX
+  4 klassisch HASH GROUP BY < TABLE ACCESS FULL KA_VIDEO
+  4 modern    HASH GROUP BY < NESTED LOOPS < TABLE ACCESS FULL KA_MODERN < JSONTABLE EVALUATION
+  5 klassisch COLLECTION ITERATOR PICKLER FETCH UMKREIS_ORT
+  5 modern    NESTED LOOPS < TABLE ACCESS BY INDEX ROWID KA_ORT < INDEX UNIQUE SCAN KA_ORT_KUERZEL_UK < TABLE ACCESS FULL KA_MODERN
+  6 klassisch NESTED LOOPS < HASH JOIN < VIEW index$_join$_002 < HASH JOIN < INDEX FAST FULL SCAN KA_MEDIUM_ART_UK < INDEX FAST FULL SCAN KA_MEDIUM_KENNUNG_UK < TABLE ACCESS FULL
+              KA_METADATEN < XMLTABLE EVALUATION
+
+  6 modern    TABLE ACCESS FULL KA_MODERN
+  7 klassisch COLLECTION ITERATOR PICKLER FETCH SUCHE
+  7 modern    HASH UNIQUE < UNION-ALL < TABLE ACCESS BY INDEX ROWID KA_MODERN < DOMAIN INDEX KA_MODERN_SUCH_IX < NESTED LOOPS < NESTED LOOPS < TABLE ACCESS BY INDEX ROWID KA_TEXT <
+              DOMAIN INDEX KA_TEXT_CTX < INDEX UNIQUE SCAN KA_MODERN_PK < TABLE ACCESS BY INDEX ROWID KA_MODERN
+
+  8 klassisch COLLECTION ITERATOR PICKLER FETCH ZU_MEDIUM
+  8 modern    VIEW < WINDOW SORT PUSHED RANK < NESTED LOOPS < NESTED LOOPS < TABLE ACCESS BY INDEX ROWID KA_MODERN < INDEX UNIQUE SCAN KA_MODERN_KENNUNG_UK < TABLE ACCESS BY INDEX
+              ROWID KA_MODERN < DOMAIN INDEX KA_MODERN_SUCH_IX < JSONTABLE EVALUATION
+
+  9 klassisch NESTED LOOPS OUTER < NESTED LOOPS OUTER < NESTED LOOPS OUTER < NESTED LOOPS < TABLE ACCESS BY INDEX ROWID KA_MEDIUM < INDEX UNIQUE SCAN KA_MEDIUM_KENNUNG_UK < VIEW <
+              UNION ALL (RECURSIVE WITH) DEPTH FIRST < NESTED LOOPS SEMI < TABLE ACCESS FULL KA_MEDIUM < INDEX RANGE SCAN KA_ABLEITUNG_MEDIUM_IX < NESTED LOOPS OUTER < NESTED LOOPS
+              OUTER < NESTED LOOPS < RECURSIVE WITH PUMP < TABLE ACCESS BY INDEX ROWID BATCHED KA_ABLEITUNG < INDEX RANGE SCAN KA_ABLEITUNG_MEDIUM_IX < TABLE ACCESS BY INDEX ROWID
+              KA_MEDIUM < INDEX UNIQUE SCAN KA_MEDIUM_PK < TABLE ACCESS BY INDEX ROWID KA_METADATEN < INDEX UNIQUE SCAN KA_METADATEN_PK < TABLE ACCESS BY INDEX ROWID KA_ABLEITUNG <
+              INDEX UNIQUE SCAN KA_ABLEITUNG_PK < TABLE ACCESS BY INDEX ROWID KA_BILD < INDEX UNIQUE SCAN KA_BILD_PK < TABLE ACCESS BY INDEX ROWID KA_VIDEO < INDEX UNIQUE SCAN
+              KA_VIDEO_PK
+
+  9 modern    CONNECT BY NO FILTERING WITH START-WITH < NESTED LOOPS < TABLE ACCESS BY INDEX ROWID KA_MODERN < INDEX UNIQUE SCAN KA_MODERN_KENNUNG_UK < TABLE ACCESS BY INDEX ROWID
+              BATCHED KA_MODERN_BILD < INDEX RANGE SCAN KA_MODERN_BILD_MEDIUM_IX
+
+ 10 klassisch COLLECTION ITERATOR PICKLER FETCH SUCHE_FELD
+ 10 modern    HASH UNIQUE < UNION-ALL < TABLE ACCESS BY INDEX ROWID KA_MODERN < DOMAIN INDEX KA_MODERN_SUCH_IX < TABLE ACCESS BY INDEX ROWID KA_MODERN < DOMAIN INDEX KA_MODERN_SUCH_IX
+
+20 Zeilen ausgewählt.
+
+
+=== Vier Antworten im Einzelnen (modern): Umkreis, Volltext, Aehnlichkeit, Baum ===
+
+ NR ZEILE
+--- ----------------------------------------------------------------------------------------------------
+  5 B09
+  5 B11
+  5 B16
+  5 B19
+  5 F05
+  5 V04
+  7 A12
+  7 B16
+  7 B20
+  7 D01
+  7 D10
+  7 V04
+  8 01 F14 0.0000
+  8 02 B04 7.4395
+  8 03 F03 7.4395
+  8 04 V04 8.0895
+  8 05 B16 8.3355
+  9 1 B01 > Graustufen (1280x720)
+  9 1 B01 > Vorschau (160x90)
+  9 1 B01 > Webfassung (640x360)
+  9 2 B01 > Graustufen > Graustufen mit mehr Kontrast (1280x720)
+  9 2 B01 > Webfassung > Webfassung mit Schriftzug (640x360)
+  9 3 B01 > Webfassung > Webfassung mit Schriftzug > Kleines GIF (320x180)
+
+23 Zeilen ausgewählt.
+
+
+=== Das SQL zu jeder Frage ===
+----------------------------------------------------------------------------------------------------
+1. Bilder breiter als 1000 Pixel
+   klassisch:
+SELECT m.kennung AS zeile
+  FROM ka_bild b
+  JOIN ka_medium m ON m.medium_id = b.medium_id
+ WHERE b.bild.width > 1000
+   modern:
+SELECT n.kennung AS zeile
+  FROM ka_modern n
+ WHERE n.art = 'BILD'
+   AND JSON_VALUE(n.dok, '$.technik.breite' RETURNING NUMBER) > 1000
+----------------------------------------------------------------------------------------------------
+2. Medien mit dem Schlagwort Nordsee (klassisch ein Text mit Kommas, modern eine Liste mit Multivalue-Index)
+   klassisch:
+SELECT m.kennung AS zeile
+  FROM ka_medium m
+ WHERE ',' || REPLACE(m.schlagworte, ', ', ',') || ',' LIKE '%,Nordsee,%'
+   modern:
+SELECT n.kennung AS zeile
+  FROM ka_modern n
+ WHERE JSON_EXISTS(n.dok, '$.schlagworte[*]?(@.string() == "Nordsee")')
+----------------------------------------------------------------------------------------------------
+3. Bilder mit dem EXIF-Hersteller Kuestenarchiv
+   klassisch:
+SELECT m.kennung AS zeile
+  FROM ka_metadaten x
+  JOIN ka_medium m ON m.medium_id = x.medium_id
+ WHERE XMLEXISTS('declare default element namespace "http://xmlns.oracle.com/ord/meta/exif";
+                  /exifMetadata/TiffIfd[Make="Kuest
+enarchiv"]' PASSING x.exif)
+   modern:
+SELECT n.kennung AS zeile
+  FROM ka_modern n
+ WHERE JSON_EXISTS(n.dok, '$.metadaten.exif.TiffIfd?(@.Make == "Kuestenarchiv")')
+----------------------------------------------------------------------------------------------------
+4. Byte aller Filme je Format (ein Strich steht fuer Filme, die ORDX nicht lesen konnte)
+   klassisch:
+SELECT NVL(f.format, '-') || ' ' || SUM(f.bytes) AS zeile
+  FROM (SELECT v.video.format AS format,
+               DBMS_LOB.GETLENGTH(v.video.source.localData) AS bytes
+          FROM ka_video v) f
+ GROUP BY f.format
+   modern:
+SELECT NVL(f.format, '-') || ' ' || SUM(f.bytes) AS zeile
+  FROM (SELECT JSON_VALUE(n.dok, '$.datei.format') AS format,
+               JSON_VALUE(n.dok, '$.datei.bytes' RETURNING NUMBER) AS bytes
+          FROM ka_modern n
+         WHERE n.
+art = 'VIDEO') f
+ GROUP BY f.format
+----------------------------------------------------------------------------------------------------
+5. Medien bis 30 km um Buesum (klassisch mit Spatial-Index auf KA_POSITION, modern jede Position gerechnet; KA_POSITION selbst bleibt ohne ORDSYS)
+   klassisch:
+SELECT t.kennung AS zeile
+  FROM TABLE(ka_raum.umkreis_ort('BUESUM', 30000)) t
+   modern:
+SELECT v.kennung AS zeile
+  FROM (SELECT n.kennung,
+               JSON_VALUE(n.dok, '$.position.breite' RETURNING NUMBER) AS breite,
+               JSON_VALUE(n.dok, '$.position.laenge' RETURNING NUMBER) AS laenge
+          FROM ka_modern
+n) v
+ CROSS JOIN ka_ort o
+ WHERE o.kuerzel = 'BUESUM'
+   AND CASE WHEN v.breite IS NOT NULL
+            THEN SDO_GEOM.SDO_DISTANCE(MDSYS.SDO_GEOMETRY(2001, 8307, MDSYS.SDO_POINT_TYPE(v.laenge, v.breite, NULL), NULL, NULL),
+
+                      o.geometrie, 0.05, 'unit=M') END <= 30000
+----------------------------------------------------------------------------------------------------
+6. Aufnahmen zwischen 5 und 8 Uhr (EXIF) (klassisch ueber den Text des XML, modern ein Zeitpunkt im Dokument)
+   klassisch:
+SELECT m.kennung AS zeile
+  FROM ka_metadaten x
+  JOIN ka_medium m ON m.medium_id = x.medium_id,
+       XMLTABLE('for $e in $d//*[local-name(.) = "DateTimeOriginal"] return <f>{string($e)}</f>'
+                PASSING CASE WHEN x.exif IS NO
+T NULL THEN XMLTYPE(XMLSERIALIZE(CONTENT x.exif AS CLOB)) END AS "d"
+                COLUMNS am VARCHAR2(40) PATH '.') e
+ WHERE SUBSTR(e.am, 12, 2) BETWEEN '05' AND '07'
+   modern:
+SELECT n.kennung AS zeile
+  FROM ka_modern n
+ WHERE TO_CHAR(JSON_VALUE(n.dok, '$.metadaten.exif.ExifIfd.DateTimeOriginal' RETURNING TIMESTAMP), 'HH24')
+       BETWEEN '05' AND '07'
+----------------------------------------------------------------------------------------------------
+7. Volltext: Kutter (das Zeichen $ sucht auch gebeugte Formen (Kutters); den Text der Dokumente hat nur KA_TEXT)
+   klassisch:
+SELECT t.kennung AS zeile
+  FROM TABLE(ka_suche.suche('Kutter', 1000, NULL, 'NEIN')) t
+   modern:
+SELECT n.kennung AS zeile
+  FROM ka_modern n
+ WHERE JSON_TEXTCONTAINS(n.dok, '$', '$Kutter')
+ UNION
+SELECT n.kennung
+  FROM ka_text t
+  JOIN ka_modern n ON n.medium_id = t.medium_id
+ WHERE CONTAINS(t.text, '$Kutter') > 0
+----------------------------------------------------------------------------------------------------
+8. Die fuenf aehnlichsten Bilder zu B01 (Rang, Kennung, Abstand (0 = gleich); beide rechnen mit derselben Java-Engine)
+   klassisch:
+SELECT LPAD(t.rang, 2, '0') || ' ' || t.kennung || ' ' || TO_CHAR(t.score, 'FM990.0000') AS zeile
+  FROM TABLE(ka_aehnlich.zu_medium('B01', p_anzahl => 5)) t
+   modern:
+SELECT LPAD(r.rang, 2, '0') || ' ' || r.kennung || ' ' || TO_CHAR(r.score, 'FM990.0000') AS zeile
+  FROM (SELECT v.kennung, v.score, ROW_NUMBER() OVER (ORDER BY v.score, v.kennung) AS rang
+          FROM (SELECT n.kennung,
+
+      ROUND((NVL(s.f, 0) + NVL(s.h, 0) + NVL(s.p, 0) + NVL(s.t, 0))
+                             / NULLIF(NVL2(s.f, 1, 0) + NVL2(s.h, 1, 0) + NVL2(s.p, 1, 0) + NVL2(s.t, 1, 0), 0), 4) AS score
+                  FROM ka_modern b, ka_modern n
+,
+                       JSON_TABLE(ordx.ordx_modern.aehnlichkeit(JSON_QUERY(b.dok, '$.merkmale' RETURNING JSON),
+                                                                JSON_QUERY(n.dok, '$.merkmale' RETURNING JSON)), '$'
+
+                COLUMNS (f NUMBER PATH '$.farbe', h NUMBER PATH '$.histogramm',
+                                  p NUMBER PATH '$.position', t NUMBER PATH '$.textur')) s
+                 WHERE b.kennung = 'B01'
+                   AND n.ken
+nung <> 'B01'
+                   AND JSON_EXISTS(n.dok, '$.merkmale')) v
+         WHERE v.score IS NOT NULL) r
+ WHERE r.rang <= 5
+----------------------------------------------------------------------------------------------------
+9. Der Ableitungsbaum von B01 (Ebene, Weg vom Original, Masse)
+   klassisch:
+SELECT b.ebene || ' ' || b.pfad || ' (' || b.breite || 'x' || b.hoehe || ')' AS zeile
+  FROM ka_ableitungsbaum b
+ WHERE b.kennung = 'B01'
+   AND b.ableitung_id IS NOT NULL
+   modern:
+SELECT LEVEL || ' B01' || SYS_CONNECT_BY_PATH(v.bezeichnung, ' > ')
+       || ' (' || v.breite || 'x' || v.hoehe || ')' AS zeile
+  FROM (SELECT b.ableitung_id, b.eltern_id,
+               JSON_VALUE(b.dok, '$.bezeichnung') AS bezeichnung,
+
+              JSON_VALUE(b.dok, '$.technik.breite' RETURNING NUMBER) AS breite,
+               JSON_VALUE(b.dok, '$.technik.hoehe' RETURNING NUMBER)  AS hoehe
+          FROM ka_modern_bild b
+          JOIN ka_modern n ON n.medium_id = b.med
+ium_id
+         WHERE n.kennung = 'B01') v
+ START WITH v.eltern_id IS NULL
+CONNECT BY PRIOR v.ableitung_id = v.eltern_id
+----------------------------------------------------------------------------------------------------
+10. XMP-Titel mit Leuchtturm (wie klassisch geht ein bearbeitetes XMP dem Original vor)
+   klassisch:
+SELECT t.kennung AS zeile
+  FROM TABLE(ka_suche.suche_feld('Leuchtturm', '//dc:title', 1000)) t
+   modern:
+SELECT n.kennung AS zeile
+  FROM ka_modern n
+ WHERE JSON_TEXTCONTAINS(n.dok, '$.metadaten.xmp."dc:title"', '$Leuchtturm')
+   AND NOT JSON_EXISTS(n.dok, '$.metadaten.xmp_bearbeitet')
+ UNION
+SELECT n.kennung
+  FROM ka_modern n
+ WHERE JSON_TEX
+TCONTAINS(n.dok, '$.metadaten.xmp_bearbeitet.felder."dc:title"', '$Leuchtturm')
+
+=== Platz je Spur in MB (KA_PLATZVERGLEICH) ===
+
+SPUR        BELEGT_MB BENUTZT_MB DAVON_LOB_MB DAVON_INDEX_MB UNGEMESSEN_MB
+---------- ---------- ---------- ------------ -------------- -------------
+GEMEINSAM        7,32        ,74          ,02            ,49             0
+KLASSISCH      176,39      47,89        44,44           1,12             0
+MODERN         113,19      47,21        44,66           1,06             0
+RELATIONAL      96,88      43,66        43,58            ,01             0
+               393,78      139,5        132,7           2,68             0
+
+5 Zeilen ausgewählt.
+
+
+=== Platz je Tabelle in MB ===
+
+SPUR       TABELLE                     BELEGT_MB BENUTZT_MB DAVON_LOB_MB DAVON_INDEX_MB   SEGMENTE UNGEMESSEN_MB
+---------- -------------------------- ---------- ---------- ------------ -------------- ---------- -------------
+GEMEINSAM  KA_TEXT                           1,5        ,06          ,02            ,01          4             0
+GEMEINSAM  Index KA_TEXT_CTX                1,25        ,32            0            ,22         12             0
+GEMEINSAM  KA_ORT                            ,88        ,02            0            ,02          8             0
+GEMEINSAM  KA_SPUR                           ,81        ,02            0            ,02          7             0
+GEMEINSAM  KA_SPURPUNKT                      ,81        ,02            0            ,02          7             0
+GEMEINSAM  KA_POSITION                       ,75        ,01            0            ,01          6             0
+GEMEINSAM  KA_MEDIUM                         ,56         ,1            0            ,06          9             0
+GEMEINSAM  KA_LADEPROTOKOLL                  ,44        ,16            0             ,1          4             0
+GEMEINSAM  KA_SAMMLUNG                       ,19        ,02            0            ,02          3             0
+GEMEINSAM  KA_LADELAUF                       ,13        ,01            0            ,01          2             0
+KLASSISCH  KA_BILD                         51,06       15,3        15,06            ,01         12             0
+KLASSISCH  KA_METADATEN                    51,06        ,38            0            ,01        328             0
+KLASSISCH  KA_VIDEO                        36,19      12,15        12,12            ,01         14             0
+KLASSISCH  KA_AUDIO                        25,88      16,52        16,45            ,01          6             0
+KLASSISCH  Index KA_SUCHTEXT_CTX               5       2,55          ,02            ,99         12             0
+KLASSISCH  KA_ABLEITUNG                     4,06        ,71          ,59            ,06         12             0
+KLASSISCH  KA_DOKUMENT                      2,88        ,25           ,2            ,01          6             0
+KLASSISCH  KA_MERKMAL                        ,13        ,02            0            ,01          2             0
+KLASSISCH  KA_SUCHTEXT                       ,13        ,01            0            ,01          2             0
+MODERN     KA_MODERN                      105,25      44,13        43,86            ,03          9             0
+MODERN     KA_MODERN_BILD                   4,25       1,07           ,8            ,03          9             0
+MODERN     Index KA_MODERN_SUCH_IX          3,69       2,01            0              1         19             0
+RELATIONAL KA_ROH                          96,88      43,66        43,58            ,01          6             0
+
+23 Zeilen ausgewählt.
+
+
+=== Trockenlauf 26ai: was wird aus den Objekten, wenn Oracle Multimedia weg ist? ===
+
+SCHEMA   WIRKUNG      OBJEKTE    ERSETZT      TEILS      FEHLT  ENTFAELLT
+-------- --------- ---------- ---------- ---------- ---------- ----------
+ORD_DEMO BLEIBT            33          0          0          0          0
+ORD_DEMO LAUFZEIT           1          0          1          0          0
+ORD_DEMO RUMPF              7          0          5          1          1
+ORD_DEMO UNGUELTIG         18         10          3          0          5
+ORDX     BLEIBT             7          0          0          0          0
+ORDX     UNGUELTIG         12          0          7          1          4
+
+6 Zeilen ausgewählt.
+
+
+=== Was faellt, und was es ersetzt ===
+
+SCHEMA   OBJEKT                   ART        WIRKUNG   ERSATZ    ERSATZ_DURCH
+-------- ------------------------ ---------- --------- --------- --------------------------------------------------------------------------------------------
+ORD_DEMO KA_LADEN                 PACKAGE    RUMPF     NEIN      ein Lader unmittelbar nach KA_MODERN mit ORDX_MODERN fehlt
+ORD_DEMO KA_ABLEITEN              PACKAGE    RUMPF     TEILS     ORDX_MODERN.bearbeiten rechnet; Wasserzeichen und Verwaltung des Baums fehlen
+ORD_DEMO KA_AEHNLICH              PACKAGE    RUMPF     TEILS     SQL aus Frage 8 mit ORDX_MODERN.aehnlichkeit; Farben und Paletten fehlen
+ORD_DEMO KA_META                  PACKAGE    RUMPF     TEILS     ORDX_MODERN.metadaten liest; XMP bearbeiten und in die Datei schreiben fehlt
+ORD_DEMO KA_RAUM                  PACKAGE    RUMPF     TEILS     KA_POSITION und KA_SPUR bleiben, SQL aus Frage 5; Position und Spur neu lesen fehlt
+ORD_DEMO KA_SUCHE                 PACKAGE    LAUFZEIT  TEILS     SQL aus den Fragen 7 und 10; Rangfolge, Ausschnitt und unscharfe Suche fehlen
+ORD_DEMO KA_VOLLTEXT              PACKAGE    RUMPF     TEILS     ORDX_MODERN.textauszug liefert den Text; Sprache und Ablage in KA_TEXT fehlen
+ORD_DEMO KA_ABLEITUNGSBAUM        VIEW       UNGUELTIG TEILS     KA_MODERN_BILD mit dem SQL aus Frage 9; ob ein Bild noch aktuell ist, fehlt
+ORD_DEMO KA_METADATENSTAND        VIEW       UNGUELTIG TEILS     KA_MODERN: metadaten im Dokument; keine eigene Sicht
+ORD_DEMO KA_TEXTSTAND             VIEW       UNGUELTIG TEILS     KA_TEXT bleibt; die Sicht muesste das Format aus KA_MODERN nehmen
+ORD_DEMO KA_SUCHTEXT_DOK          PROCEDURE  UNGUELTIG JA        Suchindex KA_MODERN_SUCH_IX liest das Dokument selbst
+ORD_DEMO KA_ABLEITUNG             TABLE      UNGUELTIG JA        KA_MODERN_BILD
+ORD_DEMO KA_AUDIO                 TABLE      UNGUELTIG JA        KA_MODERN: INHALT, technik im Dokument
+ORD_DEMO KA_BILD                  TABLE      UNGUELTIG JA        KA_MODERN: INHALT, technik im Dokument
+ORD_DEMO KA_DOKUMENT              TABLE      UNGUELTIG JA        KA_MODERN: INHALT, technik im Dokument
+ORD_DEMO KA_METADATEN             TABLE      UNGUELTIG JA        KA_MODERN: metadaten im Dokument
+ORD_DEMO KA_VIDEO                 TABLE      UNGUELTIG JA        KA_MODERN: INHALT, technik im Dokument; Standbild in KA_MODERN_BILD
+ORD_DEMO KA_METADATEN_SUCHE       TRIGGER    UNGUELTIG JA        Suchindex KA_MODERN_SUCH_IX zieht beim COMMIT selbst nach
+ORD_DEMO KA_BILDMERKMALE          VIEW       UNGUELTIG JA        KA_MODERN: merkmale im Dokument
+ORD_DEMO KA_MEDIUM_UEBERSICHT     VIEW       UNGUELTIG JA        KA_MODERN_UEBERSICHT
+ORD_DEMO KA_MIGRATION             PACKAGE    RUMPF     ENTFAELLT nach dem Umzug gibt es nichts mehr zu ueberfuehren
+ORD_DEMO KA_ABLEITUNG_BI          TRIGGER    UNGUELTIG ENTFAELLT gehoert zu KA_ABLEITUNG
+ORD_DEMO KA_MODERNQUELLE          VIEW       UNGUELTIG ENTFAELLT misst das klassische Archiv
+ORD_DEMO KA_MODERNSTAND           VIEW       UNGUELTIG ENTFAELLT misst gegen das klassische Archiv
+ORD_DEMO KA_ROH_VERGLEICH         VIEW       UNGUELTIG ENTFAELLT ohne Objekte gibt es nichts zu vergleichen
+ORD_DEMO ONLINE_MEDIA             VIEW       UNGUELTIG ENTFAELLT Nachbau von PM.ONLINE_MEDIA mit ORDSYS-Spalten
+ORDX     ORDX_FORMATE             VIEW       UNGUELTIG NEIN      der Katalog der Engine (ORDX_ENGINE.katalog) hat keine Sicht ohne ORDSYS
+ORDX     ORDX_AUDIO               PACKAGE    UNGUELTIG TEILS     ORDX_MODERN.analysieren; die Methoden von ORDAudio entfallen
+ORDX     ORDX_DOC                 PACKAGE    UNGUELTIG TEILS     ORDX_MODERN.analysieren; die Methoden von ORDDoc entfallen
+ORDX     ORDX_FORMAT              PACKAGE    UNGUELTIG TEILS     ORDX_MODERN; Wasserzeichen, XMP schreiben, BFILE und volle Pruefung fehlen dort
+ORDX     ORDX_IMAGE               PACKAGE    UNGUELTIG TEILS     ORDX_MODERN.bearbeiten; die Methoden von ORDImage entfallen
+ORDX     ORDX_SI                  PACKAGE    UNGUELTIG TEILS     ORDX_MODERN.merkmale und aehnlichkeit; die Typen SI_... entfallen
+ORDX     ORDX_SOURCE              PACKAGE    UNGUELTIG TEILS     ORDX_MODERN.pruefsumme; Laden aus Dateien fehlt dort
+ORDX     ORDX_VIDEO               PACKAGE    UNGUELTIG TEILS     ORDX_MODERN.analysieren; ein Einzelbild holen fehlt dort
+ORDX     ORDX_VORLAGE             PACKAGE    UNGUELTIG ENTFAELLT gehoert zu ORDX_SI
+ORDX     ORDX_VORLAGE_FARBE       TABLE      UNGUELTIG ENTFAELLT gehoert zu ORDX_SI
+ORDX     ORDX_VORLAGE_HISTOGRAMM  TABLE      UNGUELTIG ENTFAELLT gehoert zu ORDX_SI
+ORDX     ORDX_VORLAGE_LISTE       TABLE      UNGUELTIG ENTFAELLT gehoert zu ORDX_SI
+
+38 Zeilen ausgewählt.
+
+
+=== Was bleibt ===
+
+SCHEMA   ART        WEG
+-------- ---------- --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ORD_DEMO PACKAGE    KA_VERGLEICH
+ORD_DEMO SEQUENCE   KA_ABLEITUNG_SEQ, KA_LADELAUF_SEQ, KA_LADEPROTOKOLL_SEQ, KA_MEDIUM_SEQ, KA_ORT_SEQ, KA_SAMMLUNG_SEQ, KA_SPUR_SEQ
+ORD_DEMO TABLE      KA_LADELAUF, KA_LADEPROTOKOLL, KA_MEDIUM, KA_MERKMAL, KA_MODERN, KA_MODERN_BILD, KA_ORT, KA_POSITION, KA_ROH, KA_SAMMLUNG, KA_SPUR, KA_SPURPUNKT, KA_SUCHTEXT, KA_TEXT
+ORD_DEMO TRIGGER    KA_MEDIUM_BIU, KA_MEDIUM_SUCHE, KA_ORT_BI, KA_ORT_SUCHE, KA_SAMMLUNG_BI
+ORD_DEMO VIEW       KA_DUBLETTEN, KA_LADESTAND, KA_MODERN_UEBERSICHT, KA_PLATZVERGLEICH, KA_POSITIONEN, KA_TROCKENLAUF
+ORDX     JAVA       119 Java-Quellen
+ORDX     PACKAGE    ORDX_ENGINE, ORDX_FEHLER, ORDX_INFO, ORDX_INTERN, ORDX_KOMMENTAR, ORDX_MODERN
+
+7 Zeilen ausgewählt.
+
+
+Naechster Schritt:  @install/selbsttest.sql  (Teil 106 prueft den Vergleich)

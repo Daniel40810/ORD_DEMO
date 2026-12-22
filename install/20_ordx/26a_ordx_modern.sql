@@ -21,9 +21,9 @@
 --          Feldnamen aus Oracles Schema. Zahlen und Zeiten nach der festen
 --          Feldliste aus diesem Schema (c_zahlen, c_zeiten), nicht nach dem
 --          Aussehen: ExifVersion "0232" bleibt Text. Zeitpunkte haben den
---          JSON-Typ timestamp, Tage ohne Uhrzeit date (aus einem date liest
---          JSON_VALUE ... RETURNING DATE die Uhrzeit nicht mit, Lauf 8a). Was
---          sich nicht wandeln laesst, bleibt Text
+--          JSON-Typ timestamp, Tage ohne Uhrzeit date. Was sich nicht wandeln
+--          laesst, bleibt Text. Beim Lesen: JSON_VALUE ... RETURNING DATE laesst
+--          die Uhrzeit weg, RETURNING TIMESTAMP nicht
 --   iptc   die Feldnamen aus Oracles Schema; was dort mehrfach vorkommen darf
 --          (keyword, byline ...), ist immer eine Liste
 --   xmp    Schluessel mit Praefix wie in der Datei (dc:title). Eine Liste nur,

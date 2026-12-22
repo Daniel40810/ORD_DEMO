@@ -1,6 +1,6 @@
 # Stufe 8a – das Archiv ohne Oracle Multimedia
 
-Stand 22.12.2026: eingespielt, Archiv überführt; Teil 105 im ersten Lauf mit 8 Fehlern, berichtigt, **zweiter Lauf steht aus**. Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 8a“. Grundlage: Inventar in [stufe8.md](stufe8.md).
+Stand 22.12.2026: **abgeschlossen** – eingespielt, Archiv überführt, Teil 105 im dritten Lauf ohne Fehler. Weiter mit [stufe8b.md](stufe8b.md). Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 8a“. Grundlage: Inventar in [stufe8.md](stufe8.md).
 
 ## Was neu ist
 
@@ -80,8 +80,21 @@ Ob Oracle die Pakete übersetzt und die XQuery-Ausdrücke genauso auswertet, zei
 |---|---|---|
 | bearbeitetes XMP (JZN-00091) und fünf Folgefehler an derselben Kopie | `KA_MIGRATION`: im `SELECT JSON_OBJECT(…)` stand dieselbe Variable vom Typ `JSON` als Wert und hinter `INTO`. Ein Medium mit bearbeitetem XMP ließ sich so nicht überführen; im Archiv gab es beim Lauf keines | getrennte Variablen |
 | Metadaten frisch aus dem BLOB: 51 von 88 gleich | `ORDX_MODERN.metadaten` lieferte für alle 37 Töne, Filme und Dokumente `NULL`: dasselbe Muster bei `JSON_MERGEPATCH`, das Fehler von sich aus verschweigt (`NULL ON ERROR`). Die Dokumente in `KA_MODERN` betraf das nicht, sie kommen über `medium_json` | ohne `JSON_MERGEPATCH` zusammengesetzt |
-| B01: Aufnahme ohne Uhrzeit | Im Dokument steht die Uhrzeit, aber aus dem JSON-Typ `date` liest `JSON_VALUE … RETURNING DATE` sie nicht mit; aus `timestamp` schon. Das Inventar hatte nur `timestamp` erprobt | Zeitpunkte in EXIF als `timestamp`, wie `aufgenommen_am` |
+| B01: Aufnahme ohne Uhrzeit | zuerst dem JSON-Typ `date` zugeschrieben – das war falsch, siehe zweiter Lauf | Zeitpunkte in EXIF als `timestamp`, wie `aufgenommen_am` |
 
-Dass die doppelt benutzte Variable die Ursache ist, folgt aus dem Bild: Es sind genau die beiden Stellen im Code mit diesem Muster, und genau sie scheiterten. Den Beweis liefert der zweite Lauf.
+Dass die doppelt benutzte Variable die Ursache ist, folgt aus dem Bild: Es sind genau die beiden Stellen im Code mit diesem Muster, und genau sie scheiterten. Der zweite Lauf bestätigt es: Beide sind weg.
 
 **Neu: `KA_MODERN.FORM`.** Die Berichtigung ändert den Aufbau der Dokumente, ohne dass sich eines der fünf Merkmale aus dem Bauplan ändert. `KA_MODERNQUELLE` zählt deshalb den Aufbau (jetzt 2); ältere Zeilen gelten mit dem Grund „Form“ als veraltet, und `migration.sql` zieht sie nach.
+
+### Zweiter Lauf (22.12.2026, 17:29 bis 17:37)
+
+- **Überführen:** 92 von 92 Medien mit dem Grund „Form“ in 2,1 s, keine Warnung, 92 Inhalte und 71 Bilder mit gleicher SHA-256.
+- **Selbsttest:** 1207 Tests, Teile 91 bis 104 ohne Fehler, Teil 105 mit 32 OK, 1 INFO und **1 Fehler**. Bearbeitetes XMP, neue Ableitung, andere Version, andere Form und anderer Inhalt werden erkannt und überführt; 88 von 88 Metadaten sind frisch gelesen dieselben.
+
+**Der verbliebene Fehler** ist wieder „B01: Aufnahme mit Uhrzeit“, obwohl `DateTimeOriginal` jetzt ein `timestamp` ist und im Dokument „2026-09-12T07:13:00“ steht. Die Ursache ist also nicht der Typ, sondern die Abfrage im Selbsttest: `JSON_VALUE … RETURNING DATE` lässt die Uhrzeit laut SQL Reference von sich aus weg, sie bleibt nur mit `RETURNING DATE PRESERVE TIME` oder `RETURNING TIMESTAMP`. Die Daten waren in beiden Läufen richtig. Teil 105 liest jetzt mit `TIMESTAMP` und zeigt `PRESERVE TIME` daneben. Dass eine Probe im Inventar (B2) die Uhrzeit auch ohne Zusatz bekam, dort aus einer PL/SQL-Variablen statt aus der Tabelle, bleibt ungeklärt; darauf ist kein Verlass.
+
+Zeitpunkte bleiben `timestamp`: derselbe Typ wie `aufgenommen_am`.
+
+### Dritter Lauf, nur Teil 105 (22.12.2026)
+
+34 Tests, 33 OK, 1 INFO, 0 Fehler ([Protokoll](stufe8a_teil105.txt)). Damit ist 8a abgeschlossen.
