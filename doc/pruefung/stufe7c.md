@@ -9,7 +9,12 @@ Zwei Lieferungen:
 
 > **Teil 1 außerhalb der Datenbank geprüft:** Textlauf 19 Dokumente, alle 18 mit Sollwerten Wort für Wort gleich, 41 von 41 Suchbegriffen (Archiv 28, Prüfdokumente 13), F09 wie erwartet ohne Text. `TextFaelle` 69/69. Alle übrigen Fallklassen, Prüflauf, Proben, Rezepte, Merkmale und Metadaten liefern mit 0.7.1 dieselben Werte wie mit 0.7.0. Der Textlauf liefert mit Java 8 und Java 21 dieselben Texte.
 > **Teil 1 in der Datenbank (22.12.2026): bestanden.** `stufe7c_ordx.sql` ohne Fehler, 119 Java-Quellen gültig, Archiv unverändert. Selbsttest 1126 Tests, **0 Fehler**; Teil 104 13/13, alle 19 Texte Zeichen für Zeichen wie außerhalb. Ein Dokument braucht in der OJVM 0 bis 64 ms. (Beim ersten Versuch fehlte der Schritt als SYS; Messung und Teil 104 sagen das seither vorher.)
-> **Teil 2:** noch nicht in der Datenbank gelaufen. Geprüft sind nur Klammern, Texte und Blöcke der Skripte; die Muster der Anfragen, der Datastore und der Ausschnitt aus dem Text stammen aus der Messung.
+> **Teil 2 in der Datenbank (22.12.2026, erster Lauf):** `stufe7c_aktualisieren.sql` und `volltext.sql` ohne Fehler, beide Indizes gültig, 92 Medien und 13 Dokumente (12 mit Text) im Index, alle 12 Sprachen richtig. Selbsttest 1156 Tests, **2 Fehler**, beide in Teil 104 (41 von 43):
+>
+> 1. **SUCHE** brach mit ORA-40556 ab – ein Fehler des Tests: 21c lehnt ein `JSON_TABLE` auf der Spalte eines anderen ab. Behoben mit `NESTED PATH`. Die Prüfungen der Suche selbst liefen deshalb noch nicht; die Beispiele in `volltext.sql` zeigen aber, was erwartet wird (Kutter: D01, D10, A12, B16, V04, B20; bis 30 km um Büsum: D01, B16, V04).
+> 2. **Ein englischer Text blieb unbestimmt** (american 91, danish 90): Am Wortschatz allein fehlt Englisch der Vorsprung, weil dort die häufigen kleinen Wörter nur einmal zählen. Behoben: `KA_VOLLTEXT` misst jetzt zweimal, am Wortschatz und am ganzen Text, und nimmt das deutlichere Ergebnis.
+>
+> **Zweiter Lauf:** steht aus.
 
 ## Textauszug (ORDX_FORMAT.textauszug)
 
@@ -75,7 +80,7 @@ Protokoll [stufe7c_messung.txt](stufe7c_messung.txt), an den Texten aller 16 Dok
 |---|---|---|
 | Sprache am ganzen Text | 15 von 16 deutsch; D02 (Gezeitentafel) dänisch = schwedisch 84, deutsch auf Rang 8 | wiederholte Wörter führen Oracle irre |
 | Sprache ohne Zahlen | dasselbe Ergebnis | Zahlen stören nicht, die Wiederholung tut es |
-| **Jedes Wort nur einmal** | **16 von 16 deutsch**, D02 mit 91 vor 89; Vorsprung 2 bis 5 Punkte | so wird erkannt, Mindestvorsprung 2 |
+| **Jedes Wort nur einmal** | **16 von 16 deutsch**, D02 mit 91 vor 89; Vorsprung 2 bis 5 Punkte | so wird erkannt, Mindestvorsprung 2 (seit dem ersten Lauf zusammen mit dem ganzen Text) |
 | Kontrolltexte | Deutsch, Englisch, Niederländisch, Französisch, Polnisch richtig; Dänisch gleichauf mit Bokmål und Nynorsk (91) | Bokmål und Nynorsk zählen als eine Sprache; Dänisch gegen Norwegisch bleibt offen |
 | Lexer | alle drei Fassungen finden 41 von 41 Suchbegriffen. Mit `BASE_LETTER` findet auch „Busum“ „Büsum“ und `%turm%` „Leuchttürme“; `OVERRIDE_BASE_LETTER` nimmt das wieder weg | Fassung 2 |
 | Stamm, unscharf | `$Seehund` findet „Seehunde“; `fuzzy(Kuter)` „Kutter“, daneben Fernes (P41, P42) | unscharf nur, wenn genau nichts da ist |
@@ -89,7 +94,7 @@ Protokoll [stufe7c_messung.txt](stufe7c_messung.txt), an den Texten aller 16 Dok
 
 `KA_TEXT` hat eine Zeile je Dokument mit Inhalt: Text, Zeichen, Wörter, Sprache und ihre Herkunft, Befunde, Prüfsumme des Originals, ORDX-Version. F09 gibt keinen Text her und hat eine Zeile mit leerem Text und dem Befund ORDX-0112. Aktuell ist eine Zeile, solange Prüfsumme und die ersten beiden Stellen der ORDX-Version gleich sind (`KA_TEXTSTAND.AKTUELL`).
 
-**Sprache:** Die Angabe im Dokument gilt (`SPRACHE_QUELLE` = `DATEI`). Ohne sie erkennt Oracle Text die Sprache am Wortschatz (`ERKANNT`): jedes Wort ab drei Buchstaben einmal, mindestens 10 verschiedene Wörter, mindestens 2 Punkte Vorsprung vor der nächsten anderen Sprache. Sonst `UNBESTIMMT` mit leerer `SPRACHE`; `SPRACHEN` nennt die ersten vier mit ihren Punkten.
+**Sprache:** Die Angabe im Dokument gilt (`SPRACHE_QUELLE` = `DATEI`). Ohne sie erkennt Oracle Text die Sprache (`ERKANNT`) mit zwei Messungen: am Wortschatz (jedes Wort ab drei Buchstaben einmal) und am ganzen Text. Die Tabelle D02 braucht die erste, ein englischer Text die zweite; es gilt die mit dem größeren Vorsprung. Nötig sind mindestens 10 verschiedene Wörter und 2 Punkte Vorsprung vor der nächsten anderen Sprache, und die andere Messung darf nicht mit Vorsprung widersprechen. Sonst `UNBESTIMMT` mit leerer `SPRACHE`; `SPRACHEN` nennt die ersten vier mit ihren Punkten.
 
 | Aufruf | Wirkung |
 |---|---|
@@ -161,7 +166,7 @@ SELECT kennung, titel FROM TABLE(ka_suche.suche_feld('Büsum', '//photoshop:City
 | FEHLER | Bild (20706), leer (20701), NULL und fehlende Datei (20705), Text mit Endung `.pdf` (20702): Status `FEHLER`, Text `NULL`, keine Ausnahme |
 | SCHEMA | Tabellen, Sicht, Trigger, Pakete, Stand 7c; beide Indizes gültig, ohne Fehlerzeilen |
 | ABLAGE | jedes Dokument mit Inhalt hat eine aktuelle Zeile, jeder Text wie in `texte.json`; jedes Medium hat seine Suchzeile |
-| SPRACHE | Sprache wie im Manifest, keine falsche; Kontrolltexte in sechs Sprachen; vier Wörter genügen nicht |
+| SPRACHE | Sprache wie im Manifest, keine falsche; Erkennung an jedem Text des Archivs, auch wo die Datei die Sprache nennt; Kontrolltexte in sechs Sprachen; vier Wörter genügen nicht |
 | SUCHE | alle 28 Suchbegriffe finden ihr Dokument; alle Wörter, über Text und Angaben hinweg, Folge, Muster, Minus, Beugung, Umschrift, unscharf, Art, Feld, Anzahl, Umkreis gegen `SDO_DISTANCE`, Ausschnitt |
 | EINGABE | 33 Eingaben mit Sonderzeichen brechen keine Suche; ORA-20850, 20851, 20854, 20855, 20860, 20861 |
 | NACHZUG | an einer Kopie von B01: gefunden nach dem Laden, nach neuem Titel, nach bearbeitetem XMP, wieder nach dem Verwerfen, weg nach dem Entfernen; ein neuer englischer Text: Schritt `TEXT`, Sprache `en`, im Text gefunden |
@@ -175,3 +180,5 @@ SELECT kennung, titel FROM TABLE(ka_suche.suche_feld('Büsum', '//photoshop:City
 1. Als SYS in der PDB: `@install/stufe7c_aktualisieren.sql` (Protokoll `stufe7c_aktualisieren.txt`).
 2. Als ORD_DEMO: `@install/volltext.sql` (Protokoll `stufe7c_volltext.txt`).
 3. Als ORD_DEMO: `@install/selbsttest.sql` (Protokoll `stufe7c_selbsttest.txt`).
+
+**Nach dem ersten Lauf** (Korrektur vom 22.12.2026) genügen Schritt 1 und 3: Nur `KA_VOLLTEXT` ist geändert, Indizes und Texte bleiben.

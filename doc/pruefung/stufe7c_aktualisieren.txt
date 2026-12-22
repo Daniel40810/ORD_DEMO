@@ -12,12 +12,12 @@ ZEITPUNKT
 -------------------
 PDBORCL
 SYS
-22.12.2026 05:54:40
+22.12.2026 06:11:18
 
 
 1 Zeile wurde ausgewählt.
 
-ORDX 0.7.1 (Teilstufe 7c), KA_LADEN Stand 7b
+ORDX 0.7.1 (Teilstufe 7c), KA_LADEN Stand 7c
 keine offene Sitzung von ORD_DEMO
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
@@ -123,10 +123,9 @@ Session wurde geändert.
 
 Session wurde geändert.
 
-KA_TEXT angelegt
-KA_SUCHTEXT angelegt
-KA_SUCHTEXT: 92 Medien nachgetragen
-KA_LADEPROTOKOLL: Schritt TEXT erlaubt
+KA_TEXT schon da
+KA_SUCHTEXT schon da
+KA_SUCHTEXT: 0 Medien nachgetragen
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -368,8 +367,7 @@ Session wurde geändert.
 
 === Neu uebersetzen und pruefen ===
 ORDX und ORD_DEMO: alle Objekte gueltig.
-KA_LADEN 7c, KA_VOLLTEXT 7c, KA_SUCHE 7c, KA_META 7b, KA_RAUM 7b, KA_ABLEITEN 7b; 6 von 6 Tabellen der Stufe 7, 3 von 3 Triggern, 4 von 4 Spatial-Indizes, 0 von 2 Text-Indizes
-Text-Indizes fehlen noch - @install/volltext.sql (als ORD_DEMO) legt sie an.
+KA_LADEN 7c, KA_VOLLTEXT 7c, KA_SUCHE 7c, KA_META 7b, KA_RAUM 7b, KA_ABLEITEN 7b; 6 von 6 Tabellen der Stufe 7, 3 von 3 Triggern, 4 von 4 Spatial-Indizes, 2 von 2 Text-Indizes
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 

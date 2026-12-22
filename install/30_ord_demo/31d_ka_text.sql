@@ -112,9 +112,9 @@ COMMENT ON COLUMN ka_text.text            IS 'Text ohne Auszeichnung; leer, wenn
 COMMENT ON COLUMN ka_text.zeichen         IS 'Laenge des Textes';
 COMMENT ON COLUMN ka_text.woerter         IS 'Folgen von Buchstaben und Ziffern';
 COMMENT ON COLUMN ka_text.sprache         IS 'ISO 639-1 (de, en ...); leer = unbestimmt';
-COMMENT ON COLUMN ka_text.sprache_quelle  IS 'DATEI (Angabe im Dokument), ERKANNT (Oracle Text am Wortschatz) oder UNBESTIMMT';
+COMMENT ON COLUMN ka_text.sprache_quelle  IS 'DATEI (Angabe im Dokument), ERKANNT (Oracle Text) oder UNBESTIMMT';
 COMMENT ON COLUMN ka_text.sprache_abstand IS 'bei der Erkennung: Punkte Vorsprung vor der naechsten anderen Sprache';
-COMMENT ON COLUMN ka_text.sprachen        IS 'bei der Erkennung: die ersten vier Sprachen von Oracle Text mit ihren Punkten';
+COMMENT ON COLUMN ka_text.sprachen        IS 'bei der Erkennung: die ersten vier Sprachen von Oracle Text mit ihren Punkten (die deutlichere der zwei Messungen)';
 COMMENT ON COLUMN ka_text.befunde         IS 'Befunde von ORDX beim Textauszug, je Zeile einer';
 COMMENT ON COLUMN ka_text.pruefsumme      IS 'SHA-256 des Originals beim Lesen - weicht sie ab, ist der Text veraltet';
 COMMENT ON COLUMN ka_text.ordx_version    IS 'ORDX beim Lesen; andere erste oder zweite Stelle = veraltet';

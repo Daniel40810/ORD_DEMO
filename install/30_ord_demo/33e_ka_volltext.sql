@@ -15,13 +15,17 @@
 -- Sprache (Bauplan 7c Nr. 7, Messung 47):
 --   1. Die Angabe im Dokument gilt (HTML lang, RTF \deflang, xml:lang, PDF
 --      /Lang ...): SPRACHE_QUELLE DATEI.
---   2. Sonst erkennt Oracle Text (AUTO_LEXER, Richtlinie KA_SPRACHE) sie am
---      Wortschatz: jedes Wort ab drei Buchstaben ohne Ziffern zaehlt einmal.
---      An wiederholten Woertern irrte sich Oracle (D02, eine Gezeitentafel:
---      daenisch), am Wortschatz erkennt es alle Dokumente. ERKANNT heisst sie
---      nur ab 10 verschiedenen Woertern und 2 Punkten Vorsprung vor der
---      naechsten anderen Sprache. Bokmal und Nynorsk zaehlen als eine Sprache
---      (no); Daenisch und Norwegisch liegen meist gleichauf und bleiben offen.
+--   2. Sonst erkennt Oracle Text sie (AUTO_LEXER, Richtlinie KA_SPRACHE), mit
+--      zwei Messungen: am Wortschatz (jedes Wort ab drei Buchstaben ohne
+--      Ziffern einmal) und am ganzen Text. Der Wortschatz erkennt Tabellen,
+--      in denen sich wenige Woerter wiederholen (D02, eine Gezeitentafel, war
+--      am ganzen Text daenisch); der ganze Text erkennt Englisch besser, weil
+--      dort die haeufigen kleinen Woerter zaehlen. Es gilt die Messung mit dem
+--      groesseren Vorsprung; ERKANNT heisst eine Sprache nur ab 10
+--      verschiedenen Woertern und 2 Punkten Vorsprung vor der naechsten
+--      anderen, und wenn die zweite Messung nicht mit Vorsprung widerspricht.
+--      Bokmal und Nynorsk zaehlen als eine Sprache (no); Daenisch und
+--      Norwegisch liegen meist gleichauf und bleiben offen.
 --   3. Sonst UNBESTIMMT, SPRACHE leer. SPRACHEN nennt die ersten vier.
 --
 -- Aktuell ist eine Zeile, solange die Pruefsumme des Originals und die erste
@@ -159,7 +163,8 @@ CREATE OR REPLACE PACKAGE BODY ka_volltext AS
   c_mindestworte CONSTANT PLS_INTEGER := 10;      -- verschiedene Woerter fuer die Erkennung
   c_mindestab    CONSTANT PLS_INTEGER := 2;       -- Punkte Vorsprung
   c_stueck       CONSTANT PLS_INTEGER := 8000;    -- Zeichen je Stueck Text
-  c_hoechstens   CONSTANT PLS_INTEGER := 400000;  -- so viele Zeichen genuegen fuer die Sprache
+  c_hoechstens   CONSTANT PLS_INTEGER := 400000;  -- so viele Zeichen genuegen fuer den Wortschatz
+  c_ganz         CONSTANT PLS_INTEGER := 100000;  -- und so viele fuer die Messung am Text
 
   c_stopp CONSTANT VARCHAR2(1000) := UNISTR(
     'der die das den dem des ein eine einen einem einer eines und oder aber ist sind war waren wird werden '
@@ -288,21 +293,14 @@ CREATE OR REPLACE PACKAGE BODY ka_volltext AS
     RETURN l_liste;
   END wortschatz;
 
-  FUNCTION erkennen(p_text CLOB) RETURN t_sprache IS
-    s       t_sprache;
-    l_worte VARCHAR2(32767);
-    l_n     PLS_INTEGER;
-    l_c     CLOB;
-    r       ctx_doc.language_tab;
+  -- fragt Oracle Text nach der Sprache eines Textes; CODE nur mit genuegend
+  -- Vorsprung
+  FUNCTION messen(p_text CLOB) RETURN t_sprache IS
+    s t_sprache;
+    r ctx_doc.language_tab;
   BEGIN
-    l_worte := wortschatz(p_text, l_n);
-    IF l_n < c_mindestworte THEN
-      s.sprachen := 'nur ' || l_n || ' verschiedene Woerter';
-      RETURN s;
-    END IF;
     BEGIN
-      l_c := l_worte;
-      ctx_doc.policy_languages('KA_SPRACHE', l_c, r);
+      ctx_doc.policy_languages('KA_SPRACHE', p_text, r);
     EXCEPTION
       WHEN OTHERS THEN
         s.warnung := kurz('Sprache nicht erkannt: ' || SQLERRM, 1000);
@@ -310,7 +308,7 @@ CREATE OR REPLACE PACKAGE BODY ka_volltext AS
     END;
     -- r ist nach Punkten sortiert, die beste Sprache zuerst
     FOR i IN 1 .. LEAST(r.COUNT, 4) LOOP
-      s.sprachen := s.sprachen || CASE WHEN i > 1 THEN ', ' END || r(i).language || ' ' || r(i).score;
+      s.sprachen := kurz(s.sprachen || CASE WHEN i > 1 THEN ', ' END || r(i).language || ' ' || r(i).score, 95);
     END LOOP;
     IF r.COUNT = 0 OR iso(r(1).language) IS NULL THEN
       RETURN s;
@@ -323,6 +321,43 @@ CREATE OR REPLACE PACKAGE BODY ka_volltext AS
     END LOOP;
     IF NVL(s.abstand, c_mindestab) >= c_mindestab THEN
       s.code := iso(r(1).language);
+    END IF;
+    RETURN s;
+  END messen;
+
+  -- zwei Messungen: am Wortschatz und am ganzen Text; es gilt die deutlichere.
+  -- Nennen beide mit Vorsprung verschiedene Sprachen, bleibt es offen
+  FUNCTION erkennen(p_text CLOB) RETURN t_sprache IS
+    s       t_sprache;
+    g       t_sprache;
+    l_worte VARCHAR2(32767);
+    l_n     PLS_INTEGER;
+    l_c     CLOB;
+  BEGIN
+    l_worte := wortschatz(p_text, l_n);
+    IF l_n < c_mindestworte THEN
+      s.sprachen := 'nur ' || l_n || ' verschiedene Woerter';
+      RETURN s;
+    END IF;
+    l_c := l_worte;
+    s := messen(l_c);
+    IF s.warnung IS NOT NULL THEN
+      RETURN s;
+    END IF;
+    IF DBMS_LOB.GETLENGTH(p_text) <= c_ganz THEN
+      g := messen(p_text);
+    ELSE
+      DBMS_LOB.CREATETEMPORARY(l_c, TRUE);
+      DBMS_LOB.COPY(l_c, p_text, c_ganz);
+      g := messen(l_c);
+      frei(l_c);
+    END IF;
+    IF s.code <> g.code THEN
+      s.code     := NULL;
+      s.abstand  := NULL;
+      s.sprachen := kurz(s.sprachen || ' / ' || g.sprachen, 200);
+    ELSIF g.code IS NOT NULL AND (s.code IS NULL OR g.abstand > s.abstand) THEN
+      RETURN g;
     END IF;
     RETURN s;
   END erkennen;

@@ -563,6 +563,27 @@ BEGIN
       WHEN OTHERS THEN
         melde('SPRACHE', 'Sprache wie im Manifest, keine falsche', FALSE, fehlertext);
     END;
+    -- die Erkennung an jedem Text des Archivs, auch wo die Datei die Sprache nennt
+    BEGIN
+      l_abw := NULL;
+      l_n := 0;
+      l_n2 := 0;
+      FOR d IN (SELECT m.kennung, t.text FROM ka_text t JOIN ka_medium m ON m.medium_id = t.medium_id
+                 WHERE t.zeichen > 0 AND m.herkunft = 'MANIFEST' ORDER BY m.kennung) LOOP
+        l_n := l_n + 1;
+        l_sha := ka_volltext.sprache_von(d.text);
+        IF l_sha = 'de' THEN
+          l_n2 := l_n2 + 1;
+        ELSE
+          dazu(l_abw, d.kennung || ' ' || NVL(l_sha, 'unbestimmt'));
+        END IF;
+      END LOOP;
+      melde('SPRACHE', 'Erkennung am Text: jedes Dokument deutsch', l_n > 0 AND l_n = l_n2,
+            l_n2 || ' von ' || l_n || CASE WHEN l_abw IS NOT NULL THEN ' - ' || l_abw END);
+    EXCEPTION
+      WHEN OTHERS THEN
+        melde('SPRACHE', 'Erkennung am Text: jedes Dokument deutsch', FALSE, fehlertext);
+    END;
     BEGIN
       l_abw := NULL;
       l_n := 0;
@@ -591,13 +612,13 @@ BEGIN
       l_n := 0;
       l_n2 := 0;
       l_abw := NULL;
-      FOR b IN (SELECT m.id, t.wort
+      -- NESTED PATH: ein JSON_TABLE auf der Spalte eines anderen weist 21c ab (ORA-40556)
+      FOR b IN (SELECT m.id, m.wort
                   FROM JSON_TABLE(l_manifest, '$.medien[*]'
-                         COLUMNS (id       VARCHAR2(10)   PATH '$.id',
-                                  begriffe VARCHAR2(2000) FORMAT JSON PATH '$.soll.suchbegriffe')) m,
-                       JSON_TABLE(m.begriffe, '$[*]' COLUMNS (wort VARCHAR2(200) PATH '$')) t,
-                       ka_medium k
-                 WHERE k.kennung = m.id
+                         COLUMNS (id VARCHAR2(10) PATH '$.id',
+                                  NESTED PATH '$.soll.suchbegriffe[*]' COLUMNS (wort VARCHAR2(200) PATH '$'))) m
+                  JOIN ka_medium k ON k.kennung = m.id
+                 WHERE m.wort IS NOT NULL
                  ORDER BY m.id) LOOP
         l_n := l_n + 1;
         EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM TABLE(ka_suche.suche(:w, 1000, NULL, ''NEIN''))'
@@ -610,7 +631,11 @@ BEGIN
       END LOOP;
       melde('SUCHE', 'jeder Suchbegriff findet sein Dokument', l_n > 0 AND l_n = l_n2,
             l_n2 || ' von ' || l_n || CASE WHEN l_abw IS NOT NULL THEN ' - fehlt: ' || l_abw END);
-
+    EXCEPTION
+      WHEN OTHERS THEN
+        melde('SUCHE', 'jeder Suchbegriff findet sein Dokument', FALSE, fehlertext);
+    END;
+    BEGIN
       l_erg := treffer('suche(''Kutter'')');
       SELECT MIN(punkte), MAX(punkte) INTO l_n, l_n2 FROM TABLE(ka_suche.suche('Kutter'));
       melde('SUCHE', 'Kutter: Text (D01, D10) und Angaben (A12, B16, B20, V04)',
