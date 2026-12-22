@@ -26,6 +26,20 @@ SET DEFINE OFF
 
 PROMPT
 PROMPT === 104 Selbsttest Stufe 7c: Textauszug aus Dokumenten ===
+-- Fehlt ORDX 0.7.1, laesst sich der Test nicht uebersetzen (PLS-00302): vorher sagen, warum
+DECLARE
+  l_n PLS_INTEGER;
+BEGIN
+  SELECT COUNT(*) INTO l_n
+    FROM all_procedures
+   WHERE owner = 'ORDX' AND object_name = 'ORDX_FORMAT' AND procedure_name = 'TEXTAUSZUG';
+  IF l_n = 0 THEN
+    DBMS_OUTPUT.PUT_LINE('-> TEIL 104 LAEUFT NICHT: ORDX ' || ordx.ordx_info.version || ' kennt textauszug nicht. '
+                         || 'Erst als SYS: @install/stufe7c_ordx.sql');
+    DBMS_OUTPUT.PUT_LINE('   Die folgenden Meldungen PLS-00302 sind die Folge davon.');
+  END IF;
+END;
+/
 DECLARE
   c_sep      CONSTANT VARCHAR2(1)   := CHR(31);
   c_dir      CONSTANT VARCHAR2(30)  := 'ORD_DEMO_MEDIEN';

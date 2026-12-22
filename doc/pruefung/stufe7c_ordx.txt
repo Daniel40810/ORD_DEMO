@@ -1,0 +1,645 @@
+
+ORD_DEMO - Stufe 7c Teil 1 einspielen (ORDX 0.7.1, Textauszug)
+================================================================
+
+Vorher
+
+CONTAINER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+BENUTZER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT
+-------------------
+PDBORCL
+SYS
+22.12.2026 04:40:55
+
+
+1 Zeile wurde ausgewählt.
+
+ORDX bisher: 0.7.0 (Teilstufe 7a)
+keine offene Sitzung von ORD_DEMO
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+MEDIEN_VORHER
+-------------
+           92
+
+1 Zeile wurde ausgewählt.
+
+
+=== 20 ORDX: Paket ORDX_INFO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Session wurde geändert.
+
+
+=== 21 ORDX: Java-Quellen der Engine (119) ===
+
+Session wurde geändert.
+
+com/dan/ordx/Art
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Format  (nutzt Art)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Metadatum
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Optionen  (nutzt Art)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Runden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Stufe
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Meldung  (nutzt Stufe)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Befund  (nutzt Meldung, Stufe)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Beobachter  (nutzt Befund)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Version
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Bearbeitungsfehler  (nutzt Befund, Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/HersheyDaten
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Rasterbild  (nutzt Format)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Strichschrift  (nutzt HersheyDaten)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Bildfehler  (nutzt Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Inhalt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/Glyphnamen
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfParser
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/Schriftkodierung
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/Sprache
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/erkennung/TextAnalyse
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/Filmfehler  (nutzt Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/json/JsonSchreiber
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Ergebnis  (nutzt JsonSchreiber, Art, Format, Befund, Metadatum, Beobachter, Meldung, Stufe, Version)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Werkstueck  (nutzt Ergebnis)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/merkmal/Farbtransport
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/merkmal/Merkmale  (nutzt Befund, Meldung, Bearbeitungsfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/merkmal/Aehnlichkeit  (nutzt Bearbeitungsfehler, Merkmale, Farbtransport)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/merkmal/Stichprobe  (nutzt Rasterbild)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Metadatenfehler
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Xmltext
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Xmp  (nutzt Version, Metadatenfehler, Xmltext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/Quelle
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/db/LobQuelle  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfDatei  (nutzt Quelle, PdfParser)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfStruktur  (nutzt Ergebnis, PdfDatei, PdfParser)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfLeser  (nutzt Ergebnis, Meldung, Quelle, PdfDatei, PdfParser, Sprache, PdfStruktur)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfTextschrift  (nutzt Glyphnamen, PdfDatei, PdfParser, Schriftkodierung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/erkennung/Erkennung  (nutzt Ergebnis, Format, Meldung, Quelle, Art, TextAnalyse)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/TiffStruktur  (nutzt Quelle, Metadatenfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/ExifDokument  (nutzt TiffStruktur, Metadatenfehler, Xmltext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/IfdSchreiber  (nutzt TiffStruktur)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Iptc  (nutzt Metadatenfehler, TiffStruktur, Xmltext, ExifDokument)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/ByteQuelle  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Fundstellen  (nutzt Format, ByteQuelle, Quelle, TiffStruktur, Metadatenfehler, Iptc)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Einbetten  (nutzt Metadatenfehler, Fundstellen, IfdSchreiber, TiffStruktur)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Mitnahme  (nutzt Format, Quelle, Fundstellen, TiffStruktur, Xmp, Metadatenfehler, Einbetten, IfdSchreiber)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/DateiQuelle  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/Leser  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TiffVerzeichnis  (nutzt Leser)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/Filmkontext  (nutzt Ergebnis, Meldung, Runden, Leser, Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/Pruefsumme  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/PufferQuelle  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/QuellenStrom  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/XmlPruefung  (nutzt Ergebnis, Meldung, Quelle, QuellenStrom)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/DokumentLeser  (nutzt Ergebnis, Format, Optionen, Quelle, PdfLeser, Sprache, XmlPruefung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/Senke
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/RasterSenke  (nutzt Senke, Rasterbild)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Bildkontext  (nutzt Ergebnis, Format, Meldung, Leser, Quelle, Senke, Bildfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/ImageIoDekoder  (nutzt Meldung, QuellenStrom, Bildkontext, Bildfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Metadaten  (nutzt Meldung, Bildkontext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/NetpbmLeser  (nutzt Meldung, Bildkontext, Bildfehler, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Pixelwandler  (nutzt Bildkontext, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/BmpLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Inhalt, ImageIoDekoder, Pixelwandler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/SunLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TiffBloecke  (nutzt Quelle, Bildkontext, TiffVerzeichnis)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/JpegLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, ImageIoDekoder, Pixelwandler, Inhalt, TiffBloecke, Metadaten)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/GifLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Metadaten, JpegLeser, Inhalt, ImageIoDekoder, Pixelwandler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/PngLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Metadaten, TiffBloecke, Inhalt, ImageIoDekoder, Pixelwandler, JpegLeser)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TgaLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, JpegLeser, Metadaten, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TiffDekoder  (nutzt Meldung, Leser, Bildkontext, TiffVerzeichnis, Bildfehler, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TiffLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, TiffBloecke, TiffVerzeichnis, Metadaten, TiffDekoder, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/WbmpLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/BildLeser  (nutzt Ergebnis, Format, Meldung, Optionen, Quelle, Senke, Bildkontext, JpegLeser, PngLeser, GifLeser, BmpLeser, WbmpLeser, TiffLeser, NetpbmLeser, TgaLeser, SunLeser, Bildfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/db/BlobSenke  (nutzt Senke)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/Filmbild  (nutzt QuellenStrom, Senke, Filmkontext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/DigestSenke  (nutzt Senke)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/Ausgabebild
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Inhaltsziel  (nutzt Format, Meldung, Ausgabebild, Bearbeitungsfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Befehl  (nutzt Format, Meldung, Inhaltsziel, Bearbeitungsfehler, Art, Ausgabebild)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Farbreduktion  (nutzt Ausgabebild, Rasterbild, Inhaltsziel, Befehl)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Bildoperationen  (nutzt Meldung, Bearbeitungsfehler, Rasterbild, Befehl, Farbreduktion)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Wasserzeichen  (nutzt Befund, Meldung, Rasterbild, Bearbeitungsfehler, Strichschrift, Befehl, Bildoperationen)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/Ausgabepuffer
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/BmpSchreiber  (nutzt Ausgabebild, Ausgabepuffer)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/NetpbmSchreiber  (nutzt Ausgabebild, Ausgabepuffer)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/RasSchreiber  (nutzt Ausgabebild, Ausgabepuffer)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/Schreiboptionen
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/ImageIoSchreiber  (nutzt Ausgabebild, Schreiboptionen)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/TgaSchreiber  (nutzt Ausgabebild, Ausgabepuffer)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/TiffSchreiber  (nutzt Ausgabebild, Schreiboptionen, Ausgabepuffer)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/BildSchreiber  (nutzt Format, Art, Ausgabebild, Schreiboptionen, ImageIoSchreiber, BmpSchreiber, TiffSchreiber, NetpbmSchreiber, TgaSchreiber, RasSchreiber)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/text/Textfluss
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfText  (nutzt Ergebnis, Meldung, Quelle, Textfluss, PdfTextschrift, PdfDatei, PdfParser, PdfLeser)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/text/Textkodierung
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/text/Entitaeten  (nutzt Textkodierung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/text/Markuptext  (nutzt Textfluss, Entitaeten)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/text/Rtftext  (nutzt Textfluss, Textkodierung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/text/Textauszug  (nutzt Art, Ergebnis, Format, Meldung, Optionen, Stufe, DokumentLeser, PdfText, Erkennung, Quelle, Rtftext, Textkodierung, Markuptext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/Abtastwerte  (nutzt Quelle, Senke)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/AtomLeser  (nutzt Meldung, Leser, Abtastwerte, Filmkontext, Filmfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/Feldtext
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/RiffInfo  (nutzt Ergebnis, Feldtext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/Tonfehler  (nutzt Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/Tonkontext  (nutzt Ergebnis, Meldung, Runden, Leser, Quelle, Senke, Abtastwerte)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/AiffLeser  (nutzt Meldung, Leser, Tonkontext, Tonfehler, Abtastwerte, Feldtext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/AuLeser  (nutzt Meldung, Leser, Tonkontext, Tonfehler, Abtastwerte, Feldtext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/WaveFormat  (nutzt Abtastwerte)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/AviLeser  (nutzt Meldung, Leser, RiffInfo, WaveFormat, Filmkontext, Filmfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/FilmLeser  (nutzt Art, Ergebnis, Format, Meldung, Optionen, Erkennung, Quelle, Senke, Abtastwerte, Filmkontext, Filmfehler, AviLeser, AtomLeser, Filmbild, Befund)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/WavLeser  (nutzt Meldung, Leser, Tonkontext, Tonfehler, WaveFormat, RiffInfo)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/TonLeser  (nutzt Ergebnis, Format, Meldung, Optionen, Quelle, Senke, Tonkontext, WavLeser, AuLeser, AiffLeser, Tonfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Ordx  (nutzt BildLeser, DokumentLeser, Erkennung, FilmLeser, DigestSenke, Pruefsumme, Quelle, Senke, TonLeser, Ergebnis, Optionen, Beobachter, Art, Format, Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Rasterleser  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, Quelle, Rasterbild, Bearbeitungsfehler, RasterSenke)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Werkstatt  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, Mitnahme, ByteQuelle, Quelle, Ausgabebild, BildSchreiber, Schreiboptionen, Rasterbild, Bearbeitungsfehler, Rasterleser, Werkstueck, Befehl, Wasserzeichen, Bildoperationen, Inhaltsziel, Farbreduktion)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/merkmal/Merkmalsrechner  (nutzt Befund, Ergebnis, Meldung, Bearbeitungsfehler, Rasterbild, Werkstatt, Quelle, Merkmale, Stichprobe)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Metadatenwerkstatt  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, Werkstueck, Erkennung, ByteQuelle, Quelle, Fundstellen, Xmp, Metadatenfehler, ExifDokument, Iptc, Einbetten, IfdSchreiber, TiffStruktur)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/xml/MediumXml  (nutzt Befund, Ergebnis, Metadatum, Version)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, Bearbeitungsfehler, Werkstatt, Werkstueck, FilmLeser, JsonSchreiber, Aehnlichkeit, Merkmalsrechner, Metadatenwerkstatt, PufferQuelle, Pruefsumme, Quelle, Textauszug, MediumXml, BlobSenke, LobQuelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Pruefung der Java-Klassen
+119 Java-Quellen, alle Klassen gueltig (erwartet 119).
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Session wurde geändert.
+
+
+=== Pakete 22 und 26 (neu in 7c: Textauszug in ORDX_ENGINE und ORDX_FORMAT), 29 Rechte ===
+
+=== 22 ORDX: Paket ORDX_ENGINE ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 26 ORDX: Paket ORDX_FORMAT ===
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 29 ORDX: Rechte und Synonym der Einstiegsklasse ===
+
+Synonym wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Session wurde geändert.
+
+
+=== Java-Klassen nachloesen, PL/SQL neu uebersetzen ===
+119 Java-Quellen, alle Klassen gueltig (erwartet 119).
+ORDX und ORD_DEMO: alle Objekte gueltig.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Session wurde geändert.
+
+
+=== Nachher ===
+ORDX jetzt: 0.7.1 (Teilstufe 7c, Java 0.7.1)
+KA_LADEN Stand 7b, KA_ABLEITEN Stand 7b, 71 Ableitungen
+Probe einer Analyse: als ORD_DEMO (Selbsttest oder ORD_Studio C3Check)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+MEDIEN_NACHHER
+--------------
+            92
+
+1 Zeile wurde ausgewählt.
+
+
+Stufe 7c Teil 1 eingespielt: ORDX 0.7.1 mit ORDX_FORMAT.textauszug. Das Archiv ist unveraendert.
+Naechste Schritte als ORD_DEMO:
+@install/00_pruefung/47_messung_stufe7c.sql  Sprache und Indizes messen, fuer Teil 2
+@install/selbsttest.sql                      (Teil 104 neu)
+Der erste Lauf dauert laenger, bis die OJVM den neuen Java-Code uebersetzt hat.

@@ -54,6 +54,22 @@ SELECT SYS_CONTEXT('USERENV', 'CON_NAME')     AS container,
        ordx.ordx_info.version || ' / ' || ordx.ordx_info.teilstufe AS ordx
   FROM dual;
 
+-- Ohne ORDX 0.7.1 gibt es keine Texte und nichts zu messen: hier aufhoeren
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+DECLARE
+  l_n PLS_INTEGER;
+BEGIN
+  SELECT COUNT(*) INTO l_n
+    FROM all_procedures
+   WHERE owner = 'ORDX' AND object_name = 'ORDX_FORMAT' AND procedure_name = 'TEXTAUSZUG';
+  IF l_n = 0 THEN
+    RAISE_APPLICATION_ERROR(-20190, 'ORDX ' || ordx.ordx_info.version || ' kennt textauszug nicht. '
+                            || 'Erst als SYS: @install/stufe7c_ordx.sql');
+  END IF;
+END;
+/
+WHENEVER SQLERROR CONTINUE
+
 -- ---------------------------------------------------------------------------
 -- Reste eines frueheren Laufs entfernen (beim ersten Lauf: nichts)
 -- ---------------------------------------------------------------------------
@@ -550,6 +566,13 @@ BEGIN
     messung7c.frage('EINGABE', l_fragen(i));
   END LOOP;
   messung7c.frage('EINGABE', NULL);
+  messung7c.probe('ZEIT', 'SYNC (ON COMMIT): 10 Texte einzeln geaendert', 't TIMESTAMP := SYSTIMESTAMP; n NUMBER := 0;',
+                  q'~FOR r IN (SELECT id FROM m7c_dok WHERE id <= 10) LOOP
+                       UPDATE m7c_dok SET text = text WHERE id = r.id;
+                       COMMIT;
+                       n := n + 1;
+                     END LOOP;
+                     info := n || ' Texte, ' || messung7c.ms_seit(t) || ' ms';~');
   messung7c.summe('F');
 END;
 /
@@ -671,6 +694,13 @@ BEGIN
                   q'~SELECT COUNT(*), MIN(SUBSTR(err_text, 1, 300)) INTO n, t FROM ctx_user_index_errors WHERE err_index_name = 'M7C_MEDIUM_IX';
                      SELECT COUNT(DISTINCT token_text) INTO k FROM dr$m7c_medium_ix$i;
                      info := n || ' Fehler ' || t || ', ' || k || ' verschiedene Tokens';~');
+  messung7c.probe('ZEIT', 'SYNC (ON COMMIT): 10 Medien einzeln geaendert', 't TIMESTAMP := SYSTIMESTAMP; n NUMBER := 0;',
+                  q'~FOR r IN (SELECT medium_id FROM m7c_medium WHERE ROWNUM <= 10) LOOP
+                       UPDATE m7c_medium SET suche = suche WHERE medium_id = r.medium_id;
+                       COMMIT;
+                       n := n + 1;
+                     END LOOP;
+                     info := n || ' Medien, ' || messung7c.ms_seit(t) || ' ms';~');
   messung7c.summe('M Aufbau');
 END;
 /

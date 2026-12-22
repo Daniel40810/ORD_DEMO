@@ -8,7 +8,8 @@ Zwei Lieferungen:
 - **Teil 2 (nach grünem Lauf von Teil 1):** `KA_TEXT`, die beiden Indizes, `KA_SUCHE`, Schritt `TEXT` in `KA_LADEN`, `volltext.sql`, Teil 104 erweitert.
 
 > **Außerhalb der Datenbank geprüft:** Textlauf 19 Dokumente, alle 18 mit Sollwerten Wort für Wort gleich, 41 von 41 Suchbegriffen (Archiv 28, Prüfdokumente 13), F09 wie erwartet ohne Text. `TextFaelle` 69/69. Alle übrigen Fallklassen, Prüflauf, Proben, Rezepte, Merkmale und Metadaten liefern mit 0.7.1 dieselben Werte wie mit 0.7.0. Gegenprobe an fremden PDF-Dateien mit `pdftotext`: siehe unten. Der SQL-Export hat 119 Quellen ohne Regelverstoß.
-> **In der Datenbank:** steht aus. Nichts von 7c lief bisher in der OJVM.
+> **Auf dem Rechner des Archivs (22.12.2026):** Generator 7c und Prüflauf bestanden; der Textlauf liefert dort (Java 21) dieselben 19 Texte wie mit Java 8.
+> **In der Datenbank:** steht aus. Beim ersten Versuch fehlte Schritt 3 (`stufe7c_ordx.sql` als SYS), ORDX stand noch auf 0.7.0: Teil 104 ließ sich nicht übersetzen, die Messung hatte keine Texte. Die Teile 91 bis 103 sind auch damit bestanden (0 Fehler). Brauchbar aus dem ersten Lauf der Messung ist, was keine Texte braucht – der Abschnitt „Vorab gemessen“. Messung und Teil 104 sagen jetzt vorher, wenn ORDX 0.7.1 fehlt.
 
 ## Textauszug (ORDX_FORMAT.textauszug)
 
@@ -87,6 +88,12 @@ Der Nachlauf zum Inventar hat gezeigt, dass Oracles Spracherkennung knapp entsch
 - **Metadaten:** ein Probe-Index über alle Medien aus `KA_MEDIUM` und `KA_METADATEN` (Entscheidung 6).
 
 Das Skript legt nur Testobjekte `M7C_…` und das Paket `MESSUNG7C` an und entfernt sie am Ende. Das Archiv liest es nur. Zeilen mit `WIRFT` sind Messwerte.
+
+### Vorab gemessen (erster Lauf, ohne Texte)
+
+- **Sprache an Kontrolltexten:** Deutsch, Englisch, Niederländisch, Französisch und Polnisch richtig, mit 3 bis 19 Punkten Abstand. Dänisch liegt gleichauf mit den beiden norwegischen Sprachen (91, 91, 91) – ein Mindestabstand allein genügt also nicht, verwandte Sprachen brauchen eine eigene Regel.
+- **Metadaten-Index:** 92 Medien in 0,5 s, 0 Fehler, 1037 verschiedene Tokens; die fünf gezeigten Dokumente sind wohlgeformt. Pfade treffen wie erwartet (`{Buesum} INPATH(//photoshop:City)`: B16, B19), `Buesum` findet „Büsum“, `$Seehund` 7 Medien, `fuzzy(Kuter)` die Kutter. Mit Gewichten je Feld stehen Medien mit dem Wort im Titel oben.
+- **Vorgaben der Datenbank** passen nicht: Stoppliste, Wortstamm und unscharfe Suche sind englisch bzw. allgemein eingestellt. Teil 2 bringt eigene Vorgaben mit.
 
 ## Reihenfolge zum Einspielen (Teil 1)
 

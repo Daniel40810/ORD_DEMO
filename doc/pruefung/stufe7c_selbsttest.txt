@@ -3,14 +3,14 @@
 UMGEBUNG  Benutzer und Standard-Tablespace              OK      ORD_DEMO / ORD_DEMO_DATA
 UMGEBUNG  Alle eigenen Objekte gueltig                  OK      0 ungueltig
 UMGEBUNG  Directory ORD_DEMO_MEDIEN lesbar              OK      media/README.md gefunden, 2051 Byte
-ORDX      ORDX_INFO.version / stufe                     OK      Version 0.7.0, Stufe 7
+ORDX      ORDX_INFO.version / stufe                     OK      Version 0.7.1, Stufe 7
 ORDX      ORDX_INFO.jdk_version                         OK      1.8.0_301
 ORDX      ORDSYS-Methoden aktiv? (erwartet NEIN)        OK      NEIN
-STAMM     Sammlung anlegen (ID per Trigger)             OK      sammlung_id = 101
+STAMM     Sammlung anlegen (ID per Trigger)             OK      sammlung_id = 104
 STAMM     Farbcode-Pruefung (muss abweisen)             OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_SAMMLUNG_FARBE_CK) verletzt
-STAMM     Ort mit Punkt in SRID 8307 anlegen            OK      ort_id = 77
+STAMM     Ort mit Punkt in SRID 8307 anlegen            OK      ort_id = 79
 STAMM     SRID-Pruefung (muss abweisen)                 OK      vom Spatial-Index abgewiesen, KA_ORT_SRID_CK aktiv: ORA-29875: Routine ODCIINDEXINSERT nicht erfolgreich ausgeführt ORA-13365: Ebenen-SRID s
-BILD      ORDImage + SI_StillImage speichern            OK      medium_id = 1365
+BILD      ORDImage + SI_StillImage speichern            OK      medium_id = 1375
 BILD      Zuruecklesen byte-genau                       OK      image/png 2x2, 80 Byte
 BILD      Ablage als SecureFile                         OK      SecureFile: ja
 BILD      SI_StillImage zuruecklesen                    OK      image/png 2x2
@@ -20,7 +20,7 @@ VIDEO     ORDVideo + Standbild speichern                OK      video/x-msvideo 
 DOKUMENT  ORDDoc speichern und zuruecklesen             OK      text/plain, 63 Byte
 SICHTEN   KA_MEDIUM_UEBERSICHT (4 Medien)               OK      4 Zeilen, Bild: image/png, 80 Byte
 SICHTEN   ONLINE_MEDIA (PM-Stil)                        OK      1 Foto, 1 Audio, 1 Video, 1 Dokument
-TRIGGER   geaendert_am bei UPDATE                       OK      22.12.2026 04:35:56
+TRIGGER   geaendert_am bei UPDATE                       OK      22.12.2026 04:43:33
 TRIGGER   Status-Pruefung (muss abweisen)               OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_MEDIUM_STATUS_CK) verletzt
 KASKADE   Medium loeschen entfernt Detailsatz           OK      0 Detailsaetze uebrig
 ABSCHLUSS Zurueckgerollt, keine Testdaten uebrig        OK      0 Testsammlungen uebrig
@@ -63,7 +63,7 @@ media/README.md gefunden, 2051 Byte
 ORDX
 ORDX_INFO.version / stufe
 OK
-Version 0.7.0, Stufe 7
+Version 0.7.1, Stufe 7
 
          5
 ORDX
@@ -81,7 +81,7 @@ NEIN
 STAMM
 Sammlung anlegen (ID per Trigger)
 OK
-sammlung_id = 101
+sammlung_id = 104
 
          8
 STAMM
@@ -93,7 +93,7 @@ ORA-02290: CHECK-Constraint (ORD_DEMO.KA_SAMMLUNG_FARBE_CK) verletzt
 STAMM
 Ort mit Punkt in SRID 8307 anlegen
 OK
-ort_id = 77
+ort_id = 79
 
         10
 STAMM
@@ -106,7 +106,7 @@ vom Spatial-Index abgewiesen, KA_ORT_SRID_CK aktiv: ORA-29875: Routine ODCIINDEX
 BILD
 ORDImage + SI_StillImage speichern
 OK
-medium_id = 1365
+medium_id = 1375
 
         12
 BILD
@@ -166,7 +166,7 @@ OK
 TRIGGER
 geaendert_am bei UPDATE
 OK
-22.12.2026 04:35:56
+22.12.2026 04:43:33
 
         22
 TRIGGER
@@ -191,7 +191,7 @@ OK
 
 
 === 92 Selbsttest Stufe 3: ORDX-Kern ===
-ENGINE   Version PL/SQL = Java-Engine                      OK      PL/SQL 0.7.0, Java 0.7.0, Stufe 7, Teilstufe 7a
+ENGINE   Version PL/SQL = Java-Engine                      OK      PL/SQL 0.7.1, Java 0.7.1, Stufe 7, Teilstufe 7c
 ENGINE   Formatkatalog ORDX_FORMATE                        OK      27 Formate, davon 12 Bildformate im SQL/MM-Katalog
 ENGINE   manifest.json gelesen (Stand 7a)                  OK      Manifest 7c, B01 = bilder/b01_leuchtturm_westerhever_morgen.jpg
 QUELLE   init: leere lokale Quelle                         OK      local=1, Laenge 0
@@ -351,7 +351,7 @@ MEDIUM   P48 p48_jpeg_xmp_grenze.jpg                       OK      OK      JFIF
 MEDIUM   P49 p49_jpeg_metadaten_kaputt.jpg                 OK      WARNUNG JFIF
 MEDIUM   P50 p50_png_exif_xmp.png                          OK      OK      PNGF
 MEDIUM   P51 p51_gif_xmp_kaputt.gif                        OK      OK      GIFF
-MEDIUM   Manifest-Abgleich: 143 von 143 bestanden          OK      1950 Vergleiche in 1780 ms
+MEDIUM   Manifest-Abgleich: 143 von 143 bestanden          OK      1950 Vergleiche in 667 ms
 MEDIUM   Nicht geliefert (offen)                           OK      nichts
 MEDIUM   sprache ohne Angabe im Dokument (Stufe 7)         INFO    8 Dokumente: Erkennung am Text kommt mit dem Volltext
 --------------------------------------------------------------------------------------------------------------
@@ -375,7 +375,7 @@ MELDUNG
 ENGINE
 Version PL/SQL = Java-Engine
 OK
-PL/SQL 0.7.0, Java 0.7.0, Stufe 7, Teilstufe 7a
+PL/SQL 0.7.1, Java 0.7.1, Stufe 7, Teilstufe 7c
 
          2
 ENGINE
@@ -1329,7 +1329,7 @@ OK      GIFF
 MEDIUM
 Manifest-Abgleich: 143 von 143 bestanden
 OK
-1950 Vergleiche in 1780 ms
+1950 Vergleiche in 667 ms
 
        161
 MEDIUM
@@ -1430,7 +1430,7 @@ EIGENSCH P48 p48_jpeg_xmp_grenze.jpg                       OK      160x100 JFIF 
 EIGENSCH P49 p49_jpeg_metadaten_kaputt.jpg                 OK      160x100 JFIF 24BITRGB JPEG image/jpeg 5158 Byte
 EIGENSCH P50 p50_png_exif_xmp.png                          OK      140x90 PNGF 24BITRGB DEFLATE image/png 11928 Byte
 EIGENSCH P51 p51_gif_xmp_kaputt.gif                        OK      120x80 GIFF 8BITLUTRGB GIFLZW image/gif 2883 Byte
-EIGENSCH set_properties: 71 von 71 Bildern                 OK      je set_properties + check_properties, 217 ms
+EIGENSCH set_properties: 71 von 71 Bildern                 OK      je set_properties + check_properties, 407 ms
 FEHLER   F01 f01_leer.jpg                                  OK      ORA-20701: ORDX-0101: Inhalt ist leer (0 Byte)
 FEHLER   F02 f02_jpeg_abgeschnitten.jpg                    OK      ORA-20704: ORDX-0202: Endmarke fehlt: EOI (FFD9) nach den Bilddaten
 FEHLER   F03 f03_png_mit_endung_jpg.jpg                    OK      OK, WARNUNG 1024x768 PNGF 24BITRGB DEFLATE image/png 180332 Byte
@@ -1451,80 +1451,80 @@ FEHLER   F17 f17_aiff_ohne_ssnd.aif                        OK      ORA-20704: OR
 FEHLER   F18 f18_au_versatz_hinter_ende.au                 OK      ORA-20704: ORDX-0304: Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte)
 FEHLER   F19 f19_xml_nicht_wohlgeformt.xml                 OK      ORA-20703: ORDX-0104: Inhalt ist DOKUMENT (XML), erwartet wird BILD
 FEHLER   set_properties mit p_ergebnis wirft nicht (F05)   OK      ORDX-0203: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc, berechnet 1884aa01
-PIXEL    B01 b01_leuchtturm_westerhever_morgen.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
-PIXEL    B02 b02_leuchtturm_westerhever_nacht.jpg          OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 78 ms
-PIXEL    B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp  OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
-PIXEL    B04 b04_leuchtturm_travemuende_mittag.png         OK      OK Pixel 7336d21bbb6e... = Soll, 34 ms
-PIXEL    B05 b05_leuchtturm_dahmeshoeved_abend.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
-PIXEL    B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif   OK      OK Pixel 547b94bb00ff... = Soll, 17 ms
-PIXEL    B07 b07_leuchtturm_westerhever_morgen_nebel.pgm   OK      OK Pixel 4a2b18a918db... = Soll, 15 ms
-PIXEL    B08 b08_leuchtturm_westerhever_nacht_animiert.gi  OK      OK Pixel 00ec2fd835b8... = Soll, 17 ms
-PIXEL    B09 b09_robbe_friedrichskoog_mittag.jpg           OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 24 ms
-PIXEL    B10 b10_robbe_helgoland_morgen_bewoelkt.jpg       OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 23 ms
-PIXEL    B11 b11_robbe_friedrichskoog_abend.png            OK      OK Pixel 7bb8c9fcd360... = Soll, 62 ms
-PIXEL    B12 b12_robbe_helgoland_mittag_nebel.jpg          OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 30 ms
-PIXEL    B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga  OK      OK Pixel c16cf977773d... = Soll, 13 ms
-PIXEL    B14 b14_robbe_helgoland_abend.ppm                 OK      OK Pixel 0a26272b7553... = Soll, 12 ms
-PIXEL    B15 b15_robbe_helgoland_mittag.jpg                OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 47 ms
-PIXEL    B16 b16_hafen_buesum_morgen.jpg                   OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
-PIXEL    B17 b17_hafen_niendorf_abend.jpg                  OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 64 ms
-PIXEL    B18 b18_hafen_niendorf_nacht.png                  OK      OK Pixel b03489eb4af3... = Soll, 32 ms
-PIXEL    B19 b19_hafen_buesum_mittag_sturm.jpg             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 23 ms
-PIXEL    B20 b20_hafen_niendorf_mittag_bewoelkt.bmp        OK      OK Pixel 60defe30d445... = Soll, 9 ms
-PIXEL    B21 b21_hafen_buesum_morgen_nebel.ras             OK      OK Pixel a0476374dcd5... = Soll, 17 ms
-PIXEL    B22 b22_hafen_niendorf_mittag_rle.tif             OK      OK Pixel f56ff3a85a06... = Soll, 17 ms
-PIXEL    B23 b23_strand_timmendorf_mittag.jpg              OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
-PIXEL    B24 b24_strand_timmendorf_abend.png               OK      OK Pixel 31c2402a81e0... = Soll, 48 ms
-PIXEL    B25 b25_strand_timmendorf_morgen_nebel.jpg        OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
-PIXEL    B26 b26_strand_westerhever_mittag_bewoelkt.jpg    OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 16 ms
-PIXEL    B27 b27_strand_timmendorf_mittag_bewoelkt.gif     OK      OK Pixel d0fcba1e7225... = Soll, 17 ms
-PIXEL    B28 b28_strand_timmendorf_abend_rle.tga           OK      OK Pixel 1a05569c55e9... = Soll, 15 ms
-PIXEL    B29 b29_strand_timmendorf_mittag.pbm              OK      OK Pixel 37856f241e6c... = Soll, 0 ms
-PIXEL    B30 b30_wetter_westerhever_abend.jpg              OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 67 ms
-PIXEL    B31 b31_wetter_helgoland_mittag_sturm.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
-PIXEL    B32 b32_wetter_dahmeshoeved_nacht.png             OK      OK Pixel ca6549527d9c... = Soll, 49 ms
-PIXEL    B33 b33_wetter_timmendorf_morgen_nebel.jpg        OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 56 ms
-PIXEL    B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif  OK      OK Pixel 131f5c3740ba... = Soll, 8 ms
-PIXEL    B35 b35_wetter_buesum_abend_sturm.pnm             OK      OK Pixel 0fb76e0051d8... = Soll, 16 ms
-PIXEL    B36 b36_wetter_travemuende_nacht_sturm_rle.ras    OK      OK Pixel 4333cfd8de69... = Soll, 16 ms
-PIXEL    B37 b37_vogel_niendorf_mittag_nah.jpg             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 36 ms
-PIXEL    B38 b38_vogel_westerhever_abend.jpg               OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
-PIXEL    B39 b39_vogel_travemuende_morgen_bewoelkt.png     OK      OK Pixel 9ada55331f46... = Soll, 21 ms
-PIXEL    B40 b40_vogel_helgoland_mittag.gif                OK      OK Pixel 249d0e36cf4a... = Soll, 4 ms
-PIXEL    B41 b41_vogel_timmendorf_mittag_nah.jpg           OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 4 ms
-PIXEL    B42 b42_vogel_buesum_mittag_sturm.bmp             OK      OK Pixel 63f991e0bfb3... = Soll, 14 ms
-PIXEL    P01 p01_jpeg_progressiv.jpg                       OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 46 ms
-PIXEL    P02 p02_jpeg_grau.jpg                             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 16 ms
-PIXEL    P03 p03_png_zeilensprung.png                      OK      OK Pixel ade9e42bb422... = Soll, 9 ms
-PIXEL    P04 p04_png_16bit.png                             OK      OK Pixel c953ec95ee74... = Soll, 0 ms
-PIXEL    P05 p05_png_palette_transparenz.png               OK      OK Pixel 70f2de0a180e... = Soll, 7 ms
-PIXEL    P06 p06_png_rgba.png                              OK      OK Pixel 78d952d1ccab... = Soll, 0 ms
-PIXEL    P07 p07_gif_transparenz.gif                       OK      OK Pixel 444ad2f8a2c1... = Soll, 0 ms
+PIXEL    B01 b01_leuchtturm_westerhever_morgen.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
+PIXEL    B02 b02_leuchtturm_westerhever_nacht.jpg          OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 63 ms
+PIXEL    B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp  OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 34 ms
+PIXEL    B04 b04_leuchtturm_travemuende_mittag.png         OK      OK Pixel 7336d21bbb6e... = Soll, 421 ms
+PIXEL    B05 b05_leuchtturm_dahmeshoeved_abend.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 65 ms
+PIXEL    B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif   OK      OK Pixel 547b94bb00ff... = Soll, 489 ms
+PIXEL    B07 b07_leuchtturm_westerhever_morgen_nebel.pgm   OK      OK Pixel 4a2b18a918db... = Soll, 168 ms
+PIXEL    B08 b08_leuchtturm_westerhever_nacht_animiert.gi  OK      OK Pixel 00ec2fd835b8... = Soll, 49 ms
+PIXEL    B09 b09_robbe_friedrichskoog_mittag.jpg           OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 79 ms
+PIXEL    B10 b10_robbe_helgoland_morgen_bewoelkt.jpg       OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 57 ms
+PIXEL    B11 b11_robbe_friedrichskoog_abend.png            OK      OK Pixel 7bb8c9fcd360... = Soll, 532 ms
+PIXEL    B12 b12_robbe_helgoland_mittag_nebel.jpg          OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 18 ms
+PIXEL    B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga  OK      OK Pixel c16cf977773d... = Soll, 320 ms
+PIXEL    B14 b14_robbe_helgoland_abend.ppm                 OK      OK Pixel 0a26272b7553... = Soll, 311 ms
+PIXEL    B15 b15_robbe_helgoland_mittag.jpg                OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 48 ms
+PIXEL    B16 b16_hafen_buesum_morgen.jpg                   OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 48 ms
+PIXEL    B17 b17_hafen_niendorf_abend.jpg                  OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 97 ms
+PIXEL    B18 b18_hafen_niendorf_nacht.png                  OK      OK Pixel b03489eb4af3... = Soll, 516 ms
+PIXEL    B19 b19_hafen_buesum_mittag_sturm.jpg             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 16 ms
+PIXEL    B20 b20_hafen_niendorf_mittag_bewoelkt.bmp        OK      OK Pixel 60defe30d445... = Soll, 309 ms
+PIXEL    B21 b21_hafen_buesum_morgen_nebel.ras             OK      OK Pixel a0476374dcd5... = Soll, 141 ms
+PIXEL    B22 b22_hafen_niendorf_mittag_rle.tif             OK      OK Pixel f56ff3a85a06... = Soll, 440 ms
+PIXEL    B23 b23_strand_timmendorf_mittag.jpg              OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 64 ms
+PIXEL    B24 b24_strand_timmendorf_abend.png               OK      OK Pixel 31c2402a81e0... = Soll, 583 ms
+PIXEL    B25 b25_strand_timmendorf_morgen_nebel.jpg        OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 41 ms
+PIXEL    B26 b26_strand_westerhever_mittag_bewoelkt.jpg    OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 23 ms
+PIXEL    B27 b27_strand_timmendorf_mittag_bewoelkt.gif     OK      OK Pixel d0fcba1e7225... = Soll, 112 ms
+PIXEL    B28 b28_strand_timmendorf_abend_rle.tga           OK      OK Pixel 1a05569c55e9... = Soll, 357 ms
+PIXEL    B29 b29_strand_timmendorf_mittag.pbm              OK      OK Pixel 37856f241e6c... = Soll, 93 ms
+PIXEL    B30 b30_wetter_westerhever_abend.jpg              OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 80 ms
+PIXEL    B31 b31_wetter_helgoland_mittag_sturm.jpg         OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 60 ms
+PIXEL    B32 b32_wetter_dahmeshoeved_nacht.png             OK      OK Pixel ca6549527d9c... = Soll, 472 ms
+PIXEL    B33 b33_wetter_timmendorf_morgen_nebel.jpg        OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 24 ms
+PIXEL    B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif  OK      OK Pixel 131f5c3740ba... = Soll, 24 ms
+PIXEL    B35 b35_wetter_buesum_abend_sturm.pnm             OK      OK Pixel 0fb76e0051d8... = Soll, 254 ms
+PIXEL    B36 b36_wetter_travemuende_nacht_sturm_rle.ras    OK      OK Pixel 4333cfd8de69... = Soll, 175 ms
+PIXEL    B37 b37_vogel_niendorf_mittag_nah.jpg             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 61 ms
+PIXEL    B38 b38_vogel_westerhever_abend.jpg               OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 44 ms
+PIXEL    B39 b39_vogel_travemuende_morgen_bewoelkt.png     OK      OK Pixel 9ada55331f46... = Soll, 395 ms
+PIXEL    B40 b40_vogel_helgoland_mittag.gif                OK      OK Pixel 249d0e36cf4a... = Soll, 24 ms
+PIXEL    B41 b41_vogel_timmendorf_mittag_nah.jpg           OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 8 ms
+PIXEL    B42 b42_vogel_buesum_mittag_sturm.bmp             OK      OK Pixel 63f991e0bfb3... = Soll, 151 ms
+PIXEL    P01 p01_jpeg_progressiv.jpg                       OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 56 ms
+PIXEL    P02 p02_jpeg_grau.jpg                             OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 9 ms
+PIXEL    P03 p03_png_zeilensprung.png                      OK      OK Pixel ade9e42bb422... = Soll, 16 ms
+PIXEL    P04 p04_png_16bit.png                             OK      OK Pixel c953ec95ee74... = Soll, 16 ms
+PIXEL    P05 p05_png_palette_transparenz.png               OK      OK Pixel 70f2de0a180e... = Soll, 0 ms
+PIXEL    P06 p06_png_rgba.png                              OK      OK Pixel 78d952d1ccab... = Soll, 16 ms
+PIXEL    P07 p07_gif_transparenz.gif                       OK      OK Pixel 444ad2f8a2c1... = Soll, 16 ms
 PIXEL    P08 p08_bmp_palette.bmp                           OK      OK Pixel d923b9fded7f... = Soll, 0 ms
 PIXEL    P09 p09_bmp_rle8.bmp                              OK      OK Pixel 5afd2c5219f6... = Soll, 0 ms
-PIXEL    P10 p10_bmp_oben_unten.bmp                        OK      OK Pixel 9832a11d6dcf... = Soll, 0 ms
-PIXEL    P11 p11_tiff_lzw.tif                              OK      OK Pixel 495948f7caa2... = Soll, 0 ms
-PIXEL    P12 p12_tiff_mehrseitig.tif                       OK      OK Pixel ee5d2a7ec9f6... = Soll, 16 ms
+PIXEL    P10 p10_bmp_oben_unten.bmp                        OK      OK Pixel 9832a11d6dcf... = Soll, 10 ms
+PIXEL    P11 p11_tiff_lzw.tif                              OK      OK Pixel 495948f7caa2... = Soll, 22 ms
+PIXEL    P12 p12_tiff_mehrseitig.tif                       OK      OK Pixel ee5d2a7ec9f6... = Soll, 0 ms
 PIXEL    P13 p13_tiff_16bit_grau.tif                       OK      OK Pixel 2e51a6ac9eb4... = Soll, 0 ms
-PIXEL    P14 p14_pbm_text.pbm                              OK      OK Pixel 1642c35f83cf... = Soll, 0 ms
+PIXEL    P14 p14_pbm_text.pbm                              OK      OK Pixel 1642c35f83cf... = Soll, 16 ms
 PIXEL    P15 p15_pgm_text.pgm                              OK      OK Pixel 8e5b1f247ada... = Soll, 0 ms
-PIXEL    P16 p16_ppm_text.ppm                              OK      OK Pixel 6f4523490511... = Soll, 0 ms
-PIXEL    P17 p17_wbmp.wbmp                                 OK      OK Pixel 29fca7d2b1ca... = Soll, 16 ms
-PIXEL    P18 p18_tga_grau.tga                              OK      OK Pixel 9d14ff9bb1ca... = Soll, 4 ms
-PIXEL    P19 p19_tga_palette_rle.tga                       OK      OK Pixel de08b074015d... = Soll, 0 ms
+PIXEL    P16 p16_ppm_text.ppm                              OK      OK Pixel 6f4523490511... = Soll, 16 ms
+PIXEL    P17 p17_wbmp.wbmp                                 OK      OK Pixel 29fca7d2b1ca... = Soll, 0 ms
+PIXEL    P18 p18_tga_grau.tga                              OK      OK Pixel 9d14ff9bb1ca... = Soll, 0 ms
+PIXEL    P19 p19_tga_palette_rle.tga                       OK      OK Pixel de08b074015d... = Soll, 16 ms
 PIXEL    P20 p20_ras_palette.ras                           OK      OK Pixel 680287af5f26... = Soll, 0 ms
-PIXEL    P43 p43_jpeg_exif_iptc_xmp.jpg                    OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 12 ms
+PIXEL    P43 p43_jpeg_exif_iptc_xmp.jpg                    OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 16 ms
 PIXEL    P44 p44_jpeg_iptc_latin1.jpg                      OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 0 ms
-PIXEL    P45 p45_tiff_iptc_xmp.tif                         OK      OK Pixel 05ad5a6802c7... = Soll, 0 ms
-PIXEL    P46 p46_gif_xmp.gif                               OK      OK Pixel 0ae1e85c0991... = Soll, 13 ms
+PIXEL    P45 p45_tiff_iptc_xmp.tif                         OK      OK Pixel 05ad5a6802c7... = Soll, 17 ms
+PIXEL    P46 p46_gif_xmp.gif                               OK      OK Pixel 0ae1e85c0991... = Soll, 0 ms
 PIXEL    P47 p47_jpeg_xmp_utf16.jpg                        OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 0 ms
-PIXEL    P48 p48_jpeg_xmp_grenze.jpg                       OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 15 ms
+PIXEL    P48 p48_jpeg_xmp_grenze.jpg                       OK      OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 16 ms
 PIXEL    P49 p49_jpeg_metadaten_kaputt.jpg                 OK      WARNUNG dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 0 ms [{"code":"ORDX-0210","stufe":"WARNUNG","text":"Metadaten fehlerhaft: EXIF Verweis ausser
 halb des Blocks"}
 PIXEL    P50 p50_png_exif_xmp.png                          OK      OK Pixel 709281b49aba... = Soll, 0 ms
-PIXEL    P51 p51_gif_xmp_kaputt.gif                        OK      OK Pixel c7824dd0adf8... = Soll, 0 ms
-PIXEL    Volle Pruefung: 71 von 71 Bildern                 OK      44 Pixel-Pruefsummen gleich, 1369 ms
-PIXEL    BLOB-Quelle: Pixel-Pruefsumme (P12)               OK      OK ee5d2a7ec9f6..., 38400 Byte RGBA, 1 ms
+PIXEL    P51 p51_gif_xmp_kaputt.gif                        OK      OK Pixel c7824dd0adf8... = Soll, 16 ms
+PIXEL    Volle Pruefung: 71 von 71 Bildern                 OK      44 Pixel-Pruefsummen gleich, 7572 ms
+PIXEL    BLOB-Quelle: Pixel-Pruefsumme (P12)               OK      OK ee5d2a7ec9f6..., 38400 Byte RGBA, 0 ms
 --------------------------------------------------------------------------------------------------------------
 Tests: 176   OK: 176   FEHLER: 0   INFO: 0   -> Teil 93 bestanden
 
@@ -2038,7 +2038,7 @@ OK
 EIGENSCH
 set_properties: 71 von 71 Bildern
 OK
-je set_properties + check_properties, 217 ms
+je set_properties + check_properties, 407 ms
 
         84
 FEHLER
@@ -2164,295 +2164,295 @@ ORDX-0203: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc
 PIXEL
 B01 b01_leuchtturm_westerhever_morgen.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
 
        105
 PIXEL
 B02 b02_leuchtturm_westerhever_nacht.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 78 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 63 ms
 
        106
 PIXEL
 B03 b03_leuchtturm_westerhever_abend_bewoelkt.jp
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 34 ms
 
        107
 PIXEL
 B04 b04_leuchtturm_travemuende_mittag.png
 OK
-OK Pixel 7336d21bbb6e... = Soll, 34 ms
+OK Pixel 7336d21bbb6e... = Soll, 421 ms
 
        108
 PIXEL
 B05 b05_leuchtturm_dahmeshoeved_abend.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 65 ms
 
        109
 PIXEL
 B06 b06_leuchtturm_dahmeshoeved_nacht_sturm.tif
 OK
-OK Pixel 547b94bb00ff... = Soll, 17 ms
+OK Pixel 547b94bb00ff... = Soll, 489 ms
 
        110
 PIXEL
 B07 b07_leuchtturm_westerhever_morgen_nebel.pgm
 OK
-OK Pixel 4a2b18a918db... = Soll, 15 ms
+OK Pixel 4a2b18a918db... = Soll, 168 ms
 
        111
 PIXEL
 B08 b08_leuchtturm_westerhever_nacht_animiert.gi
 OK
-OK Pixel 00ec2fd835b8... = Soll, 17 ms
+OK Pixel 00ec2fd835b8... = Soll, 49 ms
 
        112
 PIXEL
 B09 b09_robbe_friedrichskoog_mittag.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 24 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 79 ms
 
        113
 PIXEL
 B10 b10_robbe_helgoland_morgen_bewoelkt.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 23 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 57 ms
 
        114
 PIXEL
 B11 b11_robbe_friedrichskoog_abend.png
 OK
-OK Pixel 7bb8c9fcd360... = Soll, 62 ms
+OK Pixel 7bb8c9fcd360... = Soll, 532 ms
 
        115
 PIXEL
 B12 b12_robbe_helgoland_mittag_nebel.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 30 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 18 ms
 
        116
 PIXEL
 B13 b13_robbe_friedrichskoog_mittag_bewoelkt.tga
 OK
-OK Pixel c16cf977773d... = Soll, 13 ms
+OK Pixel c16cf977773d... = Soll, 320 ms
 
        117
 PIXEL
 B14 b14_robbe_helgoland_abend.ppm
 OK
-OK Pixel 0a26272b7553... = Soll, 12 ms
+OK Pixel 0a26272b7553... = Soll, 311 ms
 
        118
 PIXEL
 B15 b15_robbe_helgoland_mittag.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 47 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 48 ms
 
        119
 PIXEL
 B16 b16_hafen_buesum_morgen.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 48 ms
 
        120
 PIXEL
 B17 b17_hafen_niendorf_abend.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 64 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 97 ms
 
        121
 PIXEL
 B18 b18_hafen_niendorf_nacht.png
 OK
-OK Pixel b03489eb4af3... = Soll, 32 ms
+OK Pixel b03489eb4af3... = Soll, 516 ms
 
        122
 PIXEL
 B19 b19_hafen_buesum_mittag_sturm.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 23 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 16 ms
 
        123
 PIXEL
 B20 b20_hafen_niendorf_mittag_bewoelkt.bmp
 OK
-OK Pixel 60defe30d445... = Soll, 9 ms
+OK Pixel 60defe30d445... = Soll, 309 ms
 
        124
 PIXEL
 B21 b21_hafen_buesum_morgen_nebel.ras
 OK
-OK Pixel a0476374dcd5... = Soll, 17 ms
+OK Pixel a0476374dcd5... = Soll, 141 ms
 
        125
 PIXEL
 B22 b22_hafen_niendorf_mittag_rle.tif
 OK
-OK Pixel f56ff3a85a06... = Soll, 17 ms
+OK Pixel f56ff3a85a06... = Soll, 440 ms
 
        126
 PIXEL
 B23 b23_strand_timmendorf_mittag.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 31 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 64 ms
 
        127
 PIXEL
 B24 b24_strand_timmendorf_abend.png
 OK
-OK Pixel 31c2402a81e0... = Soll, 48 ms
+OK Pixel 31c2402a81e0... = Soll, 583 ms
 
        128
 PIXEL
 B25 b25_strand_timmendorf_morgen_nebel.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 41 ms
 
        129
 PIXEL
 B26 b26_strand_westerhever_mittag_bewoelkt.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 16 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 23 ms
 
        130
 PIXEL
 B27 b27_strand_timmendorf_mittag_bewoelkt.gif
 OK
-OK Pixel d0fcba1e7225... = Soll, 17 ms
+OK Pixel d0fcba1e7225... = Soll, 112 ms
 
        131
 PIXEL
 B28 b28_strand_timmendorf_abend_rle.tga
 OK
-OK Pixel 1a05569c55e9... = Soll, 15 ms
+OK Pixel 1a05569c55e9... = Soll, 357 ms
 
        132
 PIXEL
 B29 b29_strand_timmendorf_mittag.pbm
 OK
-OK Pixel 37856f241e6c... = Soll, 0 ms
+OK Pixel 37856f241e6c... = Soll, 93 ms
 
        133
 PIXEL
 B30 b30_wetter_westerhever_abend.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 67 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 80 ms
 
        134
 PIXEL
 B31 b31_wetter_helgoland_mittag_sturm.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 49 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 60 ms
 
        135
 PIXEL
 B32 b32_wetter_dahmeshoeved_nacht.png
 OK
-OK Pixel ca6549527d9c... = Soll, 49 ms
+OK Pixel ca6549527d9c... = Soll, 472 ms
 
        136
 PIXEL
 B33 b33_wetter_timmendorf_morgen_nebel.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 56 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 24 ms
 
        137
 PIXEL
 B34 b34_wetter_niendorf_mittag_bewoelkt_grau.tif
 OK
-OK Pixel 131f5c3740ba... = Soll, 8 ms
+OK Pixel 131f5c3740ba... = Soll, 24 ms
 
        138
 PIXEL
 B35 b35_wetter_buesum_abend_sturm.pnm
 OK
-OK Pixel 0fb76e0051d8... = Soll, 16 ms
+OK Pixel 0fb76e0051d8... = Soll, 254 ms
 
        139
 PIXEL
 B36 b36_wetter_travemuende_nacht_sturm_rle.ras
 OK
-OK Pixel 4333cfd8de69... = Soll, 16 ms
+OK Pixel 4333cfd8de69... = Soll, 175 ms
 
        140
 PIXEL
 B37 b37_vogel_niendorf_mittag_nah.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 36 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 61 ms
 
        141
 PIXEL
 B38 b38_vogel_westerhever_abend.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 32 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 44 ms
 
        142
 PIXEL
 B39 b39_vogel_travemuende_morgen_bewoelkt.png
 OK
-OK Pixel 9ada55331f46... = Soll, 21 ms
+OK Pixel 9ada55331f46... = Soll, 395 ms
 
        143
 PIXEL
 B40 b40_vogel_helgoland_mittag.gif
 OK
-OK Pixel 249d0e36cf4a... = Soll, 4 ms
+OK Pixel 249d0e36cf4a... = Soll, 24 ms
 
        144
 PIXEL
 B41 b41_vogel_timmendorf_mittag_nah.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 4 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 8 ms
 
        145
 PIXEL
 B42 b42_vogel_buesum_mittag_sturm.bmp
 OK
-OK Pixel 63f991e0bfb3... = Soll, 14 ms
+OK Pixel 63f991e0bfb3... = Soll, 151 ms
 
        146
 PIXEL
 P01 p01_jpeg_progressiv.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 46 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 56 ms
 
        147
 PIXEL
 P02 p02_jpeg_grau.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 16 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 9 ms
 
        148
 PIXEL
 P03 p03_png_zeilensprung.png
 OK
-OK Pixel ade9e42bb422... = Soll, 9 ms
+OK Pixel ade9e42bb422... = Soll, 16 ms
 
        149
 PIXEL
 P04 p04_png_16bit.png
 OK
-OK Pixel c953ec95ee74... = Soll, 0 ms
+OK Pixel c953ec95ee74... = Soll, 16 ms
 
        150
 PIXEL
 P05 p05_png_palette_transparenz.png
 OK
-OK Pixel 70f2de0a180e... = Soll, 7 ms
+OK Pixel 70f2de0a180e... = Soll, 0 ms
 
        151
 PIXEL
 P06 p06_png_rgba.png
 OK
-OK Pixel 78d952d1ccab... = Soll, 0 ms
+OK Pixel 78d952d1ccab... = Soll, 16 ms
 
        152
 PIXEL
 P07 p07_gif_transparenz.gif
 OK
-OK Pixel 444ad2f8a2c1... = Soll, 0 ms
+OK Pixel 444ad2f8a2c1... = Soll, 16 ms
 
        153
 PIXEL
@@ -2470,19 +2470,19 @@ OK Pixel 5afd2c5219f6... = Soll, 0 ms
 PIXEL
 P10 p10_bmp_oben_unten.bmp
 OK
-OK Pixel 9832a11d6dcf... = Soll, 0 ms
+OK Pixel 9832a11d6dcf... = Soll, 10 ms
 
        156
 PIXEL
 P11 p11_tiff_lzw.tif
 OK
-OK Pixel 495948f7caa2... = Soll, 0 ms
+OK Pixel 495948f7caa2... = Soll, 22 ms
 
        157
 PIXEL
 P12 p12_tiff_mehrseitig.tif
 OK
-OK Pixel ee5d2a7ec9f6... = Soll, 16 ms
+OK Pixel ee5d2a7ec9f6... = Soll, 0 ms
 
        158
 PIXEL
@@ -2494,7 +2494,7 @@ OK Pixel 2e51a6ac9eb4... = Soll, 0 ms
 PIXEL
 P14 p14_pbm_text.pbm
 OK
-OK Pixel 1642c35f83cf... = Soll, 0 ms
+OK Pixel 1642c35f83cf... = Soll, 16 ms
 
        160
 PIXEL
@@ -2506,25 +2506,25 @@ OK Pixel 8e5b1f247ada... = Soll, 0 ms
 PIXEL
 P16 p16_ppm_text.ppm
 OK
-OK Pixel 6f4523490511... = Soll, 0 ms
+OK Pixel 6f4523490511... = Soll, 16 ms
 
        162
 PIXEL
 P17 p17_wbmp.wbmp
 OK
-OK Pixel 29fca7d2b1ca... = Soll, 16 ms
+OK Pixel 29fca7d2b1ca... = Soll, 0 ms
 
        163
 PIXEL
 P18 p18_tga_grau.tga
 OK
-OK Pixel 9d14ff9bb1ca... = Soll, 4 ms
+OK Pixel 9d14ff9bb1ca... = Soll, 0 ms
 
        164
 PIXEL
 P19 p19_tga_palette_rle.tga
 OK
-OK Pixel de08b074015d... = Soll, 0 ms
+OK Pixel de08b074015d... = Soll, 16 ms
 
        165
 PIXEL
@@ -2547,7 +2547,7 @@ MELDUNG
 PIXEL
 P43 p43_jpeg_exif_iptc_xmp.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 12 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 16 ms
 
        167
 PIXEL
@@ -2559,13 +2559,13 @@ OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 0 ms
 PIXEL
 P45 p45_tiff_iptc_xmp.tif
 OK
-OK Pixel 05ad5a6802c7... = Soll, 0 ms
+OK Pixel 05ad5a6802c7... = Soll, 17 ms
 
        169
 PIXEL
 P46 p46_gif_xmp.gif
 OK
-OK Pixel 0ae1e85c0991... = Soll, 13 ms
+OK Pixel 0ae1e85c0991... = Soll, 0 ms
 
        170
 PIXEL
@@ -2577,7 +2577,7 @@ OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 0 ms
 PIXEL
 P48 p48_jpeg_xmp_grenze.jpg
 OK
-OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 15 ms
+OK dekodiert (verlustbehaftet, ohne Pixel-Pruefsumme), 16 ms
 
        172
 PIXEL
@@ -2595,19 +2595,19 @@ OK Pixel 709281b49aba... = Soll, 0 ms
 PIXEL
 P51 p51_gif_xmp_kaputt.gif
 OK
-OK Pixel c7824dd0adf8... = Soll, 0 ms
+OK Pixel c7824dd0adf8... = Soll, 16 ms
 
        175
 PIXEL
 Volle Pruefung: 71 von 71 Bildern
 OK
-44 Pixel-Pruefsummen gleich, 1369 ms
+44 Pixel-Pruefsummen gleich, 7572 ms
 
        176
 PIXEL
 BLOB-Quelle: Pixel-Pruefsumme (P12)
 OK
-OK ee5d2a7ec9f6..., 38400 Byte RGBA, 1 ms
+OK ee5d2a7ec9f6..., 38400 Byte RGBA, 0 ms
 
 
 176 Zeilen ausgewählt.
@@ -2681,7 +2681,7 @@ EIGENSCH P27 p27_au_alaw_laenge_offen.au                   OK      AUFF audio/ba
 EIGENSCH P28 p28_au_linear8_stereo.au                      OK      AUFF audio/basic LINEAR 2ch 11025 Hz 8 Bit LINEAR 2 s
 EIGENSCH P29 p29_aiff_24bit.aif                            OK      AIFF audio/x-aiff TWOS 2ch 44100 Hz 24 Bit TWOS 2 s
 EIGENSCH P30 p30_aifc_sowt.aifc                            OK      AIFC audio/x-aiff SOWT 1ch 16000 Hz 16 Bit SOWT 3 s
-EIGENSCH ORDAudio.set_properties: 25 von 25                OK      je set_properties + check_properties, 89 ms
+EIGENSCH ORDAudio.set_properties: 25 von 25                OK      je set_properties + check_properties, 81 ms
 EIGENSCH V01 v01_leuchtturm_westerhever_nacht.avi          OK      AVI 640x360 MJPG 12 B/s 96 Bilder 8 s 16777216 Farben - dpi 1508610 bit/s
 EIGENSCH V02 v02_strand_westerhever_mittag.avi             OK      AVI 320x240 MJPG 15 B/s 90 Bilder 6 s 16777216 Farben - dpi 871625 bit/s
 EIGENSCH V03 v03_vogel_niendorf_mittag.mov                 OK      MOOV 480x270 jpeg 12 B/s 72 Bilder 6 s 16777216 Farben 72 dpi 1903915 bit/s
@@ -2694,8 +2694,8 @@ EIGENSCH P33 p33_avi_opendml_index.avi                     OK      AVI 256x144 M
 EIGENSCH P34 p34_mov_mdat_vorn_ton.mov                     OK      MOOV 320x180 jpeg 12 B/s 24 Bilder 2 s 16777216 Farben 72 dpi 1778412 bit/s
 EIGENSCH P35 p35_mov_raw_co64.mov                          OK      MOOV 128x72 raw  6 B/s 12 Bilder 2 s 16777216 Farben 72 dpi 1327104 bit/s
 EIGENSCH P36 p36_mp4_jpeg_itunes.mp4                       OK      MP4 256x144 mp4v 12 B/s 24 Bilder 2 s 16777216 Farben 72 dpi 537656 bit/s
-EIGENSCH ORDVideo.set_properties: 12 von 12                OK      je set_properties + check_properties, 71 ms
-EIGENSCH ORDDoc.set_properties: 143 von 143 Medien         OK      alle Arten, Fehlerfaelle mit erwarteter ORA-Nummer, 199 ms
+EIGENSCH ORDVideo.set_properties: 12 von 12                OK      je set_properties + check_properties, 80 ms
+EIGENSCH ORDDoc.set_properties: 143 von 143 Medien         OK      alle Arten, Fehlerfaelle mit erwarteter ORA-Nummer, 272 ms
 FEHLER   F01 f01_leer.jpg                                  OK      ORDAudio ORA-20701, ORDVideo ORA-20701 - ORDX-0101: Inhalt ist leer (0 Byte)
 FEHLER   F02 f02_jpeg_abgeschnitten.jpg                    OK      ORDAudio ORA-20704, ORDVideo ORA-20704 - ORDX-0202: Endmarke fehlt: EOI (FFD9) nach den Bilddaten
 FEHLER   F03 f03_png_mit_endung_jpg.jpg                    OK      ORDAudio ORA-20703, ORDVideo ORA-20703 - ORDX-0104: Inhalt ist BILD (PNGF), erwartet wird AUDIO
@@ -2716,61 +2716,61 @@ FEHLER   F17 f17_aiff_ohne_ssnd.aif                        OK      ORDAudio ORA-
 FEHLER   F18 f18_au_versatz_hinter_ende.au                 OK      ORDAudio ORA-20704, ORDVideo ORA-20704 - ORDX-0304: Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte)
 FEHLER   F19 f19_xml_nicht_wohlgeformt.xml                 OK      ORDAudio ORA-20703, ORDVideo ORA-20703 - ORDX-0104: Inhalt ist DOKUMENT (XML), erwartet wird AUDIO
 FEHLER   set_properties mit p_ergebnis wirft nicht (F18)   OK      ORDX-0304: Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte)
-VOLL     A01 a01_strand_westerhever_brandung.wav           OK      OK Ton 62053d90f93e... = Soll, 34 ms
-VOLL     A02 a02_strand_timmendorf_wellen.aif              OK      OK Ton 8d6b5502eb2b... = Soll, 46 ms
-VOLL     A03 a03_hafen_buesum_nebelhorn.wav                OK      OK Ton 1cab2eff9d81... = Soll, 0 ms
-VOLL     A04 a04_leuchtturm_westerhever_nebelsignal_zweit  OK      OK Ton e9b0adb0f7e5... = Soll, 0 ms
-VOLL     A05 a05_leuchtturm_dahmeshoeved_nebelsignal.aif   OK      OK Ton 2b1f327ac53b... = Soll, 18 ms
-VOLL     A06 a06_vogel_niendorf_moewe_rufe.wav             OK      OK Ton bec3409f5808... = Soll, 9 ms
-VOLL     A07 a07_vogel_helgoland_moewe_lachen.au           OK      OK Ton c5d5e95d2b70... = Soll, 5 ms
-VOLL     A08 a08_vogel_travemuende_moewe_kurz.wav          OK      OK Ton da4eba8295cb... = Soll, 0 ms
+VOLL     A01 a01_strand_westerhever_brandung.wav           OK      OK Ton 62053d90f93e... = Soll, 48 ms
+VOLL     A02 a02_strand_timmendorf_wellen.aif              OK      OK Ton 8d6b5502eb2b... = Soll, 367 ms
+VOLL     A03 a03_hafen_buesum_nebelhorn.wav                OK      OK Ton 1cab2eff9d81... = Soll, 15 ms
+VOLL     A04 a04_leuchtturm_westerhever_nebelsignal_zweit  OK      OK Ton e9b0adb0f7e5... = Soll, 17 ms
+VOLL     A05 a05_leuchtturm_dahmeshoeved_nebelsignal.aif   OK      OK Ton 2b1f327ac53b... = Soll, 47 ms
+VOLL     A06 a06_vogel_niendorf_moewe_rufe.wav             OK      OK Ton bec3409f5808... = Soll, 11 ms
+VOLL     A07 a07_vogel_helgoland_moewe_lachen.au           OK      OK Ton c5d5e95d2b70... = Soll, 29 ms
+VOLL     A08 a08_vogel_travemuende_moewe_kurz.wav          OK      OK Ton da4eba8295cb... = Soll, 15 ms
 VOLL     A09 a09_robbe_friedrichskoog_seehund.wav          OK      OK Ton f4087baa460b... = Soll, 0 ms
-VOLL     A10 a10_robbe_helgoland_kegelrobbe.aif            OK      OK Ton 03048e3c8e8f... = Soll, 16 ms
-VOLL     A11 a11_hafen_travemuende_glockenboje.wav         OK      OK Ton 8079f47d8cfd... = Soll, 35 ms
-VOLL     A12 a12_hafen_niendorf_kuttermotor.au             OK      OK Ton 84f698d9402c... = Soll, 0 ms
-VOLL     A13 a13_wetter_buesum_sturmwind.wav               OK      OK Ton 5a8475053de0... = Soll, 13 ms
-VOLL     A14 a14_wetter_helgoland_gewitter.aif             OK      OK Ton 4f8e56c0976d... = Soll, 32 ms
-VOLL     A15 a15_wetter_timmendorf_regen.au                OK      OK Ton 476edd2eb7fd... = Soll, 3 ms
-VOLL     P21 p21_wav_24bit_extensible.wav                  OK      OK Ton 3150003b7e88... = Soll, 0 ms
-VOLL     P22 p22_wav_float32.wav                           OK      OK Ton 9df80695223c... = Soll, 14 ms
-VOLL     P23 p23_wav_mulaw.wav                             OK      OK Ton 6eb75bdffe1a... = Soll, 0 ms
+VOLL     A10 a10_robbe_helgoland_kegelrobbe.aif            OK      OK Ton 03048e3c8e8f... = Soll, 185 ms
+VOLL     A11 a11_hafen_travemuende_glockenboje.wav         OK      OK Ton 8079f47d8cfd... = Soll, 40 ms
+VOLL     A12 a12_hafen_niendorf_kuttermotor.au             OK      OK Ton 84f698d9402c... = Soll, 31 ms
+VOLL     A13 a13_wetter_buesum_sturmwind.wav               OK      OK Ton 5a8475053de0... = Soll, 17 ms
+VOLL     A14 a14_wetter_helgoland_gewitter.aif             OK      OK Ton 4f8e56c0976d... = Soll, 240 ms
+VOLL     A15 a15_wetter_timmendorf_regen.au                OK      OK Ton 476edd2eb7fd... = Soll, 21 ms
+VOLL     P21 p21_wav_24bit_extensible.wav                  OK      OK Ton 3150003b7e88... = Soll, 63 ms
+VOLL     P22 p22_wav_float32.wav                           OK      OK Ton 9df80695223c... = Soll, 32 ms
+VOLL     P23 p23_wav_mulaw.wav                             OK      OK Ton 6eb75bdffe1a... = Soll, 16 ms
 VOLL     P24 p24_wav_alaw.wav                              OK      OK Ton 094002896819... = Soll, 0 ms
 VOLL     P25 p25_wav_ima_adpcm.wav                         OK      WARNUNG (erwartet: [{"code":"ORDX-0305","stufe":"WARNUNG","text":"Tondaten nicht dekodiert: Kodierung DVI_ADPCM hat keinen Dekoder in ORDX"), 0 ms
-VOLL     P26 p26_wav_ungerader_block.wav                   OK      OK Ton b75d76484ff6... = Soll, 15 ms
+VOLL     P26 p26_wav_ungerader_block.wav                   OK      OK Ton b75d76484ff6... = Soll, 16 ms
 VOLL     P27 p27_au_alaw_laenge_offen.au                   OK      OK Ton 48e78f52d3e2... = Soll, 0 ms
-VOLL     P28 p28_au_linear8_stereo.au                      OK      OK Ton b3bb8c6fcf32... = Soll, 6 ms
-VOLL     P29 p29_aiff_24bit.aif                            OK      OK Ton c30cafb3751c... = Soll, 10 ms
+VOLL     P28 p28_au_linear8_stereo.au                      OK      OK Ton b3bb8c6fcf32... = Soll, 16 ms
+VOLL     P29 p29_aiff_24bit.aif                            OK      OK Ton c30cafb3751c... = Soll, 79 ms
 VOLL     P30 p30_aifc_sowt.aifc                            OK      OK Ton b75d76484ff6... = Soll, 0 ms
-VOLL     P31 p31_avi_mjpg_29_97.avi                        OK      OK Ton 32e16815c517... = Soll, 89 Bilder dekodiert, 683 ms
-VOLL     P32 p32_avi_dib8_palette.avi                      OK      OK Pixel 1c0f3277b294... = Soll, 8 Bilder dekodiert, 0 ms
-VOLL     P33 p33_avi_opendml_index.avi                     OK      OK, 20 Bilder dekodiert, 112 ms
-VOLL     P34 p34_mov_mdat_vorn_ton.mov                     OK      OK Ton 3f7b77713533... = Soll, 24 Bilder dekodiert, 180 ms
-VOLL     P35 p35_mov_raw_co64.mov                          OK      OK Pixel 1baef3012bce... = Soll, 12 Bilder dekodiert, 4 ms
-VOLL     P36 p36_mp4_jpeg_itunes.mp4                       OK      OK, 24 Bilder dekodiert, 135 ms
-VOLL     V01 v01_leuchtturm_westerhever_nacht.avi          OK      OK Ton c5b27f153cad... = Soll, 96 Bilder dekodiert, 1363 ms
-VOLL     V02 v02_strand_westerhever_mittag.avi             OK      OK, 90 Bilder dekodiert, 677 ms
-VOLL     V03 v03_vogel_niendorf_mittag.mov                 OK      OK, 72 Bilder dekodiert, 787 ms
-VOLL     V04 v04_hafen_buesum_morgen.mov                   OK      OK, 80 Bilder dekodiert, 1208 ms
-VOLL     V05 v05_wetter_helgoland_nacht_sturm.avi          OK      OK Ton 4d8a34a211c3... = Soll, 80 Bilder dekodiert, 1168 ms
-VOLL     V06 v06_robbe_friedrichskoog_mittag_unkomprimier  OK      OK Pixel 686074502307... = Soll, 30 Bilder dekodiert, 12 ms
+VOLL     P31 p31_avi_mjpg_29_97.avi                        OK      OK Ton 32e16815c517... = Soll, 89 Bilder dekodiert, 555 ms
+VOLL     P32 p32_avi_dib8_palette.avi                      OK      OK Pixel 1c0f3277b294... = Soll, 8 Bilder dekodiert, 12 ms
+VOLL     P33 p33_avi_opendml_index.avi                     OK      OK, 20 Bilder dekodiert, 129 ms
+VOLL     P34 p34_mov_mdat_vorn_ton.mov                     OK      OK Ton 3f7b77713533... = Soll, 24 Bilder dekodiert, 245 ms
+VOLL     P35 p35_mov_raw_co64.mov                          OK      OK Pixel 1baef3012bce... = Soll, 12 Bilder dekodiert, 0 ms
+VOLL     P36 p36_mp4_jpeg_itunes.mp4                       OK      OK, 24 Bilder dekodiert, 142 ms
+VOLL     V01 v01_leuchtturm_westerhever_nacht.avi          OK      OK Ton c5b27f153cad... = Soll, 96 Bilder dekodiert, 1572 ms
+VOLL     V02 v02_strand_westerhever_mittag.avi             OK      OK, 90 Bilder dekodiert, 804 ms
+VOLL     V03 v03_vogel_niendorf_mittag.mov                 OK      OK, 72 Bilder dekodiert, 926 ms
+VOLL     V04 v04_hafen_buesum_morgen.mov                   OK      OK, 80 Bilder dekodiert, 1170 ms
+VOLL     V05 v05_wetter_helgoland_nacht_sturm.avi          OK      OK Ton 4d8a34a211c3... = Soll, 80 Bilder dekodiert, 1293 ms
+VOLL     V06 v06_robbe_friedrichskoog_mittag_unkomprimier  OK      OK Pixel 686074502307... = Soll, 30 Bilder dekodiert, 16 ms
 VOLL     D01 d01_hafen_buesum_logbuch.txt                  OK      OK, 0 ms
 VOLL     D02 d02_hafen_buesum_gezeiten.txt                 OK      OK, 0 ms
-VOLL     D03 d03_robbe_friedrichskoog_robbenzaehlung.csv   OK      OK, 13 ms
+VOLL     D03 d03_robbe_friedrichskoog_robbenzaehlung.csv   OK      OK, 16 ms
 VOLL     D04 d04_leuchtturm_westerhever_leuchtturm_seite.  OK      OK, 0 ms
-VOLL     D05 d05_strand_timmendorf_strandfuehrer.html      OK      OK, 4 ms
+VOLL     D05 d05_strand_timmendorf_strandfuehrer.html      OK      OK, 0 ms
 VOLL     D06 d06_robbe_friedrichskoog_protokoll.rtf        OK      OK, 0 ms
 VOLL     D07 d07_wetter_helgoland_wetterdaten.xml          OK      OK, 0 ms
 VOLL     D08 d08_leuchtturm_westerhever_wanderung.gpx      OK      OK, 0 ms
-VOLL     D09 d09_leuchtturm_dahmeshoeved_merkblatt.pdf     OK      OK, 0 ms
+VOLL     D09 d09_leuchtturm_dahmeshoeved_merkblatt.pdf     OK      OK, 16 ms
 VOLL     D10 d10_hafen_niendorf_postkarte.pdf              OK      OK, 0 ms
-VOLL     P37 p37_pdf15_objektstroeme.pdf                   OK      OK, 15 ms
-VOLL     P38 p38_pdf_inkrementell.pdf                      OK      OK, 2 ms
+VOLL     P37 p37_pdf15_objektstroeme.pdf                   OK      OK, 0 ms
+VOLL     P38 p38_pdf_inkrementell.pdf                      OK      OK, 0 ms
 VOLL     P39 p39_txt_utf16le.txt                           OK      OK, 0 ms
-VOLL     P40 p40_xml_latin1_lang.xml                       OK      OK, 8 ms
+VOLL     P40 p40_xml_latin1_lang.xml                       OK      OK, 0 ms
 VOLL     P41 p41_html_windows1252.html                     OK      OK, 0 ms
 VOLL     P42 p42_rtf_unicode_lang.rtf                      OK      OK, 0 ms
-VOLL     Volle Pruefung: 53 von 53 Medien                  OK      31 Ton- und Pixel-Pruefsummen gleich, 6631 ms
-VOLL     BLOB-Quelle: Ton-Pruefsumme (A01)                 OK      OK 62053d90f93e..., 3528000 Byte Abtastwerte, 14 ms
+VOLL     Volle Pruefung: 53 von 53 Medien                  OK      31 Ton- und Pixel-Pruefsummen gleich, 8217 ms
+VOLL     BLOB-Quelle: Ton-Pruefsumme (A01)                 OK      OK 62053d90f93e..., 3528000 Byte Abtastwerte, 37 ms
 UMFANG   ORDAUDIO: 61 von 61 Methoden in ORDX_AUDIO        INFO    alle vorhanden
 UMFANG   ORDVIDEO: 66 von 66 Methoden in ORDX_VIDEO        INFO    alle vorhanden
 UMFANG   ORDDOC: 31 von 31 Methoden in ORDX_DOC            INFO    alle vorhanden
@@ -3187,7 +3187,7 @@ AIFC audio/x-aiff SOWT 1ch 16000 Hz 16 Bit SOWT 3 s
 EIGENSCH
 ORDAudio.set_properties: 25 von 25
 OK
-je set_properties + check_properties, 89 ms
+je set_properties + check_properties, 81 ms
 
         67
 EIGENSCH
@@ -3265,13 +3265,13 @@ MP4 256x144 mp4v 12 B/s 24 Bilder 2 s 16777216 Farben 72 dpi 537656 bit/s
 EIGENSCH
 ORDVideo.set_properties: 12 von 12
 OK
-je set_properties + check_properties, 71 ms
+je set_properties + check_properties, 80 ms
 
         80
 EIGENSCH
 ORDDoc.set_properties: 143 von 143 Medien
 OK
-alle Arten, Fehlerfaelle mit erwarteter ORA-Nummer, 199 ms
+alle Arten, Fehlerfaelle mit erwarteter ORA-Nummer, 272 ms
 
         81
 FEHLER
@@ -3397,49 +3397,49 @@ ORDX-0304: Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (
 VOLL
 A01 a01_strand_westerhever_brandung.wav
 OK
-OK Ton 62053d90f93e... = Soll, 34 ms
+OK Ton 62053d90f93e... = Soll, 48 ms
 
        102
 VOLL
 A02 a02_strand_timmendorf_wellen.aif
 OK
-OK Ton 8d6b5502eb2b... = Soll, 46 ms
+OK Ton 8d6b5502eb2b... = Soll, 367 ms
 
        103
 VOLL
 A03 a03_hafen_buesum_nebelhorn.wav
 OK
-OK Ton 1cab2eff9d81... = Soll, 0 ms
+OK Ton 1cab2eff9d81... = Soll, 15 ms
 
        104
 VOLL
 A04 a04_leuchtturm_westerhever_nebelsignal_zweit
 OK
-OK Ton e9b0adb0f7e5... = Soll, 0 ms
+OK Ton e9b0adb0f7e5... = Soll, 17 ms
 
        105
 VOLL
 A05 a05_leuchtturm_dahmeshoeved_nebelsignal.aif
 OK
-OK Ton 2b1f327ac53b... = Soll, 18 ms
+OK Ton 2b1f327ac53b... = Soll, 47 ms
 
        106
 VOLL
 A06 a06_vogel_niendorf_moewe_rufe.wav
 OK
-OK Ton bec3409f5808... = Soll, 9 ms
+OK Ton bec3409f5808... = Soll, 11 ms
 
        107
 VOLL
 A07 a07_vogel_helgoland_moewe_lachen.au
 OK
-OK Ton c5d5e95d2b70... = Soll, 5 ms
+OK Ton c5d5e95d2b70... = Soll, 29 ms
 
        108
 VOLL
 A08 a08_vogel_travemuende_moewe_kurz.wav
 OK
-OK Ton da4eba8295cb... = Soll, 0 ms
+OK Ton da4eba8295cb... = Soll, 15 ms
 
        109
 VOLL
@@ -3451,55 +3451,55 @@ OK Ton f4087baa460b... = Soll, 0 ms
 VOLL
 A10 a10_robbe_helgoland_kegelrobbe.aif
 OK
-OK Ton 03048e3c8e8f... = Soll, 16 ms
+OK Ton 03048e3c8e8f... = Soll, 185 ms
 
        111
 VOLL
 A11 a11_hafen_travemuende_glockenboje.wav
 OK
-OK Ton 8079f47d8cfd... = Soll, 35 ms
+OK Ton 8079f47d8cfd... = Soll, 40 ms
 
        112
 VOLL
 A12 a12_hafen_niendorf_kuttermotor.au
 OK
-OK Ton 84f698d9402c... = Soll, 0 ms
+OK Ton 84f698d9402c... = Soll, 31 ms
 
        113
 VOLL
 A13 a13_wetter_buesum_sturmwind.wav
 OK
-OK Ton 5a8475053de0... = Soll, 13 ms
+OK Ton 5a8475053de0... = Soll, 17 ms
 
        114
 VOLL
 A14 a14_wetter_helgoland_gewitter.aif
 OK
-OK Ton 4f8e56c0976d... = Soll, 32 ms
+OK Ton 4f8e56c0976d... = Soll, 240 ms
 
        115
 VOLL
 A15 a15_wetter_timmendorf_regen.au
 OK
-OK Ton 476edd2eb7fd... = Soll, 3 ms
+OK Ton 476edd2eb7fd... = Soll, 21 ms
 
        116
 VOLL
 P21 p21_wav_24bit_extensible.wav
 OK
-OK Ton 3150003b7e88... = Soll, 0 ms
+OK Ton 3150003b7e88... = Soll, 63 ms
 
        117
 VOLL
 P22 p22_wav_float32.wav
 OK
-OK Ton 9df80695223c... = Soll, 14 ms
+OK Ton 9df80695223c... = Soll, 32 ms
 
        118
 VOLL
 P23 p23_wav_mulaw.wav
 OK
-OK Ton 6eb75bdffe1a... = Soll, 0 ms
+OK Ton 6eb75bdffe1a... = Soll, 16 ms
 
        119
 VOLL
@@ -3517,7 +3517,7 @@ WARNUNG (erwartet: [{"code":"ORDX-0305","stufe":"WARNUNG","text":"Tondaten nicht
 VOLL
 P26 p26_wav_ungerader_block.wav
 OK
-OK Ton b75d76484ff6... = Soll, 15 ms
+OK Ton b75d76484ff6... = Soll, 16 ms
 
        122
 VOLL
@@ -3529,13 +3529,13 @@ OK Ton 48e78f52d3e2... = Soll, 0 ms
 VOLL
 P28 p28_au_linear8_stereo.au
 OK
-OK Ton b3bb8c6fcf32... = Soll, 6 ms
+OK Ton b3bb8c6fcf32... = Soll, 16 ms
 
        124
 VOLL
 P29 p29_aiff_24bit.aif
 OK
-OK Ton c30cafb3751c... = Soll, 10 ms
+OK Ton c30cafb3751c... = Soll, 79 ms
 
        125
 VOLL
@@ -3547,73 +3547,73 @@ OK Ton b75d76484ff6... = Soll, 0 ms
 VOLL
 P31 p31_avi_mjpg_29_97.avi
 OK
-OK Ton 32e16815c517... = Soll, 89 Bilder dekodiert, 683 ms
+OK Ton 32e16815c517... = Soll, 89 Bilder dekodiert, 555 ms
 
        127
 VOLL
 P32 p32_avi_dib8_palette.avi
 OK
-OK Pixel 1c0f3277b294... = Soll, 8 Bilder dekodiert, 0 ms
+OK Pixel 1c0f3277b294... = Soll, 8 Bilder dekodiert, 12 ms
 
        128
 VOLL
 P33 p33_avi_opendml_index.avi
 OK
-OK, 20 Bilder dekodiert, 112 ms
+OK, 20 Bilder dekodiert, 129 ms
 
        129
 VOLL
 P34 p34_mov_mdat_vorn_ton.mov
 OK
-OK Ton 3f7b77713533... = Soll, 24 Bilder dekodiert, 180 ms
+OK Ton 3f7b77713533... = Soll, 24 Bilder dekodiert, 245 ms
 
        130
 VOLL
 P35 p35_mov_raw_co64.mov
 OK
-OK Pixel 1baef3012bce... = Soll, 12 Bilder dekodiert, 4 ms
+OK Pixel 1baef3012bce... = Soll, 12 Bilder dekodiert, 0 ms
 
        131
 VOLL
 P36 p36_mp4_jpeg_itunes.mp4
 OK
-OK, 24 Bilder dekodiert, 135 ms
+OK, 24 Bilder dekodiert, 142 ms
 
        132
 VOLL
 V01 v01_leuchtturm_westerhever_nacht.avi
 OK
-OK Ton c5b27f153cad... = Soll, 96 Bilder dekodiert, 1363 ms
+OK Ton c5b27f153cad... = Soll, 96 Bilder dekodiert, 1572 ms
 
        133
 VOLL
 V02 v02_strand_westerhever_mittag.avi
 OK
-OK, 90 Bilder dekodiert, 677 ms
+OK, 90 Bilder dekodiert, 804 ms
 
        134
 VOLL
 V03 v03_vogel_niendorf_mittag.mov
 OK
-OK, 72 Bilder dekodiert, 787 ms
+OK, 72 Bilder dekodiert, 926 ms
 
        135
 VOLL
 V04 v04_hafen_buesum_morgen.mov
 OK
-OK, 80 Bilder dekodiert, 1208 ms
+OK, 80 Bilder dekodiert, 1170 ms
 
        136
 VOLL
 V05 v05_wetter_helgoland_nacht_sturm.avi
 OK
-OK Ton 4d8a34a211c3... = Soll, 80 Bilder dekodiert, 1168 ms
+OK Ton 4d8a34a211c3... = Soll, 80 Bilder dekodiert, 1293 ms
 
        137
 VOLL
 V06 v06_robbe_friedrichskoog_mittag_unkomprimier
 OK
-OK Pixel 686074502307... = Soll, 30 Bilder dekodiert, 12 ms
+OK Pixel 686074502307... = Soll, 30 Bilder dekodiert, 16 ms
 
        138
 VOLL
@@ -3631,7 +3631,7 @@ OK, 0 ms
 VOLL
 D03 d03_robbe_friedrichskoog_robbenzaehlung.csv
 OK
-OK, 13 ms
+OK, 16 ms
 
        141
 VOLL
@@ -3643,7 +3643,7 @@ OK, 0 ms
 VOLL
 D05 d05_strand_timmendorf_strandfuehrer.html
 OK
-OK, 4 ms
+OK, 0 ms
 
        143
 VOLL
@@ -3667,7 +3667,7 @@ OK, 0 ms
 VOLL
 D09 d09_leuchtturm_dahmeshoeved_merkblatt.pdf
 OK
-OK, 0 ms
+OK, 16 ms
 
        147
 VOLL
@@ -3679,13 +3679,13 @@ OK, 0 ms
 VOLL
 P37 p37_pdf15_objektstroeme.pdf
 OK
-OK, 15 ms
+OK, 0 ms
 
        149
 VOLL
 P38 p38_pdf_inkrementell.pdf
 OK
-OK, 2 ms
+OK, 0 ms
 
        150
 VOLL
@@ -3697,7 +3697,7 @@ OK, 0 ms
 VOLL
 P40 p40_xml_latin1_lang.xml
 OK
-OK, 8 ms
+OK, 0 ms
 
        152
 VOLL
@@ -3715,13 +3715,13 @@ OK, 0 ms
 VOLL
 Volle Pruefung: 53 von 53 Medien
 OK
-31 Ton- und Pixel-Pruefsummen gleich, 6631 ms
+31 Ton- und Pixel-Pruefsummen gleich, 8217 ms
 
        155
 VOLL
 BLOB-Quelle: Ton-Pruefsumme (A01)
 OK
-OK 62053d90f93e..., 3528000 Byte Abtastwerte, 14 ms
+OK 62053d90f93e..., 3528000 Byte Abtastwerte, 37 ms
 
        156
 UMFANG
@@ -3756,7 +3756,7 @@ com/metadata_1_0, http://xmlns.oracle.com/ord/dicom/orddicom_1_0, http://xmlns.o
 
 
 === 95 Selbsttest Stufe 4a: import, export, Quelle, relationale Schnittstelle ===
-ENGINE   Version 0.4.x bis 0.7.x, Teilstufe ab 4a, Java = POK      PL/SQL 0.7.0, Java 0.7.0, Teilstufe 7a
+ENGINE   Version 0.4.x bis 0.7.x, Teilstufe ab 4a, Java = POK      PL/SQL 0.7.1, Java 0.7.1, Teilstufe 7c
 ENGINE   Directory ORD_DEMO_EXPORT: READ, WRITE            OK      READ, WRITE auf C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
 ENGINE   manifest.json gelesen (Stand 3c)                  OK      Manifest 7c, B01 = b01_leuchtturm_westerhever_morgen.jpg, D01 = d01_hafen_buesum_logbuch.txt
 QUELLE   import: Datei nach localData (B01)                OK      68876 Byte, SHA-256 d185efa4cea6...
@@ -3811,14 +3811,14 @@ REL      BILD: import_from, BFILE, BLOB, XML               OK      80 Medien (da
 REL      AUDIO: import_from, BFILE, BLOB, XML              OK      30 Medien (davon 2 mit Ausnahme): import 30, BFILE 30, BLOB 30, XML 30
 REL      VIDEO: import_from, BFILE, BLOB, XML              OK      14 Medien (davon 1 mit Ausnahme): import 14, BFILE 14, BLOB 14, XML 14
 REL      DOKUMENT: import_from, BFILE, BLOB, XML           OK      19 Medien (davon 1 mit Ausnahme): import 19, BFILE 19, BLOB 19, XML 19
-REL      Laufzeit der relationalen Pruefung                INFO    143 Medien in 1154 ms
+REL      Laufzeit der relationalen Pruefung                INFO    143 Medien in 1299 ms
 REL      import_from mit Format und MIME-Typ (B01)         OK      JFIF image/jpeg
 REL      export(BLOB, Typ, Ort, Name) / (BLOB, Ort, Name)  OK      d185efa4cea6... / d185efa4cea6...
 REL      import_from leere Datei: Format, MIME NULL        OK      0 Byte, format NULL
 REL      export(BLOB) nach HTTP -> ORA-20706               OK      ORA-20706: ORDX: export: Quellart HTTP wird nicht unterstuetzt - ORDX liest und schreibt nur FILE (HTTP nur als Verweis)
 REL      Formatvorgabe: passend OK, unpassend ORA-20707    OK      ORA-20707: ORDX: get_properties: Formatvorgabe AIFF passt nicht zum Inhalt (WAVE)
 REL      Bild: Vorgabe PNGF auf JPEG -> ORA-20707          OK      ORA-20707: ORDX: get_properties: Formatvorgabe PNGF passt nicht zum Inhalt (JFIF)
-TABELLE  Testzeile angelegt (autonom, SELBSTTEST95)        OK      medium_id 1369
+TABELLE  Testzeile angelegt (autonom, SELBSTTEST95)        OK      medium_id 1379
 TABELLE  ohne Sperre: temp. Kopie, Tabelle unveraendert    OK      Objekt 1000 Byte (temporaer 1), Tabelle 68876 Byte
 TABELLE  mit Sperre: direkt in die Tabelle, zurueckrollbar OK      direkt, Tabelle vor dem Zurueckrollen 1000 Byte, danach 68876 Byte
 TABELLE  Testzeile entfernt                                OK      0 Zeilen uebrig
@@ -3853,7 +3853,7 @@ MELDUNG
 ENGINE
 Version 0.4.x bis 0.7.x, Teilstufe ab 4a, Java = PL/SQL
 OK
-PL/SQL 0.7.0, Java 0.7.0, Teilstufe 7a
+PL/SQL 0.7.1, Java 0.7.1, Teilstufe 7c
 
          2
 ENGINE
@@ -4183,7 +4183,7 @@ OK
 REL
 Laufzeit der relationalen Pruefung
 INFO
-143 Medien in 1154 ms
+143 Medien in 1299 ms
 
         57
 REL
@@ -4225,7 +4225,7 @@ ORA-20707: ORDX: get_properties: Formatvorgabe PNGF passt nicht zum Inhalt (JFIF
 TABELLE
 Testzeile angelegt (autonom, SELBSTTEST95)
 OK
-medium_id 1369
+medium_id 1379
 
         64
 TABELLE
@@ -4319,7 +4319,7 @@ KOPF      Kopfdaten wie im Manifest                         OK      92 Medien: A
 STATUS    Status wie erwartet (Manifest)                    OK      82 ANALYSIERT (8 mit Warnung), 10 FEHLER
 STATUS    FEHLER mit ORA-207xx in meldung                   OK      10 Medien
 INHALT    Laenge und SHA-256 wie im Manifest                OK      92 Medien
-INHALT    localData neu gerechnet = pruefsumme              OK      92 Medien, SHA-256 in 74 ms
+INHALT    localData neu gerechnet = pruefsumme              OK      92 Medien, SHA-256 in 100 ms
 INHALT    Quelle FILE ORD_DEMO_MEDIEN/<datei>, lokal        OK      srcType FILE, srcLocation ORD_DEMO_MEDIEN, srcName = Datei, local 1
 ATTRIBUT  BILD: Attribute wie im Manifest                   OK      45 analysierte Bilder
 ATTRIBUT  AUDIO: Attribute wie im Manifest                  OK      18 analysierte Toene
@@ -4341,7 +4341,7 @@ PROTOKOLL KA_LADELAUF: Zahlen = Tabellen                    OK      Lauf 1: 92 M
 PROTOKOLL KA_LADESTAND: jedes Medium mit Lauf               OK      92 Medien, 92 mit Lauf
 SICHT     KA_MEDIUM_UEBERSICHT: Kennung und Dublette        OK      92 Medien, F14 Dublette von B01
 --------------------------------------------------------------------------------------------------------------
-Tests: 29   OK: 29   FEHLER: 0   INFO: 0   (0,4 s)   -> Teil 96 bestanden
+Tests: 29   OK: 29   FEHLER: 0   INFO: 0   (0,5 s)   -> Teil 96 bestanden
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -4415,7 +4415,7 @@ OK
 INHALT
 localData neu gerechnet = pruefsumme
 OK
-92 Medien, SHA-256 in 74 ms
+92 Medien, SHA-256 in 100 ms
 
         11
 INHALT
@@ -4542,27 +4542,27 @@ AUSWAHL    auswahl/anzahl: alle Medien des Manifests         OK      92 Medien, 
 AUSWAHL    auswahl('f0%'): Kennungen in Ladereihenfolge      OK      F01,F02,F03,F04,F05,F06,F07,F08,F09
 AUSWAHL    auswahl/anzahl ohne Treffer                       OK      NULL und 0
 LAUF       abbrechen ohne laufenden Lauf aendert nichts      OK      0 Laeufe mit Abbruchwunsch
-LAUF       abbrechen(lauf): nur dieser Lauf                  OK      Lauf 199 ABBRUCH_AM gesetzt, Lauf 200 nicht
-M1370    BILD     ANALYSIERT JFIF      68876    206 ms  Dublette von B01
+LAUF       abbrechen(lauf): nur dieser Lauf                  OK      Lauf 208 ABBRUCH_AM gesetzt, Lauf 209 nicht
+M1380    BILD     ANALYSIERT JFIF      68876   1994 ms  Dublette von B01
 HINZU      genau eine ID aus KA_MEDIUM_SEQ                   OK      1 Nummern verbraucht
-HINZU      Kennung M<medium_id>, HERKUNFT HINZUGEFUEGT       OK      M1370, medium_id 1370, Herkunft HINZUGEFUEGT
+HINZU      Kennung M<medium_id>, HERKUNFT HINZUGEFUEGT       OK      M1380, medium_id 1380, Herkunft HINZUGEFUEGT
 HINZU      Art aus ORDX (BILD), Status ANALYSIERT            OK      BILD, ANALYSIERT
 HINZU      Dublette von B01 (gleicher SHA-256)               OK      dublette_von 1000, Meldung: Dublette von B01
 HINZU      Quelle ohne Typ, srcName = Dateiname, lokal       OK      srcType NULL, srcName teil97_b01_kopie.jpg, local 1
 HINZU      Attribute wie B01, Inhalt in KA_ROH               OK      1280x720 JFIF
-HINZU      eigener Lauf: HINZUGEFUEGT, geplant 1, FERTIG     OK      Lauf 201 FERTIG, Filter teil97_b01_kopie.jpg, geplant 1, Schritte KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN
-M1371    DOKUMENT ANALYSIERT TXT          68     13 ms
-HINZU      Text: Art DOKUMENT, Titel = Dateiname             OK      M1371: DOKUMENT, ANALYSIERT
+HINZU      eigener Lauf: HINZUGEFUEGT, geplant 1, FERTIG     OK      Lauf 210 FERTIG, Filter teil97_b01_kopie.jpg, geplant 1, Schritte KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN
+M1381    DOKUMENT ANALYSIERT TXT          68     11 ms
+HINZU      Text: Art DOKUMENT, Titel = Dateiname             OK      M1381: DOKUMENT, ANALYSIERT
 LAUF       LAEUFT ohne lebende Sitzung -> ABGEBROCHEN        OK      2 von 2 (fremde Sitzung ORD97TOT, eigene Sitzung)
 HINZU      Sammlung unbekannt: ORA-20802, kein Lauf          OK      ORA-20802: KA_LADEN: Sammlung GIBTESNICHT steht nicht in KA_SAMMLUNG
 HINZU      ohne Inhalt: ORA-20807                            OK      ORA-20807: KA_LADEN: kein Inhalt (BLOB ist NULL)
 HINZU      Tiefe unbekannt: ORA-20800                        OK      ORA-20800: KA_LADEN: Tiefe tief gibt es nicht (struktur oder voll)
 ENTFERNEN  Medium des Manifests: ORA-20806, bleibt           OK      ORA-20806: KA_LADEN: B01 stammt aus dem Manifest - entfernen geht nur bei hinzugefuegten Medien, ein Lauf laedt es neu
-ENTFERNEN  hinzugefuegtes Medium: weg mit Detail und KA_ROH  OK      M1370 entfernt, 0 Zeilen uebrig
-ENTFERNEN  noch einmal: ORA-20809                            OK      ORA-20809: KA_LADEN: Medium M1370 gibt es nicht
+ENTFERNEN  hinzugefuegtes Medium: weg mit Detail und KA_ROH  OK      M1380 entfernt, 0 Zeilen uebrig
+ENTFERNEN  noch einmal: ORA-20809                            OK      ORA-20809: KA_LADEN: Medium M1380 gibt es nicht
 AUFRAEUMEN Medien, Laeufe, Protokoll wie vorher              OK      92 Medien, 2 Laeufe, 568 Protokollzeilen (vorher 92, 2, 568)
 --------------------------------------------------------------------------------------------------------------
-Tests: 23   OK: 23   FEHLER: 0   INFO: 0   (0,3 s)   -> Teil 97 bestanden
+Tests: 23   OK: 23   FEHLER: 0   INFO: 0   (2,1 s)   -> Teil 97 bestanden
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -4618,7 +4618,7 @@ OK
 LAUF
 abbrechen(lauf): nur dieser Lauf
 OK
-Lauf 199 ABBRUCH_AM gesetzt, Lauf 200 nicht
+Lauf 208 ABBRUCH_AM gesetzt, Lauf 209 nicht
 
          8
 HINZU
@@ -4630,7 +4630,7 @@ OK
 HINZU
 Kennung M<medium_id>, HERKUNFT HINZUGEFUEGT
 OK
-M1370, medium_id 1370, Herkunft HINZUGEFUEGT
+M1380, medium_id 1380, Herkunft HINZUGEFUEGT
 
         10
 HINZU
@@ -4660,13 +4660,13 @@ OK
 HINZU
 eigener Lauf: HINZUGEFUEGT, geplant 1, FERTIG
 OK
-Lauf 201 FERTIG, Filter teil97_b01_kopie.jpg, geplant 1, Schritte KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN
+Lauf 210 FERTIG, Filter teil97_b01_kopie.jpg, geplant 1, Schritte KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN
 
         15
 HINZU
 Text: Art DOKUMENT, Titel = Dateiname
 OK
-M1371: DOKUMENT, ANALYSIERT
+M1381: DOKUMENT, ANALYSIERT
 
         16
 LAUF
@@ -4702,13 +4702,13 @@ ORA-20806: KA_LADEN: B01 stammt aus dem Manifest - entfernen geht nur bei hinzug
 ENTFERNEN
 hinzugefuegtes Medium: weg mit Detail und KA_ROH
 OK
-M1370 entfernt, 0 Zeilen uebrig
+M1380 entfernt, 0 Zeilen uebrig
 
         22
 ENTFERNEN
 noch einmal: ORA-20809
 OK
-ORA-20809: KA_LADEN: Medium M1370 gibt es nicht
+ORA-20809: KA_LADEN: Medium M1380 gibt es nicht
 
         23
 AUFRAEUMEN
@@ -4721,7 +4721,7 @@ OK
 
 
 === 98 Selbsttest Stufe 5: Bildwerkstatt (process) ===
-ENGINE    Version 0.5.x bis 0.7.x, Teilstufe ab 5b, Java = POK      PL/SQL 0.7.0, Java 0.7.0, Teilstufe 7a
+ENGINE    Version 0.5.x bis 0.7.x, Teilstufe ab 5b, Java = POK      PL/SQL 0.7.1, Java 0.7.1, Teilstufe 7c
 BEFEHL    'maxScale=80 80'                                  OK      maxScale=80 80
 BEFEHL    'fileformat = png  ,  MAXSCALE=200 200, sharpen=0 OK      fileFormat=PNGF maxScale=200 200 sharpen=0 2
 BEFEHL    'contentformat=8bitlut quantize = mediancut 2'    OK      contentFormat=8BITLUTRGB quantize=MEDIANCUT 2
@@ -4741,67 +4741,67 @@ BEFEHL    'rotate=1e3' -> ORDX-0603                         OK      ORDX-0603: W
 BEFEHL    ordx_image.befehl: kanonisch                      OK      fileFormat=GIFF maxScale=80 80
 BEFEHL    ordx_image.befehl: ungueltig -> ORA-20707         OK      ORA-20707: ORDX-0603: Wert fuer maxScale ungueltig: 2 Werte erwartet, 1 gefunden
 PROBE     media/bearbeitung.json gelesen                    OK      60 Proben, Sollwerte von Engine 0.7.1 unter Java 21.0.8
-PROBE     W01 maxScale=160 160 fileFormat=JFIF              OK      JFIF 160x120 24BITRGB JPEG, 4233 Byte, 32 ms
-PROBE     W02 fileFormat=PNGF                               OK      PNGF 1280x720 24BITRGB DEFLATE, 329816 Byte, 212 ms
-PROBE     W03 cut=100 50 400 300 fileFormat=TIFF compressionOK      TIFF 400x300 24BITRGB LZW, 59394 Byte, 64 ms
-PROBE     W04 scale=0.25                                    OK      JFIF 480x270 24BITRGB JPEG, 9803 Byte, 136 ms
-PROBE     W05 rotate=90 fileFormat=PNGF                     OK      PNGF 800x600 24BITRGB DEFLATE, 333237 Byte, 96 ms
-PROBE     W06 maxScale=320 320 rotate=17 fileFormat=PNGF    OK      PNGF 359x266 24BITRGB DEFLATE, 57105 Byte, 88 ms
-PROBE     W07 fileFormat=GIFF                               OK      GIFF 800x600 8BITLUTRGB GIFLZW, 145466 Byte, ORDX-0611, 207 ms
-PROBE     W08 fileFormat=JFIF compressionQuality=MAXINTEGRITOK      JFIF 640x480 8BITGRAYSCALE JPEG, 26440 Byte, 20 ms
-PROBE     W09 fileFormat=PNGF                               OK      PNGF 320x240 8BITLUTRGB DEFLATE, 9510 Byte, ORDX-0613, 41 ms
-PROBE     W10 mirror flip contentFormat=8bitgray fileFormat=OK      TIFF 1280x720 8BITGRAYSCALE NONE, 925082 Byte, 63 ms
-PROBE     W11 fileFormat=BMPF contentFormat=8bitlutrgb comprOK      BMPF 1024x768 8BITLUTRGB BMPRLE, 621786 Byte, ORDX-0611, 587 ms
-PROBE     W12 maxScale=400 400 fileFormat=BMPF contentFormatOK      BMPF 400x300 4BITLUTRGB NONE, 60118 Byte, ORDX-0611, 59 ms
-PROBE     W13 fileFormat=TGAF compressionFormat=TARGARLE    OK      TGAF 640x480 24BITRGB TARGARLE, 209878 Byte, 14 ms
-PROBE     W14 fileFormat=RASF compressionFormat=SUNRLE      OK      RASF 640x480 24BITRGB SUNRLE, 925209 Byte, 32 ms
-PROBE     W15 maxScale=540 540 fileFormat=PBMF              OK      PBMF 540x540 1BITMONOCHROME RAW, 36731 Byte, ORDX-0611, 96 ms
-PROBE     W16 maxScale=64 64 fileFormat=PGMF compressionFormOK      PGMF 64x36 8BITGRAYSCALE ASCII, 9003 Byte, ORDX-0611, 58 ms
-PROBE     W17 gamma=1.8 fileFormat=PPMF                     OK      PPMF 1024x768 24BITRGB RAW, 2359312 Byte, ORDX-0611, 39 ms
-PROBE     W18 contrast=80 sharpen=1 1.5                     OK      JFIF 800x600 24BITRGB JPEG, 100124 Byte, 91 ms
-PROBE     W19 fileFormat=WBMP contentFormat=monochrome quantOK      WBMP 800x600 1BITMONOCHROME NONE, 60006 Byte, 23 ms
-PROBE     W20 fileFormat=PNMF                               OK      PNMF 640x480 24BITRGB RAW, 921615 Byte, 16 ms
-PROBE     W21 fileFormat=TIFF tiled compressionFormat=DEFLATOK      TIFF 640x480 24BITRGB DEFLATE, 208386 Byte, 30 ms
-PROBE     W22 xScale=0.5 yScale=0.25 fileFormat=TIFF compresOK      TIFF 640x180 24BITRGB LZWHDIFF, 49278 Byte, 47 ms
-PROBE     W23 fileFormat=TIFF compressionFormat=PACKBITS    OK      TIFF 640x480 8BITLUTRGB PACKBITS, 45204 Byte, 26 ms
-PROBE     W24 fixedScale=200 100 fileFormat=GIFF compressionOK      GIFF 200x100 8BITLUTRGB GIFLZW-INTERLACED, 10449 Byte, 24 ms
-PROBE     W25 fileFormat=TIFF compressionFormat=LZW         OK      TIFF 640x480 1BITMONOCHROME LZW, 6436 Byte, 8 ms
-PROBE     W26 contentFormat=8bitlutrgb quantize=mediancut 4 OK      PNGF 1280x720 8BITLUTRGB DEFLATE-ADAM7, 126485 Byte, 528 ms
-PROBE     W27 fileFormat=TGAF                               OK      TGAF 800x600 8BITGRAYSCALE NONE, 480044 Byte, ORDX-0611, 4 ms
-PROBE     W28 rotate=180 fileFormat=JFIF compressionFormat=JOK      JFIF 640x480 24BITRGB JPEG-PROGRESSIVE, 24390 Byte, 46 ms
-PROBE     W29 fileFormat=BMPF scanlineOrder=normal          OK      BMPF 640x480 24BITRGB NONE, 921654 Byte, 0 ms
-PROBE     W30 maxScale=100 100 fileFormat=PNGF contentFormatOK      PNGF 100x75 32BITRGBA DEFLATE, 8701 Byte, 0 ms
-PROBE     W31 scale=2 fileFormat=PNGF                       OK      PNGF 320x240 24BITRGB DEFLATE, 42583 Byte, 16 ms
-PROBE     W32 fileFormat=GIFF                               OK      GIFF 150x100 8BITLUTRGBT GIFLZW, 2359 Byte, ORDX-0612, 15 ms
-PROBE     W33 fileFormat=TIFF                               OK      TIFF 180x120 32BITRGBA NONE, 86686 Byte, 0 ms
-PROBE     W34 transparencyFillColor=white fileFormat=JFIF   OK      JFIF 180x120 24BITRGB JPEG, 2113 Byte, 18 ms
+PROBE     W01 maxScale=160 160 fileFormat=JFIF              OK      JFIF 160x120 24BITRGB JPEG, 4233 Byte, 839 ms
+PROBE     W02 fileFormat=PNGF                               OK      PNGF 1280x720 24BITRGB DEFLATE, 329816 Byte, 1265 ms
+PROBE     W03 cut=100 50 400 300 fileFormat=TIFF compressionOK      TIFF 400x300 24BITRGB LZW, 59394 Byte, 413 ms
+PROBE     W04 scale=0.25                                    OK      JFIF 480x270 24BITRGB JPEG, 9803 Byte, 2016 ms
+PROBE     W05 rotate=90 fileFormat=PNGF                     OK      PNGF 800x600 24BITRGB DEFLATE, 333237 Byte, 701 ms
+PROBE     W06 maxScale=320 320 rotate=17 fileFormat=PNGF    OK      PNGF 359x266 24BITRGB DEFLATE, 57105 Byte, 1357 ms
+PROBE     W07 fileFormat=GIFF                               OK      GIFF 800x600 8BITLUTRGB GIFLZW, 145466 Byte, ORDX-0611, 16121 ms
+PROBE     W08 fileFormat=JFIF compressionQuality=MAXINTEGRITOK      JFIF 640x480 8BITGRAYSCALE JPEG, 26440 Byte, 161 ms
+PROBE     W09 fileFormat=PNGF                               OK      PNGF 320x240 8BITLUTRGB DEFLATE, 9510 Byte, ORDX-0613, 113 ms
+PROBE     W10 mirror flip contentFormat=8bitgray fileFormat=OK      TIFF 1280x720 8BITGRAYSCALE NONE, 925082 Byte, 906 ms
+PROBE     W11 fileFormat=BMPF contentFormat=8bitlutrgb comprOK      BMPF 1024x768 8BITLUTRGB BMPRLE, 621786 Byte, ORDX-0611, 49145 ms
+PROBE     W12 maxScale=400 400 fileFormat=BMPF contentFormatOK      BMPF 400x300 4BITLUTRGB NONE, 60118 Byte, ORDX-0611, 327 ms
+PROBE     W13 fileFormat=TGAF compressionFormat=TARGARLE    OK      TGAF 640x480 24BITRGB TARGARLE, 209878 Byte, 288 ms
+PROBE     W14 fileFormat=RASF compressionFormat=SUNRLE      OK      RASF 640x480 24BITRGB SUNRLE, 925209 Byte, 554 ms
+PROBE     W15 maxScale=540 540 fileFormat=PBMF              OK      PBMF 540x540 1BITMONOCHROME RAW, 36731 Byte, ORDX-0611, 415 ms
+PROBE     W16 maxScale=64 64 fileFormat=PGMF compressionFormOK      PGMF 64x36 8BITGRAYSCALE ASCII, 9003 Byte, ORDX-0611, 95 ms
+PROBE     W17 gamma=1.8 fileFormat=PPMF                     OK      PPMF 1024x768 24BITRGB RAW, 2359312 Byte, ORDX-0611, 501 ms
+PROBE     W18 contrast=80 sharpen=1 1.5                     OK      JFIF 800x600 24BITRGB JPEG, 100124 Byte, 1817 ms
+PROBE     W19 fileFormat=WBMP contentFormat=monochrome quantOK      WBMP 800x600 1BITMONOCHROME NONE, 60006 Byte, 113 ms
+PROBE     W20 fileFormat=PNMF                               OK      PNMF 640x480 24BITRGB RAW, 921615 Byte, 64 ms
+PROBE     W21 fileFormat=TIFF tiled compressionFormat=DEFLATOK      TIFF 640x480 24BITRGB DEFLATE, 208386 Byte, 133 ms
+PROBE     W22 xScale=0.5 yScale=0.25 fileFormat=TIFF compresOK      TIFF 640x180 24BITRGB LZWHDIFF, 49278 Byte, 152 ms
+PROBE     W23 fileFormat=TIFF compressionFormat=PACKBITS    OK      TIFF 640x480 8BITLUTRGB PACKBITS, 45204 Byte, 129 ms
+PROBE     W24 fixedScale=200 100 fileFormat=GIFF compressionOK      GIFF 200x100 8BITLUTRGB GIFLZW-INTERLACED, 10449 Byte, 97 ms
+PROBE     W25 fileFormat=TIFF compressionFormat=LZW         OK      TIFF 640x480 1BITMONOCHROME LZW, 6436 Byte, 238 ms
+PROBE     W26 contentFormat=8bitlutrgb quantize=mediancut 4 OK      PNGF 1280x720 8BITLUTRGB DEFLATE-ADAM7, 126485 Byte, 790 ms
+PROBE     W27 fileFormat=TGAF                               OK      TGAF 800x600 8BITGRAYSCALE NONE, 480044 Byte, ORDX-0611, 211 ms
+PROBE     W28 rotate=180 fileFormat=JFIF compressionFormat=JOK      JFIF 640x480 24BITRGB JPEG-PROGRESSIVE, 24390 Byte, 144 ms
+PROBE     W29 fileFormat=BMPF scanlineOrder=normal          OK      BMPF 640x480 24BITRGB NONE, 921654 Byte, 128 ms
+PROBE     W30 maxScale=100 100 fileFormat=PNGF contentFormatOK      PNGF 100x75 32BITRGBA DEFLATE, 8701 Byte, 10 ms
+PROBE     W31 scale=2 fileFormat=PNGF                       OK      PNGF 320x240 24BITRGB DEFLATE, 42583 Byte, 52 ms
+PROBE     W32 fileFormat=GIFF                               OK      GIFF 150x100 8BITLUTRGBT GIFLZW, 2359 Byte, ORDX-0612, 0 ms
+PROBE     W33 fileFormat=TIFF                               OK      TIFF 180x120 32BITRGBA NONE, 86686 Byte, 16 ms
+PROBE     W34 transparencyFillColor=white fileFormat=JFIF   OK      JFIF 180x120 24BITRGB JPEG, 2113 Byte, 28 ms
 PROBE     W35 page=1 fileFormat=PNGF                        OK      PNGF 60x40 32BITRGBA DEFLATE, 2706 Byte, ORDX-0613, 0 ms
 PROBE     W36 fileFormat=PNGF                               OK      PNGF 100x70 8BITGRAYSCALE DEFLATE, 2995 Byte, 0 ms
-PROBE     W37 fileFormat=TIFF                               OK      TIFF 160x100 24BITRGB NONE, 48232 Byte, 4 ms
-PROBE     W38 scale=2 fileFormat=GIFF                       OK      GIFF 150x100 1BITMONOCHROME GIFLZW, 202 Byte, 2 ms
-PROBE     W39 fileFormat=PNGF                               OK      PNGF 99x65 24BITRGB DEFLATE, 4784 Byte, 2 ms
-PROBE     W40 fileFormat=RASF                               OK      RASF 90x60 8BITLUTRGB NONE, 5516 Byte, 2 ms
-PROBE     W41 fileFormat=TGAF compressionFormat=TARGARLE    OK      TGAF 91x61 8BITLUTRGB TARGARLE, 1441 Byte, 2 ms
-PROBE     W42 maxScale=320 320 contentFormat=8bitlutgray comOK      PNGF 320x180 8BITLUTGRAY DEFLATE-ADAM7, 26059 Byte, 87 ms
-PROBE     W43 contrast=10 245 gamma=0.8 compressionQuality=3OK      JFIF 1024x768 24BITRGB JPEG, 17827 Byte, 111 ms
+PROBE     W37 fileFormat=TIFF                               OK      TIFF 160x100 24BITRGB NONE, 48232 Byte, 0 ms
+PROBE     W38 scale=2 fileFormat=GIFF                       OK      GIFF 150x100 1BITMONOCHROME GIFLZW, 202 Byte, 15 ms
+PROBE     W39 fileFormat=PNGF                               OK      PNGF 99x65 24BITRGB DEFLATE, 4784 Byte, 0 ms
+PROBE     W40 fileFormat=RASF                               OK      RASF 90x60 8BITLUTRGB NONE, 5516 Byte, 0 ms
+PROBE     W41 fileFormat=TGAF compressionFormat=TARGARLE    OK      TGAF 91x61 8BITLUTRGB TARGARLE, 1441 Byte, 0 ms
+PROBE     W42 maxScale=320 320 contentFormat=8bitlutgray comOK      PNGF 320x180 8BITLUTGRAY DEFLATE-ADAM7, 26059 Byte, 118 ms
+PROBE     W43 contrast=10 245 gamma=0.8 compressionQuality=3OK      JFIF 1024x768 24BITRGB JPEG, 17827 Byte, 757 ms
 PROBE     W44 fileFormat=PNGF                               OK      PNGF 160x120 8BITLUTRGBT DEFLATE, 2422 Byte, 16 ms
-PROBE     W45 maxScale=480 480 fileFormat=GIFF quantize=ordeOK      GIFF 480x270 8BITLUTRGB GIFLZW, 56447 Byte, ORDX-0611, 202 ms
-PROBE     W46 cut=200 100 500 400 maxScale=250 250 sharpen=2OK      PNGF 250x200 24BITRGB DEFLATE, 28756 Byte, 63 ms
-PROBE     W47 TEXT Küstenarchiv © 2026                      OK      PNGF 1024x768 24BITRGB DEFLATE, 171209 Byte, 130 ms
-PROBE     W48 TEXT Westerhever                              OK      JFIF 1280x720 24BITRGB JPEG, 49655 Byte, 108 ms
-PROBE     W49 TEXT Timmendorfer Strand                      OK      GIFF 640x480 8BITLUTRGB GIFLZW-INTERLACED, 52477 Byte, 83 ms
-PROBE     W50 TEXT Nebel 07:15                              OK      PGMF 640x480 8BITGRAYSCALE RAW, 307215 Byte, 0 ms
-PROBE     W51 TEXT Hafen Niendorf, Ostsee - ein langer Text,OK      BMPF 800x600 24BITRGB NONE, 1440054 Byte, ORDX-0616, 16 ms
-PROBE     W52 TEXT Timmendorf                               OK      PBMF 640x480 1BITMONOCHROME RAW, 38411 Byte, 0 ms
-PROBE     W53 TEXT ÄÖÜ äöü ß 12° €                          OK      TGAF 640x480 24BITRGB NONE, 921644 Byte, ORDX-0615,ORDX-0615,ORDX-0617, 0 ms
-PROBE     W54 TEXT RGBA                                     OK      PNGF 180x120 32BITRGBA DEFLATE, 37984 Byte, 16 ms
-PROBE     W55 BILD p06_png_rgba.png                         OK      PNGF 1024x768 24BITRGB DEFLATE, 191680 Byte, 129 ms
-PROBE     W56 BILD b04_leuchtturm_travemuende_mittag.png    OK      JFIF 1280x720 24BITRGB JPEG, 49158 Byte, 142 ms
-PROBE     W57 BILD p05_png_palette_transparenz.png          OK      TIFF 640x480 24BITRGB PACKBITS, 929450 Byte, ORDX-0618, 33 ms
-PROBE     W58 thumbnail                                     OK      PNGF 80x60 24BITRGB DEFLATE, 5771 Byte, 28 ms
-PROBE     W59 thumbnail                                     OK      RASF 80x60 24BITRGB SUNRLE, 14437 Byte, 16 ms
-PROBE     W60 si_get_sized_thmbnl 60 100                    OK      JFIF 100x60 24BITRGB JPEG, 1789 Byte, 143 ms
-PROBE     Dauer aller Proben                                INFO    5,0 s
+PROBE     W45 maxScale=480 480 fileFormat=GIFF quantize=ordeOK      GIFF 480x270 8BITLUTRGB GIFLZW, 56447 Byte, ORDX-0611, 518 ms
+PROBE     W46 cut=200 100 500 400 maxScale=250 250 sharpen=2OK      PNGF 250x200 24BITRGB DEFLATE, 28756 Byte, 295 ms
+PROBE     W47 TEXT Küstenarchiv © 2026                      OK      PNGF 1024x768 24BITRGB DEFLATE, 171209 Byte, 406 ms
+PROBE     W48 TEXT Westerhever                              OK      JFIF 1280x720 24BITRGB JPEG, 49655 Byte, 568 ms
+PROBE     W49 TEXT Timmendorfer Strand                      OK      GIFF 640x480 8BITLUTRGB GIFLZW-INTERLACED, 52477 Byte, 320 ms
+PROBE     W50 TEXT Nebel 07:15                              OK      PGMF 640x480 8BITGRAYSCALE RAW, 307215 Byte, 48 ms
+PROBE     W51 TEXT Hafen Niendorf, Ostsee - ein langer Text,OK      BMPF 800x600 24BITRGB NONE, 1440054 Byte, ORDX-0616, 430 ms
+PROBE     W52 TEXT Timmendorf                               OK      PBMF 640x480 1BITMONOCHROME RAW, 38411 Byte, 369 ms
+PROBE     W53 TEXT ÄÖÜ äöü ß 12° €                          OK      TGAF 640x480 24BITRGB NONE, 921644 Byte, ORDX-0615,ORDX-0615,ORDX-0617, 264 ms
+PROBE     W54 TEXT RGBA                                     OK      PNGF 180x120 32BITRGBA DEFLATE, 37984 Byte, 48 ms
+PROBE     W55 BILD p06_png_rgba.png                         OK      PNGF 1024x768 24BITRGB DEFLATE, 191680 Byte, 321 ms
+PROBE     W56 BILD b04_leuchtturm_travemuende_mittag.png    OK      JFIF 1280x720 24BITRGB JPEG, 49158 Byte, 407 ms
+PROBE     W57 BILD p05_png_palette_transparenz.png          OK      TIFF 640x480 24BITRGB PACKBITS, 929450 Byte, ORDX-0618, 233 ms
+PROBE     W58 thumbnail                                     OK      PNGF 80x60 24BITRGB DEFLATE, 5771 Byte, 25 ms
+PROBE     W59 thumbnail                                     OK      RASF 80x60 24BITRGB SUNRLE, 14437 Byte, 17 ms
+PROBE     W60 si_get_sized_thmbnl 60 100                    OK      JFIF 100x60 24BITRGB JPEG, 1789 Byte, 191 ms
+PROBE     Dauer aller Proben                                INFO    86,1 s
 AUFRUF    process_copy: Datei -> neues Bild (NULL)          OK      GIFF 100x75 8BITLUTRGB, 6568 Byte, local=1
 AUFRUF    process auf Datei -> ORA-20707                    OK      ORA-20707: ORDX: process: das Bild ist nicht lokal (wie DATA_NOT_LOCAL) - process_copy liest auch Dateien
 AUFRUF    process: lokales Bild an Ort und Stelle           OK      GIFF 75x100 8BITLUTRGB, 6718 Byte
@@ -4878,7 +4878,7 @@ KATALOG   SI_THUMBNAIL_FORMATS gegen ORDX                   OK      15 Formate: 
 UMFANG    process, applyWatermark, ORD_IMAGE in ORDX_IMAGE  OK      da: PROCESS PROCESSCOPY APPLYWATERMARK CONVERT CROP FLIP GRAYSCALE MIRROR PAGE ROTATE SCALE THUMBNAIL
 UMFANG    SI_GetThmbnl und SI_GetSizedThmbnl in ORDX_SI     OK      2 von 2
 --------------------------------------------------------------------------------------------------------------
-Tests: 156   OK: 155   FEHLER: 0   INFO: 1   (11,3 s)   -> Teil 98 bestanden
+Tests: 156   OK: 155   FEHLER: 0   INFO: 1   (99,7 s)   -> Teil 98 bestanden
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -4898,7 +4898,7 @@ MELDUNG
 ENGINE
 Version 0.5.x bis 0.7.x, Teilstufe ab 5b, Java = PL/SQL
 OK
-PL/SQL 0.7.0, Java 0.7.0, Teilstufe 7a
+PL/SQL 0.7.1, Java 0.7.1, Teilstufe 7c
 
          2
 BEFEHL
@@ -5018,205 +5018,205 @@ OK
 PROBE
 W01 maxScale=160 160 fileFormat=JFIF
 OK
-JFIF 160x120 24BITRGB JPEG, 4233 Byte, 32 ms
+JFIF 160x120 24BITRGB JPEG, 4233 Byte, 839 ms
 
         22
 PROBE
 W02 fileFormat=PNGF
 OK
-PNGF 1280x720 24BITRGB DEFLATE, 329816 Byte, 212 ms
+PNGF 1280x720 24BITRGB DEFLATE, 329816 Byte, 1265 ms
 
         23
 PROBE
 W03 cut=100 50 400 300 fileFormat=TIFF compression
 OK
-TIFF 400x300 24BITRGB LZW, 59394 Byte, 64 ms
+TIFF 400x300 24BITRGB LZW, 59394 Byte, 413 ms
 
         24
 PROBE
 W04 scale=0.25
 OK
-JFIF 480x270 24BITRGB JPEG, 9803 Byte, 136 ms
+JFIF 480x270 24BITRGB JPEG, 9803 Byte, 2016 ms
 
         25
 PROBE
 W05 rotate=90 fileFormat=PNGF
 OK
-PNGF 800x600 24BITRGB DEFLATE, 333237 Byte, 96 ms
+PNGF 800x600 24BITRGB DEFLATE, 333237 Byte, 701 ms
 
         26
 PROBE
 W06 maxScale=320 320 rotate=17 fileFormat=PNGF
 OK
-PNGF 359x266 24BITRGB DEFLATE, 57105 Byte, 88 ms
+PNGF 359x266 24BITRGB DEFLATE, 57105 Byte, 1357 ms
 
         27
 PROBE
 W07 fileFormat=GIFF
 OK
-GIFF 800x600 8BITLUTRGB GIFLZW, 145466 Byte, ORDX-0611, 207 ms
+GIFF 800x600 8BITLUTRGB GIFLZW, 145466 Byte, ORDX-0611, 16121 ms
 
         28
 PROBE
 W08 fileFormat=JFIF compressionQuality=MAXINTEGRIT
 OK
-JFIF 640x480 8BITGRAYSCALE JPEG, 26440 Byte, 20 ms
+JFIF 640x480 8BITGRAYSCALE JPEG, 26440 Byte, 161 ms
 
         29
 PROBE
 W09 fileFormat=PNGF
 OK
-PNGF 320x240 8BITLUTRGB DEFLATE, 9510 Byte, ORDX-0613, 41 ms
+PNGF 320x240 8BITLUTRGB DEFLATE, 9510 Byte, ORDX-0613, 113 ms
 
         30
 PROBE
 W10 mirror flip contentFormat=8bitgray fileFormat=
 OK
-TIFF 1280x720 8BITGRAYSCALE NONE, 925082 Byte, 63 ms
+TIFF 1280x720 8BITGRAYSCALE NONE, 925082 Byte, 906 ms
 
         31
 PROBE
 W11 fileFormat=BMPF contentFormat=8bitlutrgb compr
 OK
-BMPF 1024x768 8BITLUTRGB BMPRLE, 621786 Byte, ORDX-0611, 587 ms
+BMPF 1024x768 8BITLUTRGB BMPRLE, 621786 Byte, ORDX-0611, 49145 ms
 
         32
 PROBE
 W12 maxScale=400 400 fileFormat=BMPF contentFormat
 OK
-BMPF 400x300 4BITLUTRGB NONE, 60118 Byte, ORDX-0611, 59 ms
+BMPF 400x300 4BITLUTRGB NONE, 60118 Byte, ORDX-0611, 327 ms
 
         33
 PROBE
 W13 fileFormat=TGAF compressionFormat=TARGARLE
 OK
-TGAF 640x480 24BITRGB TARGARLE, 209878 Byte, 14 ms
+TGAF 640x480 24BITRGB TARGARLE, 209878 Byte, 288 ms
 
         34
 PROBE
 W14 fileFormat=RASF compressionFormat=SUNRLE
 OK
-RASF 640x480 24BITRGB SUNRLE, 925209 Byte, 32 ms
+RASF 640x480 24BITRGB SUNRLE, 925209 Byte, 554 ms
 
         35
 PROBE
 W15 maxScale=540 540 fileFormat=PBMF
 OK
-PBMF 540x540 1BITMONOCHROME RAW, 36731 Byte, ORDX-0611, 96 ms
+PBMF 540x540 1BITMONOCHROME RAW, 36731 Byte, ORDX-0611, 415 ms
 
         36
 PROBE
 W16 maxScale=64 64 fileFormat=PGMF compressionForm
 OK
-PGMF 64x36 8BITGRAYSCALE ASCII, 9003 Byte, ORDX-0611, 58 ms
+PGMF 64x36 8BITGRAYSCALE ASCII, 9003 Byte, ORDX-0611, 95 ms
 
         37
 PROBE
 W17 gamma=1.8 fileFormat=PPMF
 OK
-PPMF 1024x768 24BITRGB RAW, 2359312 Byte, ORDX-0611, 39 ms
+PPMF 1024x768 24BITRGB RAW, 2359312 Byte, ORDX-0611, 501 ms
 
         38
 PROBE
 W18 contrast=80 sharpen=1 1.5
 OK
-JFIF 800x600 24BITRGB JPEG, 100124 Byte, 91 ms
+JFIF 800x600 24BITRGB JPEG, 100124 Byte, 1817 ms
 
         39
 PROBE
 W19 fileFormat=WBMP contentFormat=monochrome quant
 OK
-WBMP 800x600 1BITMONOCHROME NONE, 60006 Byte, 23 ms
+WBMP 800x600 1BITMONOCHROME NONE, 60006 Byte, 113 ms
 
         40
 PROBE
 W20 fileFormat=PNMF
 OK
-PNMF 640x480 24BITRGB RAW, 921615 Byte, 16 ms
+PNMF 640x480 24BITRGB RAW, 921615 Byte, 64 ms
 
         41
 PROBE
 W21 fileFormat=TIFF tiled compressionFormat=DEFLAT
 OK
-TIFF 640x480 24BITRGB DEFLATE, 208386 Byte, 30 ms
+TIFF 640x480 24BITRGB DEFLATE, 208386 Byte, 133 ms
 
         42
 PROBE
 W22 xScale=0.5 yScale=0.25 fileFormat=TIFF compres
 OK
-TIFF 640x180 24BITRGB LZWHDIFF, 49278 Byte, 47 ms
+TIFF 640x180 24BITRGB LZWHDIFF, 49278 Byte, 152 ms
 
         43
 PROBE
 W23 fileFormat=TIFF compressionFormat=PACKBITS
 OK
-TIFF 640x480 8BITLUTRGB PACKBITS, 45204 Byte, 26 ms
+TIFF 640x480 8BITLUTRGB PACKBITS, 45204 Byte, 129 ms
 
         44
 PROBE
 W24 fixedScale=200 100 fileFormat=GIFF compression
 OK
-GIFF 200x100 8BITLUTRGB GIFLZW-INTERLACED, 10449 Byte, 24 ms
+GIFF 200x100 8BITLUTRGB GIFLZW-INTERLACED, 10449 Byte, 97 ms
 
         45
 PROBE
 W25 fileFormat=TIFF compressionFormat=LZW
 OK
-TIFF 640x480 1BITMONOCHROME LZW, 6436 Byte, 8 ms
+TIFF 640x480 1BITMONOCHROME LZW, 6436 Byte, 238 ms
 
         46
 PROBE
 W26 contentFormat=8bitlutrgb quantize=mediancut 4
 OK
-PNGF 1280x720 8BITLUTRGB DEFLATE-ADAM7, 126485 Byte, 528 ms
+PNGF 1280x720 8BITLUTRGB DEFLATE-ADAM7, 126485 Byte, 790 ms
 
         47
 PROBE
 W27 fileFormat=TGAF
 OK
-TGAF 800x600 8BITGRAYSCALE NONE, 480044 Byte, ORDX-0611, 4 ms
+TGAF 800x600 8BITGRAYSCALE NONE, 480044 Byte, ORDX-0611, 211 ms
 
         48
 PROBE
 W28 rotate=180 fileFormat=JFIF compressionFormat=J
 OK
-JFIF 640x480 24BITRGB JPEG-PROGRESSIVE, 24390 Byte, 46 ms
+JFIF 640x480 24BITRGB JPEG-PROGRESSIVE, 24390 Byte, 144 ms
 
         49
 PROBE
 W29 fileFormat=BMPF scanlineOrder=normal
 OK
-BMPF 640x480 24BITRGB NONE, 921654 Byte, 0 ms
+BMPF 640x480 24BITRGB NONE, 921654 Byte, 128 ms
 
         50
 PROBE
 W30 maxScale=100 100 fileFormat=PNGF contentFormat
 OK
-PNGF 100x75 32BITRGBA DEFLATE, 8701 Byte, 0 ms
+PNGF 100x75 32BITRGBA DEFLATE, 8701 Byte, 10 ms
 
         51
 PROBE
 W31 scale=2 fileFormat=PNGF
 OK
-PNGF 320x240 24BITRGB DEFLATE, 42583 Byte, 16 ms
+PNGF 320x240 24BITRGB DEFLATE, 42583 Byte, 52 ms
 
         52
 PROBE
 W32 fileFormat=GIFF
 OK
-GIFF 150x100 8BITLUTRGBT GIFLZW, 2359 Byte, ORDX-0612, 15 ms
+GIFF 150x100 8BITLUTRGBT GIFLZW, 2359 Byte, ORDX-0612, 0 ms
 
         53
 PROBE
 W33 fileFormat=TIFF
 OK
-TIFF 180x120 32BITRGBA NONE, 86686 Byte, 0 ms
+TIFF 180x120 32BITRGBA NONE, 86686 Byte, 16 ms
 
         54
 PROBE
 W34 transparencyFillColor=white fileFormat=JFIF
 OK
-JFIF 180x120 24BITRGB JPEG, 2113 Byte, 18 ms
+JFIF 180x120 24BITRGB JPEG, 2113 Byte, 28 ms
 
         55
 PROBE
@@ -5234,43 +5234,43 @@ PNGF 100x70 8BITGRAYSCALE DEFLATE, 2995 Byte, 0 ms
 PROBE
 W37 fileFormat=TIFF
 OK
-TIFF 160x100 24BITRGB NONE, 48232 Byte, 4 ms
+TIFF 160x100 24BITRGB NONE, 48232 Byte, 0 ms
 
         58
 PROBE
 W38 scale=2 fileFormat=GIFF
 OK
-GIFF 150x100 1BITMONOCHROME GIFLZW, 202 Byte, 2 ms
+GIFF 150x100 1BITMONOCHROME GIFLZW, 202 Byte, 15 ms
 
         59
 PROBE
 W39 fileFormat=PNGF
 OK
-PNGF 99x65 24BITRGB DEFLATE, 4784 Byte, 2 ms
+PNGF 99x65 24BITRGB DEFLATE, 4784 Byte, 0 ms
 
         60
 PROBE
 W40 fileFormat=RASF
 OK
-RASF 90x60 8BITLUTRGB NONE, 5516 Byte, 2 ms
+RASF 90x60 8BITLUTRGB NONE, 5516 Byte, 0 ms
 
         61
 PROBE
 W41 fileFormat=TGAF compressionFormat=TARGARLE
 OK
-TGAF 91x61 8BITLUTRGB TARGARLE, 1441 Byte, 2 ms
+TGAF 91x61 8BITLUTRGB TARGARLE, 1441 Byte, 0 ms
 
         62
 PROBE
 W42 maxScale=320 320 contentFormat=8bitlutgray com
 OK
-PNGF 320x180 8BITLUTGRAY DEFLATE-ADAM7, 26059 Byte, 87 ms
+PNGF 320x180 8BITLUTGRAY DEFLATE-ADAM7, 26059 Byte, 118 ms
 
         63
 PROBE
 W43 contrast=10 245 gamma=0.8 compressionQuality=3
 OK
-JFIF 1024x768 24BITRGB JPEG, 17827 Byte, 111 ms
+JFIF 1024x768 24BITRGB JPEG, 17827 Byte, 757 ms
 
         64
 PROBE
@@ -5282,103 +5282,103 @@ PNGF 160x120 8BITLUTRGBT DEFLATE, 2422 Byte, 16 ms
 PROBE
 W45 maxScale=480 480 fileFormat=GIFF quantize=orde
 OK
-GIFF 480x270 8BITLUTRGB GIFLZW, 56447 Byte, ORDX-0611, 202 ms
+GIFF 480x270 8BITLUTRGB GIFLZW, 56447 Byte, ORDX-0611, 518 ms
 
         66
 PROBE
 W46 cut=200 100 500 400 maxScale=250 250 sharpen=2
 OK
-PNGF 250x200 24BITRGB DEFLATE, 28756 Byte, 63 ms
+PNGF 250x200 24BITRGB DEFLATE, 28756 Byte, 295 ms
 
         67
 PROBE
 W47 TEXT Küstenarchiv © 2026
 OK
-PNGF 1024x768 24BITRGB DEFLATE, 171209 Byte, 130 ms
+PNGF 1024x768 24BITRGB DEFLATE, 171209 Byte, 406 ms
 
         68
 PROBE
 W48 TEXT Westerhever
 OK
-JFIF 1280x720 24BITRGB JPEG, 49655 Byte, 108 ms
+JFIF 1280x720 24BITRGB JPEG, 49655 Byte, 568 ms
 
         69
 PROBE
 W49 TEXT Timmendorfer Strand
 OK
-GIFF 640x480 8BITLUTRGB GIFLZW-INTERLACED, 52477 Byte, 83 ms
+GIFF 640x480 8BITLUTRGB GIFLZW-INTERLACED, 52477 Byte, 320 ms
 
         70
 PROBE
 W50 TEXT Nebel 07:15
 OK
-PGMF 640x480 8BITGRAYSCALE RAW, 307215 Byte, 0 ms
+PGMF 640x480 8BITGRAYSCALE RAW, 307215 Byte, 48 ms
 
         71
 PROBE
 W51 TEXT Hafen Niendorf, Ostsee - ein langer Text,
 OK
-BMPF 800x600 24BITRGB NONE, 1440054 Byte, ORDX-0616, 16 ms
+BMPF 800x600 24BITRGB NONE, 1440054 Byte, ORDX-0616, 430 ms
 
         72
 PROBE
 W52 TEXT Timmendorf
 OK
-PBMF 640x480 1BITMONOCHROME RAW, 38411 Byte, 0 ms
+PBMF 640x480 1BITMONOCHROME RAW, 38411 Byte, 369 ms
 
         73
 PROBE
 W53 TEXT ÄÖÜ äöü ß 12° €
 OK
-TGAF 640x480 24BITRGB NONE, 921644 Byte, ORDX-0615,ORDX-0615,ORDX-0617, 0 ms
+TGAF 640x480 24BITRGB NONE, 921644 Byte, ORDX-0615,ORDX-0615,ORDX-0617, 264 ms
 
         74
 PROBE
 W54 TEXT RGBA
 OK
-PNGF 180x120 32BITRGBA DEFLATE, 37984 Byte, 16 ms
+PNGF 180x120 32BITRGBA DEFLATE, 37984 Byte, 48 ms
 
         75
 PROBE
 W55 BILD p06_png_rgba.png
 OK
-PNGF 1024x768 24BITRGB DEFLATE, 191680 Byte, 129 ms
+PNGF 1024x768 24BITRGB DEFLATE, 191680 Byte, 321 ms
 
         76
 PROBE
 W56 BILD b04_leuchtturm_travemuende_mittag.png
 OK
-JFIF 1280x720 24BITRGB JPEG, 49158 Byte, 142 ms
+JFIF 1280x720 24BITRGB JPEG, 49158 Byte, 407 ms
 
         77
 PROBE
 W57 BILD p05_png_palette_transparenz.png
 OK
-TIFF 640x480 24BITRGB PACKBITS, 929450 Byte, ORDX-0618, 33 ms
+TIFF 640x480 24BITRGB PACKBITS, 929450 Byte, ORDX-0618, 233 ms
 
         78
 PROBE
 W58 thumbnail
 OK
-PNGF 80x60 24BITRGB DEFLATE, 5771 Byte, 28 ms
+PNGF 80x60 24BITRGB DEFLATE, 5771 Byte, 25 ms
 
         79
 PROBE
 W59 thumbnail
 OK
-RASF 80x60 24BITRGB SUNRLE, 14437 Byte, 16 ms
+RASF 80x60 24BITRGB SUNRLE, 14437 Byte, 17 ms
 
         80
 PROBE
 W60 si_get_sized_thmbnl 60 100
 OK
-JFIF 100x60 24BITRGB JPEG, 1789 Byte, 143 ms
+JFIF 100x60 24BITRGB JPEG, 1789 Byte, 191 ms
 
         81
 PROBE
 Dauer aller Proben
 INFO
-5,0 s
+86,1 s
 
         82
 AUFRUF
@@ -5849,17 +5849,17 @@ DEMO       R05 B01 Graustufen mit mehr Kontrast              OK      JFIF 1280x7
 DEMO       R06 B17 Ausschnitt                                OK      JFIF 1000x620 24BITRGB, 81251 Byte, aus dem Original, 128 ms
 DEMO       R07 B17 Ausschnitt, geschärft                     OK      JFIF 1000x620 24BITRGB, 104331 Byte, aus R06, 98 ms
 DEMO       R08 B23 Mit Möwe als Wasserzeichen                OK      JFIF 1280x720 24BITRGB, 69471 Byte, aus dem Original, 140 ms
-DEMO       R09 B06 Sturmnacht, aufgehellt                    OK      JFIF 800x600 24BITRGB, 32493 Byte, aus dem Original, 48 ms
+DEMO       R09 B06 Sturmnacht, aufgehellt                    OK      JFIF 800x600 24BITRGB, 32493 Byte, aus dem Original, 52 ms
 DEMO       R10 B24 Palettenbild                              OK      PNGF 480x270 8BITLUTRGB, 46493 Byte, aus dem Original, 213 ms
 DEMO       R11 B37 Schwarzweiß als TIFF                      OK      TIFF 1024x768 1BITMONOCHROME, 76522 Byte, aus dem Original, 80 ms
 DEMO       R12 V01 Titelbild                                 OK      JFIF 640x360 24BITRGB, 15652 Byte, aus STANDBILD, 52 ms
 BAUM       jede Ableitung einmal, je Medium ein Original     OK      123 Zeilen, davon 71 Ableitungen (Tabelle 71)
 BAUM       alle Ableitungen aktuell                          OK      0 veraltet
 BAUM       Folge: Eltern vor Kindern, eine Ebene darueber    OK      0 Abweichungen; R03 auf Ebene 3 B01 > Webfassung > Webfassung mit Schriftzug > Kleines GIF
-M1372    BILD     ANALYSIERT JFIF       7432     73 ms  Dublette von B41
-EIGEN      hinzufuegen legt die Vorschau an, ohne zu vergroesOK      M1372: JFIF 160x120, fileFormat=JFIF nometadata
+M1382    BILD     ANALYSIERT JFIF       7432    174 ms  Dublette von B41
+EIGEN      hinzufuegen legt die Vorschau an, ohne zu vergroesOK      M1382: JFIF 160x120, fileFormat=JFIF nometadata
 EIGEN      ableiten: Befehl kanonisch, PNG 80x60, Ebene 1    OK      PNGF 80x60, fileFormat=PNGF maxScale=80 80, Ebene 1
-EIGEN      Wasserzeichen als Kette bis Ebene 3               OK      M1372 > Teil 99 klein > Teil 99 mit Text > Teil 99 mit Text und Bild
+EIGEN      Wasserzeichen als Kette bis Ebene 3               OK      M1382 > Teil 99 klein > Teil 99 mit Text > Teil 99 mit Text und Bild
 EIGEN      inhalt(id) = PRUEFSUMME                           OK      7e1dd12ae823e4d6...
 EIGEN      veraltete Eltern machen den Teilbaum veraltet     OK      aktuell: NEIN NEIN NEIN
 EIGEN      erneuern (alle veralteten)                        OK      3 neu gerechnet (vorher schon veraltet: 0), aktuell: JA JA JA
@@ -5870,32 +5870,32 @@ REGELN     Variante ohne Befehl: ORA-02290                   OK      ORA-02290: 
 FEHLER     unbekanntes Medium: ORA-20810                     OK      ORA-20810: KA_ABLEITEN: Medium X99 gibt es nicht
 FEHLER     Medium mit Status FEHLER (F02): ORA-20811         OK      ORA-20811: KA_ABLEITEN: F02 hat Status FEHLER - ORDX kann den Inhalt nicht lesen
 FEHLER     Ton (A01): ORA-20811                              OK      ORA-20811: KA_ABLEITEN: A01 hat kein Bild (Art AUDIO)
-FEHLER     Eltern eines anderen Mediums: ORA-20812           OK      ORA-20812: KA_ABLEITEN: Ableitung 273 gehoert nicht zu B41
+FEHLER     Eltern eines anderen Mediums: ORA-20812           OK      ORA-20812: KA_ABLEITEN: Ableitung 286 gehoert nicht zu B41
 FEHLER     leerer Befehl: ORA-20813                          OK      ORA-20813: KA_ABLEITEN: kein Befehl angegeben
 FEHLER     ungueltiger Befehl: ORA-20707                     OK      ORA-20707: ORDX-0602: Operator groesse gibt es nicht
 FEHLER     Wasserzeichen aus einem Ton: ORA-20817            OK      ORA-20817: KA_ABLEITEN: Wasserzeichenbild A01 ist kein Bild des Archivs
 FEHLER     Vorschau entfernen: ORA-20816                     OK      ORA-20816: KA_ABLEITEN: VORSCHAU gehoert zum Medium und laesst sich nicht einzeln entfernen
 EIGEN      entfernen nimmt den Teilbaum mit                  OK      danach: JA WEG WEG
-M1373    BILD     ANALYSIERT PNGF      37689     63 ms
-EIGEN      Transparenz: Vorschau als PNG mit Alphakanal      OK      M1373: PNGF 160x107 32BITRGBA, fileFormat=PNGF maxScale=160 160 contentFormat=32BITRGBA nometadata
-KA_LADEN: Lauf 205, Filter B41, Tiefe struktur
+M1383    BILD     ANALYSIERT PNGF      37689    102 ms
+EIGEN      Transparenz: Vorschau als PNG mit Alphakanal      OK      M1383: PNGF 160x107 32BITRGBA, fileFormat=PNGF maxScale=160 160 contentFormat=32BITRGBA nometadata
+KA_LADEN: Lauf 214, Filter B41, Tiefe struktur
 ID       ART      STATUS     FORMAT     BYTE      ZEIT  MELDUNG
-B41      BILD     ANALYSIERT JFIF       7432     85 ms
---------------------------------------------------------------------------------------------------------------
-Medien: 1   ANALYSIERT: 1 (davon mit Warnung 0)   FEHLER: 0   Dubletten: 0   Dauer: 0,1 s
-Vorschaubilder: 1   Merkmale: 1   Metadaten: 1   Demo-Ableitungen: 0
-LADEN      B41 neu laden: Vorschau in derselben Zeile        OK      ABLEITUNG_ID 41 -> 41, Schritte KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN
-LADEN      eigene Ableitung bleibt beim Neuladen stehen      OK      Ableitung 280 aktuell: JA
-KA_LADEN: Lauf 206, Filter B06, Tiefe struktur
-ID       ART      STATUS     FORMAT     BYTE      ZEIT  MELDUNG
-B06      BILD     ANALYSIERT TIFF    1440308    109 ms
+B41      BILD     ANALYSIERT JFIF       7432    193 ms
 --------------------------------------------------------------------------------------------------------------
 Medien: 1   ANALYSIERT: 1 (davon mit Warnung 0)   FEHLER: 0   Dubletten: 0   Dauer: 0,2 s
+Vorschaubilder: 1   Merkmale: 1   Metadaten: 1   Demo-Ableitungen: 0
+LADEN      B41 neu laden: Vorschau in derselben Zeile        OK      ABLEITUNG_ID 41 -> 41, Schritte KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN
+LADEN      eigene Ableitung bleibt beim Neuladen stehen      OK      Ableitung 293 aktuell: JA
+KA_LADEN: Lauf 215, Filter B06, Tiefe struktur
+ID       ART      STATUS     FORMAT     BYTE      ZEIT  MELDUNG
+B06      BILD     ANALYSIERT TIFF    1440308    417 ms
+--------------------------------------------------------------------------------------------------------------
+Medien: 1   ANALYSIERT: 1 (davon mit Warnung 0)   FEHLER: 0   Dubletten: 0   Dauer: 0,7 s
 Vorschaubilder: 1   Merkmale: 1   Metadaten: 1   Demo-Ableitungen: 1
 LADEN      B06 neu laden: Demo-Ableitung R09 in derselben ZeiOK      ABLEITUNG_ID 68 -> 68, Schritte KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN,ABLEITEN
 AUFRAEUMEN Medien, Laeufe, Protokoll, Ableitungen wie vorher OK      92 Medien, 2 Laeufe, 568 Protokollzeilen, 71 Ableitungen (vorher 92, 2, 568, 71)
 --------------------------------------------------------------------------------------------------------------
-Tests: 45   OK: 45   FEHLER: 0   INFO: 0   (0,8 s)   -> Teil 99 bestanden
+Tests: 45   OK: 45   FEHLER: 0   INFO: 0   (1,6 s)   -> Teil 99 bestanden
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -5999,7 +5999,7 @@ JFIF 1280x720 24BITRGB, 69471 Byte, aus dem Original, 140 ms
 DEMO
 R09 B06 Sturmnacht, aufgehellt
 OK
-JFIF 800x600 24BITRGB, 32493 Byte, aus dem Original, 48 ms
+JFIF 800x600 24BITRGB, 32493 Byte, aus dem Original, 52 ms
 
         16
 DEMO
@@ -6041,7 +6041,7 @@ OK
 EIGEN
 hinzufuegen legt die Vorschau an, ohne zu vergroessern
 OK
-M1372: JFIF 160x120, fileFormat=JFIF nometadata
+M1382: JFIF 160x120, fileFormat=JFIF nometadata
 
         23
 EIGEN
@@ -6053,7 +6053,7 @@ PNGF 80x60, fileFormat=PNGF maxScale=80 80, Ebene 1
 EIGEN
 Wasserzeichen als Kette bis Ebene 3
 OK
-M1372 > Teil 99 klein > Teil 99 mit Text > Teil 99 mit Text und Bild
+M1382 > Teil 99 klein > Teil 99 mit Text > Teil 99 mit Text und Bild
 
         25
 EIGEN
@@ -6119,7 +6119,7 @@ ORA-20811: KA_ABLEITEN: A01 hat kein Bild (Art AUDIO)
 FEHLER
 Eltern eines anderen Mediums: ORA-20812
 OK
-ORA-20812: KA_ABLEITEN: Ableitung 273 gehoert nicht zu B41
+ORA-20812: KA_ABLEITEN: Ableitung 286 gehoert nicht zu B41
 
         36
 FEHLER
@@ -6155,7 +6155,7 @@ danach: JA WEG WEG
 EIGEN
 Transparenz: Vorschau als PNG mit Alphakanal
 OK
-M1373: PNGF 160x107 32BITRGBA, fileFormat=PNGF maxScale=160 160 contentFormat=32BITRGBA nometadata
+M1383: PNGF 160x107 32BITRGBA, fileFormat=PNGF maxScale=160 160 contentFormat=32BITRGBA nometadata
 
         42
 LADEN
@@ -6167,7 +6167,7 @@ ABLEITUNG_ID 41 -> 41, Schritte KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,
 LADEN
 eigene Ableitung bleibt beim Neuladen stehen
 OK
-Ableitung 280 aktuell: JA
+Ableitung 293 aktuell: JA
 
         44
 LADEN
@@ -6186,71 +6186,71 @@ OK
 
 
 === 100 Selbsttest Stufe 6a: SQL/MM Still Image (ORDX_SI) ===
-ENGINE    Version 0.6.x/0.7.x, Teilstufe ab 6a, Java = PL/SQOK      PL/SQL 0.7.0, Java 0.7.0, Teilstufe 7a
+ENGINE    Version 0.6.x/0.7.x, Teilstufe ab 6a, Java = PL/SQOK      PL/SQL 0.7.1, Java 0.7.1, Teilstufe 7c
 MERKMAL   media/merkmale.json gelesen                       OK      52 Medien, Sollwerte von Engine 0.7.1 unter Java 21.0.8
-MERKMAL   B01 original                                      OK      Farbe 8D9598, 23 Farben, Textur 50.8644 21.4723 46.0299 3.3124 28.0423, 47 ms
-MERKMAL   B02 original                                      OK      Farbe 161F30, 14 Farben, Textur 37.7044 6.1879 31.6121 9.4937 22.3545, 138 ms
-MERKMAL   B03 original                                      OK      Farbe 916A60, 22 Farben, Textur 46.3395 20.8211 26.8571 3.2252 41.9765, 50 ms
-MERKMAL   B04 original                                      OK      Farbe 7598AB, 27 Farben, Textur 51.6176 18.5571 39.7231 3.517 25.3704, 32 ms
-MERKMAL   B05 original                                      OK      Farbe 8B5D54, 19 Farben, Textur 46.8588 20.2946 72.8643 1.4254 44.4633, 60 ms
-MERKMAL   B06 original                                      OK      Farbe 2C323A, 13 Farben, Textur 51.4978 8.4247 42.2332 1.8334 29.7875, 21 ms
-MERKMAL   B07 original                                      OK      Farbe C1C1C1, 4 Farben, Textur 54.5693 5.5827 25.0754 4.1351 12.3148, 8 ms
-MERKMAL   B08 original                                      OK      Farbe 151D2F, 17 Farben, Textur 55.0809 5.498 14.8844 19.3524 19.0383, 17 ms
-MERKMAL   B09 original                                      OK      Farbe 87A6B9, 19 Farben, Textur 39.5269 26.0513 78.5826 0.372 56.5193, 49 ms
-MERKMAL   B10 original                                      OK      Farbe 9E9C9D, 19 Farben, Textur 43.8559 19.6115 67.0966 179.4051 59.0136, 64 ms
-MERKMAL   B11 original                                      OK      Farbe 9C6B5D, 14 Farben, Textur 49.339 21.313 80.0048 179.8999 54.1375, 45 ms
-MERKMAL   B12 original                                      OK      Farbe BAC8D1, 8 Farben, Textur 55.7128 6.0101 57.343 1.2796 15.1943, 44 ms
-MERKMAL   B13 original                                      OK      Farbe 90A9B6, 18 Farben, Textur 48.5274 24.5909 65.8141 1.0704 54.2354, 8 ms
-MERKMAL   B14 original                                      OK      Farbe 96665B, 17 Farben, Textur 47.8232 23.0179 76.0766 0.5827 57.5063, 13 ms
-MERKMAL   B15 original                                      OK      Farbe 809DB2, 23 Farben, Textur 51.9467 26.2273 63.9796 178.573 52.5406, 80 ms
-MERKMAL   B16 original                                      OK      Farbe 828C9D, 26 Farben, Textur 49.4982 20.4639 57.4101 179.6292 59.127, 63 ms
-MERKMAL   B17 original                                      OK      Farbe 83575A, 21 Farben, Textur 46.018 18.2035 60.8089 179.2508 68.1595, 139 ms
-MERKMAL   B18 original                                      OK      Farbe 161E32, 25 Farben, Textur 51.679 6.5597 10.9215 179.7883 29.4381, 58 ms
-MERKMAL   B19 original                                      OK      Farbe 535E67, 15 Farben, Textur 45.9513 15.5879 41.8331 179.6586 59.3654, 63 ms
-MERKMAL   B20 original                                      OK      Farbe 7C98AF, 27 Farben, Textur 54.6219 28.6766 44.3669 178.2719 58.2471, 23 ms
-MERKMAL   B21 original                                      OK      Farbe BFBDBC, 7 Farben, Textur 58.6829 7.9537 28.0466 176.7591 16.2986, 12 ms
-MERKMAL   B22 original                                      OK      Farbe 678DAC, 28 Farben, Textur 53.4169 21.2803 49.7433 178.8979 52.6698, 18 ms
-MERKMAL   B23 original                                      OK      Farbe 8DA6B5, 33 Farben, Textur 38.0546 26.1076 64.8944 178.0212 63.0763, 47 ms
-MERKMAL   B24 original                                      OK      Farbe 9D6C5C, 20 Farben, Textur 38.664 22.2777 76.4157 0.9298 66.969, 66 ms
-MERKMAL   B25 original                                      OK      Farbe C8C3C0, 6 Farben, Textur 56.1902 4.6305 43.3256 175.7905 13.9642, 93 ms
-MERKMAL   B26 original                                      OK      Farbe 9DB1BA, 20 Farben, Textur 52.9851 22.0601 70.8194 2.6038 41.7948, 66 ms
-MERKMAL   B27 original                                      OK      Farbe A1B2B8, 28 Farben, Textur 51.0182 21.3328 54.437 0.3812 53.6483, 13 ms
-MERKMAL   B28 original                                      OK      Farbe 9C6B5B, 21 Farben, Textur 49.2065 23.2355 73.3406 0.6879 53.3827, 17 ms
-MERKMAL   B29 original                                      OK      Farbe A2A2A2, 8 Farben, Textur 44.4134 26.2743 31.7375 178.4691 78.6972, 9 ms
-MERKMAL   B30 original                                      OK      Farbe 935A5C, 14 Farben, Textur 52.265 24.1582 91.4682 0.3492 46.3152, 113 ms
-MERKMAL   B31 original                                      OK      Farbe 6B7780, 11 Farben, Textur 46.3202 15.9694 62.1748 179.8165 52.4565, 63 ms
-MERKMAL   B32 original                                      OK      Farbe 101B34, 8 Farben, Textur 51.6245 4.1223 40.1394 1.0206 15.4195, 48 ms
-MERKMAL   B33 original                                      OK      Farbe C7C5C4, 3 Farben, Textur 62.0274 4.8384 84.169 178.5211 7.6041, 54 ms
-MERKMAL   B34 original                                      OK      Farbe A5A5A5, 6 Farben, Textur 53.0292 26.9547 41.4016 0.9704 52.8376, 9 ms
-MERKMAL   B35 original                                      OK      Farbe 736866, 16 Farben, Textur 50.5429 19.6921 63.6447 0.3959 53.3548, 24 ms
-MERKMAL   B36 original                                      OK      Farbe 404755, 9 Farben, Textur 47.6263 11.1114 44.5093 3.2741 34.8337, 12 ms
-MERKMAL   B37 original                                      OK      Farbe 628EB3, 25 Farben, Textur 55.1057 25.5368 38.6114 178.6433 45.6248, 58 ms
-MERKMAL   B38 original                                      OK      Farbe 8A5660, 14 Farben, Textur 51.2481 23.7614 79.2603 0.2018 53.6659, 80 ms
-MERKMAL   B39 original                                      OK      Farbe 95A1B1, 15 Farben, Textur 56.6063 23.9192 62.3693 0.5288 46.9248, 31 ms
-MERKMAL   B40 original                                      OK      Farbe 6192BD, 15 Farben, Textur 58.1124 24.3692 53.9757 0.3659 35.0014, 10 ms
-MERKMAL   B41 original                                      OK      Farbe 628EB3, 24 Farben, Textur 53.3533 26.9151 41.5248 177.2176 54.2494, 12 ms
-MERKMAL   B42 original                                      OK      Farbe 5A6974, 9 Farben, Textur 52.4136 15.1436 52.0978 178.2368 52.0268, 14 ms
-MERKMAL   V01 standbild                                     OK      Farbe 141D2F, 14 Farben, Textur 44.6699 5.1726 22.5783 15.6286 18.0461, 31 ms
-MERKMAL   V02 standbild                                     OK      Farbe 8CA8BC, 21 Farben, Textur 51.8634 27.1776 89.7335 0.1483 33.7014, 8 ms
-MERKMAL   V03 standbild                                     OK      Farbe 638AAC, 25 Farben, Textur 46.6216 20.2669 46.1775 176.9654 55.8201, 25 ms
-MERKMAL   V04 standbild                                     OK      Farbe 808A9A, 26 Farben, Textur 49.2227 22.0493 52.638 0.2405 59.3915, 22 ms
-MERKMAL   V05 standbild                                     OK      Farbe 2C3441, 5 Farben, Textur 44.9995 8.8416 64.6452 0.1543 34.6372, 32 ms
-MERKMAL   V06 standbild                                     OK      Farbe 8AA8BA, 19 Farben, Textur 38.9541 25.5053 74.1015 0.8108 62.1882, 0 ms
-MERKMAL   F03 original                                      OK      Farbe 7598AB, 27 Farben, Textur 51.6176 18.5571 39.7231 3.517 25.3704, 32 ms
-MERKMAL   F10 standbild                                     OK      Farbe 8CA8BC, 21 Farben, Textur 51.8634 27.1776 89.7335 0.1483 33.7014, 29 ms
-MERKMAL   F13 original                                      OK      Farbe 628EB3, 24 Farben, Textur 53.3533 26.9151 41.5248 177.2176 54.2494, 8 ms
-MERKMAL   F14 original                                      OK      Farbe 8D9598, 23 Farben, Textur 50.8644 21.4723 46.0299 3.3124 28.0423, 65 ms
-SCORE     B01 gegen das Archiv                              OK      52 Vergleiche, 0 abweichend, 57 ms
+MERKMAL   B01 original                                      OK      Farbe 8D9598, 23 Farben, Textur 50.8644 21.4723 46.0299 3.3124 28.0423, 408 ms
+MERKMAL   B02 original                                      OK      Farbe 161F30, 14 Farben, Textur 37.7044 6.1879 31.6121 9.4937 22.3545, 711 ms
+MERKMAL   B03 original                                      OK      Farbe 916A60, 22 Farben, Textur 46.3395 20.8211 26.8571 3.2252 41.9765, 223 ms
+MERKMAL   B04 original                                      OK      Farbe 7598AB, 27 Farben, Textur 51.6176 18.5571 39.7231 3.517 25.3704, 345 ms
+MERKMAL   B05 original                                      OK      Farbe 8B5D54, 19 Farben, Textur 46.8588 20.2946 72.8643 1.4254 44.4633, 497 ms
+MERKMAL   B06 original                                      OK      Farbe 2C323A, 13 Farben, Textur 51.4978 8.4247 42.2332 1.8334 29.7875, 280 ms
+MERKMAL   B07 original                                      OK      Farbe C1C1C1, 4 Farben, Textur 54.5693 5.5827 25.0754 4.1351 12.3148, 208 ms
+MERKMAL   B08 original                                      OK      Farbe 151D2F, 17 Farben, Textur 55.0809 5.498 14.8844 19.3524 19.0383, 157 ms
+MERKMAL   B09 original                                      OK      Farbe 87A6B9, 19 Farben, Textur 39.5269 26.0513 78.5826 0.372 56.5193, 471 ms
+MERKMAL   B10 original                                      OK      Farbe 9E9C9D, 19 Farben, Textur 43.8559 19.6115 67.0966 179.4051 59.0136, 470 ms
+MERKMAL   B11 original                                      OK      Farbe 9C6B5D, 14 Farben, Textur 49.339 21.313 80.0048 179.8999 54.1375, 358 ms
+MERKMAL   B12 original                                      OK      Farbe BAC8D1, 8 Farben, Textur 55.7128 6.0101 57.343 1.2796 15.1943, 333 ms
+MERKMAL   B13 original                                      OK      Farbe 90A9B6, 18 Farben, Textur 48.5274 24.5909 65.8141 1.0704 54.2354, 233 ms
+MERKMAL   B14 original                                      OK      Farbe 96665B, 17 Farben, Textur 47.8232 23.0179 76.0766 0.5827 57.5063, 145 ms
+MERKMAL   B15 original                                      OK      Farbe 809DB2, 23 Farben, Textur 51.9467 26.2273 63.9796 178.573 52.5406, 518 ms
+MERKMAL   B16 original                                      OK      Farbe 828C9D, 26 Farben, Textur 49.4982 20.4639 57.4101 179.6292 59.127, 342 ms
+MERKMAL   B17 original                                      OK      Farbe 83575A, 21 Farben, Textur 46.018 18.2035 60.8089 179.2508 68.1595, 161 ms
+MERKMAL   B18 original                                      OK      Farbe 161E32, 25 Farben, Textur 51.679 6.5597 10.9215 179.7883 29.4381, 126 ms
+MERKMAL   B19 original                                      OK      Farbe 535E67, 15 Farben, Textur 45.9513 15.5879 41.8331 179.6586 59.3654, 113 ms
+MERKMAL   B20 original                                      OK      Farbe 7C98AF, 27 Farben, Textur 54.6219 28.6766 44.3669 178.2719 58.2471, 103 ms
+MERKMAL   B21 original                                      OK      Farbe BFBDBC, 7 Farben, Textur 58.6829 7.9537 28.0466 176.7591 16.2986, 47 ms
+MERKMAL   B22 original                                      OK      Farbe 678DAC, 28 Farben, Textur 53.4169 21.2803 49.7433 178.8979 52.6698, 112 ms
+MERKMAL   B23 original                                      OK      Farbe 8DA6B5, 33 Farben, Textur 38.0546 26.1076 64.8944 178.0212 63.0763, 128 ms
+MERKMAL   B24 original                                      OK      Farbe 9D6C5C, 20 Farben, Textur 38.664 22.2777 76.4157 0.9298 66.969, 111 ms
+MERKMAL   B25 original                                      OK      Farbe C8C3C0, 6 Farben, Textur 56.1902 4.6305 43.3256 175.7905 13.9642, 103 ms
+MERKMAL   B26 original                                      OK      Farbe 9DB1BA, 20 Farben, Textur 52.9851 22.0601 70.8194 2.6038 41.7948, 97 ms
+MERKMAL   B27 original                                      OK      Farbe A1B2B8, 28 Farben, Textur 51.0182 21.3328 54.437 0.3812 53.6483, 65 ms
+MERKMAL   B28 original                                      OK      Farbe 9C6B5B, 21 Farben, Textur 49.2065 23.2355 73.3406 0.6879 53.3827, 49 ms
+MERKMAL   B29 original                                      OK      Farbe A2A2A2, 8 Farben, Textur 44.4134 26.2743 31.7375 178.4691 78.6972, 80 ms
+MERKMAL   B30 original                                      OK      Farbe 935A5C, 14 Farben, Textur 52.265 24.1582 91.4682 0.3492 46.3152, 229 ms
+MERKMAL   B31 original                                      OK      Farbe 6B7780, 11 Farben, Textur 46.3202 15.9694 62.1748 179.8165 52.4565, 113 ms
+MERKMAL   B32 original                                      OK      Farbe 101B34, 8 Farben, Textur 51.6245 4.1223 40.1394 1.0206 15.4195, 61 ms
+MERKMAL   B33 original                                      OK      Farbe C7C5C4, 3 Farben, Textur 62.0274 4.8384 84.169 178.5211 7.6041, 104 ms
+MERKMAL   B34 original                                      OK      Farbe A5A5A5, 6 Farben, Textur 53.0292 26.9547 41.4016 0.9704 52.8376, 64 ms
+MERKMAL   B35 original                                      OK      Farbe 736866, 16 Farben, Textur 50.5429 19.6921 63.6447 0.3959 53.3548, 62 ms
+MERKMAL   B36 original                                      OK      Farbe 404755, 9 Farben, Textur 47.6263 11.1114 44.5093 3.2741 34.8337, 65 ms
+MERKMAL   B37 original                                      OK      Farbe 628EB3, 25 Farben, Textur 55.1057 25.5368 38.6114 178.6433 45.6248, 116 ms
+MERKMAL   B38 original                                      OK      Farbe 8A5660, 14 Farben, Textur 51.2481 23.7614 79.2603 0.2018 53.6659, 95 ms
+MERKMAL   B39 original                                      OK      Farbe 95A1B1, 15 Farben, Textur 56.6063 23.9192 62.3693 0.5288 46.9248, 80 ms
+MERKMAL   B40 original                                      OK      Farbe 6192BD, 15 Farben, Textur 58.1124 24.3692 53.9757 0.3659 35.0014, 65 ms
+MERKMAL   B41 original                                      OK      Farbe 628EB3, 24 Farben, Textur 53.3533 26.9151 41.5248 177.2176 54.2494, 64 ms
+MERKMAL   B42 original                                      OK      Farbe 5A6974, 9 Farben, Textur 52.4136 15.1436 52.0978 178.2368 52.0268, 48 ms
+MERKMAL   V01 standbild                                     OK      Farbe 141D2F, 14 Farben, Textur 44.6699 5.1726 22.5783 15.6286 18.0461, 104 ms
+MERKMAL   V02 standbild                                     OK      Farbe 8CA8BC, 21 Farben, Textur 51.8634 27.1776 89.7335 0.1483 33.7014, 62 ms
+MERKMAL   V03 standbild                                     OK      Farbe 638AAC, 25 Farben, Textur 46.6216 20.2669 46.1775 176.9654 55.8201, 62 ms
+MERKMAL   V04 standbild                                     OK      Farbe 808A9A, 26 Farben, Textur 49.2227 22.0493 52.638 0.2405 59.3915, 80 ms
+MERKMAL   V05 standbild                                     OK      Farbe 2C3441, 5 Farben, Textur 44.9995 8.8416 64.6452 0.1543 34.6372, 95 ms
+MERKMAL   V06 standbild                                     OK      Farbe 8AA8BA, 19 Farben, Textur 38.9541 25.5053 74.1015 0.8108 62.1882, 80 ms
+MERKMAL   F03 original                                      OK      Farbe 7598AB, 27 Farben, Textur 51.6176 18.5571 39.7231 3.517 25.3704, 111 ms
+MERKMAL   F10 standbild                                     OK      Farbe 8CA8BC, 21 Farben, Textur 51.8634 27.1776 89.7335 0.1483 33.7014, 73 ms
+MERKMAL   F13 original                                      OK      Farbe 628EB3, 24 Farben, Textur 53.3533 26.9151 41.5248 177.2176 54.2494, 55 ms
+MERKMAL   F14 original                                      OK      Farbe 8D9598, 23 Farben, Textur 50.8644 21.4723 46.0299 3.3124 28.0423, 90 ms
+SCORE     B01 gegen das Archiv                              OK      52 Vergleiche, 0 abweichend, 1083 ms
 SCORE     B01: die fuenf aehnlichsten                       OK      F14,B04,F03,V04,B16
-SCORE     B02 gegen das Archiv                              OK      52 Vergleiche, 0 abweichend, 38 ms
+SCORE     B02 gegen das Archiv                              OK      52 Vergleiche, 0 abweichend, 742 ms
 SCORE     B02: die fuenf aehnlichsten                       OK      V01,B08,B18,B32,B06
-SCORE     B07 gegen das Archiv                              OK      52 Vergleiche, 0 abweichend, 18 ms
+SCORE     B07 gegen das Archiv                              OK      52 Vergleiche, 0 abweichend, 261 ms
 SCORE     B07: die fuenf aehnlichsten                       OK      B21,B25,B33,B12,B27
-SCORE     B09 gegen das Archiv                              OK      52 Vergleiche, 0 abweichend, 21 ms
+SCORE     B09 gegen das Archiv                              OK      52 Vergleiche, 0 abweichend, 831 ms
 SCORE     B09: die fuenf aehnlichsten                       OK      V06,B15,F10,V02,B13
-SCORE     B24 gegen das Archiv                              OK      52 Vergleiche, 0 abweichend, 66 ms
+SCORE     B24 gegen das Archiv                              OK      52 Vergleiche, 0 abweichend, 980 ms
 SCORE     B24: die fuenf aehnlichsten                       OK      B28,B11,B14,B17,B30
-SCORE     V01 gegen das Archiv                              OK      52 Vergleiche, 0 abweichend, 34 ms
+SCORE     V01 gegen das Archiv                              OK      52 Vergleiche, 0 abweichend, 890 ms
 SCORE     V01: die fuenf aehnlichsten                       OK      B08,B02,B18,B32,B06
 SCORE     SI_Find... und SI_ScoreBy... (B01 gegen B02)      OK      44.656/45.2798/47.2697/10.1442/36.8374
 SCORE     Konstruktoren und SI_Score (B01 gegen B02)        OK      44.656/45.2798/47.2697/10.1442/36.8374
@@ -6318,7 +6318,7 @@ UMFANG    SI_POSITIONALCOLOR: Methoden in ORDX_SI           OK      2 von 2 (nac
 UMFANG    SI_STILLIMAGE: Methoden in ORDX_SI                OK      12 von 12 (nach Namen)
 UMFANG    SI_TEXTURE: Methoden in ORDX_SI                   OK      2 von 2 (nach Namen)
 --------------------------------------------------------------------------------------------------------------
-Tests: 131   OK: 131   FEHLER: 0   INFO: 0   (10,0 s)   -> Teil 100 bestanden
+Tests: 131   OK: 131   FEHLER: 0   INFO: 0   (27,0 s)   -> Teil 100 bestanden
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -6338,7 +6338,7 @@ MELDUNG
 ENGINE
 Version 0.6.x/0.7.x, Teilstufe ab 6a, Java = PL/SQL
 OK
-PL/SQL 0.7.0, Java 0.7.0, Teilstufe 7a
+PL/SQL 0.7.1, Java 0.7.1, Teilstufe 7c
 
          2
 MERKMAL
@@ -6350,319 +6350,319 @@ OK
 MERKMAL
 B01 original
 OK
-Farbe 8D9598, 23 Farben, Textur 50.8644 21.4723 46.0299 3.3124 28.0423, 47 ms
+Farbe 8D9598, 23 Farben, Textur 50.8644 21.4723 46.0299 3.3124 28.0423, 408 ms
 
          4
 MERKMAL
 B02 original
 OK
-Farbe 161F30, 14 Farben, Textur 37.7044 6.1879 31.6121 9.4937 22.3545, 138 ms
+Farbe 161F30, 14 Farben, Textur 37.7044 6.1879 31.6121 9.4937 22.3545, 711 ms
 
          5
 MERKMAL
 B03 original
 OK
-Farbe 916A60, 22 Farben, Textur 46.3395 20.8211 26.8571 3.2252 41.9765, 50 ms
+Farbe 916A60, 22 Farben, Textur 46.3395 20.8211 26.8571 3.2252 41.9765, 223 ms
 
          6
 MERKMAL
 B04 original
 OK
-Farbe 7598AB, 27 Farben, Textur 51.6176 18.5571 39.7231 3.517 25.3704, 32 ms
+Farbe 7598AB, 27 Farben, Textur 51.6176 18.5571 39.7231 3.517 25.3704, 345 ms
 
          7
 MERKMAL
 B05 original
 OK
-Farbe 8B5D54, 19 Farben, Textur 46.8588 20.2946 72.8643 1.4254 44.4633, 60 ms
+Farbe 8B5D54, 19 Farben, Textur 46.8588 20.2946 72.8643 1.4254 44.4633, 497 ms
 
          8
 MERKMAL
 B06 original
 OK
-Farbe 2C323A, 13 Farben, Textur 51.4978 8.4247 42.2332 1.8334 29.7875, 21 ms
+Farbe 2C323A, 13 Farben, Textur 51.4978 8.4247 42.2332 1.8334 29.7875, 280 ms
 
          9
 MERKMAL
 B07 original
 OK
-Farbe C1C1C1, 4 Farben, Textur 54.5693 5.5827 25.0754 4.1351 12.3148, 8 ms
+Farbe C1C1C1, 4 Farben, Textur 54.5693 5.5827 25.0754 4.1351 12.3148, 208 ms
 
         10
 MERKMAL
 B08 original
 OK
-Farbe 151D2F, 17 Farben, Textur 55.0809 5.498 14.8844 19.3524 19.0383, 17 ms
+Farbe 151D2F, 17 Farben, Textur 55.0809 5.498 14.8844 19.3524 19.0383, 157 ms
 
         11
 MERKMAL
 B09 original
 OK
-Farbe 87A6B9, 19 Farben, Textur 39.5269 26.0513 78.5826 0.372 56.5193, 49 ms
+Farbe 87A6B9, 19 Farben, Textur 39.5269 26.0513 78.5826 0.372 56.5193, 471 ms
 
         12
 MERKMAL
 B10 original
 OK
-Farbe 9E9C9D, 19 Farben, Textur 43.8559 19.6115 67.0966 179.4051 59.0136, 64 ms
+Farbe 9E9C9D, 19 Farben, Textur 43.8559 19.6115 67.0966 179.4051 59.0136, 470 ms
 
         13
 MERKMAL
 B11 original
 OK
-Farbe 9C6B5D, 14 Farben, Textur 49.339 21.313 80.0048 179.8999 54.1375, 45 ms
+Farbe 9C6B5D, 14 Farben, Textur 49.339 21.313 80.0048 179.8999 54.1375, 358 ms
 
         14
 MERKMAL
 B12 original
 OK
-Farbe BAC8D1, 8 Farben, Textur 55.7128 6.0101 57.343 1.2796 15.1943, 44 ms
+Farbe BAC8D1, 8 Farben, Textur 55.7128 6.0101 57.343 1.2796 15.1943, 333 ms
 
         15
 MERKMAL
 B13 original
 OK
-Farbe 90A9B6, 18 Farben, Textur 48.5274 24.5909 65.8141 1.0704 54.2354, 8 ms
+Farbe 90A9B6, 18 Farben, Textur 48.5274 24.5909 65.8141 1.0704 54.2354, 233 ms
 
         16
 MERKMAL
 B14 original
 OK
-Farbe 96665B, 17 Farben, Textur 47.8232 23.0179 76.0766 0.5827 57.5063, 13 ms
+Farbe 96665B, 17 Farben, Textur 47.8232 23.0179 76.0766 0.5827 57.5063, 145 ms
 
         17
 MERKMAL
 B15 original
 OK
-Farbe 809DB2, 23 Farben, Textur 51.9467 26.2273 63.9796 178.573 52.5406, 80 ms
+Farbe 809DB2, 23 Farben, Textur 51.9467 26.2273 63.9796 178.573 52.5406, 518 ms
 
         18
 MERKMAL
 B16 original
 OK
-Farbe 828C9D, 26 Farben, Textur 49.4982 20.4639 57.4101 179.6292 59.127, 63 ms
+Farbe 828C9D, 26 Farben, Textur 49.4982 20.4639 57.4101 179.6292 59.127, 342 ms
 
         19
 MERKMAL
 B17 original
 OK
-Farbe 83575A, 21 Farben, Textur 46.018 18.2035 60.8089 179.2508 68.1595, 139 ms
+Farbe 83575A, 21 Farben, Textur 46.018 18.2035 60.8089 179.2508 68.1595, 161 ms
 
         20
 MERKMAL
 B18 original
 OK
-Farbe 161E32, 25 Farben, Textur 51.679 6.5597 10.9215 179.7883 29.4381, 58 ms
+Farbe 161E32, 25 Farben, Textur 51.679 6.5597 10.9215 179.7883 29.4381, 126 ms
 
         21
 MERKMAL
 B19 original
 OK
-Farbe 535E67, 15 Farben, Textur 45.9513 15.5879 41.8331 179.6586 59.3654, 63 ms
+Farbe 535E67, 15 Farben, Textur 45.9513 15.5879 41.8331 179.6586 59.3654, 113 ms
 
         22
 MERKMAL
 B20 original
 OK
-Farbe 7C98AF, 27 Farben, Textur 54.6219 28.6766 44.3669 178.2719 58.2471, 23 ms
+Farbe 7C98AF, 27 Farben, Textur 54.6219 28.6766 44.3669 178.2719 58.2471, 103 ms
 
         23
 MERKMAL
 B21 original
 OK
-Farbe BFBDBC, 7 Farben, Textur 58.6829 7.9537 28.0466 176.7591 16.2986, 12 ms
+Farbe BFBDBC, 7 Farben, Textur 58.6829 7.9537 28.0466 176.7591 16.2986, 47 ms
 
         24
 MERKMAL
 B22 original
 OK
-Farbe 678DAC, 28 Farben, Textur 53.4169 21.2803 49.7433 178.8979 52.6698, 18 ms
+Farbe 678DAC, 28 Farben, Textur 53.4169 21.2803 49.7433 178.8979 52.6698, 112 ms
 
         25
 MERKMAL
 B23 original
 OK
-Farbe 8DA6B5, 33 Farben, Textur 38.0546 26.1076 64.8944 178.0212 63.0763, 47 ms
+Farbe 8DA6B5, 33 Farben, Textur 38.0546 26.1076 64.8944 178.0212 63.0763, 128 ms
 
         26
 MERKMAL
 B24 original
 OK
-Farbe 9D6C5C, 20 Farben, Textur 38.664 22.2777 76.4157 0.9298 66.969, 66 ms
+Farbe 9D6C5C, 20 Farben, Textur 38.664 22.2777 76.4157 0.9298 66.969, 111 ms
 
         27
 MERKMAL
 B25 original
 OK
-Farbe C8C3C0, 6 Farben, Textur 56.1902 4.6305 43.3256 175.7905 13.9642, 93 ms
+Farbe C8C3C0, 6 Farben, Textur 56.1902 4.6305 43.3256 175.7905 13.9642, 103 ms
 
         28
 MERKMAL
 B26 original
 OK
-Farbe 9DB1BA, 20 Farben, Textur 52.9851 22.0601 70.8194 2.6038 41.7948, 66 ms
+Farbe 9DB1BA, 20 Farben, Textur 52.9851 22.0601 70.8194 2.6038 41.7948, 97 ms
 
         29
 MERKMAL
 B27 original
 OK
-Farbe A1B2B8, 28 Farben, Textur 51.0182 21.3328 54.437 0.3812 53.6483, 13 ms
+Farbe A1B2B8, 28 Farben, Textur 51.0182 21.3328 54.437 0.3812 53.6483, 65 ms
 
         30
 MERKMAL
 B28 original
 OK
-Farbe 9C6B5B, 21 Farben, Textur 49.2065 23.2355 73.3406 0.6879 53.3827, 17 ms
+Farbe 9C6B5B, 21 Farben, Textur 49.2065 23.2355 73.3406 0.6879 53.3827, 49 ms
 
         31
 MERKMAL
 B29 original
 OK
-Farbe A2A2A2, 8 Farben, Textur 44.4134 26.2743 31.7375 178.4691 78.6972, 9 ms
+Farbe A2A2A2, 8 Farben, Textur 44.4134 26.2743 31.7375 178.4691 78.6972, 80 ms
 
         32
 MERKMAL
 B30 original
 OK
-Farbe 935A5C, 14 Farben, Textur 52.265 24.1582 91.4682 0.3492 46.3152, 113 ms
+Farbe 935A5C, 14 Farben, Textur 52.265 24.1582 91.4682 0.3492 46.3152, 229 ms
 
         33
 MERKMAL
 B31 original
 OK
-Farbe 6B7780, 11 Farben, Textur 46.3202 15.9694 62.1748 179.8165 52.4565, 63 ms
+Farbe 6B7780, 11 Farben, Textur 46.3202 15.9694 62.1748 179.8165 52.4565, 113 ms
 
         34
 MERKMAL
 B32 original
 OK
-Farbe 101B34, 8 Farben, Textur 51.6245 4.1223 40.1394 1.0206 15.4195, 48 ms
+Farbe 101B34, 8 Farben, Textur 51.6245 4.1223 40.1394 1.0206 15.4195, 61 ms
 
         35
 MERKMAL
 B33 original
 OK
-Farbe C7C5C4, 3 Farben, Textur 62.0274 4.8384 84.169 178.5211 7.6041, 54 ms
+Farbe C7C5C4, 3 Farben, Textur 62.0274 4.8384 84.169 178.5211 7.6041, 104 ms
 
         36
 MERKMAL
 B34 original
 OK
-Farbe A5A5A5, 6 Farben, Textur 53.0292 26.9547 41.4016 0.9704 52.8376, 9 ms
+Farbe A5A5A5, 6 Farben, Textur 53.0292 26.9547 41.4016 0.9704 52.8376, 64 ms
 
         37
 MERKMAL
 B35 original
 OK
-Farbe 736866, 16 Farben, Textur 50.5429 19.6921 63.6447 0.3959 53.3548, 24 ms
+Farbe 736866, 16 Farben, Textur 50.5429 19.6921 63.6447 0.3959 53.3548, 62 ms
 
         38
 MERKMAL
 B36 original
 OK
-Farbe 404755, 9 Farben, Textur 47.6263 11.1114 44.5093 3.2741 34.8337, 12 ms
+Farbe 404755, 9 Farben, Textur 47.6263 11.1114 44.5093 3.2741 34.8337, 65 ms
 
         39
 MERKMAL
 B37 original
 OK
-Farbe 628EB3, 25 Farben, Textur 55.1057 25.5368 38.6114 178.6433 45.6248, 58 ms
+Farbe 628EB3, 25 Farben, Textur 55.1057 25.5368 38.6114 178.6433 45.6248, 116 ms
 
         40
 MERKMAL
 B38 original
 OK
-Farbe 8A5660, 14 Farben, Textur 51.2481 23.7614 79.2603 0.2018 53.6659, 80 ms
+Farbe 8A5660, 14 Farben, Textur 51.2481 23.7614 79.2603 0.2018 53.6659, 95 ms
 
         41
 MERKMAL
 B39 original
 OK
-Farbe 95A1B1, 15 Farben, Textur 56.6063 23.9192 62.3693 0.5288 46.9248, 31 ms
+Farbe 95A1B1, 15 Farben, Textur 56.6063 23.9192 62.3693 0.5288 46.9248, 80 ms
 
         42
 MERKMAL
 B40 original
 OK
-Farbe 6192BD, 15 Farben, Textur 58.1124 24.3692 53.9757 0.3659 35.0014, 10 ms
+Farbe 6192BD, 15 Farben, Textur 58.1124 24.3692 53.9757 0.3659 35.0014, 65 ms
 
         43
 MERKMAL
 B41 original
 OK
-Farbe 628EB3, 24 Farben, Textur 53.3533 26.9151 41.5248 177.2176 54.2494, 12 ms
+Farbe 628EB3, 24 Farben, Textur 53.3533 26.9151 41.5248 177.2176 54.2494, 64 ms
 
         44
 MERKMAL
 B42 original
 OK
-Farbe 5A6974, 9 Farben, Textur 52.4136 15.1436 52.0978 178.2368 52.0268, 14 ms
+Farbe 5A6974, 9 Farben, Textur 52.4136 15.1436 52.0978 178.2368 52.0268, 48 ms
 
         45
 MERKMAL
 V01 standbild
 OK
-Farbe 141D2F, 14 Farben, Textur 44.6699 5.1726 22.5783 15.6286 18.0461, 31 ms
+Farbe 141D2F, 14 Farben, Textur 44.6699 5.1726 22.5783 15.6286 18.0461, 104 ms
 
         46
 MERKMAL
 V02 standbild
 OK
-Farbe 8CA8BC, 21 Farben, Textur 51.8634 27.1776 89.7335 0.1483 33.7014, 8 ms
+Farbe 8CA8BC, 21 Farben, Textur 51.8634 27.1776 89.7335 0.1483 33.7014, 62 ms
 
         47
 MERKMAL
 V03 standbild
 OK
-Farbe 638AAC, 25 Farben, Textur 46.6216 20.2669 46.1775 176.9654 55.8201, 25 ms
+Farbe 638AAC, 25 Farben, Textur 46.6216 20.2669 46.1775 176.9654 55.8201, 62 ms
 
         48
 MERKMAL
 V04 standbild
 OK
-Farbe 808A9A, 26 Farben, Textur 49.2227 22.0493 52.638 0.2405 59.3915, 22 ms
+Farbe 808A9A, 26 Farben, Textur 49.2227 22.0493 52.638 0.2405 59.3915, 80 ms
 
         49
 MERKMAL
 V05 standbild
 OK
-Farbe 2C3441, 5 Farben, Textur 44.9995 8.8416 64.6452 0.1543 34.6372, 32 ms
+Farbe 2C3441, 5 Farben, Textur 44.9995 8.8416 64.6452 0.1543 34.6372, 95 ms
 
         50
 MERKMAL
 V06 standbild
 OK
-Farbe 8AA8BA, 19 Farben, Textur 38.9541 25.5053 74.1015 0.8108 62.1882, 0 ms
+Farbe 8AA8BA, 19 Farben, Textur 38.9541 25.5053 74.1015 0.8108 62.1882, 80 ms
 
         51
 MERKMAL
 F03 original
 OK
-Farbe 7598AB, 27 Farben, Textur 51.6176 18.5571 39.7231 3.517 25.3704, 32 ms
+Farbe 7598AB, 27 Farben, Textur 51.6176 18.5571 39.7231 3.517 25.3704, 111 ms
 
         52
 MERKMAL
 F10 standbild
 OK
-Farbe 8CA8BC, 21 Farben, Textur 51.8634 27.1776 89.7335 0.1483 33.7014, 29 ms
+Farbe 8CA8BC, 21 Farben, Textur 51.8634 27.1776 89.7335 0.1483 33.7014, 73 ms
 
         53
 MERKMAL
 F13 original
 OK
-Farbe 628EB3, 24 Farben, Textur 53.3533 26.9151 41.5248 177.2176 54.2494, 8 ms
+Farbe 628EB3, 24 Farben, Textur 53.3533 26.9151 41.5248 177.2176 54.2494, 55 ms
 
         54
 MERKMAL
 F14 original
 OK
-Farbe 8D9598, 23 Farben, Textur 50.8644 21.4723 46.0299 3.3124 28.0423, 65 ms
+Farbe 8D9598, 23 Farben, Textur 50.8644 21.4723 46.0299 3.3124 28.0423, 90 ms
 
         55
 SCORE
 B01 gegen das Archiv
 OK
-52 Vergleiche, 0 abweichend, 57 ms
+52 Vergleiche, 0 abweichend, 1083 ms
 
         56
 SCORE
@@ -6674,7 +6674,7 @@ F14,B04,F03,V04,B16
 SCORE
 B02 gegen das Archiv
 OK
-52 Vergleiche, 0 abweichend, 38 ms
+52 Vergleiche, 0 abweichend, 742 ms
 
         58
 SCORE
@@ -6686,7 +6686,7 @@ V01,B08,B18,B32,B06
 SCORE
 B07 gegen das Archiv
 OK
-52 Vergleiche, 0 abweichend, 18 ms
+52 Vergleiche, 0 abweichend, 261 ms
 
         60
 SCORE
@@ -6698,7 +6698,7 @@ B21,B25,B33,B12,B27
 SCORE
 B09 gegen das Archiv
 OK
-52 Vergleiche, 0 abweichend, 21 ms
+52 Vergleiche, 0 abweichend, 831 ms
 
         62
 SCORE
@@ -6710,7 +6710,7 @@ V06,B15,F10,V02,B13
 SCORE
 B24 gegen das Archiv
 OK
-52 Vergleiche, 0 abweichend, 66 ms
+52 Vergleiche, 0 abweichend, 980 ms
 
         64
 SCORE
@@ -6722,7 +6722,7 @@ B28,B11,B14,B17,B30
 SCORE
 V01 gegen das Archiv
 OK
-52 Vergleiche, 0 abweichend, 34 ms
+52 Vergleiche, 0 abweichend, 890 ms
 
         66
 SCORE
@@ -7132,12 +7132,12 @@ MERKMAL   alle lesbaren Medien, keine Fehlerfaelle          OK      52 mit Merkm
 MERKMAL   STILLIMAGE ohne Kopie des Bildes                  OK      0 Zeilen mit Inhalt
 MERKMAL   KA_BILDMERKMALE: Zahlen aus dem Text (B01)        OK      8D9598 141/149/152 23 6484B1 25.1429 50.8644 28.0423 1280x720
 MERKMAL   veraltet bei anderer Pruefsumme, neu gerechnet    OK      NEIN -> JA, Farbe 8D9598, 23 Farben
-SUCHE     zu_medium(B01): die fuenf aehnlichsten            OK      F14,B04,F03,V04,B16, 109 ms
-SUCHE     zu_medium(B02): die fuenf aehnlichsten            OK      V01,B08,B18,B32,B06, 39 ms
-SUCHE     zu_medium(B07): die fuenf aehnlichsten            OK      B21,B25,B33,B12,B27, 31 ms
-SUCHE     zu_medium(B09): die fuenf aehnlichsten            OK      V06,B15,F10,V02,B13, 31 ms
-SUCHE     zu_medium(B24): die fuenf aehnlichsten            OK      B28,B11,B14,B17,B30, 48 ms
-SUCHE     zu_medium(V01): die fuenf aehnlichsten            OK      B08,B02,B18,B32,B06, 37 ms
+SUCHE     zu_medium(B01): die fuenf aehnlichsten            OK      F14,B04,F03,V04,B16, 1037 ms
+SUCHE     zu_medium(B02): die fuenf aehnlichsten            OK      V01,B08,B18,B32,B06, 868 ms
+SUCHE     zu_medium(B07): die fuenf aehnlichsten            OK      B21,B25,B33,B12,B27, 245 ms
+SUCHE     zu_medium(B09): die fuenf aehnlichsten            OK      V06,B15,F10,V02,B13, 893 ms
+SUCHE     zu_medium(B24): die fuenf aehnlichsten            OK      B28,B11,B14,B17,B30, 1020 ms
+SUCHE     zu_medium(V01): die fuenf aehnlichsten            OK      B08,B02,B18,B32,B06, 851 ms
 SUCHE     Gewichte Farbe 2, Textur 0.5                      OK      51 Treffer, falsch gewogen 0, falsch sortiert 0
 SUCHE     Sammlung und Anzahl                               OK      4 Treffer, fremde Sammlung oder selbst: 0
 SUCHE     zu_bild mit der Datei von B01                     OK      B01=0,F14=0
@@ -7146,7 +7146,7 @@ SUCHE     zu_farbe: mindestens 20 Prozent                   OK      20 Prozent: 
 SUCHE     zu_merkmalen: nur Positionen (alles weiss)        OK      3 Treffer mit Positionsscore, ohne Farbscore
 FARBEN    farben(B01): Histogramm als Zeilen                OK      23 6484B1 100/132/177, zusammen 100 Prozent, 23 mit Namen
 PALETTE   farbname: die erste Farbe von COLOR_ADMIN         OK      F0F8FF AliceBlue -> AliceBlue
-PALETTE   paletten(B01): alle Paletten, sortiert            OK      12 von 12 Paletten, beste Urban_Classes (Deckung 8.9554, Nutzung 10.9726), 0 ms
+PALETTE   paletten(B01): alle Paletten, sortiert            OK      12 von 12 Paletten, beste Urban_Classes (Deckung 8.9554, Nutzung 10.9726), 16 ms
 PALETTE   Deckung und Nutzung in SQL nachgerechnet          OK      8.9554/10.9726, in SQL 8.9554/10.9726
 FEHLER    Medium gibt es nicht -> ORA-20820                 OK      ORA-20820: KA_AEHNLICH: Medium X99 gibt es nicht
 FEHLER    Ton hat keine Merkmale -> ORA-20821               OK      ORA-20821: KA_AEHNLICH: A01 hat keine Merkmale (Art AUDIO, Status ANALYSIERT)
@@ -7160,7 +7160,7 @@ FEHLER    Anzahl 0 -> ORA-20824                             OK      ORA-20824: K
 FEHLER    fremde Datei ist kein Bild -> ORA-20702           OK      ORA-20702: ORDX-0102: Format nicht erkannt: keine bekannte Signatur und kein Text
 FEHLER    Merkmale ungueltig -> ORA-20707                   OK      ORA-20707: ORDX-0701: Merkmal ungueltig: Farbe als sechs Hexziffern erwartet, nicht XYZ
 --------------------------------------------------------------------------------------------------------------
-Tests: 34   OK: 34   FEHLER: 0   INFO: 0   (0,9 s)   -> Teil 101 bestanden
+Tests: 34   OK: 34   FEHLER: 0   INFO: 0   (8,0 s)   -> Teil 101 bestanden
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -7222,37 +7222,37 @@ NEIN -> JA, Farbe 8D9598, 23 Farben
 SUCHE
 zu_medium(B01): die fuenf aehnlichsten
 OK
-F14,B04,F03,V04,B16, 109 ms
+F14,B04,F03,V04,B16, 1037 ms
 
          9
 SUCHE
 zu_medium(B02): die fuenf aehnlichsten
 OK
-V01,B08,B18,B32,B06, 39 ms
+V01,B08,B18,B32,B06, 868 ms
 
         10
 SUCHE
 zu_medium(B07): die fuenf aehnlichsten
 OK
-B21,B25,B33,B12,B27, 31 ms
+B21,B25,B33,B12,B27, 245 ms
 
         11
 SUCHE
 zu_medium(B09): die fuenf aehnlichsten
 OK
-V06,B15,F10,V02,B13, 31 ms
+V06,B15,F10,V02,B13, 893 ms
 
         12
 SUCHE
 zu_medium(B24): die fuenf aehnlichsten
 OK
-B28,B11,B14,B17,B30, 48 ms
+B28,B11,B14,B17,B30, 1020 ms
 
         13
 SUCHE
 zu_medium(V01): die fuenf aehnlichsten
 OK
-B08,B02,B18,B32,B06, 37 ms
+B08,B02,B18,B32,B06, 851 ms
 
         14
 SUCHE
@@ -7306,7 +7306,7 @@ F0F8FF AliceBlue -> AliceBlue
 PALETTE
 paletten(B01): alle Paletten, sortiert
 OK
-12 von 12 Paletten, beste Urban_Classes (Deckung 8.9554, Nutzung 10.9726), 0 ms
+12 von 12 Paletten, beste Urban_Classes (Deckung 8.9554, Nutzung 10.9726), 16 ms
 
         23
 PALETTE
@@ -7385,7 +7385,7 @@ ORA-20707: ORDX-0701: Merkmal ungueltig: Farbe als sechs Hexziffern erwartet, ni
 
 
 === 102 Selbsttest Stufe 7a: Metadaten (getMetadata, putMetadata) ===
-ENGINE    Version 0.7.x, Teilstufe ab 7a, Java = PL/SQL     OK      PL/SQL 0.7.0, Java 0.7.0, Teilstufe 7a
+ENGINE    Version 0.7.x, Teilstufe ab 7a, Java = PL/SQL     OK      PL/SQL 0.7.1, Java 0.7.1, Teilstufe 7c
 ENGINE    Schema urn:ordx:medium:1 registriert              OK      http://xmlns.ordx.local/medium-1.xsd: ORDX, binaer YES
 LESEN     media/metadaten.json                              OK      80 Bilder im Soll
 LESEN     Arten, Dokumente, SHA-256 des XML wie ausserhalb  OK      78 von 78 Bildern gleich, 2 von 2 Fehlerfaellen mit FEHLER
@@ -7430,7 +7430,7 @@ FEHLER    putMetadata mit ungueltigem XMP -> ORA-20707      OK      ORA-20707: O
 FEHLER    PNG in UTF-16 -> ORA-20707                        OK      ORA-20707: ORDX-0804: Kodierung UTF-16 geht nicht: PNGF traegt XMP nur in UTF-8
 FEHLER    BMP kann kein XMP -> ORA-20706                    OK      ORA-20706: ORDX-0805: BMPF kann kein XMP aufnehmen (nur JFIF, TIFF, PNGF, GIFF)
 --------------------------------------------------------------------------------------------------------------
-Tests: 44   OK: 44   FEHLER: 0   INFO: 0   (2,5 s)   -> Teil 102 bestanden
+Tests: 44   OK: 44   FEHLER: 0   INFO: 0   (3,1 s)   -> Teil 102 bestanden
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -7450,7 +7450,7 @@ MELDUNG
 ENGINE
 Version 0.7.x, Teilstufe ab 7a, Java = PL/SQL
 OK
-PL/SQL 0.7.0, Java 0.7.0, Teilstufe 7a
+PL/SQL 0.7.1, Java 0.7.1, Teilstufe 7c
 
          2
 ENGINE
@@ -7752,27 +7752,27 @@ SUCHE      entlang: B01 hat keine Spur -> ORA-20843          OK      ORA-20843: 
 SUCHE      umkreis: Breite 95 -> ORA-20844                   OK      ORA-20844: KA_RAUM: Breite 95, Laenge 8 ungueltig
 SUCHE      umkreis_ort: Abstand 0 -> ORA-20844               OK      ORA-20844: KA_RAUM: Abstand 0 m ungueltig (groesser als 0, hoechstens 21 000 km)
 SUCHE      naechste: Anzahl 0 -> ORA-20844                   OK      ORA-20844: KA_RAUM: Anzahl 0 ungueltig (1 bis 1000)
-M1374    BILD     ANALYSIERT JFIF      68876    202 ms  Dublette von B01
-FASSUNG    Kopie von B01: Schritt METADATEN, Position EXIF   OK      M1374: KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN (METADATEN OK); EXIF, XMP JJJ, Position EXIF 0 m vom Fundort
+M1384    BILD     ANALYSIERT JFIF      68876    254 ms  Dublette von B01
+FASSUNG    Kopie von B01: Schritt METADATEN, Position EXIF   OK      M1384: KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN (METADATEN OK); EXIF, XMP JJJ, Position EXIF 0 m vom Fundort
 FASSUNG    xmp_setzen: Fassung 1, Original bleibt            OK      Fassung 1: "Selbsttest 103: erste Fassung", Original "Leuchtturm Westerheversand im Morgenlicht", von ORD_DEMO
-FASSUNG    in_datei: Ableitung METADATEN mit neuem XMP       OK      Ableitung 282: METADATEN EIGEN JA, XMP-Fassung 1, JFIF; XMP in der Datei "Selbsttest 103: erste Fassung"
+FASSUNG    in_datei: Ableitung METADATEN mit neuem XMP       OK      Ableitung 295: METADATEN EIGEN JA, XMP-Fassung 1, JFIF; XMP in der Datei "Selbsttest 103: erste Fassung"
 FASSUNG    in_datei: EXIF und Masse wie im Original          OK      EXIF 1318 Zeichen gleich, 1280x720, 69124 statt 68876 Byte
 FASSUNG    zweite Fassung: veraltet, erneuern, aktuell       OK      Fassung 2: vorher NEIN, erneuert 1, nachher JA, XMP-Fassung 2
-FASSUNG    in_datei noch einmal: dieselbe Zeile              OK      Ableitung 282 -> 282, 1 Zeile(n) METADATEN
+FASSUNG    in_datei noch einmal: dieselbe Zeile              OK      Ableitung 295 -> 295, 1 Zeile(n) METADATEN
 FASSUNG    xmp_setzen: XMP ohne rdf:RDF -> ORA-20832         OK      ORA-20832: KA_META: das XMP ist nicht gueltig nach Oracles Schema xmp (genau ein rdf:RDF in xmpMetadata)
 FASSUNG    xmp_setzen: EXIF statt XMP -> ORA-20832           OK      ORA-20832: KA_META: exifMetadata ist kein xmpMetadata im Namensraum http://xmlns.oracle.com/ord/meta/xmp
 FASSUNG    xmp_setzen: A01 ist kein Bild -> ORA-20833        OK      ORA-20833: KA_META: A01 ist kein Bild (Art AUDIO) - XMP schreibt ORDX nur in Bilder
 FASSUNG    xmp_setzen: BMP (B20) traegt kein XMP -> ORA-20833OK      ORA-20833: KA_META: B20 (BMPF) kann kein XMP tragen - nur analysierte JPEG, TIFF, PNG und GIF
 FASSUNG    xmp_verwerfen: Fassung und Ableitung weg          OK      0 Ableitungen METADATEN, Zaehler bleibt bei 2, geltendes XMP "Leuchtturm Westerheversand im Morgenlicht"
-FASSUNG    in_datei ohne Fassung -> ORA-20834                OK      ORA-20834: KA_META: M1374 hat keine bearbeitete Fassung des XMP (ka_meta.xmp_setzen)
-FASSUNG    ka_ableiten.metadaten ohne Fassung -> ORA-20813   OK      ORA-20813: KA_ABLEITEN: M1374 hat keine bearbeitete Fassung des XMP (ka_meta.xmp_setzen)
+FASSUNG    in_datei ohne Fassung -> ORA-20834                OK      ORA-20834: KA_META: M1384 hat keine bearbeitete Fassung des XMP (ka_meta.xmp_setzen)
+FASSUNG    ka_ableiten.metadaten ohne Fassung -> ORA-20813   OK      ORA-20813: KA_ABLEITEN: M1384 hat keine bearbeitete Fassung des XMP (ka_meta.xmp_setzen)
 REGELN     EXIF mit Breite 95 in KA_METADATEN (CHECK) -> ORA-OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_METADATEN_EXIF_CK) verletzt
 REGELN     MEDIUM ohne Pflichtattribute (binaer, voll)       OK      ORA-64464: XML-Ereignisfehler
 REGELN     Ableitung METADATEN ohne Fassung -> ORA-2290      OK      ORA-02290: CHECK-Constraint (ORD_DEMO.KA_ABLEITUNG_FASSUNG_CK) verletzt
 AUFRAEUMEN Kopie entfernt, ihre Zeilen mit (CASCADE)         OK      0 Zeilen uebrig
 AUFRAEUMEN Medien, Laeufe, Protokoll wie vorher              OK      92 Medien, 2 Laeufe, 568 Protokollzeilen (vorher 92, 2, 568)
 --------------------------------------------------------------------------------------------------------------
-Tests: 54   OK: 53   FEHLER: 0   INFO: 1   (5,0 s)   -> Teil 103 bestanden
+Tests: 54   OK: 53   FEHLER: 0   INFO: 1   (5,9 s)   -> Teil 103 bestanden
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -8008,7 +8008,7 @@ ORA-20844: KA_RAUM: Anzahl 0 ungueltig (1 bis 1000)
 FASSUNG
 Kopie von B01: Schritt METADATEN, Position EXIF
 OK
-M1374: KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN (METADATEN OK); EXIF, XMP JJJ, Position EXIF 0 m vom Fundort
+M1384: KOPF,LADEN,PRUEFSUMME,ANALYSE,VORSCHAU,MERKMALE,METADATEN,ROH,SPEICHERN (METADATEN OK); EXIF, XMP JJJ, Position EXIF 0 m vom Fundort
 
         38
 FASSUNG
@@ -8020,7 +8020,7 @@ Fassung 1: "Selbsttest 103: erste Fassung", Original "Leuchtturm Westerheversand
 FASSUNG
 in_datei: Ableitung METADATEN mit neuem XMP
 OK
-Ableitung 282: METADATEN EIGEN JA, XMP-Fassung 1, JFIF; XMP in der Datei "Selbsttest 103: erste Fassung"
+Ableitung 295: METADATEN EIGEN JA, XMP-Fassung 1, JFIF; XMP in der Datei "Selbsttest 103: erste Fassung"
 
         40
 FASSUNG
@@ -8038,7 +8038,7 @@ Fassung 2: vorher NEIN, erneuert 1, nachher JA, XMP-Fassung 2
 FASSUNG
 in_datei noch einmal: dieselbe Zeile
 OK
-Ableitung 282 -> 282, 1 Zeile(n) METADATEN
+Ableitung 295 -> 295, 1 Zeile(n) METADATEN
 
         43
 FASSUNG
@@ -8074,13 +8074,13 @@ OK
 FASSUNG
 in_datei ohne Fassung -> ORA-20834
 OK
-ORA-20834: KA_META: M1374 hat keine bearbeitete Fassung des XMP (ka_meta.xmp_setzen)
+ORA-20834: KA_META: M1384 hat keine bearbeitete Fassung des XMP (ka_meta.xmp_setzen)
 
         49
 FASSUNG
 ka_ableiten.metadaten ohne Fassung -> ORA-20813
 OK
-ORA-20813: KA_ABLEITEN: M1374 hat keine bearbeitete Fassung des XMP (ka_meta.xmp_setzen)
+ORA-20813: KA_ABLEITEN: M1384 hat keine bearbeitete Fassung des XMP (ka_meta.xmp_setzen)
 
         50
 REGELN
@@ -8117,48 +8117,119 @@ OK
 
 
 === 104 Selbsttest Stufe 7c: Textauszug aus Dokumenten ===
-        l_json := ordx.ordx_format.textauszug(BFILENAME(c_dir, s.datei), name(s.datei), l_text);
-                                   *
-FEHLER in Zeile 196:
-ORA-06550: Zeile 196, Spalte 36:
-PLS-00302: Komponente 'TEXTAUSZUG' muss deklariert werden
-ORA-06550: Zeile 196, Spalte 9:
-PL/SQL: Statement ignored
-ORA-06550: Zeile 244, Spalte 36:
-PLS-00302: Komponente 'TEXTAUSZUG' muss deklariert werden
-ORA-06550: Zeile 244, Spalte 9:
-PL/SQL: Statement ignored
-ORA-06550: Zeile 281, Spalte 32:
-PLS-00302: Komponente 'TEXTAUSZUG' muss deklariert werden
-ORA-06550: Zeile 281, Spalte 5:
-PL/SQL: Statement ignored
-ORA-06550: Zeile 285, Spalte 32:
-PLS-00302: Komponente 'TEXTAUSZUG' muss deklariert werden
-ORA-06550: Zeile 285, Spalte 5:
-PL/SQL: Statement ignored
-ORA-06550: Zeile 291, Spalte 32:
-PLS-00302: Komponente 'TEXTAUSZUG' muss deklariert werden
-ORA-06550: Zeile 291, Spalte 5:
-PL/SQL: Statement ignored
-ORA-06550: Zeile 294, Spalte 32:
-PLS-00302: Komponente 'TEXTAUSZUG' muss deklariert werden
-ORA-06550: Zeile 294, Spalte 5:
-PL/SQL: Statement ignored
-ORA-06550: Zeile 303, Spalte 34:
-PLS-00302: Komponente 'TEXTAUSZUG' muss deklariert werden
-ORA-06550: Zeile 303, Spalte 7:
-PL/SQL: Statement ignored
-ORA-06550: Zeile 330, Spalte 32:
-PLS-00302: Komponente 'TEXTAUSZUG' muss deklariert werden
-ORA-06550: Zeile 330, Spalte 5:
-PL/SQL: Statement ignored
-ORA-06550: Zeile 333, Spalte 32:
-PLS-00302: Komponente 'TEXTAUSZUG' muss deklariert werden
-ORA-06550: Zeile 333, Spalte 5:
-PL/SQL: Statement ignored
-ORA-06550: Zeile 337, Spalte 32:
-PLS-00302: Komponente 'TEXTAUSZUG' muss deklariert werden
-ORA-06550: Zeile 337, Spalte 5:
-PL/SQL: Statement ignored
 
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+ENGINE    Version 0.7.x ab 0.7.1, Teilstufe ab 7c, Java = PL/SQLOK      PL/SQL 0.7.1, Java 0.7.1, Teilstufe 7c
+LESEN     jedes Dokument wie ausserhalb (texte.json)            OK      19 von 19 Dokumenten Zeichen fuer Zeichen gleich
+SOLL      Wortzahl wie vom Generator geschrieben                OK      18 von 18 Dokumenten
+SOLL      jeder Suchbegriff steht im Text                       OK      41 von 41 Suchbegriffen
+QUELLE    D09: BLOB wie BFILE                                   OK      220 Woerter, 1 Seite(n), SHA d7e65a88a9eb
+QUELLE    D09: ORDSource lokal und als Datei                    OK      beide SHA d7e65a88a9eb
+QUELLE    D09 aus dem Archiv                                    OK      SHA d7e65a88a9eb
+JSON      analysieren bleibt ohne text_... (wie 0.7.0)          OK      {"status":"OK","art":"DOKUMENT","format":"PDF","mime":"application/pdf","bytes":4929,"endung":"pdf","bom":false,"seiten":1,"pdf_version":"1.4","fass
+ungen":1,"xm
+FEHLER    Bild hat keinen Text (ORA-20706)                      OK      ORDX-0520: Kein Text: Inhalt ist BILD (JFIF), Text haben nur Dokumente
+FEHLER    leerer Inhalt (ORA-20701)                             OK      ORDX-0101: Inhalt ist leer (0 Byte)
+FEHLER    BLOB ist NULL (ORA-20705)                             OK      ORDX-0901: Kein Inhalt: textauszug: BLOB ist NULL
+FEHLER    Datei fehlt (ORA-20705)                               OK      ORDX-0901: Kein Inhalt: ORD_DEMO_MEDIEN/dokumente/gibt_es_nicht.txt: ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich Das System kann d
+ie angegebene Datei ni
+FEHLER    Text mit Endung .pdf (F09) (ORA-20702)                OK      ORDX-0112: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
+--------------------------------------------------------------------------------------------------------------
+Tests: 13   OK: 13   FEHLER: 0   INFO: 0   (0,1 s)   -> Teil 104 bestanden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+ResultSet #1
+
+        NR
+----------
+BEREICH
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEST
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STATUS
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+MELDUNG
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         1
+ENGINE
+Version 0.7.x ab 0.7.1, Teilstufe ab 7c, Java = PL/SQL
+OK
+PL/SQL 0.7.1, Java 0.7.1, Teilstufe 7c
+
+         2
+LESEN
+jedes Dokument wie ausserhalb (texte.json)
+OK
+19 von 19 Dokumenten Zeichen fuer Zeichen gleich
+
+         3
+SOLL
+Wortzahl wie vom Generator geschrieben
+OK
+18 von 18 Dokumenten
+
+         4
+SOLL
+jeder Suchbegriff steht im Text
+OK
+41 von 41 Suchbegriffen
+
+         5
+QUELLE
+D09: BLOB wie BFILE
+OK
+220 Woerter, 1 Seite(n), SHA d7e65a88a9eb
+
+         6
+QUELLE
+D09: ORDSource lokal und als Datei
+OK
+beide SHA d7e65a88a9eb
+
+         7
+QUELLE
+D09 aus dem Archiv
+OK
+SHA d7e65a88a9eb
+
+         8
+JSON
+analysieren bleibt ohne text_... (wie 0.7.0)
+OK
+{"status":"OK","art":"DOKUMENT","format":"PDF","mime":"application/pdf","bytes":4929,"endung":"pdf","bom":false,"seiten":1,"pdf_version":"1.4","fassungen":1,"xm
+
+         9
+FEHLER
+Bild hat keinen Text (ORA-20706)
+OK
+ORDX-0520: Kein Text: Inhalt ist BILD (JFIF), Text haben nur Dokumente
+
+        10
+FEHLER
+leerer Inhalt (ORA-20701)
+OK
+ORDX-0101: Inhalt ist leer (0 Byte)
+
+        11
+FEHLER
+BLOB ist NULL (ORA-20705)
+OK
+ORDX-0901: Kein Inhalt: textauszug: BLOB ist NULL
+
+        12
+FEHLER
+Datei fehlt (ORA-20705)
+OK
+ORDX-0901: Kein Inhalt: ORD_DEMO_MEDIEN/dokumente/gibt_es_nicht.txt: ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich Das System kann die angegebene Datei nicht finden.
+
+        13
+FEHLER
+Text mit Endung .pdf (F09) (ORA-20702)
+OK
+ORDX-0112: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
+
+
+13 Zeilen ausgewählt.
 
