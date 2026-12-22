@@ -8,11 +8,11 @@
 --   4. der Trockenlauf: was faellt, wenn Oracle Multimedia entfernt wird
 -- Aendert keine Daten; das Skript laesst sich wiederholen.
 --
--- Aufruf aus dem Repo-Verzeichnis, nach @install/stufe8b_aktualisieren.sql:
+-- Aufruf aus dem Repo-Verzeichnis, nach @install/laden.sql:
 --   sqlplus ord_demo@pdborcl
 --   @install/vergleich.sql
 --
--- Protokoll: doc/pruefung/stufe8b_vergleich.txt
+-- Protokoll: doc/pruefung/vergleich.txt
 -- ===========================================================================
 
 SET ECHO OFF
@@ -26,7 +26,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe8b_vergleich.txt
+SPOOL doc/pruefung/vergleich.txt
 
 @install/30_ord_demo/36_modernindex.sql
 

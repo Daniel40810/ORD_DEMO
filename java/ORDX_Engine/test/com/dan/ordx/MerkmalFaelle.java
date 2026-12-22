@@ -27,7 +27,7 @@ import javax.imageio.ImageIO;
  * Gewichte, Fehlerfaelle; mit media/ dazu jedes Archivbild gegen veraenderte
  * Fassungen von sich selbst.
  * Ohne JUnit: in NetBeans mit "Run File" (Umschalt+F6) starten.
- * Protokoll: doc/pruefung/stufe6_merkmalfaelle.txt
+ * Protokoll: doc/pruefung/merkmalfaelle.txt
  */
 public final class MerkmalFaelle {
 
@@ -55,7 +55,7 @@ public final class MerkmalFaelle {
         zeile("----------------------------------------");
         zeile("Faelle: " + (ok + fehler) + "  OK: " + ok + "  FEHLER: " + fehler);
         if (d != null) {
-            File datei = new File(d, "doc/pruefung/stufe6_merkmalfaelle.txt");
+            File datei = new File(d, "doc/pruefung/merkmalfaelle.txt");
             Files.write(datei.toPath(), PROTOKOLL.toString().getBytes(StandardCharsets.UTF_8));
             System.out.println("Protokoll: " + datei.getPath());
         }

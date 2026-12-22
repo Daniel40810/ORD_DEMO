@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - ORDX-Engine erneuern, ohne neu zu installieren (ab Stufe 4c)
+-- ORD_DEMO - ORDX-Engine erneuern, ohne neu zu installieren
 --
 -- Ersetzt nur die Engine: ORDX_INFO (20) und die Java-Quellen (21), danach
 -- werden die ungueltig gewordenen PL/SQL-Objekte in ORDX und ORD_DEMO neu
@@ -7,10 +7,11 @@
 -- bleiben unberuehrt - laden.sql muss danach NICHT erneut laufen.
 --
 -- Gedacht fuer Versionen, die sich nur in der dritten Stelle unterscheiden
--- (0.4.0 -> 0.4.1): Sie liefern dieselben Ergebnisse (JSON, comments), die
+-- (1.0.0 -> 1.0.1): Sie liefern dieselben Ergebnisse (JSON, comments), die
 -- Pakete 22-29 und ihre Aufrufschnittstellen bleiben gleich. Aendert sich die
--- erste oder zweite Stelle, gehoert die volle Installation (install.sql) dazu
--- - oder der Nachtrag der jeweiligen Stufe.
+-- erste oder zweite Stelle, bricht das Skript ab, bevor es die Java-Quellen
+-- anfasst: Dann gehoert die volle Installation dazu (install.sql, laden.sql),
+-- denn im Archiv gilt alles Gerechnete als veraltet.
 --
 -- Aufruf als SYS AS SYSDBA direkt in der PDB, aus dem Repo-Verzeichnis:
 --   sqlplus sys@pdborcl as sysdba
@@ -25,7 +26,7 @@
 -- neue Engine laeuft als ORD_DEMO (Selbsttest, ORD_Studio C3Check), weil
 -- ORDX_FORMAT mit den Rechten des Aufrufers arbeitet (SYS: ORA-06598).
 --
--- Protokoll: doc/pruefung/stufe4c_aktualisieren.txt
+-- Protokoll: doc/pruefung/ordx_aktualisieren.txt
 -- ===========================================================================
 SET ECHO OFF
 SET VERIFY OFF
@@ -40,11 +41,13 @@ SET DEFINE OFF
 
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 WHENEVER OSERROR EXIT FAILURE ROLLBACK
-SPOOL doc/pruefung/stufe4c_aktualisieren.txt
+SPOOL doc/pruefung/ordx_aktualisieren.txt
 
 PROMPT
-PROMPT ORD_DEMO - ORDX-Engine erneuern (Stufe 4c, ORDX 0.4.1)
-PROMPT =======================================================
+PROMPT ORD_DEMO - ORDX-Engine erneuern (ORDX_INFO und Java-Quellen)
+PROMPT ===========================================================
+
+VARIABLE ordx_vorher VARCHAR2(20)
 
 PROMPT
 PROMPT Vorher
@@ -72,6 +75,8 @@ BEGIN
     -- Nur die PL/SQL-Seite: ein Aufruf der Java-Engine wuerde die alten Klassen
     -- in diese Sitzung laden, und nach dem Austausch verwirft Oracle deren
     -- Java-Zustand beim naechsten Aufruf einmal (ORA-29549).
+    EXECUTE IMMEDIATE 'SELECT ordx.ordx_info.version FROM dual' INTO l_wert;
+    :ordx_vorher := SUBSTR(l_wert, 1, 20);
     EXECUTE IMMEDIATE 'SELECT ordx.ordx_info.version || '' (Teilstufe '' || ordx.ordx_info.teilstufe'
                    || ' || '')'' FROM dual'
       INTO l_wert;
@@ -93,6 +98,23 @@ END;
 SELECT COUNT(*) AS medien_vorher FROM ord_demo.ka_medium;
 
 @install/20_ordx/20_ordx_info.sql
+ALTER SESSION SET CURRENT_SCHEMA = SYS;
+
+PROMPT
+PROMPT === Passt die neue Version zum geladenen Archiv? ===
+DECLARE
+  l_neu VARCHAR2(20);
+BEGIN
+  l_neu := ordx.ordx_info.version;
+  DBMS_OUTPUT.PUT_LINE('  ORDX_INFO jetzt: ' || l_neu || ', bisher: ' || NVL(:ordx_vorher, 'nicht ermittelbar'));
+  IF :ordx_vorher IS NULL
+     OR NVL(REGEXP_SUBSTR(:ordx_vorher, '^[0-9]+[.][0-9]+'), '-') <> NVL(REGEXP_SUBSTR(l_neu, '^[0-9]+[.][0-9]+'), '+') THEN
+    RAISE_APPLICATION_ERROR(-20195, 'Von ' || NVL(:ordx_vorher, '?') || ' nach ' || l_neu || ' aendert sich die erste oder'
+                            || ' zweite Stelle (oder die bisherige Version ist nicht zu ermitteln): bitte neu installieren'
+                            || ' und laden (@install/install.sql, @install/laden.sql). Ersetzt ist bisher nur ORDX_INFO.');
+  END IF;
+END;
+/
 
 -- 21 bricht am Ende ab, wenn eine Java-Klasse ungueltig ist. Beim Ersetzen
 -- (statt Neuanlegen) kann eine Klasse kurz ungueltig bleiben, deren Abhaengige
@@ -140,7 +162,7 @@ BEGIN
     END LOOP;
     RAISE_APPLICATION_ERROR(-20193, l_ungueltig || ' ungueltige Java-Objekte in ORDX.');
   END IF;
-  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (0.4.1: 70, 0.5.0: 90, ab 0.5.1: 93, 0.6.0: 98, 0.7.0: 109, ab 0.7.1: 119).');
+  DBMS_OUTPUT.PUT_LINE('  ' || l_quellen || ' Java-Quellen, alle Klassen gueltig (1.0.0: 119).');
 
   DBMS_UTILITY.COMPILE_SCHEMA(schema => 'ORDX', compile_all => FALSE);
   DBMS_UTILITY.COMPILE_SCHEMA(schema => 'ORD_DEMO', compile_all => FALSE);
@@ -188,9 +210,9 @@ BEGIN
   END IF;
   DBMS_OUTPUT.PUT_LINE('  ORDX jetzt: ' || l_version || ' (Teilstufe ' || l_teil || ', Java '
                        || NVL(l_engine, '-') || ')');
-  IF l_version <> '0.4.1' OR l_teil <> '4c' OR NVL(l_engine, '-') <> l_version THEN
-    RAISE_APPLICATION_ERROR(-20195, 'Erwartet ORDX 0.4.1, Teilstufe 4c, Java = PL/SQL - bekommen '
-                            || l_version || ' / ' || l_teil || ' / ' || NVL(l_engine, '-'));
+  IF NVL(l_engine, '-') <> l_version THEN
+    RAISE_APPLICATION_ERROR(-20195, 'Erwartet Java = PL/SQL - bekommen PL/SQL ' || l_version || ' (Teilstufe '
+                            || l_teil || '), Java ' || NVL(l_engine, '-'));
   END IF;
   -- Eine Analyse als Probe gehoert zu ORD_DEMO (Aufruferrechte, siehe oben):
   -- der Selbsttest und ORD_Studio (Umgebungscheck, C3Check) laufen so.
@@ -201,8 +223,8 @@ END;
 SELECT COUNT(*) AS medien_nachher FROM ord_demo.ka_medium;
 
 PROMPT
-PROMPT ORDX-Engine erneuert: 0.4.1 (Teilstufe 4c). Das Archiv ist unveraendert;
-PROMPT ORD_Studio meldet im Umgebungscheck "ORDX (Datenbank)" jetzt OK.
+PROMPT ORDX-Engine erneuert, das Archiv ist unveraendert. Danach als ORD_DEMO:
+PROMPT @install/selbsttest.sql
 
 SPOOL OFF
 WHENEVER SQLERROR CONTINUE

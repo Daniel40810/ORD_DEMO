@@ -6,7 +6,7 @@
 -- Datenbank). Die OJVM muss auf dieselben Zahlen kommen, Stelle fuer Stelle.
 -- Schreibt nur kurz in KA_BILD.STILLIMAGE und rollt das zurueck.
 --
--- ENGINE    Version 0.6.x, Teilstufe ab 6a, Java = PL/SQL
+-- ENGINE    Version ab 0.6, Teilstufe ab 6a, Java = PL/SQL
 -- MERKMAL   je Medium des Archivs (45 Bilder, 7 Standbilder): merkmalsbild aus
 --           der Datei bzw. dem Einzelbild 1, alle vier Merkmale wie das Soll
 -- SCORE     sechs Suchbilder gegen das ganze Archiv (vergleichen): vier Scores
@@ -178,14 +178,14 @@ CREATE OR REPLACE PROCEDURE ka_test_100 AS
 BEGIN
   -- ============================================================== ENGINE
   BEGIN
-    melde('ENGINE', 'Version 0.6.x/0.7.x, Teilstufe ab 6a, Java = PL/SQL',
-          ja(REGEXP_LIKE(ordx.ordx_info.version, '^0\.[67]\.') AND ordx.ordx_info.teilstufe >= '6a'
+    melde('ENGINE', 'Version ab 0.6, Teilstufe ab 6a, Java = PL/SQL',
+          ja(REGEXP_LIKE(ordx.ordx_info.version, '^(0\.[6-9]|[1-9][0-9]*\.[0-9]+)\.') AND ordx.ordx_info.teilstufe >= '6a'
              AND ordx.ordx_info.engine_version = ordx.ordx_info.version),
           'PL/SQL ' || ordx.ordx_info.version || ', Java ' || ordx.ordx_info.engine_version ||
           ', Teilstufe ' || ordx.ordx_info.teilstufe);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('ENGINE', 'Version 0.6.x, Teilstufe ab 6a, Java = PL/SQL', FALSE, SQLERRM);
+      melde('ENGINE', 'Version ab 0.6, Teilstufe ab 6a, Java = PL/SQL', FALSE, SQLERRM);
   END;
 
   -- ============================================================= MERKMAL

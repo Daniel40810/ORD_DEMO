@@ -29,7 +29,7 @@ import javax.xml.validation.Validator;
  * von getMetadata, putMetadata in jedem Format samt Kodierungen, Grenze und
  * Fehlern, und process mit und ohne Metadaten.
  * Ohne JUnit: in NetBeans mit "Run File" (Umschalt+F6) starten.
- * Protokoll: doc/pruefung/stufe7a_metadatenfaelle.txt
+ * Protokoll: doc/pruefung/metadatenfaelle.txt
  */
 public final class MetadatenFaelle {
 
@@ -69,7 +69,7 @@ public final class MetadatenFaelle {
         process();
         zeile("----------------------------------------");
         zeile("Faelle: " + (ok + fehler) + "  OK: " + ok + "  FEHLER: " + fehler + (info > 0 ? "  INFO: " + info : ""));
-        File datei = new File(d, "doc/pruefung/stufe7a_metadatenfaelle.txt");
+        File datei = new File(d, "doc/pruefung/metadatenfaelle.txt");
         Files.write(datei.toPath(), PROTOKOLL.toString().getBytes(StandardCharsets.UTF_8));
         System.out.println("Protokoll: " + datei.getPath());
         System.exit(fehler == 0 ? 0 : 1);

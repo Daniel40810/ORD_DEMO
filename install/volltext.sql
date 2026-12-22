@@ -1,7 +1,7 @@
 -- ===========================================================================
 -- ORD_DEMO - Stufe 7c: Volltext nachholen (als ORD_DEMO)
 --
--- Fuer ein Archiv, das vor 7c geladen wurde:
+-- Fuer ein geladenes Archiv, dem Text oder Indizes fehlen oder veraltet sind:
 --   1. Vorgaben und die beiden Indizes fuer Oracle Text (35_volltextindex.sql;
 --      schon da: bleibt, gestoert: wird neu gebaut)
 --   2. Text und Sprache aller Dokumente nach KA_TEXT (ka_volltext.nachholen)
@@ -9,11 +9,11 @@
 -- macht das alles von selbst. Das Skript laesst sich wiederholen: Was aktuell
 -- ist, bleibt.
 --
--- Aufruf aus dem Repo-Verzeichnis, nach @install/stufe8a_aktualisieren.sql:
+-- Aufruf aus dem Repo-Verzeichnis:
 --   sqlplus ord_demo@pdborcl
 --   @install/volltext.sql
 --
--- Protokoll: doc/pruefung/stufe7c_volltext.txt
+-- Protokoll: doc/pruefung/volltext.txt
 -- ===========================================================================
 
 SET ECHO OFF
@@ -27,7 +27,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe7c_volltext.txt
+SPOOL doc/pruefung/volltext.txt
 
 @install/30_ord_demo/35_volltextindex.sql
 

@@ -1,0 +1,88 @@
+ORDX Textfaelle - Engine 1.0.0, Teilstufe 9b, Java 21.0.13.1
+
+== Dokumente des Manifests gegen die Sollwerte des Generators
+OK     D01 TXT, 271 Woerter
+OK     D02 TXT, 761 Woerter
+OK     D03 CSV, 752 Woerter
+OK     D04 HTML, 204 Woerter
+OK     D05 HTML, 157 Woerter
+OK     D06 RTF, 260 Woerter
+OK     D07 XML, 384 Woerter
+OK     D08 GPX, 37 Woerter
+OK     D09 PDF, 220 Woerter
+OK     D10 PDF, 100 Woerter
+OK     F15 PDF, 220 Woerter
+OK     F19 XML, 384 Woerter
+OK     P37 PDF, 57 Woerter
+OK     P38 PDF, 32 Woerter
+OK     P39 TXT, 40 Woerter
+OK     P40 XML, 24 Woerter
+OK     P41 HTML, 42 Woerter
+OK     P42 RTF, 25 Woerter
+OK     alle Dokumente mit Text haben Sollwerte
+
+== TXT
+OK     Zeilenenden, Leerzeilen, Seitenvorschub
+OK     Steuerzeichen wird Leerraum
+OK     Innere Abstaende bleiben (Tabellen)
+OK     BOM, geschuetztes Leerzeichen, weicher Trennstrich, Ligatur
+OK     windows-1252 trotz Angabe ISO-8859-1
+OK     Zeichen ausserhalb der BMP
+OK     Woerter zaehlen: Buchstaben und Ziffern
+
+== CSV
+OK     Semikolon, Anfuehrungszeichen, Umbruch im Feld
+OK     Komma als Trenner
+
+== HTML
+OK     Woerter ueber Inline-Elemente, Bloecke, Zellen
+OK     ohne script, style, Kommentar, meta; mit alt
+OK     Zeichenverweise: Namen, Zahlen, windows-1252, unbekannt
+OK     Kleiner-Zeichen im Text, offene Elemente
+OK     pre behaelt Zeilen
+OK     Attribut mit > im Wert
+
+== XML und GPX
+OK     Elemente je Zeile, Attribute mit Wort, ohne Verweise
+OK     CDATA, eigene Entitaet, Kommentar
+OK     nicht wohlgeformt: Text trotzdem
+OK     ... mit Warnung ORDX-0508
+OK     GPX: Namen ja, Hoehen, Zeiten und Attribute nein
+
+== RTF
+OK     Absaetze, Tabulator, Tabelle, Klammern
+OK     \'hh, \u mit Ersatz, \uc0, negative Zahl
+OK     Schrift mit eigener Codepage (fcharset238, fcharset204)
+OK     ohne Info, Vorlagen, Bild, Feldbefehl, verborgenen Text, \*
+OK     Woerter fuer Zeichen, \bin
+
+== PDF
+OK     Zeilen und Woerter nach dem Ort
+OK     TJ: Unterschneidung trennt nicht, Luecke schon
+OK     Sperrsatz (Tc) bleibt ein Wort, Tw macht keinen Tabulator
+OK     Zeilenbefehle T*, ' und "
+OK     Groesse in der Textmatrix, gedreht
+OK     Hochgestelltes bleibt in der Zeile
+OK     WinAnsi, Escapes, Hex
+OK     Trennung am Zeilenende, Ergaenzungsstrich
+OK     Differences mit Glyphennamen und Ligatur
+OK     ToUnicode bei zwei Byte je Zeichen
+OK     ohne Unicode: Hinweis ORDX-0522 und 0523
+OK     Kodierung aus dem Type-1-Programm
+OK     Kodierung aus dem CFF-Programm
+OK     Type 3 von TeX (a65)
+OK     ActualText geht vor
+OK     Form-XObject mit eigenen Mitteln
+OK     Inline-Bild wird uebersprungen
+OK     Unsinn im Inhalt haelt nicht auf
+OK     Seite mit komprimiertem Inhalt in zwei Stroemen
+OK     ohne Querverweise (wie F15)
+
+== Fehler
+OK     Bild: ORDX-0520, ORA-20706
+OK     leerer Inhalt: ORDX-0101
+OK     HTML ohne Text: leer, Hinweis ORDX-0523
+OK     verschluesseltes PDF: ORDX-0520
+OK     die Analyse kennt text_woerter nicht (JSON wie 0.7.0)
+----------------------------------------
+Faelle: 69  OK: 69  FEHLER: 0

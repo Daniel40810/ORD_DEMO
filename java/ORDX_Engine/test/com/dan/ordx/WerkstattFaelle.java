@@ -22,7 +22,7 @@ import javax.imageio.ImageIO;
  * Operatoren an kleinen Bildern mit bekanntem Ergebnis und die Fehlerfaelle;
  * ab 5b die Wasserzeichen (Text und Bild) und die Thumbnails.
  * Ohne JUnit: in NetBeans mit "Run File" (Umschalt+F6) starten.
- * Protokoll: doc/pruefung/stufe5_werkstattfaelle.txt (bis 5a stufe5a_...)
+ * Protokoll: doc/pruefung/werkstattfaelle.txt
  */
 public final class WerkstattFaelle {
 
@@ -102,7 +102,7 @@ public final class WerkstattFaelle {
             d = d.getParentFile();
         }
         if (d != null && new File(d, "doc/pruefung").isDirectory()) {
-            File datei = new File(d, "doc/pruefung/stufe5_werkstattfaelle.txt");
+            File datei = new File(d, "doc/pruefung/werkstattfaelle.txt");
             Files.write(datei.toPath(), PROTOKOLL.toString().getBytes(StandardCharsets.UTF_8));
             System.out.println("Protokoll: " + datei.getPath());
         }

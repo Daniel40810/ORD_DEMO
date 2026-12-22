@@ -11,7 +11,7 @@
 -- medium_id bleibt. Teilmengen oder die volle Pruefung direkt:
 --   EXEC ka_laden.laden('F%')
 --   EXEC ka_laden.laden(p_tiefe => 'voll')
--- Protokoll: doc/pruefung/stufe4b_laden.txt
+-- Protokoll: doc/pruefung/laden.txt
 -- Danach den Selbsttest ausfuehren: @install/selbsttest.sql (Teil 96 prueft
 -- das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit,
 -- Teil 103 Metadaten, Positionen und Spur, Teil 104 Text und Suche, Teil 105
@@ -39,7 +39,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe4b_laden.txt
+SPOOL doc/pruefung/laden.txt
 
 PROMPT
 PROMPT === Spatial-Metadaten und Indizes (ab 7b, KA_RAUM.einrichten; schon da: bleibt) ===

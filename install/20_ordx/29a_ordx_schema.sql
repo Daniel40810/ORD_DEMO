@@ -12,7 +12,7 @@
 -- Ist das Schema schon registriert, bleibt es (eine Spalte, die daran
 -- gebunden ist, haengt sonst in der Luft); das Skript laesst sich also
 -- wiederholen. deinstall.sql entfernt es.
--- Aufruf aus install.sql und stufe7a_aktualisieren.sql als SYS.
+-- Aufruf aus install.sql als SYS.
 -- ===========================================================================
 
 PROMPT

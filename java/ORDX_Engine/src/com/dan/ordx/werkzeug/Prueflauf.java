@@ -36,17 +36,17 @@ import java.util.TreeMap;
  * verglichen (OK, WARNUNG, FEHLER), sobald die Teilstufe dafuer erreicht ist.
  *
  * Ab 5a laeuft danach der Probenlauf der Bildwerkstatt (Sollwerte nach
- * media/bearbeitung.json, Protokoll doc/pruefung/stufe5_proben.txt), ab 5c
+ * media/bearbeitung.json, Protokoll doc/pruefung/probenlauf.txt), ab 5c
  * der Rezeptlauf (Ableitungen des Archivs: Rezepte und Sollwerte nach
- * media/ableitungen.json, Protokoll doc/pruefung/stufe5_rezepte.txt), ab 6a
+ * media/ableitungen.json, Protokoll doc/pruefung/rezeptlauf.txt), ab 6a
  * der Merkmallauf (Merkmale und Aehnlichkeit: Sollwerte nach
- * media/merkmale.json, Protokoll doc/pruefung/stufe6_merkmale.txt), ab 7a
- * der Metadatenlauf (media/metadaten.json, stufe7_metadaten.txt), ab 7c der
- * Textlauf (Text der Dokumente: media/texte.json, stufe7_texte.txt).
+ * media/merkmale.json, Protokoll doc/pruefung/merkmallauf.txt), ab 7a
+ * der Metadatenlauf (media/metadaten.json, metadatenlauf.txt), ab 7c der
+ * Textlauf (Text der Dokumente: media/texte.json, textlauf.txt).
  *
  * Aufruf: in NetBeans F6 (Hauptklasse des Projekts) oder
  * java -cp ORDX_Engine.jar com.dan.ordx.werkzeug.Prueflauf [Repo-Verzeichnis]
- * Protokoll: doc/pruefung/stufe3_prueflauf.txt
+ * Protokoll: doc/pruefung/prueflauf.txt
  */
 public final class Prueflauf {
 
@@ -154,7 +154,7 @@ public final class Prueflauf {
 
         File doc = new File(repo, "doc/pruefung");
         if (doc.isDirectory()) {
-            File aus = new File(doc, "stufe3_prueflauf.txt");
+            File aus = new File(doc, "prueflauf.txt");
             Files.write(aus.toPath(), protokoll.toString().getBytes(StandardCharsets.UTF_8));
             System.out.println("Protokoll: " + aus);
         }

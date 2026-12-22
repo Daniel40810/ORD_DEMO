@@ -43,7 +43,7 @@ import java.util.Map;
  * Art BEFEHL.
  *
  * Laeuft mit dem Prueflauf (F6) oder allein: java ... Probenlauf [Repo]
- * Protokoll: doc/pruefung/stufe5_proben.txt
+ * Protokoll: doc/pruefung/probenlauf.txt
  */
 public final class Probenlauf {
 
@@ -209,7 +209,7 @@ public final class Probenlauf {
         Files.write(new File(media, "bearbeitung.json").toPath(), json.toString().getBytes(StandardCharsets.US_ASCII));
         File doc = new File(repo, "doc/pruefung");
         if (doc.isDirectory()) {
-            Files.write(new File(doc, "stufe5_proben.txt").toPath(), protokoll.toString().getBytes(StandardCharsets.UTF_8));
+            Files.write(new File(doc, "probenlauf.txt").toPath(), protokoll.toString().getBytes(StandardCharsets.UTF_8));
         }
         return abweichend == 0;
     }

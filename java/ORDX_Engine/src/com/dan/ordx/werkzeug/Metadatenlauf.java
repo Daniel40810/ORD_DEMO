@@ -39,7 +39,7 @@ import org.xml.sax.InputSource;
  * metadaten.json nicht.
  *
  * Laeuft mit dem Prueflauf (F6) oder allein: java ... Metadatenlauf [Repo]
- * Protokoll: doc/pruefung/stufe7_metadaten.txt
+ * Protokoll: doc/pruefung/metadatenlauf.txt
  */
 public final class Metadatenlauf {
 
@@ -138,7 +138,7 @@ public final class Metadatenlauf {
         }
         File doc = new File(repo, "doc/pruefung");
         if (doc.isDirectory()) {
-            Files.write(new File(doc, "stufe7_metadaten.txt").toPath(),
+            Files.write(new File(doc, "metadatenlauf.txt").toPath(),
                     protokoll.toString().getBytes(StandardCharsets.UTF_8));
         }
         return fehler.isEmpty();

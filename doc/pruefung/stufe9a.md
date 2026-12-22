@@ -1,6 +1,6 @@
 # Stufe 9a – Selbsttest und Matrix im Schema
 
-Stand 22.12.2026: **gebaut, noch nicht eingespielt.** Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 9“.
+Stand 22.12.2026: **abgeschlossen** – im zweiten Lauf eingespielt, Selbsttest 1313 Tests, 0 Fehler. Entscheidungen: [KONZEPT.md](../KONZEPT.md), Abschnitt „Stufe 9“.
 
 ## Was neu ist
 
@@ -84,3 +84,12 @@ Gezählt werden die Methoden von `ORDSource`, `ORDImage`, `ORDAudio`, `ORDVideo`
 ### Erster Lauf (22.12.2026, 21:32)
 
 Abgebrochen beim Prüfen am Ende des Nachtrags: Der Rumpf von `KA_SELBSTTEST` ließ sich nicht übersetzen (ORA-00984, `COUNT` einer Sammlung innerhalb eines `INSERT`). Alle übrigen Objekte waren gültig, auch die 18 Testprozeduren und `KA_MATRIX`. Berichtigt; der Nachtrag läuft einfach noch einmal.
+
+### Zweiter Lauf (22.12.2026, 21:35)
+
+- **Einspielen** ohne Fehler: alle Objekte gültig, „ORDX jetzt: 0.7.2 (Teilstufe 9a, Java 0.7.2), KA_LADEN 9a, KA_SELBSTTEST 9a, KA_MATRIX 9a“, 18 Testprozeduren; Trockenlauf 55 von 107 Objekten hängen an Oracle Multimedia, keines ohne Eintrag zum Ersatz ([Protokoll](stufe9a_aktualisieren.txt)).
+- **Selbsttest** im ersten Lauf als Paket: 18 Teile, 1313 Tests, 1303 OK, **0 Fehler**, 10 INFO, kein Teil nicht OK ([Protokoll](stufe9a_selbsttest.txt)). Teil 107 56/56, Teil 108 18/18. Alle 16 bisherigen Teile laufen als gespeicherte Prozeduren wie vorher als Skript.
+- **Matrix:** 315 Methoden von Oracle Multimedia in 412 Fassungen, jede gerufen, **alle 412 werfen**; alle 315 haben einen Ersatz in ORDX, alle 315 stehen in einem Test. „Was auffällt“ ist leer. ORDX: 362 Namen in 495 Fassungen, jeder in mindestens einem Test ([Zahlen](stufe9a_matrix.txt), [Methode für Methode](../KOMPATIBILITAET_METHODEN.md)).
+- **ORD_Studio** ohne Änderung am Programm: `E2Check` 36/0, `DCheck` 34/0, `I2Check` 39/0.
+
+Damit ist 9a abgeschlossen. Weiter mit [9b](stufe9b.md) (Version 1.0).

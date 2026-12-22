@@ -1,7 +1,8 @@
 -- ===========================================================================
 -- ORD_DEMO - Stufe 9a / KA_TEST_106: Selbsttest Stufe 8b: klassisch und modern vergleichen
 --
--- @install/stufe8b_aktualisieren.sql (SYS) und @install/vergleich.sql.
+-- Braucht ein geladenes Archiv (@install/laden.sql legt auch die Indizes auf
+-- KA_MODERN an).
 --
 -- SCHEMA    Sichten und Paket gueltig, Stand 8b, drei Indizes auf KA_MODERN
 --           gueltig, nichts ausstehend

@@ -13,8 +13,7 @@
 -- die Merkmale noch gelten (Sicht KA_BILDMERKMALE, Spalte AKTUELL). Rechnen
 -- laesst das Paket KA_AEHNLICH (33b), beim Laden der Schritt MERKMALE.
 --
--- Das Skript laesst sich wiederholen (install.sql, stufe6_aktualisieren.sql
--- und stufe6b_aktualisieren.sql benutzen es): Was schon da ist, bleibt.
+-- Das Skript laesst sich wiederholen: Was schon da ist, bleibt.
 -- ===========================================================================
 
 PROMPT

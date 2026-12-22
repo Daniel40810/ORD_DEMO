@@ -30,7 +30,7 @@ import java.util.Map;
  * Der Lauf vergleicht beides; bei einer Abweichung schreibt er texte.json nicht.
  *
  * Laeuft mit dem Prueflauf (F6) oder allein: java ... Textlauf [Repo]
- * Protokoll: doc/pruefung/stufe7_texte.txt
+ * Protokoll: doc/pruefung/textlauf.txt
  */
 public final class Textlauf {
 
@@ -135,7 +135,7 @@ public final class Textlauf {
         }
         File doc = new File(repo, "doc/pruefung");
         if (doc.isDirectory()) {
-            Files.write(new File(doc, "stufe7_texte.txt").toPath(), protokoll.toString().getBytes(StandardCharsets.UTF_8));
+            Files.write(new File(doc, "textlauf.txt").toPath(), protokoll.toString().getBytes(StandardCharsets.UTF_8));
         }
         return fehler.isEmpty();
     }

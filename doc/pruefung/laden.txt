@@ -1,0 +1,336 @@
+
+=== Spatial-Metadaten und Indizes (ab 7b, KA_RAUM.einrichten; schon da: bleibt) ===
+Spatial-Metadaten KA_ORT.GEOMETRIE (8307, 0.05 m)
+Spatial-Metadaten KA_POSITION.PUNKT (8307, 0.05 m)
+Spatial-Metadaten KA_SPUR.LINIE (8307, 0.05 m)
+Spatial-Metadaten KA_SPURPUNKT.PUNKT (8307, 0.05 m)
+Spatial-Index KA_ORT_SX (POINT)
+Spatial-Index KA_POSITION_SX (POINT)
+Spatial-Index KA_SPUR_SX
+Spatial-Index KA_SPURPUNKT_SX (POINT)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Oracle Text (ab 7c; schon da: bleibt) ===
+
+=== 35 ORD_DEMO: Vorgaben und Indizes fuer Oracle Text ===
+KA_LEXER angelegt
+KA_WORTLISTE angelegt
+KA_STOPPLISTE angelegt (58 Woerter)
+KA_DATASTORE angelegt
+Richtlinie KA_SPRACHE angelegt
+Richtlinie KA_ANGABEN angelegt
+KA_TEXT_CTX angelegt (519 ms, 0 Zeilen mit Fehler)
+KA_SUCHTEXT_CTX angelegt (269 ms, 0 Zeilen mit Fehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Indizes auf KA_MODERN (ab 8b; schon da: bleibt) ===
+
+=== 36 ORD_DEMO: Indizes auf KA_MODERN ===
+KA_MODERN_BREITE_IX angelegt (0 ms)
+KA_MODERN_WORT_IX angelegt (17 ms)
+KA_MODERN_SUCH_IX angelegt (794 ms)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Kuestenarchiv laden (KA_LADEN) ===
+KA_LADEN: Lauf 1, Filter (alle), Tiefe struktur
+ID       ART      STATUS     FORMAT     BYTE      ZEIT  MELDUNG
+B01      BILD     ANALYSIERT JFIF      68876   3983 ms
+B02      BILD     ANALYSIERT JFIF     102301   5435 ms
+B03      BILD     ANALYSIERT JFIF      49604   1370 ms
+B04      BILD     ANALYSIERT PNGF     180332    768 ms
+B05      BILD     ANALYSIERT JFIF      66628   1713 ms
+B06      BILD     ANALYSIERT TIFF    1440308   1490 ms
+B07      BILD     ANALYSIERT PGMF     307240    710 ms
+B08      BILD     ANALYSIERT GIFF     157217    265 ms
+B09      BILD     ANALYSIERT JFIF      85191   1019 ms
+B10      BILD     ANALYSIERT JFIF      95342    932 ms
+B11      BILD     ANALYSIERT PNGF     278445    779 ms
+B12      BILD     ANALYSIERT JFIF      31209    487 ms
+B13      BILD     ANALYSIERT TGAF     921666   1004 ms
+B14      BILD     ANALYSIERT PPMF     921640    888 ms
+B15      BILD     ANALYSIERT JFIF     119749   1376 ms
+B16      BILD     ANALYSIERT JFIF     116161    869 ms
+B17      BILD     ANALYSIERT JFIF     248862   1388 ms
+B18      BILD     ANALYSIERT PNGF     306012    540 ms
+B19      BILD     ANALYSIERT JFIF      86426    420 ms
+B20      BILD     ANALYSIERT BMPF    1440054    314 ms
+B21      BILD     ANALYSIERT RASF     921632    581 ms
+B22      BILD     ANALYSIERT TIFF     939944    470 ms
+B23      BILD     ANALYSIERT JFIF      92175    741 ms
+B24      BILD     ANALYSIERT PNGF     234183    222 ms
+B25      BILD     ANALYSIERT JFIF      43227    316 ms
+B26      BILD     ANALYSIERT JFIF      44187    252 ms
+B27      BILD     ANALYSIERT GIFF      39206    134 ms
+B28      BILD     ANALYSIERT TGAF     215545    518 ms
+B29      BILD     ANALYSIERT PBMF      38436    305 ms
+B30      BILD     ANALYSIERT JFIF     145570    450 ms
+B31      BILD     ANALYSIERT JFIF     113784    344 ms
+B32      BILD     ANALYSIERT PNGF     224415    181 ms
+B33      BILD     ANALYSIERT JFIF      34565    258 ms
+B34      BILD     ANALYSIERT TIFF     480310    334 ms
+B35      BILD     ANALYSIERT PNMF     921640    878 ms
+B36      BILD     ANALYSIERT RASF     921880    806 ms
+B37      BILD     ANALYSIERT JFIF     105268    324 ms
+B38      BILD     ANALYSIERT JFIF     111548    344 ms
+B39      BILD     ANALYSIERT PNGF     235566    152 ms
+B40      BILD     ANALYSIERT GIFF      19625     86 ms
+B41      BILD     ANALYSIERT JFIF       7432    129 ms
+B42      BILD     ANALYSIERT BMPF     921654     91 ms
+A01      AUDIO    ANALYSIERT WAVE    3528456    253 ms
+A02      AUDIO    ANALYSIERT AIFF    2646492     47 ms
+A03      AUDIO    ANALYSIERT WAVE     529628     58 ms
+A04      AUDIO    ANALYSIERT AUFF      80488     38 ms
+A05      AUDIO    ANALYSIERT AIFF     353282     50 ms
+A06      AUDIO    ANALYSIERT WAVE     706036     47 ms
+A07      AUDIO    ANALYSIERT AUFF     265080     44 ms
+A08      AUDIO    ANALYSIERT WAVE      24440     24 ms
+A09      AUDIO    ANALYSIERT WAVE     441440     47 ms
+A10      AUDIO    ANALYSIERT AIFF    1058872     64 ms
+A11      AUDIO    ANALYSIERT WAVE    2646460     64 ms
+A12      AUDIO    ANALYSIERT AUFF      80480     49 ms
+A13      AUDIO    ANALYSIERT WAVE    1323416     31 ms
+A14      AUDIO    ANALYSIERT AIFF    1588058     48 ms
+A15      AUDIO    ANALYSIERT AUFF     220964     48 ms
+V01      VIDEO    ANALYSIERT AVI     1514074    285 ms
+V02      VIDEO    ANALYSIERT AVI      656580    122 ms
+V03      VIDEO    ANALYSIERT MOOV    1429596    143 ms
+V04      VIDEO    ANALYSIERT MOOV    2256366    215 ms
+V05      VIDEO    ANALYSIERT AVI     2064166    193 ms
+V06      VIDEO    ANALYSIERT AVI     2238652    143 ms
+D01      DOKUMENT ANALYSIERT TXT        1710  10734 ms
+D02      DOKUMENT ANALYSIERT TXT        2877    159 ms
+D03      DOKUMENT ANALYSIERT CSV        3753    160 ms
+D04      DOKUMENT ANALYSIERT HTML       4348     97 ms
+D05      DOKUMENT ANALYSIERT HTML       2822     78 ms
+D06      DOKUMENT ANALYSIERT RTF        4053     87 ms
+D07      DOKUMENT ANALYSIERT XML       14934    135 ms
+D08      DOKUMENT ANALYSIERT GPX        9028    323 ms
+D09      DOKUMENT ANALYSIERT PDF        4929    158 ms
+D10      DOKUMENT ANALYSIERT PDF      119913    125 ms
+F01      BILD     FEHLER     -             0    129 ms  ORA-20701: ORDX-0101: Inhalt ist leer (0 Byte)
+F02      BILD     FEHLER     -         29982    118 ms  ORA-20704: ORDX-0202: Endmarke fehlt: EOI (FFD9) nach den Bilddaten
+F03      BILD     ANALYSIERT PNGF     180332    175 ms  Dublette von B04; ORDX-0110: Dateiendung .jpg passt nicht zum Inhalt (PNGF)
+F04      AUDIO    ANALYSIERT WAVE     529628     49 ms  Dublette von A03; ORDX-0113: Endung .mp3 ist unbekannt; Inhalt als WAVE erkannt
+F05      BILD     FEHLER     -        278445     64 ms  ORA-20704: ORDX-0203: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc, berechnet 1884aa01
+F06      BILD     FEHLER     -          4096    143 ms  ORA-20702: ORDX-0102: Format nicht erkannt: keine bekannte Signatur und kein Text
+F07      AUDIO    ANALYSIERT AIFF     353290     64 ms
+F08      AUDIO    ANALYSIERT WAVE     264864     56 ms  ORDX-0302: Tondaten kuerzer als angegeben: data nennt 441000 Byte, vorhanden sind 264424
+F09      DOKUMENT FEHLER     -           192     64 ms  ORA-20702: ORDX-0112: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
+F10      VIDEO    ANALYSIERT AVI      655132    143 ms  ORDX-0403: Containerlaenge zeigt ueber das Dateiende: RIFF-Laenge zeigt 1448 Byte ueber das Dateiende; ORDX-0402: Index fehlt: weder idx1 noch OpenDML
+F11      BILD     FEHLER     -            13     32 ms  ORA-20704: ORDX-0201: Bildkopf unvollstaendig: Inhalt endet bei Byte 13, gebraucht bis 781
+F12      BILD     FEHLER     -        921654     31 ms  ORA-20704: ORDX-0204: Bilddaten unvollstaendig: Kopf nennt 640 x 960 Pixel (1843200 Byte), vorhanden sind 921600 Byte
+F13      BILD     ANALYSIERT JFIF       7432    129 ms  Dublette von B41; ORDX-0111: Datei ohne Endung; Format JFIF am Inhalt erkannt
+F14      BILD     ANALYSIERT JFIF      68876    279 ms  Dublette von B01
+F15      DOKUMENT ANALYSIERT PDF        4597    178 ms  ORDX-0506: Querverweise fehlen oder sind fehlerhaft, Objekte selbst gesucht: startxref fehlt
+F16      VIDEO    FEHLER     -       1429596     45 ms  ORA-20704: ORDX-0404: Verweis hinter das Dateiende: Spur 'vide', Block 72 endet bei Byte 1452901, Datei hat 1429596 Byte
+F17      AUDIO    FEHLER     -           466     32 ms  ORA-20704: ORDX-0303: Tondaten fehlen: SSND-Block fehlt, COMM nennt 176400 Tonrahmen
+F18      AUDIO    FEHLER     -        265080     32 ms  ORA-20704: ORDX-0304: Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte)
+F19      DOKUMENT ANALYSIERT XML       14924    142 ms  ORDX-0508: XML nicht wohlgeformt: Zeile 352, Spalte 3: Elementtyp "hinweis" muss mit dem entsprechenden Endtag "</hinweis>" beendet werden.
+--------------------------------------------------------------------------------------------------------------
+Medien: 92   ANALYSIERT: 82 (davon mit Warnung 8)   FEHLER: 10   Dubletten: 4   Dauer: 64,4 s
+Vorschaubilder: 52   Merkmale: 52   Metadaten: 92   Texte: 13   Demo-Ableitungen: 12   KA_MODERN: 92
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Ladelauf ===
+
+   LAUF_ID STATUS      TIEFE    FILTER   MANIFEST ORDX         ANZAHL ANALYSIERT MIT_WARNUNG     FEHLER  DUBLETTEN   SEKUNDEN
+---------- ----------- -------- -------- -------- -------- ---------- ---------- ----------- ---------- ---------- ----------
+MELDUNG
+------------------------------------------------------------------------------------------------------------------------------------------------------
+         1 FERTIG      STRUKTUR          7c       1.0.0            92         82           8         10          4       64,4
+
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== Medien je Art und Status ===
+
+ART           MEDIEN ANALYSIERT MIT_WARNUNG     FEHLER      SONST
+--------- ---------- ---------- ----------- ---------- ----------
+AUDIO             20         18           2          2          0
+BILD              51         45           3          6          0
+DOKUMENT          13         12           2          1          0
+VIDEO              8          7           1          1          0
+                  92         82           8         10          0
+
+5 Zeilen ausgewählt.
+
+
+=== Medien mit Meldung (Warnungen und Fehler) ===
+
+KENNUNG  STATUS      MELDUNG
+-------- ----------- ------------------------------------------------------------------------------------------------------------------------------------------------------
+F01      FEHLER      ORA-20701: ORDX-0101: Inhalt ist leer (0 Byte)
+F02      FEHLER      ORA-20704: ORDX-0202: Endmarke fehlt: EOI (FFD9) nach den Bilddaten
+F03      ANALYSIERT  Dublette von B04; ORDX-0110: Dateiendung .jpg passt nicht zum Inhalt (PNGF)
+F04      ANALYSIERT  Dublette von A03; ORDX-0113: Endung .mp3 ist unbekannt; Inhalt als WAVE erkannt
+F05      FEHLER      ORA-20704: ORDX-0203: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc, berechnet 1884aa01
+F06      FEHLER      ORA-20702: ORDX-0102: Format nicht erkannt: keine bekannte Signatur und kein Text
+F08      ANALYSIERT  ORDX-0302: Tondaten kuerzer als angegeben: data nennt 441000 Byte, vorhanden sind 264424
+F09      FEHLER      ORA-20702: ORDX-0112: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
+F10      ANALYSIERT  ORDX-0403: Containerlaenge zeigt ueber das Dateiende: RIFF-Laenge zeigt 1448 Byte ueber das Dateiende; ORDX-0402: Index fehlt: weder idx1 noch
+                     OpenDML-Index; 90 Einzelbilder aus movi gezaehlt
+
+F11      FEHLER      ORA-20704: ORDX-0201: Bildkopf unvollstaendig: Inhalt endet bei Byte 13, gebraucht bis 781
+F12      FEHLER      ORA-20704: ORDX-0204: Bilddaten unvollstaendig: Kopf nennt 640 x 960 Pixel (1843200 Byte), vorhanden sind 921600 Byte
+F13      ANALYSIERT  Dublette von B41; ORDX-0111: Datei ohne Endung; Format JFIF am Inhalt erkannt
+F14      ANALYSIERT  Dublette von B01
+F15      ANALYSIERT  ORDX-0506: Querverweise fehlen oder sind fehlerhaft, Objekte selbst gesucht: startxref fehlt
+F16      FEHLER      ORA-20704: ORDX-0404: Verweis hinter das Dateiende: Spur 'vide', Block 72 endet bei Byte 1452901, Datei hat 1429596 Byte
+F17      FEHLER      ORA-20704: ORDX-0303: Tondaten fehlen: SSND-Block fehlt, COMM nennt 176400 Tonrahmen
+F18      FEHLER      ORA-20704: ORDX-0304: Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte)
+F19      ANALYSIERT  ORDX-0508: XML nicht wohlgeformt: Zeile 352, Spalte 3: Elementtyp "hinweis" muss mit dem entsprechenden Endtag "</hinweis>" beendet werden.
+
+18 Zeilen ausgewählt.
+
+
+=== Dubletten (KA_DUBLETTEN) ===
+
+KENNUNG  ORIGINAL DATEINAME                                     PRUE
+-------- -------- --------------------------------------------- ----
+F03      B04      fehlerfaelle/f03_png_mit_endung_jpg.jpg       JA
+F04      A03      fehlerfaelle/f04_wav_mit_endung_mp3.mp3       JA
+F13      B41      fehlerfaelle/f13_jpeg_ohne_endung             JA
+F14      B01      fehlerfaelle/f14_dublette_von_b01.jpg         JA
+
+4 Zeilen ausgewählt.
+
+
+=== Objektspur gegen relationale Spur (KA_ROH_VERGLEICH, nur Abweichungen) ===
+
+KENNUNG  STATUS      ABWEICHUNG                     OBJEKT                       RELATIONAL                   DATEINAME
+-------- ----------- ------------------------------ ---------------------------- ---------------------------- ---------------------------------------------
+B35      ANALYSIERT  mime, format                   PNMF image/x-portable-anymap PPMF image/x-portable-pixmap bilder/b35_wetter_buesum_abend_sturm.pnm
+D03      ANALYSIERT  mime, format                   CSV text/csv                 TXT text/plain               dokumente/d03_robbe_friedrichskoog_robbenzaeh
+                                                                                                              lung.csv
+
+F09      FEHLER      mime, format, fehler           - -                          TXT text/plain               fehlerfaelle/f09_text_mit_endung_pdf.pdf
+
+3 Zeilen ausgewählt.
+
+
+=== Schritte mit Warnung oder Fehler im letzten Lauf ===
+
+KENNUNG  SCHRITT      STATUS      CODE                 MELDUNG
+-------- ------------ ----------- -------------------- ------------------------------------------------------------------------------------------------------------------------------------------------------
+B35      ROH          WARNUNG                          relational PPMF image/x-portable-pixmap, Objekt PNMF image/x-portable-anymap (die relationale Schnittstelle kennt keinen Dateinamen)
+D03      ROH          WARNUNG                          relational TXT text/plain, Objekt CSV text/csv (die relationale Schnittstelle kennt keinen Dateinamen)
+F01      ANALYSE      FEHLER      ORA-20701            ORA-20701: ORDX-0101: Inhalt ist leer (0 Byte)
+F02      ANALYSE      FEHLER      ORA-20704            ORA-20704: ORDX-0202: Endmarke fehlt: EOI (FFD9) nach den Bilddaten
+F03      PRUEFSUMME   WARNUNG     DUBLETTE             SHA-256 34fd630a69ce022fb08944c49a095bc8b1993ec6ebf241f03ae55cd060f6acc2 - Dublette von B04
+F03      ANALYSE      WARNUNG     ORDX-0110            PNGF image/png 1024x768 - ORDX-0110: Dateiendung .jpg passt nicht zum Inhalt (PNGF)
+F04      PRUEFSUMME   WARNUNG     DUBLETTE             SHA-256 310400e0dfec391b1cd12ffc78980aef47ace848c0eafe9a5b934a6acc291595 - Dublette von A03
+F04      ANALYSE      WARNUNG     ORDX-0113            WAVE audio/x-wav - ORDX-0113: Endung .mp3 ist unbekannt; Inhalt als WAVE erkannt
+F05      ANALYSE      FEHLER      ORA-20704            ORA-20704: ORDX-0203: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc, berechnet 1884aa01
+F06      ANALYSE      FEHLER      ORA-20702            ORA-20702: ORDX-0102: Format nicht erkannt: keine bekannte Signatur und kein Text
+F08      ANALYSE      WARNUNG     ORDX-0302            WAVE audio/x-wav - ORDX-0302: Tondaten kuerzer als angegeben: data nennt 441000 Byte, vorhanden sind 264424
+F09      ANALYSE      FEHLER      ORA-20702            ORA-20702: ORDX-0112: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
+F09      ROH          WARNUNG                          relational ohne Fehler (TXT text/plain), Objekt ORA-20702 (die relationale Schnittstelle kennt keinen Dateinamen)
+F10      ANALYSE      WARNUNG     ORDX-0403            AVI video/x-msvideo 320x240 - ORDX-0403: Containerlaenge zeigt ueber das Dateiende: RIFF-Laenge zeigt 1448 Byte ueber das Dateiende; ORDX-0402: Index
+                                                       fehlt: weder idx1 noch OpenDML-Index; 90 Einzelbilder aus movi gezaehlt
+
+F11      ANALYSE      FEHLER      ORA-20704            ORA-20704: ORDX-0201: Bildkopf unvollstaendig: Inhalt endet bei Byte 13, gebraucht bis 781
+F12      ANALYSE      FEHLER      ORA-20704            ORA-20704: ORDX-0204: Bilddaten unvollstaendig: Kopf nennt 640 x 960 Pixel (1843200 Byte), vorhanden sind 921600 Byte
+F13      PRUEFSUMME   WARNUNG     DUBLETTE             SHA-256 aa42c1fd47727f311eb0ae48f0aeb9a61684e8c4ae63f8b430d05b1ff510effa - Dublette von B41
+F13      ANALYSE      WARNUNG     ORDX-0111            JFIF image/jpeg 160x120 - ORDX-0111: Datei ohne Endung; Format JFIF am Inhalt erkannt
+F14      PRUEFSUMME   WARNUNG     DUBLETTE             SHA-256 d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b - Dublette von B01
+F15      ANALYSE      WARNUNG     ORDX-0506            PDF application/pdf - ORDX-0506: Querverweise fehlen oder sind fehlerhaft, Objekte selbst gesucht: startxref fehlt
+F16      ANALYSE      FEHLER      ORA-20704            ORA-20704: ORDX-0404: Verweis hinter das Dateiende: Spur 'vide', Block 72 endet bei Byte 1452901, Datei hat 1429596 Byte
+F17      ANALYSE      FEHLER      ORA-20704            ORA-20704: ORDX-0303: Tondaten fehlen: SSND-Block fehlt, COMM nennt 176400 Tonrahmen
+F18      ANALYSE      FEHLER      ORA-20704            ORA-20704: ORDX-0304: Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte)
+F19      ANALYSE      WARNUNG     ORDX-0508            XML application/xml - ORDX-0508: XML nicht wohlgeformt: Zeile 352, Spalte 3: Elementtyp "hinweis" muss mit dem entsprechenden Endtag "</hinweis>"
+                                                       beendet werden.
+
+
+24 Zeilen ausgewählt.
+
+
+=== Ableitungen (KA_ABLEITUNG, ab 5c) ===
+
+ART       HERKUN     ANZAHL         MS
+--------- ------ ---------- ----------
+STANDBILD LADER           7
+VARIANTE  DEMO            9       9080
+VORSCHAU  LADER          52       9475
+WASSERZEI DEMO            3        721
+CHEN
+
+
+4 Zeilen ausgewählt.
+
+
+=== Merkmale fuer die Aehnlichkeitssuche (KA_MERKMAL, ab 6b) ===
+
+QUELLE        ANZAHL AKTUELL_JA         MS
+--------- ---------- ---------- ----------
+BILD              45         45      18905
+STANDBILD          7          7        233
+
+2 Zeilen ausgewählt.
+
+
+=== Metadaten, Positionen und Spuren (KA_METADATEN, KA_POSITION, KA_SPUR, ab 7b) ===
+
+ART           MEDIEN  DOKUMENTE POSITIONEN     SPUREN         MS
+--------- ---------- ---------- ---------- ---------- ----------
+AUDIO             20         18          4          0        108
+BILD              51        102         31          0       1145
+DOKUMENT          13         12          0          1         37
+VIDEO              8          7          2          0         39
+
+4 Zeilen ausgewählt.
+
+
+=== Text der Dokumente (KA_TEXT, ab 7c) ===
+
+SPRACHE    SPRACHE_QU  DOKUMENTE    WOERTER         MS
+---------- ---------- ---------- ---------- ----------
+de         DATEI               3        621         19
+de         ERKANNT             9       3129      10999
+           UNBESTIMMT          1                     0
+
+3 Zeilen ausgewählt.
+
+
+=== Ohne Oracle Multimedia (KA_MODERN, ab 8a) ===
+
+ART           MEDIEN AKTUELL_JA     BILDER      BYTES         MS
+--------- ---------- ---------- ---------- ---------- ----------
+AUDIO             20         20          0   16906920        286
+BILD              51         51         56   15325885       1242
+DOKUMENT          13         13          0     188080        124
+VIDEO              8          8         15   12244162        213
+
+4 Zeilen ausgewählt.
+
+
+=== Platz in ORD_DEMO_DATA ===
+
+SEGMENT                                MB
+------------------------------ ----------
+gesamt                              265,3
+KA_MODERN (LOBs)                     56,6
+KA_ROH (LOBs)                        56,6
+KA_METADATEN (LOBs)                  38,8
+KA_AUDIO (LOBs)                      26,6
+KA_BILD (LOBs)                       26,4
+KA_VIDEO (LOBs)                      19,7
+KA_DOKUMENT (LOBs)                    2,6
+KA_MODERN_BILD (LOBs)                 2,6
+KA_ABLEITUNG (LOBs)                   2,3
+DR$KA_MODERN_SUCH_IX$PI                 2
+KA_TEXT (LOBs)                        1,3
+
+12 Zeilen ausgewählt.
+
+
+Naechster Schritt:  @install/selbsttest.sql  (Teil 96 prueft das geladene Archiv, Teil 99 die Ableitungen, Teil 101 die Aehnlichkeit, Teil 103 die Metadaten, Teil 104 Text und Suche, Teil 105 KA_MODERN, Teil 106 den Vergleich)

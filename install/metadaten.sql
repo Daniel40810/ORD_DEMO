@@ -1,22 +1,21 @@
 -- ===========================================================================
 -- ORD_DEMO - Stufe 7b: Metadaten nachholen (als ORD_DEMO)
 --
--- Fuer ein Archiv, das vor 7b geladen wurde:
+-- Fuer ein geladenes Archiv, dem Metadaten fehlen oder veraltet sind:
 --   1. Spatial-Metadaten und -Indizes (ka_raum.einrichten; schon da: bleibt)
 --   2. Medien, deren Datei sich seit dem Laden geaendert hat (Pruefsumme im
---      Manifest ungleich der im Archiv), neu laden - bei 7b ist das D08: der
---      Medien-Generator 7b schreibt dort gueltige Zeitstempel
+--      Manifest ungleich der im Archiv), neu laden
 --   3. Metadaten aller Medien mit Inhalt nach KA_METADATEN, Positionen nach
 --      KA_POSITION, Spuren nach KA_SPUR und KA_SPURPUNKT (ka_meta.nachholen)
 -- und zeigt eine Uebersicht mit ein paar Suchen im Raum. Ein neuer Lauf von
 -- laden.sql macht das alles von selbst. Das Skript laesst sich wiederholen:
 -- Was aktuell ist, bleibt.
 --
--- Aufruf aus dem Repo-Verzeichnis, nach @install/stufe8a_aktualisieren.sql:
+-- Aufruf aus dem Repo-Verzeichnis:
 --   sqlplus ord_demo@pdborcl
 --   @install/metadaten.sql
 --
--- Protokoll: doc/pruefung/stufe7b_metadaten.txt
+-- Protokoll: doc/pruefung/metadaten.txt
 -- ===========================================================================
 
 SET ECHO OFF
@@ -30,7 +29,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe7b_metadaten.txt
+SPOOL doc/pruefung/metadaten.txt
 
 PROMPT
 PROMPT === Spatial-Metadaten und Indizes (KA_RAUM.einrichten) ===

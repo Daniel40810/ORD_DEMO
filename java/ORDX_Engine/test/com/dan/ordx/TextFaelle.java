@@ -21,7 +21,7 @@ import java.util.zip.Deflater;
  * Einzelfaelle je Format - Zeichenverweise, Auslassungen, Kodierungen,
  * kaputtes Markup, Wortluecken und Schriften in PDF, Fehler.
  * Ohne JUnit: in NetBeans mit "Run File" (Umschalt+F6) starten.
- * Protokoll: doc/pruefung/stufe7c_textfaelle.txt
+ * Protokoll: doc/pruefung/textfaelle.txt
  */
 public final class TextFaelle {
 
@@ -53,7 +53,7 @@ public final class TextFaelle {
         fehlerfaelle();
         zeile("----------------------------------------");
         zeile("Faelle: " + (ok + fehler) + "  OK: " + ok + "  FEHLER: " + fehler);
-        File datei = new File(d, "doc/pruefung/stufe7c_textfaelle.txt");
+        File datei = new File(d, "doc/pruefung/textfaelle.txt");
         Files.write(datei.toPath(), PROTOKOLL.toString().getBytes(StandardCharsets.UTF_8));
         System.out.println("Protokoll: " + datei.getPath());
         System.exit(fehler == 0 ? 0 : 1);

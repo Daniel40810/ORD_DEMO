@@ -1,0 +1,2925 @@
+
+Start: Installation ORD_DEMO 1.0.0
+
+CONTAINER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT           MEDIENORDNER                                                EXPORTORDNER
+------------------- ----------------------------------------------------------- ------------------------------------------------------------
+PDBORCL
+22.12.2026 22:43:34 C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== 10 Vorabpruefung ===
+OK: SYS in PDBORCL, keine offenen Sitzungen, ORDSYS-Typen vorhanden.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 11 Aufraeumen ===
+DROP PUBLIC SYNONYM "com/dan/ordx/db/OrdxDb"
+DROP USER ORD_DEMO CASCADE
+deleteSchema http://xmlns.ordx.local/medium-1.xsd
+DROP USER ORDX CASCADE
+DROP DIRECTORY ORD_DEMO_EXPORT
+DROP DIRECTORY ORD_DEMO_MEDIEN
+DROP TABLESPACE ORD_DEMO_DATA INCLUDING CONTENTS AND DATAFILES CASCADE CONSTRAINTS
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 12 Tablespace ORD_DEMO_DATA ===
+angelegt: C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\ORD_DEMO_DATA01.DBF
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 13 Benutzer ===
+
+Benutzer wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzer wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+=== 14 Directories ORD_DEMO_MEDIEN und ORD_DEMO_EXPORT ===
+
+Verzeichnis wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Verzeichnis wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+=== 20 ORDX: Paket ORDX_INFO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Session wurde geändert.
+
+
+=== 21 ORDX: Java-Quellen der Engine (119) ===
+
+Session wurde geändert.
+
+com/dan/ordx/Art
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Format  (nutzt Art)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Metadatum
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Optionen  (nutzt Art)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Runden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Stufe
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Meldung  (nutzt Stufe)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Befund  (nutzt Meldung, Stufe)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Beobachter  (nutzt Befund)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Version
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Bearbeitungsfehler  (nutzt Befund, Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/HersheyDaten
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Rasterbild  (nutzt Format)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Strichschrift  (nutzt HersheyDaten)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Bildfehler  (nutzt Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Inhalt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/Glyphnamen
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfParser
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/Schriftkodierung
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/Sprache
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/erkennung/TextAnalyse
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/Filmfehler  (nutzt Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/json/JsonSchreiber
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Ergebnis  (nutzt JsonSchreiber, Art, Format, Befund, Metadatum, Beobachter, Meldung, Stufe, Version)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Werkstueck  (nutzt Ergebnis)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/merkmal/Farbtransport
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/merkmal/Merkmale  (nutzt Befund, Meldung, Bearbeitungsfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/merkmal/Aehnlichkeit  (nutzt Bearbeitungsfehler, Merkmale, Farbtransport)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/merkmal/Stichprobe  (nutzt Rasterbild)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Metadatenfehler
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Xmltext
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Xmp  (nutzt Version, Metadatenfehler, Xmltext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/Quelle
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/db/LobQuelle  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfDatei  (nutzt Quelle, PdfParser)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfStruktur  (nutzt Ergebnis, PdfDatei, PdfParser)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfLeser  (nutzt Ergebnis, Meldung, Quelle, PdfDatei, PdfParser, Sprache, PdfStruktur)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfTextschrift  (nutzt Glyphnamen, PdfDatei, PdfParser, Schriftkodierung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/erkennung/Erkennung  (nutzt Ergebnis, Format, Meldung, Quelle, Art, TextAnalyse)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/TiffStruktur  (nutzt Quelle, Metadatenfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/ExifDokument  (nutzt TiffStruktur, Metadatenfehler, Xmltext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/IfdSchreiber  (nutzt TiffStruktur)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Iptc  (nutzt Metadatenfehler, TiffStruktur, Xmltext, ExifDokument)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/ByteQuelle  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Fundstellen  (nutzt Format, ByteQuelle, Quelle, TiffStruktur, Metadatenfehler, Iptc)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Einbetten  (nutzt Metadatenfehler, Fundstellen, IfdSchreiber, TiffStruktur)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Mitnahme  (nutzt Format, Quelle, Fundstellen, TiffStruktur, Xmp, Metadatenfehler, Einbetten, IfdSchreiber)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/DateiQuelle  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/Leser  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TiffVerzeichnis  (nutzt Leser)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/Filmkontext  (nutzt Ergebnis, Meldung, Runden, Leser, Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/Pruefsumme  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/PufferQuelle  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/QuellenStrom  (nutzt Quelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/XmlPruefung  (nutzt Ergebnis, Meldung, Quelle, QuellenStrom)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/DokumentLeser  (nutzt Ergebnis, Format, Optionen, Quelle, PdfLeser, Sprache, XmlPruefung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/Senke
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/RasterSenke  (nutzt Senke, Rasterbild)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Bildkontext  (nutzt Ergebnis, Format, Meldung, Leser, Quelle, Senke, Bildfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/ImageIoDekoder  (nutzt Meldung, QuellenStrom, Bildkontext, Bildfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Metadaten  (nutzt Meldung, Bildkontext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/NetpbmLeser  (nutzt Meldung, Bildkontext, Bildfehler, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/Pixelwandler  (nutzt Bildkontext, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/BmpLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Inhalt, ImageIoDekoder, Pixelwandler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/SunLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TiffBloecke  (nutzt Quelle, Bildkontext, TiffVerzeichnis)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/JpegLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, ImageIoDekoder, Pixelwandler, Inhalt, TiffBloecke, Metadaten)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/GifLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Metadaten, JpegLeser, Inhalt, ImageIoDekoder, Pixelwandler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/PngLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, Metadaten, TiffBloecke, Inhalt, ImageIoDekoder, Pixelwandler, JpegLeser)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TgaLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, JpegLeser, Metadaten, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TiffDekoder  (nutzt Meldung, Leser, Bildkontext, TiffVerzeichnis, Bildfehler, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/TiffLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler, TiffBloecke, TiffVerzeichnis, Metadaten, TiffDekoder, Inhalt)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/WbmpLeser  (nutzt Meldung, Leser, Bildkontext, Bildfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bild/BildLeser  (nutzt Ergebnis, Format, Meldung, Optionen, Quelle, Senke, Bildkontext, JpegLeser, PngLeser, GifLeser, BmpLeser, WbmpLeser, TiffLeser, NetpbmLeser, TgaLeser, SunLeser, Bildfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/db/BlobSenke  (nutzt Senke)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/Filmbild  (nutzt QuellenStrom, Senke, Filmkontext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/quelle/DigestSenke  (nutzt Senke)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/Ausgabebild
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Inhaltsziel  (nutzt Format, Meldung, Ausgabebild, Bearbeitungsfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Befehl  (nutzt Format, Meldung, Inhaltsziel, Bearbeitungsfehler, Art, Ausgabebild)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Farbreduktion  (nutzt Ausgabebild, Rasterbild, Inhaltsziel, Befehl)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Bildoperationen  (nutzt Meldung, Bearbeitungsfehler, Rasterbild, Befehl, Farbreduktion)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Wasserzeichen  (nutzt Befund, Meldung, Rasterbild, Bearbeitungsfehler, Strichschrift, Befehl, Bildoperationen)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/Ausgabepuffer
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/BmpSchreiber  (nutzt Ausgabebild, Ausgabepuffer)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/NetpbmSchreiber  (nutzt Ausgabebild, Ausgabepuffer)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/RasSchreiber  (nutzt Ausgabebild, Ausgabepuffer)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/Schreiboptionen
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/ImageIoSchreiber  (nutzt Ausgabebild, Schreiboptionen)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/TgaSchreiber  (nutzt Ausgabebild, Ausgabepuffer)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/TiffSchreiber  (nutzt Ausgabebild, Schreiboptionen, Ausgabepuffer)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/schreiber/BildSchreiber  (nutzt Format, Art, Ausgabebild, Schreiboptionen, ImageIoSchreiber, BmpSchreiber, TiffSchreiber, NetpbmSchreiber, TgaSchreiber, RasSchreiber)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/text/Textfluss
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/dokument/PdfText  (nutzt Ergebnis, Meldung, Quelle, Textfluss, PdfTextschrift, PdfDatei, PdfParser, PdfLeser)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/text/Textkodierung
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/text/Entitaeten  (nutzt Textkodierung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/text/Markuptext  (nutzt Textfluss, Entitaeten)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/text/Rtftext  (nutzt Textfluss, Textkodierung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/text/Textauszug  (nutzt Art, Ergebnis, Format, Meldung, Optionen, Stufe, DokumentLeser, PdfText, Erkennung, Quelle, Rtftext, Textkodierung, Markuptext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/Abtastwerte  (nutzt Quelle, Senke)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/AtomLeser  (nutzt Meldung, Leser, Abtastwerte, Filmkontext, Filmfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/Feldtext
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/RiffInfo  (nutzt Ergebnis, Feldtext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/Tonfehler  (nutzt Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/Tonkontext  (nutzt Ergebnis, Meldung, Runden, Leser, Quelle, Senke, Abtastwerte)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/AiffLeser  (nutzt Meldung, Leser, Tonkontext, Tonfehler, Abtastwerte, Feldtext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/AuLeser  (nutzt Meldung, Leser, Tonkontext, Tonfehler, Abtastwerte, Feldtext)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/WaveFormat  (nutzt Abtastwerte)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/AviLeser  (nutzt Meldung, Leser, RiffInfo, WaveFormat, Filmkontext, Filmfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/film/FilmLeser  (nutzt Art, Ergebnis, Format, Meldung, Optionen, Erkennung, Quelle, Senke, Abtastwerte, Filmkontext, Filmfehler, AviLeser, AtomLeser, Filmbild, Befund)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/WavLeser  (nutzt Meldung, Leser, Tonkontext, Tonfehler, WaveFormat, RiffInfo)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/ton/TonLeser  (nutzt Ergebnis, Format, Meldung, Optionen, Quelle, Senke, Tonkontext, WavLeser, AuLeser, AiffLeser, Tonfehler)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/Ordx  (nutzt BildLeser, DokumentLeser, Erkennung, FilmLeser, DigestSenke, Pruefsumme, Quelle, Senke, TonLeser, Ergebnis, Optionen, Beobachter, Art, Format, Meldung)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Rasterleser  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, Quelle, Rasterbild, Bearbeitungsfehler, RasterSenke)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/bearbeitung/Werkstatt  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, Mitnahme, ByteQuelle, Quelle, Ausgabebild, BildSchreiber, Schreiboptionen, Rasterbild, Bearbeitungsfehler, Rasterleser, Werkstueck, Befehl, Wasserzeichen, Bildoperationen, Inhaltsziel, Farbreduktion)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/merkmal/Merkmalsrechner  (nutzt Befund, Ergebnis, Meldung, Bearbeitungsfehler, Rasterbild, Werkstatt, Quelle, Merkmale, Stichprobe)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/metadaten/Metadatenwerkstatt  (nutzt Art, Befund, Ergebnis, Format, Meldung, Optionen, Ordx, Stufe, Werkstueck, Erkennung, ByteQuelle, Quelle, Fundstellen, Xmp, Metadatenfehler, ExifDokument, Iptc, Einbetten, IfdSchreiber, TiffStruktur)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/xml/MediumXml  (nutzt Befund, Ergebnis, Metadatum, Version)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+com/dan/ordx/db/OrdxDb  (nutzt Ergebnis, Format, Meldung, Optionen, Ordx, Version, Bearbeitungsfehler, Werkstatt, Werkstueck, FilmLeser, JsonSchreiber, Aehnlichkeit, Merkmalsrechner, Metadatenwerkstatt, PufferQuelle, Pruefsumme, Quelle, Textauszug, MediumXml, BlobSenke, LobQuelle)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+Pruefung der Java-Klassen
+119 Java-Quellen, alle Klassen gueltig (erwartet 119).
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Session wurde geändert.
+
+
+=== 22 ORDX: Paket ORDX_ENGINE ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 23 ORDX: Paket ORDX_FEHLER ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 24 ORDX: Paket ORDX_INTERN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 24a ORDX: Vorlagen der Merkmalstypen, Paket ORDX_VORLAGE ===
+
+Session wurde geändert.
+
+ORDX_VORLAGE_FARBE (SI_AverageColor)
+ORDX_VORLAGE_HISTOGRAMM (SI_ColorHistogram)
+ORDX_VORLAGE_LISTE (SI_FeatureList)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 25 ORDX: Paket ORDX_SOURCE ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 26 ORDX: Paket ORDX_FORMAT ===
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 26a ORDX: Paket ORDX_MODERN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 27 ORDX: Sicht ORDX_FORMATE ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 28 ORDX: Paket ORDX_IMAGE ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 28a ORDX: Paket ORDX_KOMMENTAR ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 28b ORDX: Paket ORDX_AUDIO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 28c ORDX: Paket ORDX_VIDEO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 28d ORDX: Paket ORDX_DOC ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 28e ORDX: Paket ORDX_SI ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 29 ORDX: Rechte und Synonym der Einstiegsklasse ===
+
+Synonym wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+=== 29a ORDX: XML-Schema urn:ordx:medium:1 ===
+http://xmlns.ordx.local/medium-1.xsd registriert (global, Eigentuemer ORDX, binaer)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+EIGNER   SCHEMA_URL                               BINAER LOK
+-------- ---------------------------------------- ------ ---
+ORDX     http://xmlns.ordx.local/medium-1.xsd     YES    NO
+
+1 Zeile wurde ausgewählt.
+
+
+=== 30 ORD_DEMO: Sequenzen ===
+
+Session wurde geändert.
+
+
+Sequence wurde erstellt.
+
+
+Sequence wurde erstellt.
+
+
+Sequence wurde erstellt.
+
+
+Sequence wurde erstellt.
+
+
+Sequence wurde erstellt.
+
+
+=== 30a ORD_DEMO: Paket KA_INFO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 31 ORD_DEMO: Tabellen ===
+
+Session wurde geändert.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 31a ORD_DEMO: Tabelle KA_ABLEITUNG ===
+
+Session wurde geändert.
+
+KA_ABLEITUNG_SEQ angelegt
+KA_ABLEITUNG angelegt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 31b ORD_DEMO: Tabelle KA_MERKMAL, Spalte KA_VIDEO.STILLIMAGE ===
+
+Session wurde geändert.
+
+KA_VIDEO.STILLIMAGE angelegt
+KA_MERKMAL angelegt
+KA_LADEPROTOKOLL: Schritt MERKMALE erlaubt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 31c ORD_DEMO: KA_METADATEN, KA_POSITION, KA_SPUR, KA_SPURPUNKT ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+KA_METADATEN angelegt
+ka_metadaten: KA_METADATEN_ORDIMAGE_CK
+ka_metadaten: KA_METADATEN_EXIF_CK
+ka_metadaten: KA_METADATEN_IPTC_CK
+ka_metadaten: KA_METADATEN_XMP_CK
+ka_metadaten: KA_METADATEN_XMPB_CK
+ka_metadaten: KA_METADATEN_BEARBEITET_CK
+KA_POSITION angelegt
+KA_SPUR angelegt
+KA_SPURPUNKT angelegt
+KA_ABLEITUNG.FASSUNG angelegt
+ka_ableitung: KA_ABLEITUNG_ART_CK
+ka_ableitung: KA_ABLEITUNG_HERKUNFT_CK
+ka_ableitung: KA_ABLEITUNG_ABLAGE_CK
+ka_ableitung: KA_ABLEITUNG_BEFEHL_CK
+ka_ableitung: KA_ABLEITUNG_FASSUNG_CK
+ka_ladeprotokoll: KA_LADEPROTOKOLL_SCHRITT_CK
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Prozedur wurde gelöscht.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 31d ORD_DEMO: KA_TEXT, KA_SUCHTEXT ===
+
+Session wurde geändert.
+
+KA_TEXT angelegt
+KA_SUCHTEXT angelegt
+KA_SUCHTEXT: 0 Medien nachgetragen
+KA_LADEPROTOKOLL: Schritt TEXT erlaubt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 31e ORD_DEMO: KA_MODERN, KA_MODERN_BILD ===
+
+Session wurde geändert.
+
+KA_MODERN angelegt
+KA_MODERN_BILD angelegt
+KA_MODERN.FORM angelegt
+KA_LADEPROTOKOLL: Schritt MODERN erlaubt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 31f ORD_DEMO: Tabellen KA_PRUEFLAUF, KA_PRUEFZEILE, KA_KOMPATIBILITAET ===
+
+Session wurde geändert.
+
+KA_PRUEFLAUF_SEQ angelegt
+KA_PRUEFLAUF angelegt
+KA_PRUEFLAUF_TEIL_IX angelegt
+KA_PRUEFZEILE angelegt
+KA_KOMPATIBILITAET angelegt
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Trigger wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 32 ORD_DEMO: Trigger ===
+
+Session wurde geändert.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Trigger wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33 ORD_DEMO: Sichten ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 33a ORD_DEMO: Paket KA_ABLEITEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33b ORD_DEMO: Paket KA_AEHNLICH ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33c ORD_DEMO: Paket KA_RAUM ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+Spatial-Metadaten KA_ORT.GEOMETRIE (8307, 0.05 m)
+HINWEIS: ORA-20845: KA_RAUM: Spatial-Metadaten fuer KA_ORT sind nicht bei ORD_DEMO eingetragen - ka_raum.einrichten als ORD_DEMO aufrufen
+-> als ORD_DEMO: EXEC ka_raum.einrichten  (macht auch @install/metadaten.sql)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Session wurde geändert.
+
+
+=== 33d ORD_DEMO: Paket KA_META ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33e ORD_DEMO: KA_SUCHTEXT_DOK, Paket KA_VOLLTEXT ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33f ORD_DEMO: Paket KA_SUCHE ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33g ORD_DEMO: Paket KA_MIGRATION ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 33h ORD_DEMO: KA_MODERN_UEBERSICHT, KA_VERGLEICH, KA_PLATZVERGLEICH, KA_TROCKENLAUF ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 34 ORD_DEMO: Paket KA_LADEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== 40 ORD_DEMO: Paket KA_SELBSTTEST, Sichten KA_PRUEFSTAND, KA_PRUEFVERGLEICH ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== 41 ORD_DEMO: Paket KA_MATRIX, Sichten KA_MATRIXSTAND, KA_ORDX_ABDECKUNG ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Package wurde erstellt.
+
+
+Package Body wurde erstellt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Session wurde geändert.
+
+
+=== KA_TEST_91: Selbsttest Stufe 1 ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_92: Selbsttest Stufe 3: ORDX-Kern ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_93: Selbsttest Stufe 3b/3c: Bilder (ORDX_IMAGE) ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_94: Selbsttest Stufe 3c: Ton, Film, Dokument (ORDX_AUDIO, ORDX_VIDEO, ORDX_DOC) ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_95: Selbsttest Stufe 4a: import, export, Quelle, relationale Schnittstelle ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_96: Selbsttest Stufe 4b: geladenes Kuestenarchiv ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_97: Selbsttest Stufe 4d: KA_LADEN fuer den Lade-Leitstand ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_98: Selbsttest Stufe 5: Bildwerkstatt (process) ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_99: Selbsttest Stufe 5c: Ableitungsbaum ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_100: Selbsttest Stufe 6a: SQL/MM Still Image (ORDX_SI) ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_101: Selbsttest Stufe 6b: Aehnlichkeit im Archiv (KA_AEHNLICH) ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_102: Selbsttest Stufe 7a: Metadaten (getMetadata, putMetadata) ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_103: Selbsttest Stufe 7b: Metadaten, Positionen, Spur, Suche ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_104: Selbsttest Stufe 7c: Textauszug, Sprache, Volltextsuche ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_105: Selbsttest Stufe 8a: das Archiv ohne Oracle Multimedia ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_106: Selbsttest Stufe 8b: klassisch und modern vergleichen ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_107: Lese- und Setzmethoden, die kein anderer Teil prueft ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+=== KA_TEST_108: Selbsttest und Kompatibilitaetsmatrix ===
+
+Session wurde geändert.
+
+
+Prozedur wurde erstellt.
+
+
+Session wurde geändert.
+
+
+=== Neu uebersetzen, was ungueltig ist ===
+0 Objekte waren nach dem Anlegen ungueltig.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 90.1 Benutzer ===
+
+USERNAME                                                                                                                         ACCOUNT_STATUS                   AUTHENTI
+-------------------------------------------------------------------------------------------------------------------------------- -------------------------------- --------
+DEFAULT_TABLESPACE
+------------------------------
+ORD_DEMO                                                                                                                         OPEN                             PASSWORD
+ORD_DEMO_DATA
+
+ORDX                                                                                                                             OPEN                             NONE
+ORD_DEMO_DATA
+
+
+2 Zeilen ausgewählt.
+
+
+=== 90.2 Systemrechte ===
+
+GRANTEE                                                                                                                          PRIVILEGE
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
+ORD_DEMO                                                                                                                         CREATE PROCEDURE
+ORD_DEMO                                                                                                                         CREATE SEQUENCE
+ORD_DEMO                                                                                                                         CREATE SESSION
+ORD_DEMO                                                                                                                         CREATE SYNONYM
+ORD_DEMO                                                                                                                         CREATE TABLE
+ORD_DEMO                                                                                                                         CREATE TRIGGER
+ORD_DEMO                                                                                                                         CREATE TYPE
+ORD_DEMO                                                                                                                         CREATE VIEW
+ORDX                                                                                                                             CREATE PROCEDURE
+ORDX                                                                                                                             CREATE SEQUENCE
+ORDX                                                                                                                             CREATE TABLE
+ORDX                                                                                                                             CREATE TYPE
+ORDX                                                                                                                             CREATE VIEW
+
+13 Zeilen ausgewählt.
+
+
+=== 90.3 Objektrechte ===
+
+GRANTEE
+--------------------------------------------------------------------------------------------------------------------------------
+OWNER
+--------------------------------------------------------------------------------------------------------------------------------
+TABLE_NAME                                                                                                                       PRIVILEGE
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
+ORD_DEMO
+CTXSYS
+CTX_USER_INDEX_ERRORS                                                                                                            SELECT
+
+ORD_DEMO
+CTXSYS
+CTX_USER_PENDING                                                                                                                 SELECT
+
+ORD_DEMO
+ORDSYS
+ORD_STR_LIST                                                                                                                     EXECUTE
+
+ORD_DEMO
+ORDX
+com/dan/ordx/db/OrdxDb                                                                                                           EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_AUDIO                                                                                                                       EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_DOC                                                                                                                         EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_FEHLER                                                                                                                      EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_FORMAT                                                                                                                      EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_FORMATE                                                                                                                     SELECT
+
+ORD_DEMO
+ORDX
+ORDX_IMAGE                                                                                                                       EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_INFO                                                                                                                        EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_MODERN                                                                                                                      EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_SI                                                                                                                          EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_SOURCE                                                                                                                      EXECUTE
+
+ORD_DEMO
+ORDX
+ORDX_VIDEO                                                                                                                       EXECUTE
+
+ORD_DEMO
+SYS
+ORD_DEMO_EXPORT                                                                                                                  READ
+
+ORD_DEMO
+SYS
+ORD_DEMO_EXPORT                                                                                                                  WRITE
+
+ORD_DEMO
+SYS
+ORD_DEMO_MEDIEN                                                                                                                  READ
+
+ORDX
+ORDSYS
+ORD_STR_LIST                                                                                                                     EXECUTE
+
+ORDX
+SYS
+DBMS_CRYPTO                                                                                                                      EXECUTE
+
+
+20 Zeilen ausgewählt.
+
+
+=== 90.4 Tablespace und Directories ===
+
+TABLESPACE_NAME
+------------------------------
+FILE_NAME
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        MB AUT     MAX_MB
+---------- --- ----------
+ORD_DEMO_DATA
+C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\ORD_DEMO_DATA01.DBF
+       100 YES       4096
+
+
+1 Zeile wurde ausgewählt.
+
+
+DIRECTORY_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+DIRECTORY_PATH
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RECHTE_ORD_DEMO
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ORD_DEMO_EXPORT
+C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
+READ, WRITE
+
+ORD_DEMO_MEDIEN
+C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
+READ
+
+
+2 Zeilen ausgewählt.
+
+
+=== 90.5 Objekte ===
+
+OWNER                                                                                                                            OBJECT_TYPE                 ANZAHL  UNGUELTIG
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- ---------- ----------
+ORD_DEMO                                                                                                                         INDEX                          280          0
+ORD_DEMO                                                                                                                         LOB                            198          0
+ORD_DEMO                                                                                                                         PACKAGE                         12          0
+ORD_DEMO                                                                                                                         PACKAGE BODY                    12          0
+ORD_DEMO                                                                                                                         PROCEDURE                       19          0
+ORD_DEMO                                                                                                                         SEQUENCE                         8          0
+ORD_DEMO                                                                                                                         TABLE                           39          0
+ORD_DEMO                                                                                                                         TRIGGER                          8          0
+ORD_DEMO                                                                                                                         VIEW                            19          0
+ORDX                                                                                                                             INDEX                            6          0
+ORDX                                                                                                                             JAVA CLASS                     162          0
+ORDX                                                                                                                             JAVA SOURCE                    119          0
+ORDX                                                                                                                             LOB                              3          0
+ORDX                                                                                                                             PACKAGE                         14          0
+ORDX                                                                                                                             PACKAGE BODY                    14          0
+ORDX                                                                                                                             TABLE                            3          0
+ORDX                                                                                                                             VIEW                             1          0
+
+17 Zeilen ausgewählt.
+
+
+=== 90.6 Java in ORDX und oeffentliche Synonyme ===
+
+OBJECT_TYPE             STATUS      ANZAHL
+----------------------- ------- ----------
+JAVA CLASS              VALID          162
+JAVA SOURCE             VALID          119
+
+2 Zeilen ausgewählt.
+
+
+SYNONYM_NAME                             TABLE_OWNER
+---------------------------------------- --------------------------------------------------------------------------------------------------------------------------------
+TABLE_NAME
+----------------------------------------
+com/dan/ordx/db/OrdxDb                   ORDX
+com/dan/ordx/db/OrdxDb
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== 90.7 LOB-Segmente ===
+
+TABLE_NAME
+----------------------------------------
+COLUMN_NAME
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SEGMENT_NAME                                                                                                                     SEC TABLESPACE_NAME
+-------------------------------------------------------------------------------------------------------------------------------- --- ------------------------------
+KA_ABLEITUNG
+"BILD"."SOURCE"."LOCALDATA"
+KA_ABLEITUNG_BILD_LOB                                                                                                            YES ORD_DEMO_DATA
+
+KA_AUDIO
+"AUDIO"."COMMENTS"
+KA_AUDIO_KOMMENTAR_LOB                                                                                                           YES ORD_DEMO_DATA
+
+KA_AUDIO
+"AUDIO"."SOURCE"."LOCALDATA"
+KA_AUDIO_AUDIO_LOB                                                                                                               YES ORD_DEMO_DATA
+
+KA_BILD
+"BILD"."SOURCE"."LOCALDATA"
+KA_BILD_BILD_LOB                                                                                                                 YES ORD_DEMO_DATA
+
+KA_BILD
+"STILLIMAGE"."COLORPOSITIONS_ORA"
+SYS_LOB0000128908C00054$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_BILD
+"STILLIMAGE"."COLORSLIST_ORA"
+SYS_LOB0000128908C00052$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_BILD
+"STILLIMAGE"."CONTENT_SI"."LOCALDATA"
+KA_BILD_STILL_LOB                                                                                                                YES ORD_DEMO_DATA
+
+KA_BILD
+"VORSCHAU"."SOURCE"."LOCALDATA"
+KA_BILD_VORSCHAU_LOB                                                                                                             YES ORD_DEMO_DATA
+
+KA_DOKUMENT
+"DOKUMENT"."COMMENTS"
+KA_DOKUMENT_KOMMENTAR_LOB                                                                                                        YES ORD_DEMO_DATA
+
+KA_DOKUMENT
+"DOKUMENT"."SOURCE"."LOCALDATA"
+KA_DOKUMENT_DOK_LOB                                                                                                              YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00003$"."EXTRADATA"
+SYS_LOB0000128973C00005$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00003$"."NAMESPACES"
+SYS_LOB0000128973C00004$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00006$"."SYS_XDBPD$"
+SYS_LOB0000128973C00008$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00017$"."EXTRADATA"
+SYS_LOB0000128973C00019$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00017$"."NAMESPACES"
+SYS_LOB0000128973C00018$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ApertureValue"."SYS_XDBPD$"
+SYS_LOB0000128973C00344$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."BrightnessValue"."SYS_XDBPD$"
+SYS_LOB0000128973C00349$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."CFAPattern"."SYS_XDBPD$"
+SYS_LOB0000128973C00457$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ColorSpace"."SYS_XDBPD$"
+SYS_LOB0000128973C00242$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ComponentsConfiguration"."SYS_XDBPD$"
+SYS_LOB0000128973C00247$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."CompressedBitsPerPixel"."SYS_XDBPD$"
+SYS_LOB0000128973C00252$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."Contrast"."SYS_XDBPD$"
+SYS_LOB0000128973C00498$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."CustomRendered"."SYS_XDBPD$"
+SYS_LOB0000128973C00463$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."DateTimeDigitized"."SYS_XDBPD$"
+SYS_LOB0000128973C00288$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."DateTimeOriginal"."SYS_XDBPD$"
+SYS_LOB0000128973C00283$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."DeviceSettingDescription"."SYS_XDBPD$"
+SYS_LOB0000128973C00513$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."DigitalZoomRatio"."SYS_XDBPD$"
+SYS_LOB0000128973C00478$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ExifField1"."SYS_XDBPD$"
+SYS_LOB0000128973C00534$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ExifField2"."SYS_XDBPD$"
+SYS_LOB0000128973C00541$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ExifField3"."SYS_XDBPD$"
+SYS_LOB0000128973C00548$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ExifVersion"."SYS_XDBPD$"
+SYS_LOB0000128973C00232$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ExposureBiasValue"."SYS_XDBPD$"
+SYS_LOB0000128973C00354$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ExposureIndex"."SYS_XDBPD$"
+SYS_LOB0000128973C00437$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ExposureMode"."SYS_XDBPD$"
+SYS_LOB0000128973C00468$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ExposureProgram"."SYS_XDBPD$"
+SYS_LOB0000128973C00318$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ExposureTime"."SYS_XDBPD$"
+SYS_LOB0000128973C00308$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."FileSource"."SYS_XDBPD$"
+SYS_LOB0000128973C00447$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."FlashEnergy"."SYS_XDBPD$"
+SYS_LOB0000128973C00402$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."FlashpixVersion"."SYS_XDBPD$"
+SYS_LOB0000128973C00237$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."Flash"."SYS_XDBPD$"
+SYS_LOB0000128973C00379$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."FNumber"."SYS_XDBPD$"
+SYS_LOB0000128973C00313$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."FocalLengthIn35mmFilm"."SYS_XDBPD$"
+SYS_LOB0000128973C00483$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."FocalLength"."SYS_XDBPD$"
+SYS_LOB0000128973C00388$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."FocalPlaneResolutionUnit"."SYS_XDBPD$"
+SYS_LOB0000128973C00423$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."FocalPlaneXResolution"."SYS_XDBPD$"
+SYS_LOB0000128973C00413$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."FocalPlaneYResolution"."SYS_XDBPD$"
+SYS_LOB0000128973C00418$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."GainControl"."SYS_XDBPD$"
+SYS_LOB0000128973C00493$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."Gamma"."SYS_XDBPD$"
+SYS_LOB0000128973C00529$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ImageUniqueID"."SYS_XDBPD$"
+SYS_LOB0000128973C00524$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ISOSpeedRatings"."SYS_XDBPD$"
+SYS_LOB0000128973C00328$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."LightSource"."SYS_XDBPD$"
+SYS_LOB0000128973C00374$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."MakerNote"."SYS_XDBPD$"
+SYS_LOB0000128973C00267$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."MaxApertureValue"."SYS_XDBPD$"
+SYS_LOB0000128973C00359$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."MeteringMode"."SYS_XDBPD$"
+SYS_LOB0000128973C00369$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."OECF"."SYS_XDBPD$"
+SYS_LOB0000128973C00333$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."PixelXDimension"."SYS_XDBPD$"
+SYS_LOB0000128973C00257$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."PixelYDimension"."SYS_XDBPD$"
+SYS_LOB0000128973C00262$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."RelatedSoundFile"."SYS_XDBPD$"
+SYS_LOB0000128973C00278$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."Saturation"."SYS_XDBPD$"
+SYS_LOB0000128973C00503$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SceneCaptureType"."SYS_XDBPD$"
+SYS_LOB0000128973C00488$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SceneType"."SYS_XDBPD$"
+SYS_LOB0000128973C00452$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SensingMethod"."SYS_XDBPD$"
+SYS_LOB0000128973C00442$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."Sharpness"."SYS_XDBPD$"
+SYS_LOB0000128973C00508$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."ShutterSpeedValue"."SYS_XDBPD$"
+SYS_LOB0000128973C00339$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SpatialFrequencyResponse"."SYS_XDBPD$"
+SYS_LOB0000128973C00407$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SpectralSensitivity"."SYS_XDBPD$"
+SYS_LOB0000128973C00323$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SubjectArea"."SYS_XDBPD$"
+SYS_LOB0000128973C00393$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SubjectDistanceRange"."SYS_XDBPD$"
+SYS_LOB0000128973C00519$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SubjectDistance"."SYS_XDBPD$"
+SYS_LOB0000128973C00364$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SubjectLocation"."SYS_XDBPD$"
+SYS_LOB0000128973C00428$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SubSecTimeDigitized"."SYS_XDBPD$"
+SYS_LOB0000128973C00303$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SubSecTimeOriginal"."SYS_XDBPD$"
+SYS_LOB0000128973C00298$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SubSecTime"."SYS_XDBPD$"
+SYS_LOB0000128973C00293$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."SYS_XDBPD$"
+SYS_LOB0000128973C00228$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."UserComment"."SYS_XDBPD$"
+SYS_LOB0000128973C00273$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."ExifIfd"."WhiteBalance"."SYS_XDBPD$"
+SYS_LOB0000128973C00473$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSAltitudeRef"."SYS_XDBPD$"
+SYS_LOB0000128973C00581$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSAltitude"."SYS_XDBPD$"
+SYS_LOB0000128973C00586$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSAreaInformation"."SYS_XDBPD$"
+SYS_LOB0000128973C00696$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSDateStamp"."SYS_XDBPD$"
+SYS_LOB0000128973C00701$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSDestBearingRef"."SYS_XDBPD$"
+SYS_LOB0000128973C00671$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSDestBearing"."SYS_XDBPD$"
+SYS_LOB0000128973C00676$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSDestDistanceRef"."SYS_XDBPD$"
+SYS_LOB0000128973C00681$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSDestDistance"."SYS_XDBPD$"
+SYS_LOB0000128973C00686$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSDestLatitudeRef"."SYS_XDBPD$"
+SYS_LOB0000128973C00651$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSDestLatitude"."SYS_XDBPD$"
+SYS_LOB0000128973C00656$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSDestLongitudeRef"."SYS_XDBPD$"
+SYS_LOB0000128973C00661$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSDestLongitude"."SYS_XDBPD$"
+SYS_LOB0000128973C00666$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSDifferential"."SYS_XDBPD$"
+SYS_LOB0000128973C00706$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSDOP"."SYS_XDBPD$"
+SYS_LOB0000128973C00611$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSField1"."SYS_XDBPD$"
+SYS_LOB0000128973C00711$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSField2"."SYS_XDBPD$"
+SYS_LOB0000128973C00718$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSField3"."SYS_XDBPD$"
+SYS_LOB0000128973C00725$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSImgDirectionRef"."SYS_XDBPD$"
+SYS_LOB0000128973C00636$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSImgDirection"."SYS_XDBPD$"
+SYS_LOB0000128973C00641$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSLatitudeRef"."SYS_XDBPD$"
+SYS_LOB0000128973C00561$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSLatitude"."SYS_XDBPD$"
+SYS_LOB0000128973C00566$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSLongitudeRef"."SYS_XDBPD$"
+SYS_LOB0000128973C00571$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSLongitude"."SYS_XDBPD$"
+SYS_LOB0000128973C00576$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSMapDatum"."SYS_XDBPD$"
+SYS_LOB0000128973C00646$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSMeasureMode"."SYS_XDBPD$"
+SYS_LOB0000128973C00606$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSProcessingMethod"."SYS_XDBPD$"
+SYS_LOB0000128973C00691$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSSatellites"."SYS_XDBPD$"
+SYS_LOB0000128973C00596$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSSpeedRef"."SYS_XDBPD$"
+SYS_LOB0000128973C00616$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSSpeed"."SYS_XDBPD$"
+SYS_LOB0000128973C00621$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSStatus"."SYS_XDBPD$"
+SYS_LOB0000128973C00601$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSTimeStamp"."SYS_XDBPD$"
+SYS_LOB0000128973C00591$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSTrackRef"."SYS_XDBPD$"
+SYS_LOB0000128973C00626$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSTrack"."SYS_XDBPD$"
+SYS_LOB0000128973C00631$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."GPSVersionID"."SYS_XDBPD$"
+SYS_LOB0000128973C00556$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."GpsIfd"."SYS_XDBPD$"
+SYS_LOB0000128973C00552$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."InteroperabilityIfd"."InteroperabilityIndex"."SYS_XDBPD$"
+SYS_LOB0000128973C00733$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."InteroperabilityIfd"."SYS_XDBPD$"
+SYS_LOB0000128973C00729$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."SYS_XDBPD$"
+SYS_LOB0000128973C00021$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."Artist"."SYS_XDBPD$"
+SYS_LOB0000128973C00200$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."BitsPerSample"."SYS_XDBPD$"
+SYS_LOB0000128973C00035$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."Compression"."SYS_XDBPD$"
+SYS_LOB0000128973C00040$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."Copyright"."SYS_XDBPD$"
+SYS_LOB0000128973C00205$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."DateTime"."SYS_XDBPD$"
+SYS_LOB0000128973C00175$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."ImageDescription"."SYS_XDBPD$"
+SYS_LOB0000128973C00180$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."ImageLength"."SYS_XDBPD$"
+SYS_LOB0000128973C00030$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."ImageWidth"."SYS_XDBPD$"
+SYS_LOB0000128973C00025$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."JPEGInterChangeFormatLength"."SYS_XDBPD$"
+SYS_LOB0000128973C00112$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."JPEGInterChangeFormat"."SYS_XDBPD$"
+SYS_LOB0000128973C00107$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."Make"."SYS_XDBPD$"
+SYS_LOB0000128973C00185$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."Model"."SYS_XDBPD$"
+SYS_LOB0000128973C00190$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."Orientation"."SYS_XDBPD$"
+SYS_LOB0000128973C00050$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."PhotometricInterpretation"."SYS_XDBPD$"
+SYS_LOB0000128973C00045$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."PlanarConfiguration"."SYS_XDBPD$"
+SYS_LOB0000128973C00060$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."PrimaryChromaticities"."Color_1"."SYS_XDBPD$"
+SYS_LOB0000128973C00128$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."PrimaryChromaticities"."Color_2"."SYS_XDBPD$"
+SYS_LOB0000128973C00134$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."PrimaryChromaticities"."Color_3"."SYS_XDBPD$"
+SYS_LOB0000128973C00140$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."PrimaryChromaticities"."SYS_XDBPD$"
+SYS_LOB0000128973C00124$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."ReferenceBlackWhite"."Color_1"."SYS_XDBPD$"
+SYS_LOB0000128973C00157$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."ReferenceBlackWhite"."Color_2"."SYS_XDBPD$"
+SYS_LOB0000128973C00163$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."ReferenceBlackWhite"."Color_3"."SYS_XDBPD$"
+SYS_LOB0000128973C00169$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."ReferenceBlackWhite"."SYS_XDBPD$"
+SYS_LOB0000128973C00153$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."ResolutionUnit"."SYS_XDBPD$"
+SYS_LOB0000128973C00085$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."RowsPerStrip"."SYS_XDBPD$"
+SYS_LOB0000128973C00096$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."SamplesPerPixel"."SYS_XDBPD$"
+SYS_LOB0000128973C00055$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."Software"."SYS_XDBPD$"
+SYS_LOB0000128973C00195$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."StripByteCounts"."SYS_XDBPD$"
+SYS_LOB0000128973C00101$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."StripOffsets"."SYS_XDBPD$"
+SYS_LOB0000128973C00090$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."SYS_XDBPD$"
+SYS_LOB0000128973C00022$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."TiffField1"."SYS_XDBPD$"
+SYS_LOB0000128973C00210$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."TiffField2"."SYS_XDBPD$"
+SYS_LOB0000128973C00217$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."TiffField3"."SYS_XDBPD$"
+SYS_LOB0000128973C00224$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."WhitePoint"."SYS_XDBPD$"
+SYS_LOB0000128973C00118$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."XResolution"."SYS_XDBPD$"
+SYS_LOB0000128973C00075$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."YCbCrCoefficients"."SYS_XDBPD$"
+SYS_LOB0000128973C00146$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."YCbCrPositioning"."SYS_XDBPD$"
+SYS_LOB0000128973C00070$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."YCbCrSubSampling"."SYS_XDBPD$"
+SYS_LOB0000128973C00065$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00020$"."TiffIfd"."YResolution"."SYS_XDBPD$"
+SYS_LOB0000128973C00080$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00737$"."EXTRADATA"
+SYS_LOB0000128973C00739$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00737$"."NAMESPACES"
+SYS_LOB0000128973C00738$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00740$"."SYS_XDBPD$"
+SYS_LOB0000128973C00742$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00779$"."EXTRADATA"
+SYS_LOB0000128973C00781$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00779$"."NAMESPACES"
+SYS_LOB0000128973C00780$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00782$"."SYS_XDBPD$"
+SYS_LOB0000128973C00784$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00782$"."XMP_ANY_ORD_IMG"
+SYS_LOB0000128973C00785$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00787$"."EXTRADATA"
+SYS_LOB0000128973C00789$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00787$"."NAMESPACES"
+SYS_LOB0000128973C00788$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00790$"."SYS_XDBPD$"
+SYS_LOB0000128973C00792$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+"SYS_NC00790$"."XMP_ANY_ORD_IMG"
+SYS_LOB0000128973C00793$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_METADATEN
+SYS_NC00795$
+SYS_LOB0000128973C00795$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_MODERN
+DOK
+KA_MODERN_DOK_LOB                                                                                                                YES ORD_DEMO_DATA
+
+KA_MODERN
+INHALT
+KA_MODERN_INHALT_LOB                                                                                                             YES ORD_DEMO_DATA
+
+KA_MODERN_BILD
+DOK
+KA_MODERN_BILD_DOK_LOB                                                                                                           YES ORD_DEMO_DATA
+
+KA_MODERN_BILD
+INHALT
+KA_MODERN_BILD_INHALT_LOB                                                                                                        YES ORD_DEMO_DATA
+
+KA_ORT
+"GEOMETRIE"."SDO_ELEM_INFO"
+SYS_LOB0000128891C00013$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_ORT
+"GEOMETRIE"."SDO_ORDINATES"
+SYS_LOB0000128891C00014$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_POSITION
+"PUNKT"."SDO_ELEM_INFO"
+SYS_LOB0000129357C00008$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_POSITION
+"PUNKT"."SDO_ORDINATES"
+SYS_LOB0000129357C00009$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_ROH
+INHALT
+KA_ROH_INHALT_LOB                                                                                                                YES ORD_DEMO_DATA
+
+KA_ROH
+SYS_NC00005$
+KA_ROH_XML_LOB                                                                                                                   YES ORD_DEMO_DATA
+
+KA_SPUR
+"LINIE"."SDO_ELEM_INFO"
+SYS_LOB0000129364C00012$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_SPUR
+"LINIE"."SDO_ORDINATES"
+SYS_LOB0000129364C00013$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_SPURPUNKT
+"PUNKT"."SDO_ELEM_INFO"
+SYS_LOB0000129371C00011$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_SPURPUNKT
+"PUNKT"."SDO_ORDINATES"
+SYS_LOB0000129371C00012$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_TEXT
+TEXT
+KA_TEXT_TEXT_LOB                                                                                                                 YES ORD_DEMO_DATA
+
+KA_VIDEO
+"STANDBILD"."SOURCE"."LOCALDATA"
+KA_VIDEO_STANDBILD_LOB                                                                                                           YES ORD_DEMO_DATA
+
+KA_VIDEO
+"STILLIMAGE"."COLORPOSITIONS_ORA"
+SYS_LOB0000128926C00060$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_VIDEO
+"STILLIMAGE"."COLORSLIST_ORA"
+SYS_LOB0000128926C00058$$                                                                                                        YES ORD_DEMO_DATA
+
+KA_VIDEO
+"STILLIMAGE"."CONTENT_SI"."LOCALDATA"
+KA_VIDEO_STILL_LOB                                                                                                               YES ORD_DEMO_DATA
+
+KA_VIDEO
+"VIDEO"."COMMENTS"
+KA_VIDEO_KOMMENTAR_LOB                                                                                                           YES ORD_DEMO_DATA
+
+KA_VIDEO
+"VIDEO"."SOURCE"."LOCALDATA"
+KA_VIDEO_VIDEO_LOB                                                                                                               YES ORD_DEMO_DATA
+
+SYS_NT-AMB-SB+-78+IHU7EYHZV+5D
+SYS_XDBPD$
+SYS_LOB0000129006C00005$$                                                                                                        YES ORD_DEMO_DATA
+
+SYS_NTB+UCNFWTRXL+NNSI-6DKBN$E
+SYS_XDBPD$
+SYS_LOB0000129010C00005$$                                                                                                        YES ORD_DEMO_DATA
+
+SYS_NTGN9F15JNYW=YPF3$0B3#LAHH
+SYS_XDBPD$
+SYS_LOB0000128982C00005$$                                                                                                        YES ORD_DEMO_DATA
+
+SYS_NTKFZNA09H6_V-5$R2403P8QZJ
+SYS_XDBPD$
+SYS_LOB0000129022C00005$$                                                                                                        YES ORD_DEMO_DATA
+
+SYS_NT$_MO68KFS-R0LBKBGNULL1IE
+SYS_XDBPD$
+SYS_LOB0000128998C00005$$                                                                                                        YES ORD_DEMO_DATA
+
+SYS_NTOFG8A3E#1_F$N+PTXAC3J16A
+SYS_XDBPD$
+SYS_LOB0000128986C00005$$                                                                                                        YES ORD_DEMO_DATA
+
+SYS_NTS+RAEY7M-MWUCML06#9K8B5B
+SYS_XDBPD$
+SYS_LOB0000128990C00005$$                                                                                                        YES ORD_DEMO_DATA
+
+SYS_NTVC$THU4#DN=4021Q7ZZ53C+=
+SYS_XDBPD$
+SYS_LOB0000128994C00005$$                                                                                                        YES ORD_DEMO_DATA
+
+SYS_NTWZSB2L7UF4L#EL+2AW#WPLAH
+SYS_XDBPD$
+SYS_LOB0000128974C00004$$                                                                                                        YES ORD_DEMO_DATA
+
+SYS_NT0A18$9K$9SKYXHREYI5LOHVL
+SYS_XDBPD$
+SYS_LOB0000129018C00005$$                                                                                                        YES ORD_DEMO_DATA
+
+SYS_NT43-8+PRW5YNP8M#GBL_G$O#H
+SYS_XDBPD$
+SYS_LOB0000128978C00004$$                                                                                                        YES ORD_DEMO_DATA
+
+SYS_NT9Z_7C55DBJ+S6#38O=BB+_QO
+SYS_XDBPD$
+SYS_LOB0000129002C00005$$                                                                                                        YES ORD_DEMO_DATA
+
+
+198 Zeilen ausgewählt.
+
+
+=== 90.8 Ergebnis ===
+Installation in Ordnung: ORD_DEMO 1.0.0, ORDX 1.0.0 (Java 1.0.0).
+23 Tabellen, KA_INFO, KA_LADEN 9a, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, KA_VERGLEICH, KA_SELBSTTEST, KA_MATRIX, 18 Testprozeduren, alle Objekte gueltig,
+alle Medien-LOBs als SecureFile, beide Directories, 119 Java-Quellen.
+Spatial: 0 von 4 Indizes - laden.sql (als ORD_DEMO) legt sie an.
+Oracle Text und KA_MODERN: die fuenf Indizes legt laden.sql (als ORD_DEMO) an.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Installation ORD_DEMO 1.0.0 abgeschlossen.
+Naechste Schritte als ORD_DEMO:  @install/laden.sql  und dann  @install/selbsttest.sql

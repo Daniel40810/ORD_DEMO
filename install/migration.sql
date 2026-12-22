@@ -1,17 +1,17 @@
 -- ===========================================================================
 -- ORD_DEMO - Stufe 8a: das Archiv nach KA_MODERN ueberfuehren (als ORD_DEMO)
 --
--- Fuer ein Archiv, das vor 8a geladen wurde, und fuer alles, was sich seitdem
--- geaendert hat (Titel, bearbeitetes XMP, Ableitungen, ORDX): holt nach, was in
--- KA_MODERN fehlt oder veraltet ist, und zeigt eine Uebersicht. Ein Lauf von
+-- Fuer alles, was sich seit dem Laden geaendert hat (Titel, bearbeitetes XMP,
+-- Ableitungen, ORDX): holt nach, was in KA_MODERN fehlt oder veraltet ist, und
+-- zeigt eine Uebersicht. Ein Lauf von
 -- laden.sql macht das fuer seine Medien von selbst. Das Skript laesst sich
 -- wiederholen: Was aktuell ist, bleibt. Das klassische Archiv liest es nur.
 --
--- Aufruf aus dem Repo-Verzeichnis, nach @install/stufe8a_aktualisieren.sql:
+-- Aufruf aus dem Repo-Verzeichnis:
 --   sqlplus ord_demo@pdborcl
 --   @install/migration.sql
 --
--- Protokoll: doc/pruefung/stufe8a_migration.txt
+-- Protokoll: doc/pruefung/migration.txt
 -- ===========================================================================
 
 SET ECHO OFF
@@ -27,7 +27,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe8a_migration.txt
+SPOOL doc/pruefung/migration.txt
 
 PROMPT
 PROMPT === Ueberfuehren, was fehlt oder veraltet ist (KA_MIGRATION.nachholen) ===

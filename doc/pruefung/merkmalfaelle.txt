@@ -1,0 +1,87 @@
+ORDX Merkmalfaelle - Engine 1.0.0, Java 21.0.13.1
+
+== Bilder mit bekanntem Ergebnis
+OK     eine Farbe
+OK     halb Schwarz, halb Weiss: Farbe und Histogramm
+OK       Kontrast 100, ganz gerichtet, Linie senkrecht (90 Grad), 2 von 98 Spalten Kante
+OK       Position: oben links Schwarz, oben rechts Weiss
+OK     waagerechte Kante: 0 Grad
+OK     Kante von unten links nach oben rechts: 45 Grad
+OK     Kante von oben links nach unten rechts: 135 Grad
+OK     Schachbrett: 2 Punkte fein, 16 Punkte grob (12.5 < 45.7841)
+OK       beide ungerichtet
+OK     rechte Haelfte durchsichtig: zaehlt nicht
+OK     halb durchsichtig zaehlt mit seinem Alphawert (85 von 255)
+OK     ganz durchsichtig: gilt ohne Alphakanal
+OK     ein Pixel
+OK     sehr schmal (1000 x 2)
+OK     Farbe nach Position: neun Felder zeilenweise
+OK     viermal so gross: dieselben Merkmale
+OK     krumme Groesse (237 x 171): Score unter 2 (0.2264; 0.1185; 0.0963; 1.7037)
+OK     Anteile ergeben genau 100 Prozent
+OK     als Ergebnis: Format, Masse, Merkmale
+== Textform
+OK     lesen und schreiben
+OK     alles darf fehlen
+OK     null = alles fehlt
+OK     klein geschrieben, mehr Stellen, Leerraum
+OK     ganze Zahlen und .5
+OK     Richtung 180 Grad = 0
+OK     falsch: 8D9598
+OK     falsch: 8D959|||
+OK     falsch: 8D959G|||
+OK     falsch: |8D9598|||
+OK     falsch: |8D9598:||
+OK     falsch: |8D9598:-1||
+OK     falsch: |8D9598:1,5||
+OK     falsch: |8D9598:1e3||
+OK     falsch: ||000000 000000 000000 000000 000000 ...
+OK     falsch: |||1 2 3
+OK     falsch: |||1 2 3 4 5 6
+OK     falsch: |000000:1 000000:1 000000:1 000000:1 ...
+OK     falsch: |000000:99999999999||
+== Abstaende
+OK     Schwarz zu Weiss
+OK     Rot zu Schwarz: 1 durch Wurzel 3
+OK     gleich
+OK     alle vier Merkmale gleich
+OK     fehlende Merkmale bleiben leer
+OK     Position: Mittel der Felder
+OK     Textur: Mittel der fuenf Unterschiede
+OK     Textur: 90 Grad zaehlen ganz, wenn beide gerichtet sind
+OK     Textur: 175 und 5 Grad liegen 10 Grad auseinander
+OK     Textur: Richtung wiegt wie die kleinere Gerichtetheit
+== Farbtransport (Histogramm)
+OK     Schwarz nach Weiss
+OK     halb Schwarz, halb Weiss gegen Schwarz
+OK     andere Reihenfolge
+OK     Nachbarfeld kostet wenig
+OK     Teilsuche: 30 Prozent Rot, das Bild hat 40
+OK     Teilsuche: 60 Prozent Rot, das Bild hat 30 Rot und 70 Schwarz
+OK     mehr als 100 Prozent: wird verkleinert
+OK     auch das Bild ist nur ein Teil
+OK     Histogramm ohne Anteile: nicht vergleichbar
+OK     60 zufaellige Paare: so gut wie die beste von 40320 Zuordnungen
+OK     400 Paare: hin und zurueck gleich
+OK     400 Dreiecke: kein Umweg ist kuerzer
+OK     zwei Histogramme mit 100 Farben: 10.6793 in 9 ms
+== Gewichte (SI_FeatureList)
+OK     alle gleich
+OK     0.5 / 0.5 / 0 / 0
+OK     nur das Verhaeltnis zaehlt
+OK     ein Merkmal fehlt
+OK     Summe der Gewichte 0
+== Fehlerfaelle (wie die Werkstatt)
+OK     kein Bild
+OK     leer
+OK     abgeschnittenes PNG
+== Archivbilder gegen veraenderte Fassungen von sich selbst
+INFO   42 Bilder in 981 ms (mit Dekodieren)
+OK     halbe Groesse         Score  0.47 im Mittel,  3.29 hoechstens; Platz 1: 42 von 42, unter 5: 42
+OK     Vorschau (160 Pixel)  Score  0.62 im Mittel,  2.66 hoechstens; Platz 1: 42 von 42, unter 5: 42
+OK     stark komprimiert     Score  1.15 im Mittel,  3.85 hoechstens; Platz 1: 42 von 42, unter 5: 42
+OK     gespiegelt            Score  1.12 im Mittel,  3.21 hoechstens; Platz 1: 42 von 42, unter 5: 42
+OK     Graustufen            Score  5.91 im Mittel, 12.08 hoechstens; Platz 1: 26 von 42, unter 5: 39
+OK     heller (gamma 1.4)    Score  8.07 im Mittel, 12.84 hoechstens; Platz 1: 17 von 42, unter 5: 40
+----------------------------------------
+Faelle: 75  OK: 75  FEHLER: 0

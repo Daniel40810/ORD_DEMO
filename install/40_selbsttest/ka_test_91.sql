@@ -3,8 +3,9 @@
 --
 -- Prueft das Fundament mit echten Tabellen: Medien als ORDSYS-Objekte
 -- speichern und byte-genau zuruecklesen, SecureFile-Ablage, Art-Kopplung,
--- SRID-Pruefung, Kaskade, Sichten, Trigger, ORDX-Selbstauskunft und den
--- Zugriff auf das Directory ORD_DEMO_MEDIEN.
+-- SRID-Pruefung, Kaskade, Sichten, Trigger, ORDX-Selbstauskunft, ab 9b die
+-- Selbstauskunft des Schemas (KA_INFO) und den Zugriff auf das Directory
+-- ORD_DEMO_MEDIEN.
 --
 -- Alles laeuft in einer Transaktion und wird am Ende ZURUECKGEROLLT -
 -- das Archiv bleibt leer (nur Sequenznummern werden verbraucht).
@@ -342,6 +343,25 @@ BEGIN
     melde('TRIGGER', 'Status-Pruefung (muss abweisen)', FALSE, 'Status UNBEKANNT wurde angenommen');
   EXCEPTION WHEN OTHERS THEN
     melde('TRIGGER', 'Status-Pruefung (muss abweisen)', SQLCODE = -2290, SQLERRM);
+  END;
+
+  -- --------------------------------------------------------------- SCHEMA
+  -- ab 9b: die Selbstauskunft des Schemas. Jedes Paket mit einem Stand muss
+  -- gueltig sein und ihn nennen
+  BEGIN
+    SELECT COUNT(*),
+           COUNT(CASE WHEN p.stand IS NOT NULL AND p.status = 'VALID' THEN 1 END),
+           LISTAGG(p.paket || ' ' || NVL(p.stand, '?'), ', ' ON OVERFLOW TRUNCATE) WITHIN GROUP (ORDER BY p.paket)
+      INTO l_n, l_code, l_text2
+      FROM TABLE(ka_info.pakete) p;
+    l_text := ka_info.version;
+    melde('SCHEMA', 'KA_INFO: Version ab 1.0.0, Teilstufe ab 9b, jedes Paket nennt seinen Stand',
+          REGEXP_LIKE(l_text, '^[1-9][0-9]*\.[0-9]+\.[0-9]+$') AND ka_info.stufe >= 9 AND ka_info.teilstufe >= '9b'
+          AND l_n >= 11 AND l_code = l_n,
+          'ORD_DEMO ' || l_text || ', Stufe ' || ka_info.stufe || ' (' || ka_info.teilstufe || '), ' || l_code ||
+          ' von ' || l_n || ' Paketen: ' || l_text2);
+  EXCEPTION WHEN OTHERS THEN
+    melde('SCHEMA', 'KA_INFO: Version ab 1.0.0, Teilstufe ab 9b, jedes Paket nennt seinen Stand', FALSE, SQLERRM);
   END;
 
   -- -------------------------------------------------------------- KASKADE

@@ -24,8 +24,7 @@
 --   FORM          Aufbau des Dokuments (Zahl in KA_MODERNQUELLE); steigt, wenn
 --                 KA_MIGRATION oder ORDX_MODERN das Dokument anders schreiben
 --
--- Das Skript laesst sich wiederholen (install.sql, stufe8a_aktualisieren.sql):
--- Was schon da ist, bleibt.
+-- Das Skript laesst sich wiederholen: Was schon da ist, bleibt.
 -- ===========================================================================
 
 PROMPT

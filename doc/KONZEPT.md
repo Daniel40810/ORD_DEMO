@@ -627,6 +627,18 @@ Elf Entscheidungen, alle wie empfohlen („9 mit 1–11 A“):
 - **Fund beim Schreiben von Teil 107:** `set_mime_type` setzte in allen vier Paketen `updateTime` nicht und nahm NULL an. Oracle tut beides anders; ORDX jetzt auch (NULL ergibt ORA-20707).
 - Neue Fehler ORA-20880 (Teil gibt es nicht) und ORA-20881 (in dieser Sitzung läuft schon ein Teil).
 
+#### Stufe 9b – Festlegungen beim Bau
+
+- **1.0.0 ist dieselbe Engine wie 0.7.2.** In Java ändert sich nur die Klasse `Version`; alle Sollwerte in `media/` bleiben bis auf ihre Kopfzeile gleich.
+- **Neue Installation statt Nachtrag:** Mit der ersten Stelle gälte in einem geladenen Archiv alles Gerechnete als veraltet (Ableitungen, Merkmale, Metadaten, Text, `KA_MODERN`). Auf 1.0.0 führen deshalb nur `install.sql` und `laden.sql`.
+- **ORD_DEMO bekommt eine Version:** Paket `KA_INFO` mit `version`, `stufe`, `teilstufe` und `pakete`. Es sammelt die Stände der Pakete dynamisch ein und hängt so an keinem davon – auch nicht an Oracle Multimedia.
+- **Der Stand eines Pakets bleibt die Teilstufe seiner letzten Änderung** (`KA_LADEN` 9a, `KA_ABLEITEN` 7b). ORD_Studio vergleicht diese Stände als Text; eine „1.0“ dort stünde vor „4d“.
+- **Versionsprüfungen in den Tests:** Sechs Teile verlangten 0.x nach Muster. Sie verlangen jetzt „ab“ ihrer Version, damit eine höhere sie nicht bricht.
+- **`ordx_aktualisieren.sql`** war seit Stufe 5 nicht mehr zu gebrauchen (es erwartete am Ende 0.4.1). Jetzt allgemein: gleiche erste und zweite Stelle, sonst Abbruch vor den Java-Quellen.
+- **Zwölf Skripte gelöscht statt acht:** Zu den acht abgelösten Nachträgen kommen die von 8a und 8b (seit 9a abgelöst), der von 9a (erwartet 0.7.2) und `stufe7a_ableiten.sql`.
+- **Protokolle:** Name des Skripts oder Laufs, ohne Stufe. Die Protokolle der Stufen bleiben, wie sie sind; nichts wird umbenannt, kein Verweis bricht.
+- **`install.sql`** übersetzt am Ende neu, was ungültig ist, und sagt, wie viel das war. Erwartet ist null: Die Skripte stehen in der Reihenfolge ihrer Abhängigkeiten (außerhalb der Datenbank geprüft).
+
 ## Architektur
 
 ```
@@ -745,6 +757,7 @@ Status eines Mediums: `NEU` → `GELADEN` → `ANALYSIERT` oder `FEHLER`.
 | Sichten `KA_PRUEFSTAND`, `KA_PRUEFVERGLEICH` | der letzte Lauf je Teil; Test für Test gegen den Lauf davor | 9a |
 | `KA_KOMPATIBILITAET` | je Methode von Oracle Multimedia Verhalten, Ersatz und Testteile; schreibt `KA_MATRIX` | 9a |
 | Sichten `KA_MATRIXSTAND`, `KA_ORDX_ABDECKUNG` | die Matrix in Zahlen; jeder Name von ORDX mit den Tests, die ihn nennen | 9a |
+| Paket `KA_INFO` | Selbstauskunft des Schemas: Version 1.0.0, Stufe, Teilstufe, Stand jedes Pakets | 9b |
 
 `KA_BILD.STILLIMAGE` und `KA_VIDEO.STILLIMAGE` enthalten seit 6b nur Merkmale und Kenndaten, keine Kopie des Bildes (Stufe 6, Entscheidung 7).
 
@@ -781,4 +794,5 @@ ORD_Studio bekommt einen eigenen Stufenplan, sobald Stufe 4 steht – dann gibt 
 - Stufe 7a und 7b (Metadaten in ORDX 0.7.0, `KA_METADATEN`, `KA_RAUM`, [stufe7a.md](pruefung/stufe7a.md), [stufe7b.md](pruefung/stufe7b.md)): abgeschlossen – am 22.12.2026 Selbsttest im zweiten Lauf von 7b 1113 Tests, 0 Fehler (Teil 103 53 OK, 1 INFO). 7c Teil 1 (ORDX 0.7.1, Textauszug, [stufe7c.md](pruefung/stufe7c.md)): abgeschlossen – am 22.12.2026 Selbsttest 1126 Tests, 0 Fehler (Teil 104 13/13). 7c Teil 2 (Volltext im Archiv): abgeschlossen – im ersten Selbsttest 2 Fehler in Teil 104 (einer im Test, einer in der Sprachregel für Englisch), berichtigt; zweiter Lauf 1173 Tests, 0 Fehler (Teil 104 60/60). Damit ist Stufe 7 fertig; als Nächstes der Nachtrag für ORD_Studio und sein Stufenplan H.
 - ORA-22288: der Lader protokolliert ihn mit eigenem Code; im Lauf 4b trat er nicht auf (Teil 96 meldet es bei jedem Selbsttest).
 - Stufe 8: Plan bestätigt, Inventar am 22.12.2026 gelaufen ([stufe8.md](pruefung/stufe8.md)). Ergebnis: Der Plan trägt; Regeln gehören an echte Spalten statt an das JSON (ORA-00600 beim Einfügen), auch `ORDX_INFO` hängt an ORDSYS, der Platzvergleich muss die benutzten Bytes nennen. 8a ([stufe8a.md](pruefung/stufe8a.md)): abgeschlossen – Archiv überführt, Teil 105 im dritten Lauf 33 OK, 1 INFO, 0 Fehler. 8b (Vergleichen, [stufe8b.md](pruefung/stufe8b.md)): abgeschlossen – im ersten Lauf zehn von zehn Fragen mit derselben Antwort, Selbsttest 1239 Tests, 0 Fehler (Teil 106 31 OK, 1 INFO). Damit ist Stufe 8 fertig. Danach Studio I (Migration, 0.17.0 und 0.18.0).
-- Stufe 9a (Selbsttest und Matrix im Schema, [stufe9a.md](pruefung/stufe9a.md)): gebaut, noch nicht eingespielt. Danach 9b (Version 1.0).
+- Stufe 9a (Selbsttest und Matrix im Schema, [stufe9a.md](pruefung/stufe9a.md)): abgeschlossen – am 22.12.2026 im zweiten Lauf eingespielt (der erste scheiterte an ORA-00984 im Rumpf von `KA_SELBSTTEST`), Selbsttest 1313 Tests, 0 Fehler (Teil 107 56/56, Teil 108 18/18); Matrix 315 Methoden in 412 Fassungen, alle werfen, alle ersetzt, alle in einem Test.
+- Stufe 9b (Version 1.0, [stufe9b.md](pruefung/stufe9b.md)): gebaut – ORDX und ORD_DEMO 1.0.0, `KA_INFO`, zwölf Skripte gelöscht, Protokolle ohne Stufe im Namen. Außerhalb der Datenbank geprüft; die Abnahme (neu installieren, laden, Selbsttest) steht aus. Danach ORD_Studio J (Dashboard).

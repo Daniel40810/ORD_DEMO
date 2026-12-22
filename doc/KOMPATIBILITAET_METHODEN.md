@@ -1,6 +1,6 @@
 # Kompatibilit&auml;tsmatrix: jede Methode
 
-Stand 22.12.2026 21:38, Datenbank 21.3.0.0.0, ORDX 0.7.2. Erzeugt von `install/matrix.sql`, nicht von Hand &auml;ndern.
+Stand 22.12.2026 22:49, Datenbank 21.3.0.0.0, ORDX 1.0.0. Erzeugt von `install/matrix.sql`, nicht von Hand &auml;ndern.
 
 Der &Uuml;berblick mit Formaten und Regeln steht in [KOMPATIBILITAET.md](KOMPATIBILITAET.md). Hier steht je Methode von Oracle Multimedia, was sie in dieser Datenbank tut, was sie in ORDX ersetzt und welche Teile des Selbsttests den Ersatz rufen. Konstruktoren z&auml;hlen nicht mit.
 

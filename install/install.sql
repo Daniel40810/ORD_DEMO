@@ -1,16 +1,11 @@
 -- ===========================================================================
--- ORD_DEMO - Installation (Stand: Stufe 4b - Lader KA_LADEN, Ladeprotokoll;
--- KA_LADEN fuer den Lade-Leitstand seit 4d; ORDX 0.5 mit der Bildwerkstatt
--- seit Stufe 5a, Wasserzeichen und Thumbnails seit 5b, Ableitungsbaum mit
--- KA_ABLEITEN seit 5c: 0.5.2; SQL/MM Still Image mit ORDX_SI seit 6a: 0.6.0;
--- Aehnlichkeitssuche KA_AEHNLICH und KA_LADEN 6b seit 6b; Metadaten mit
--- getMetadata, putMetadata und dem Schema urn:ordx:medium:1 seit 7a: 0.7.0;
--- Metadaten, Positionen und Spuren im Archiv mit KA_META, KA_RAUM und
--- Oracle Spatial seit 7b; Textauszug aus Dokumenten seit 7c: ORDX 0.7.1;
--- Volltextsuche mit Oracle Text seit 7c; das Archiv ohne Oracle Multimedia
--- mit KA_MODERN und KA_MIGRATION seit 8a: ORDX 0.7.2 mit ORDX_MODERN; der
--- Vergleich beider Archive mit KA_VERGLEICH seit 8b; Selbsttest und
--- Kompatibilitaetsmatrix im Schema mit KA_SELBSTTEST und KA_MATRIX seit 9a)
+-- ORD_DEMO 1.0.0 - Installation
+--
+-- Legt alles an: das Fundament (Tablespace, Benutzer, Directories), die
+-- Engine ORDX 1.0.0 (Java in der OJVM und die Pakete ORDX_*), das Schema des
+-- Kuestenarchivs (Tabellen, Sichten, die Pakete KA_*) und den Selbsttest
+-- (KA_SELBSTTEST, KA_MATRIX, die Testprozeduren KA_TEST_91 bis KA_TEST_108).
+-- Was in welcher Stufe dazukam, steht in doc/KONZEPT.md.
 --
 -- Aufruf als SYS AS SYSDBA direkt in der PDB, aus dem Repo-Verzeichnis:
 --   sqlplus sys@pdborcl as sysdba
@@ -23,16 +18,15 @@
 --
 -- Abgefragt werden: Bestaetigung, Passwort fuer ORD_DEMO (verdeckt, steht in
 -- keiner Datei), der Medienordner und der Exportordner.
--- Protokoll: doc/pruefung/stufe4b_install.txt
+-- Protokoll: doc/pruefung/install.txt
 -- Danach als ORD_DEMO das Archiv laden (@install/laden.sql) und den Selbsttest
 -- ausfuehren (@install/selbsttest.sql). Die Installation legt ORD_DEMO neu an:
 -- ein geladenes Archiv ist danach leer und wird mit laden.sql neu geladen.
 --
--- Nur die Engine erneuern (ohne Neuinstallation, das Archiv bleibt geladen):
+-- Von einem aelteren Stand (0.x, Stufen 1 bis 9a) fuehrt nur dieses Skript auf
+-- 1.0.0; die Nachtraege der Stufen gibt es nicht mehr. Nur die Engine erneuern
+-- (spaetere 1.0.x, das Archiv bleibt geladen):
 --   @install/ordx_aktualisieren.sql  (ebenfalls als SYS in der PDB)
--- Einen Stand vor 8a hebt kein Nachtrag mehr an: neu installieren und laden.
--- Stufe 9a auf einer Installation mit Stand 8a oder 8b:
---   @install/stufe9a_aktualisieren.sql
 --
 -- Alle Unterskripte werden relativ zum Repo-Verzeichnis aufgerufen
 -- (@install/...); SQL*Plus muss deshalb dort gestartet werden. Fehlt ein
@@ -49,8 +43,8 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT ORD_DEMO - Installation Stufe 9a (Fundament + ORDX 0.7.2 + KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, KA_VERGLEICH, KA_SELBSTTEST, KA_MATRIX)
-PROMPT ===========================================
+PROMPT ORD_DEMO 1.0.0 - Installation (Fundament, ORDX 1.0.0, Kuestenarchiv, Selbsttest)
+PROMPT ===============================================================================
 PROMPT Vorhandene Benutzer ORD_DEMO und ORDX, die oeffentlichen Synonyme auf ORDX,
 PROMPT die Directories ORD_DEMO_MEDIEN und ORD_DEMO_EXPORT und der Tablespace
 PROMPT ORD_DEMO_DATA werden geloescht und neu angelegt.
@@ -64,10 +58,10 @@ ACCEPT ord_export       CHAR DEFAULT 'C:\Users\Dan40810\Documents\NetBeansProjec
 
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 WHENEVER OSERROR EXIT FAILURE ROLLBACK
-SPOOL doc/pruefung/stufe4b_install.txt
+SPOOL doc/pruefung/install.txt
 
 PROMPT
-PROMPT Start: Installation Stufe 9a
+PROMPT Start: Installation ORD_DEMO 1.0.0
 SELECT SYS_CONTEXT('USERENV', 'CON_NAME') AS container,
        TO_CHAR(SYSDATE, 'DD.MM.YYYY HH24:MI:SS') AS zeitpunkt,
        '&ord_medien' AS medienordner,
@@ -102,6 +96,7 @@ SET DEFINE OFF
 @install/20_ordx/29_ordx_rechte.sql
 @install/20_ordx/29a_ordx_schema.sql
 @install/30_ord_demo/30_sequenzen.sql
+@install/30_ord_demo/30a_ka_info.sql
 @install/30_ord_demo/31_tabellen.sql
 @install/30_ord_demo/31a_ka_ableitung.sql
 @install/30_ord_demo/31b_ka_merkmal.sql
@@ -143,10 +138,37 @@ SET DEFINE OFF
 
 ALTER SESSION SET CURRENT_SCHEMA = SYS;
 
+-- Die Skripte legen alles in der Reihenfolge seiner Abhaengigkeiten an. Was
+-- dabei doch ungueltig wurde, uebersetzt dieser Schritt neu; was dann noch
+-- ungueltig ist, nennt 90_install_pruefen.sql und bricht ab.
+PROMPT
+PROMPT === Neu uebersetzen, was ungueltig ist ===
+DECLARE
+  l_vorher PLS_INTEGER;
+BEGIN
+  SELECT COUNT(*) INTO l_vorher
+    FROM dba_objects
+   WHERE owner IN ('ORDX', 'ORD_DEMO')
+     AND status <> 'VALID';
+  IF l_vorher > 0 THEN
+    FOR o IN (SELECT owner, object_type, object_name
+                FROM dba_objects
+               WHERE owner IN ('ORDX', 'ORD_DEMO')
+                 AND status <> 'VALID'
+               ORDER BY owner, object_type, object_name) LOOP
+      DBMS_OUTPUT.PUT_LINE('  ungueltig nach dem Anlegen: ' || o.owner || '.' || o.object_name || ' (' || o.object_type || ')');
+    END LOOP;
+    DBMS_UTILITY.COMPILE_SCHEMA(schema => 'ORDX', compile_all => FALSE);
+    DBMS_UTILITY.COMPILE_SCHEMA(schema => 'ORD_DEMO', compile_all => FALSE);
+  END IF;
+  DBMS_OUTPUT.PUT_LINE('  ' || l_vorher || ' Objekte waren nach dem Anlegen ungueltig.');
+END;
+/
+
 @install/90_pruefung/90_install_pruefen.sql
 
 PROMPT
-PROMPT Installation Stufe 9a abgeschlossen.
+PROMPT Installation ORD_DEMO 1.0.0 abgeschlossen.
 PROMPT Naechste Schritte als ORD_DEMO:  @install/laden.sql  und dann  @install/selbsttest.sql
 
 SPOOL OFF

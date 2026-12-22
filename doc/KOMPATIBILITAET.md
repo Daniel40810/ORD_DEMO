@@ -1,7 +1,7 @@
 # Kompatibilitätsmatrix ORDSYS ↔ ORDX
 
 Was bietet Oracle Multimedia auf 21c noch, und was übernimmt ORDX?
-Stand: 22.12.2026, ORDX 0.7.2 (Stufe 9a).
+Stand: 22.12.2026, ORDX 1.0.0 (Stufe 9b).
 
 Dieses Dokument ist der Überblick: Bereiche, Formate, Regeln, Grenzen. **Methode für Methode** steht dasselbe in `KOMPATIBILITAET_METHODEN.md`, erzeugt aus der Datenbank mit `install/matrix.sql` – mit dem Verhalten jeder Fassung, ihrem Ersatz und den Testteilen dazu.
 
@@ -45,7 +45,7 @@ Legende: ✅ läuft · ❌ wirft `User-Defined Exception` · ◻ von Hand nicht 
 
 | Paket | Ersetzt | Inhalt |
 |---|---|---|
-| `ORDX_INFO` | – | Version (PL/SQL und Java), Stufe, Teilstufe, JDK; ab 0.7.2 ohne feste Abhängigkeit von ORDSYS; ab 8b `objekte` und `kanten` (was in ORDX woran hängt, für den Trockenlauf) |
+| `ORDX_INFO` | – | Version (PL/SQL und Java, seit 9b 1.0.0), Stufe, Teilstufe, JDK; ab 0.7.2 ohne feste Abhängigkeit von ORDSYS; ab 8b `objekte` und `kanten` (was in ORDX woran hängt, für den Trockenlauf). Das Gegenstück im Archiv ist `KA_INFO` in ORD_DEMO |
 | `ORDX_SOURCE` | Methoden von `ORDSource` | `init`, `init(src_type, src_location, src_name)`, `aus_blob`, `is_local`, `get_local_content`, `get_source_type`, `get_source_location`, `get_source_name`, `get_source_information`, `get_update_time`, `get_bfile`, `get_content_length`, `set_local`, `clear_local`, `set_source_information`, `set_update_time` · ab 4a `import` (auch mit Ziel-LOB), `import_from`, `export`, `get_source_address`, `get_content_in_temp_lob`, `delete_local_content`, `open`, `close`, `trim`, `read`, `write`, `process_command` (ORA-20706) · neu: `quellart`, `pruefsumme`, ab 3c `get_content_in_lob`, ab 4a `import_from(BLOB, …)` und `export(BLOB, …)` |
 | `ORDX_FORMAT` | Formaterkennung von `setProperties` | `erkennen`, `analysieren` (mit Optionen), `pruefen`, `letztes_ergebnis` – für BLOB, BFILE und ORDSource; Ergebnis als JSON, wirft nie. Ab 3b mit Bildeigenschaften und, bei `tiefe=voll`, Pixel-Prüfsumme; ab 3c alle Arten, Ton-Prüfsumme, `analysieren(…, p_xml)` (Ergebnis zusätzlich als XML), `einzelbild`, `wert` (ein Schlüssel aus dem JSON) |
 | `ORDX_IMAGE` | Methoden von `ORDImage` | `init`, `init(src_type, src_location, src_name, p_set_properties)`, `aus_blob`, `set_properties` (auch ohne Ausnahme mit `p_ergebnis`), `check_properties`, `check_properties_nr` (für SQL), `get_height`, `get_width`, `get_content_length`, `get_file_format`, `get_content_format`, `get_compression_format`, `get_mime_type`, `get_content`, `get_bfile`, `get_source`, `get_source_type`, `get_source_location`, `get_source_name`, `get_update_time`, `is_local`, `set_mime_type`, `set_source`, `set_local`, `clear_local`, `set_update_time`, `delete_content` · ab 4a: `import`, `import_from`, `export`, `open_source`, `close_source`, `trim_source`, `read_from_source`, `write_to_source`, `copy`, `process_source_command` (ORA-20706); relational: `import_from(BLOB, …)`, `export(BLOB, …)`, `get_properties` (BLOB/BFILE; XML, Attribute, beides) · neu: `pruefen` (volle Prüfung mit Pixel-Prüfsumme) |

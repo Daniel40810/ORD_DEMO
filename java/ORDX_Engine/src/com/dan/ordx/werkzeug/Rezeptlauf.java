@@ -37,7 +37,7 @@ import java.util.Map;
  * sonst Pixel-Pruefsumme).
  *
  * Laeuft mit dem Prueflauf (F6) oder allein: java ... Rezeptlauf [Repo]
- * Protokoll: doc/pruefung/stufe5_rezepte.txt
+ * Protokoll: doc/pruefung/rezeptlauf.txt
  */
 public final class Rezeptlauf {
 
@@ -113,7 +113,7 @@ public final class Rezeptlauf {
         }
         File doc = new File(repo, "doc/pruefung");
         if (doc.isDirectory()) {
-            Files.write(new File(doc, "stufe5_rezepte.txt").toPath(),
+            Files.write(new File(doc, "rezeptlauf.txt").toPath(),
                     protokoll.toString().getBytes(StandardCharsets.UTF_8));
         }
         return fehler.isEmpty();

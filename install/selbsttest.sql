@@ -15,7 +15,8 @@
 -- Arbeitet in einer Transaktion und rollt am Ende alles zurueck (die Teile 97,
 -- 99 und 103 bis 106 schreiben ueber KA_LADEN, KA_ABLEITEN, KA_META und
 -- KA_MIGRATION fest und raeumen selbst wieder auf).
--- Teile: 91 Fundament (Stufe 1), 92 ORDX-Kern mit Manifest-Abgleich (Stufe 3a-3c),
+-- Teile: 91 Fundament (Stufe 1; ab 9b mit der Selbstauskunft KA_INFO), 92 ORDX-Kern
+-- mit Manifest-Abgleich (Stufe 3a-3c),
 -- 93 Bilder: ORDX_IMAGE und volle Pruefung mit Pixel-Pruefsumme (Stufe 3b),
 -- 94 Ton, Film, Dokument: ORDX_AUDIO, ORDX_VIDEO, ORDX_DOC, comments als XML,
 -- Einzelbilder, volle Pruefung mit Ton- und Pixel-Pruefsumme (Stufe 3c),
@@ -68,7 +69,7 @@
 -- 108 der Selbsttest selbst und die Kompatibilitaetsmatrix: jede Methode von Oracle
 -- Multimedia einmal gerufen, ihr Ersatz, der Test dazu (Stufe 9a; schreibt
 -- KA_KOMPATIBILITAET neu).
--- Protokoll: doc/pruefung/stufe9a_selbsttest.txt
+-- Protokoll: doc/pruefung/selbsttest.txt
 -- ===========================================================================
 SET ECHO OFF
 SET FEEDBACK ON
@@ -81,7 +82,23 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe9a_selbsttest.txt
+SPOOL doc/pruefung/selbsttest.txt
+
+PROMPT
+PROMPT === ORD_DEMO und ORDX ===
+COLUMN ord_demo  FORMAT A10
+COLUMN teilstufe FORMAT A9
+COLUMN ordx      FORMAT A10
+COLUMN java_engine FORMAT A11
+COLUMN zeitpunkt FORMAT A16
+SELECT ka_info.version AS ord_demo, ka_info.teilstufe AS teilstufe, ordx.ordx_info.version AS ordx,
+       ordx.ordx_info.engine_version AS java_engine, TO_CHAR(SYSDATE, 'DD.MM.YYYY HH24:MI') AS zeitpunkt
+  FROM dual;
+COLUMN ord_demo  CLEAR
+COLUMN teilstufe CLEAR
+COLUMN ordx      CLEAR
+COLUMN java_engine CLEAR
+COLUMN zeitpunkt CLEAR
 
 @install/90_pruefung/91_selbsttest_stufe1.sql
 @install/90_pruefung/92_selbsttest_stufe3.sql

@@ -34,7 +34,7 @@ import java.util.Set;
  * 5. Die Befunde der Fehlerfaelle stehen an der erwarteten Stelle.
  *
  * Ohne JUnit: in NetBeans mit "Run File" (Umschalt+F6) starten. Protokoll:
- * doc/pruefung/stufe4c_strukturfaelle.txt.
+ * doc/pruefung/strukturfaelle.txt.
  */
 public final class StrukturFaelle {
 
@@ -287,7 +287,7 @@ public final class StrukturFaelle {
         zeile(ok + " bestanden, " + fehler + " fehlgeschlagen");
         File doc = new File(repo, "doc/pruefung");
         if (doc.isDirectory()) {
-            File aus = new File(doc, "stufe4c_strukturfaelle.txt");
+            File aus = new File(doc, "strukturfaelle.txt");
             Files.write(aus.toPath(), PROTOKOLL.toString().getBytes(StandardCharsets.UTF_8));
             System.out.println("Protokoll: " + aus);
         }

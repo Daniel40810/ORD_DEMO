@@ -1,13 +1,14 @@
 -- ===========================================================================
 -- ORD_DEMO - Stufe 9a / KA_TEST_105: Selbsttest Stufe 8a: das Archiv ohne Oracle Multimedia
 --
--- @install/stufe8a_aktualisieren.sql (SYS) und @install/migration.sql.
+-- Braucht ein geladenes Archiv (@install/laden.sql); @install/migration.sql holt
+-- nach, was in KA_MODERN fehlt.
 --
--- ENGINE    ORDX 0.7.x ab 0.7.2, Teilstufe ab 8a, ORDX_MODERN dieselbe Version
+-- ENGINE    ORDX ab 0.7.2, Teilstufe ab 8a, ORDX_MODERN dieselbe Version
 -- SCHEMA    Tabellen, Sichten, Paket gueltig, Stand 8a, Spalten DOK vom Typ JSON
 -- WEG       die neuen Tabellen und die Schnittstellen von ORDX_MODERN und
 --           ORDX_INFO haengen an nichts von Oracle Multimedia (die Ruempfe
---           sieht nur SYS: stufe8a_aktualisieren.sql)
+--           sieht nur SYS)
 -- STAND     nach dem Nachholen ist jedes Medium aktuell, ohne Hinweis
 -- INHALT    SHA-256 jedes Inhalts neu gerechnet gleich KA_MEDIUM, jedes Bild
 --           gleich KA_ABLEITUNG; gleich viele Zeilen
@@ -148,15 +149,15 @@ CREATE OR REPLACE PROCEDURE ka_test_105 AS
 BEGIN
   -- ============================================================== ENGINE
   BEGIN
-    melde('ENGINE', 'Version 0.7.x ab 0.7.2, Teilstufe ab 8a, ueberall gleich',
-          ja(REGEXP_LIKE(ordx.ordx_info.version, '^0\.7\.[2-9]') AND ordx.ordx_info.teilstufe >= '8a'
+    melde('ENGINE', 'Version ab 0.7.2, Teilstufe ab 8a, ueberall gleich',
+          ja(REGEXP_LIKE(ordx.ordx_info.version, '^(0\.7\.[2-9]|0\.[89]\.|[1-9][0-9]*\.[0-9]+\.)') AND ordx.ordx_info.teilstufe >= '8a'
              AND ordx.ordx_info.engine_version = ordx.ordx_info.version
              AND ordx.ordx_modern.version = ordx.ordx_info.version),
           'PL/SQL ' || ordx.ordx_info.version || ', Java ' || NVL(ordx.ordx_info.engine_version, '-') ||
           ', ORDX_MODERN ' || ordx.ordx_modern.version || ', Teilstufe ' || ordx.ordx_info.teilstufe);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('ENGINE', 'Version 0.7.x ab 0.7.2, Teilstufe ab 8a, ueberall gleich', FALSE, fehlertext);
+      melde('ENGINE', 'Version ab 0.7.2, Teilstufe ab 8a, ueberall gleich', FALSE, fehlertext);
   END;
 
   -- ============================================================== SCHEMA

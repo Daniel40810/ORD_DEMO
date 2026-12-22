@@ -1,5 +1,5 @@
 -- ===========================================================================
--- ORD_DEMO - Stufe 1 / 90: Installation pruefen (als SYS, Stand 4d)
+-- ORD_DEMO - Stufe 1 / 90: Installation pruefen (als SYS, Stand 9b)
 -- Zeigt, was angelegt wurde, und bricht mit Fehler ab, wenn Objekte
 -- ungueltig sind, LOBs nicht als SecureFile angelegt wurden, der Java-Einstieg
 -- nicht sichtbar ist, Java- und PL/SQL-Seite verschiedene Versionen haben oder
@@ -10,8 +10,9 @@
 -- die Spatial-Indizes zeigt es nur an (laden.sql legt sie notfalls an). Ab 7c
 -- 18 Tabellen, KA_VOLLTEXT und KA_SUCHE, ab 8a 20 Tabellen und KA_MIGRATION, ab 8b
 -- KA_VERGLEICH, ab 9a 23 Tabellen, KA_SELBSTTEST, KA_MATRIX und die
--- Testprozeduren; die beiden Text-Indizes und die Indizes auf KA_MODERN legt erst
--- laden.sql an (35_volltextindex.sql, 36_modernindex.sql, als ORD_DEMO).
+-- Testprozeduren, ab 9b KA_INFO und die Versionen (ORDX und ORD_DEMO 1.x); die
+-- beiden Text-Indizes und die Indizes auf KA_MODERN legt erst laden.sql an
+-- (35_volltextindex.sql, 36_modernindex.sql, als ORD_DEMO).
 -- ===========================================================================
 
 PROMPT
@@ -99,6 +100,8 @@ DECLARE
   l_rechte    NUMBER;
   l_paket     NUMBER;
   l_stand     VARCHAR2(10);
+  l_schema    VARCHAR2(50);
+  l_tests     NUMBER;
   l_spatial   NUMBER;
 BEGIN
   SELECT COUNT(*) INTO l_ungueltig
@@ -137,13 +140,22 @@ BEGIN
   SELECT COUNT(*) INTO l_paket
     FROM dba_objects
    WHERE owner = 'ORD_DEMO'
-     AND object_name IN ('KA_LADEN', 'KA_ABLEITEN', 'KA_AEHNLICH', 'KA_RAUM', 'KA_META',
+     AND object_name IN ('KA_INFO', 'KA_LADEN', 'KA_ABLEITEN', 'KA_AEHNLICH', 'KA_RAUM', 'KA_META',
                          'KA_VOLLTEXT', 'KA_SUCHE', 'KA_MIGRATION', 'KA_VERGLEICH', 'KA_SELBSTTEST', 'KA_MATRIX')
      AND object_type IN ('PACKAGE', 'PACKAGE BODY')
      AND status = 'VALID';
-  IF l_paket <> 22 THEN
-    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, KA_VERGLEICH, KA_SELBSTTEST oder KA_MATRIX' ||
-                                    ' fehlt oder ist ungueltig.');
+  IF l_paket <> 24 THEN
+    RAISE_APPLICATION_ERROR(-20197, 'Paket ORD_DEMO.KA_INFO, KA_LADEN, KA_ABLEITEN, KA_AEHNLICH, KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, KA_VERGLEICH, KA_SELBSTTEST oder KA_MATRIX' ||
+                                    ' fehlt oder ist ungueltig (' || l_paket || ' von 24 Teilen).');
+  END IF;
+  SELECT COUNT(*) INTO l_tests
+    FROM dba_objects
+   WHERE owner = 'ORD_DEMO'
+     AND object_type = 'PROCEDURE'
+     AND object_name LIKE 'KA\_TEST\_%' ESCAPE '\'
+     AND status = 'VALID';
+  IF l_tests <> 18 THEN
+    RAISE_APPLICATION_ERROR(-20199, 'Erwartet 18 Testprozeduren KA_TEST_91 bis KA_TEST_108, gefunden ' || l_tests || '.');
   END IF;
   SELECT COUNT(*) INTO l_spatial
     FROM dba_indexes
@@ -186,11 +198,18 @@ BEGIN
     RAISE_APPLICATION_ERROR(-20195, 'Version PL/SQL ' || l_plsql || ' passt nicht zur Java-Engine ' ||
                             NVL(l_java, '(nicht erreichbar)') || '.');
   END IF;
+  -- ab 9b: die Version des Schemas (Definer-Rechte, auch fuer SYS). ORD_DEMO und
+  -- ORDX gehoeren in der ersten Stelle zusammen
+  EXECUTE IMMEDIATE 'BEGIN :v := ord_demo.ka_info.version; END;' USING OUT l_schema;
+  IF l_schema IS NULL OR SUBSTR(l_schema, 1, INSTR(l_schema, '.')) <> SUBSTR(l_plsql, 1, INSTR(l_plsql, '.')) THEN
+    RAISE_APPLICATION_ERROR(-20195, 'ORD_DEMO ' || NVL(l_schema, '?') || ' passt nicht zu ORDX ' || l_plsql || '.');
+  END IF;
 
-  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: 23 Tabellen, KA_LADEN ' || l_stand || ', KA_ABLEITEN, KA_AEHNLICH, ' ||
-                       'KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, KA_VERGLEICH, KA_SELBSTTEST, KA_MATRIX, alle Objekte gueltig, ' ||
-                       'alle Medien-LOBs als SecureFile, beide Directories, ' || l_quellen || ' Java-Quellen, ' ||
-                       'Engine ' || l_java || '.');
+  DBMS_OUTPUT.PUT_LINE('Installation in Ordnung: ORD_DEMO ' || l_schema || ', ORDX ' || l_plsql || ' (Java ' || l_java || ').');
+  DBMS_OUTPUT.PUT_LINE('23 Tabellen, KA_INFO, KA_LADEN ' || l_stand || ', KA_ABLEITEN, KA_AEHNLICH, ' ||
+                       'KA_RAUM, KA_META, KA_VOLLTEXT, KA_SUCHE, KA_MIGRATION, KA_VERGLEICH, KA_SELBSTTEST, KA_MATRIX, ' ||
+                       l_tests || ' Testprozeduren, alle Objekte gueltig, ' ||
+                       'alle Medien-LOBs als SecureFile, beide Directories, ' || l_quellen || ' Java-Quellen.');
   IF l_spatial = 4 THEN
     DBMS_OUTPUT.PUT_LINE('Spatial: 4 Indizes (KA_ORT, KA_POSITION, KA_SPUR, KA_SPURPUNKT).');
   ELSE

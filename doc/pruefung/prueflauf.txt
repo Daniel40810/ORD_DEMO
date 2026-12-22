@@ -1,0 +1,178 @@
+ORDX Prueflauf - Engine 1.0.0, Teilstufe 9b
+Lauf 22.12.2026 22:02:48 - Java 21.0.13.1
+Manifest 7c - 143 Medien - /home/claude/work/ORD_DEMO/media
+
+ID   Datei                                        Art   Format   MIME                       Status   Ergebnis
+------------------------------------------------------------------------------------------------------------------------------------------------------
+B01  b01_leuchtturm_westerhever_morgen.jpg        BILD  JFIF     image/jpeg                 OK       ok
+B02  b02_leuchtturm_westerhever_nacht.jpg         BILD  JFIF     image/jpeg                 OK       ok
+B03  b03_leuchtturm_westerhever_abend_bewoelkt.j~ BILD  JFIF     image/jpeg                 OK       ok
+B04  b04_leuchtturm_travemuende_mittag.png        BILD  PNGF     image/png                  OK       ok
+B05  b05_leuchtturm_dahmeshoeved_abend.jpg        BILD  JFIF     image/jpeg                 OK       ok
+B06  b06_leuchtturm_dahmeshoeved_nacht_sturm.tif  BILD  TIFF     image/tiff                 OK       ok
+B07  b07_leuchtturm_westerhever_morgen_nebel.pgm  BILD  PGMF     image/x-portable-graymap   OK       ok
+B08  b08_leuchtturm_westerhever_nacht_animiert.g~ BILD  GIFF     image/gif                  OK       ok
+B09  b09_robbe_friedrichskoog_mittag.jpg          BILD  JFIF     image/jpeg                 OK       ok
+B10  b10_robbe_helgoland_morgen_bewoelkt.jpg      BILD  JFIF     image/jpeg                 OK       ok
+B11  b11_robbe_friedrichskoog_abend.png           BILD  PNGF     image/png                  OK       ok
+B12  b12_robbe_helgoland_mittag_nebel.jpg         BILD  JFIF     image/jpeg                 OK       ok
+B13  b13_robbe_friedrichskoog_mittag_bewoelkt.tga BILD  TGAF     image/x-tga                OK       ok
+B14  b14_robbe_helgoland_abend.ppm                BILD  PPMF     image/x-portable-pixmap    OK       ok
+B15  b15_robbe_helgoland_mittag.jpg               BILD  JFIF     image/jpeg                 OK       ok
+B16  b16_hafen_buesum_morgen.jpg                  BILD  JFIF     image/jpeg                 OK       ok
+B17  b17_hafen_niendorf_abend.jpg                 BILD  JFIF     image/jpeg                 OK       ok
+B18  b18_hafen_niendorf_nacht.png                 BILD  PNGF     image/png                  OK       ok
+B19  b19_hafen_buesum_mittag_sturm.jpg            BILD  JFIF     image/jpeg                 OK       ok
+B20  b20_hafen_niendorf_mittag_bewoelkt.bmp       BILD  BMPF     image/bmp                  OK       ok
+B21  b21_hafen_buesum_morgen_nebel.ras            BILD  RASF     image/x-sun-raster         OK       ok
+B22  b22_hafen_niendorf_mittag_rle.tif            BILD  TIFF     image/tiff                 OK       ok
+B23  b23_strand_timmendorf_mittag.jpg             BILD  JFIF     image/jpeg                 OK       ok
+B24  b24_strand_timmendorf_abend.png              BILD  PNGF     image/png                  OK       ok
+B25  b25_strand_timmendorf_morgen_nebel.jpg       BILD  JFIF     image/jpeg                 OK       ok
+B26  b26_strand_westerhever_mittag_bewoelkt.jpg   BILD  JFIF     image/jpeg                 OK       ok
+B27  b27_strand_timmendorf_mittag_bewoelkt.gif    BILD  GIFF     image/gif                  OK       ok
+B28  b28_strand_timmendorf_abend_rle.tga          BILD  TGAF     image/x-tga                OK       ok
+B29  b29_strand_timmendorf_mittag.pbm             BILD  PBMF     image/x-portable-bitmap    OK       ok
+B30  b30_wetter_westerhever_abend.jpg             BILD  JFIF     image/jpeg                 OK       ok
+B31  b31_wetter_helgoland_mittag_sturm.jpg        BILD  JFIF     image/jpeg                 OK       ok
+B32  b32_wetter_dahmeshoeved_nacht.png            BILD  PNGF     image/png                  OK       ok
+B33  b33_wetter_timmendorf_morgen_nebel.jpg       BILD  JFIF     image/jpeg                 OK       ok
+B34  b34_wetter_niendorf_mittag_bewoelkt_grau.tif BILD  TIFF     image/tiff                 OK       ok
+B35  b35_wetter_buesum_abend_sturm.pnm            BILD  PNMF     image/x-portable-anymap    OK       ok
+B36  b36_wetter_travemuende_nacht_sturm_rle.ras   BILD  RASF     image/x-sun-raster         OK       ok
+B37  b37_vogel_niendorf_mittag_nah.jpg            BILD  JFIF     image/jpeg                 OK       ok
+B38  b38_vogel_westerhever_abend.jpg              BILD  JFIF     image/jpeg                 OK       ok
+B39  b39_vogel_travemuende_morgen_bewoelkt.png    BILD  PNGF     image/png                  OK       ok
+B40  b40_vogel_helgoland_mittag.gif               BILD  GIFF     image/gif                  OK       ok
+B41  b41_vogel_timmendorf_mittag_nah.jpg          BILD  JFIF     image/jpeg                 OK       ok
+B42  b42_vogel_buesum_mittag_sturm.bmp            BILD  BMPF     image/bmp                  OK       ok
+A01  a01_strand_westerhever_brandung.wav          AUDIO WAVE     audio/x-wav                OK       ok
+A02  a02_strand_timmendorf_wellen.aif             AUDIO AIFF     audio/x-aiff               OK       ok
+A03  a03_hafen_buesum_nebelhorn.wav               AUDIO WAVE     audio/x-wav                OK       ok
+A04  a04_leuchtturm_westerhever_nebelsignal_zwei~ AUDIO AUFF     audio/basic                OK       ok
+A05  a05_leuchtturm_dahmeshoeved_nebelsignal.aif  AUDIO AIFF     audio/x-aiff               OK       ok
+A06  a06_vogel_niendorf_moewe_rufe.wav            AUDIO WAVE     audio/x-wav                OK       ok
+A07  a07_vogel_helgoland_moewe_lachen.au          AUDIO AUFF     audio/basic                OK       ok
+A08  a08_vogel_travemuende_moewe_kurz.wav         AUDIO WAVE     audio/x-wav                OK       ok
+A09  a09_robbe_friedrichskoog_seehund.wav         AUDIO WAVE     audio/x-wav                OK       ok
+A10  a10_robbe_helgoland_kegelrobbe.aif           AUDIO AIFF     audio/x-aiff               OK       ok
+A11  a11_hafen_travemuende_glockenboje.wav        AUDIO WAVE     audio/x-wav                OK       ok
+A12  a12_hafen_niendorf_kuttermotor.au            AUDIO AUFF     audio/basic                OK       ok
+A13  a13_wetter_buesum_sturmwind.wav              AUDIO WAVE     audio/x-wav                OK       ok
+A14  a14_wetter_helgoland_gewitter.aif            AUDIO AIFF     audio/x-aiff               OK       ok
+A15  a15_wetter_timmendorf_regen.au               AUDIO AUFF     audio/basic                OK       ok
+V01  v01_leuchtturm_westerhever_nacht.avi         VIDEO AVI      video/x-msvideo            OK       ok
+V02  v02_strand_westerhever_mittag.avi            VIDEO AVI      video/x-msvideo            OK       ok
+V03  v03_vogel_niendorf_mittag.mov                VIDEO MOOV     video/quicktime            OK       ok
+V04  v04_hafen_buesum_morgen.mov                  VIDEO MOOV     video/quicktime            OK       ok
+V05  v05_wetter_helgoland_nacht_sturm.avi         VIDEO AVI      video/x-msvideo            OK       ok
+V06  v06_robbe_friedrichskoog_mittag_unkomprimie~ VIDEO AVI      video/x-msvideo            OK       ok
+D01  d01_hafen_buesum_logbuch.txt                 DOKUM TXT      text/plain                 OK       ok
+D02  d02_hafen_buesum_gezeiten.txt                DOKUM TXT      text/plain                 OK       ok
+D03  d03_robbe_friedrichskoog_robbenzaehlung.csv  DOKUM CSV      text/csv                   OK       ok
+D04  d04_leuchtturm_westerhever_leuchtturm_seite~ DOKUM HTML     text/html                  OK       ok
+D05  d05_strand_timmendorf_strandfuehrer.html     DOKUM HTML     text/html                  OK       ok
+D06  d06_robbe_friedrichskoog_protokoll.rtf       DOKUM RTF      application/rtf            OK       ok
+D07  d07_wetter_helgoland_wetterdaten.xml         DOKUM XML      application/xml            OK       ok
+D08  d08_leuchtturm_westerhever_wanderung.gpx     DOKUM GPX      application/gpx+xml        OK       ok
+D09  d09_leuchtturm_dahmeshoeved_merkblatt.pdf    DOKUM PDF      application/pdf            OK       ok
+D10  d10_hafen_niendorf_postkarte.pdf             DOKUM PDF      application/pdf            OK       ok
+F01  f01_leer.jpg                                 -     -        -                          FEHLER   ok
+       ORDX-0101 FEHLER: Inhalt ist leer (0 Byte)
+F02  f02_jpeg_abgeschnitten.jpg                   BILD  JFIF     image/jpeg                 FEHLER   ok
+       ORDX-0202 FEHLER: Endmarke fehlt: EOI (FFD9) nach den Bilddaten
+F03  f03_png_mit_endung_jpg.jpg                   BILD  PNGF     image/png                  WARNUNG  ok
+       ORDX-0110 WARNUNG: Dateiendung .jpg passt nicht zum Inhalt (PNGF)
+F04  f04_wav_mit_endung_mp3.mp3                   AUDIO WAVE     audio/x-wav                WARNUNG  ok
+       ORDX-0113 WARNUNG: Endung .mp3 ist unbekannt; Inhalt als WAVE erkannt
+F05  f05_png_pruefsumme_falsch.png                BILD  PNGF     image/png                  FEHLER   ok
+       ORDX-0203 FEHLER: Pruefsumme falsch: Block IDAT bei Byte 1656: CRC gespeichert 97975acc, berechnet 1884aa01
+F06  f06_unbekannt.tif                            -     -        -                          FEHLER   ok
+       ORDX-0102 FEHLER: Format nicht erkannt: keine bekannte Signatur und kein Text
+F07  f07_aiff_ungerader_block.aif                 AUDIO AIFF     audio/x-aiff               OK       ok
+F08  f08_wav_abgeschnitten.wav                    AUDIO WAVE     audio/x-wav                WARNUNG  ok
+       ORDX-0302 WARNUNG: Tondaten kuerzer als angegeben: data nennt 441000 Byte, vorhanden sind 264424
+F09  f09_text_mit_endung_pdf.pdf                  -     -        text/plain                 FEHLER   ok
+       ORDX-0112 FEHLER: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
+F10  f10_avi_ohne_index.avi                       VIDEO AVI      video/x-msvideo            WARNUNG  ok
+       ORDX-0403 WARNUNG: Containerlaenge zeigt ueber das Dateiende: RIFF-Laenge zeigt 1448 Byte ueber das Dateiende
+       ORDX-0402 WARNUNG: Index fehlt: weder idx1 noch OpenDML-Index; 90 Einzelbilder aus movi gezaehlt
+F11  f11_gif_nur_kopf.gif                         BILD  GIFF     image/gif                  FEHLER   ok
+       ORDX-0201 FEHLER: Bildkopf unvollstaendig: Inhalt endet bei Byte 13, gebraucht bis 781
+F12  f12_bmp_falsche_hoehe.bmp                    BILD  BMPF     image/bmp                  FEHLER   ok
+       ORDX-0204 FEHLER: Bilddaten unvollstaendig: Kopf nennt 640 x 960 Pixel (1843200 Byte), vorhanden sind 921600 Byte
+F13  f13_jpeg_ohne_endung                         BILD  JFIF     image/jpeg                 WARNUNG  ok
+       ORDX-0111 WARNUNG: Datei ohne Endung; Format JFIF am Inhalt erkannt
+F14  f14_dublette_von_b01.jpg                     BILD  JFIF     image/jpeg                 OK       ok (Status WARNUNG ab 4)
+F15  f15_pdf_ohne_querverweise.pdf                DOKUM PDF      application/pdf            WARNUNG  ok
+       ORDX-0506 WARNUNG: Querverweise fehlen oder sind fehlerhaft, Objekte selbst gesucht: startxref fehlt
+F16  f16_mov_verweis_hinter_ende.mov              VIDEO MOOV     video/quicktime            FEHLER   ok
+       ORDX-0404 FEHLER: Verweis hinter das Dateiende: Spur 'vide', Block 72 endet bei Byte 1452901, Datei hat 1429596 Byte
+F17  f17_aiff_ohne_ssnd.aif                       AUDIO AIFF     audio/x-aiff               FEHLER   ok
+       ORDX-0303 FEHLER: Tondaten fehlen: SSND-Block fehlt, COMM nennt 176400 Tonrahmen
+F18  f18_au_versatz_hinter_ende.au                AUDIO AUFF     audio/basic                FEHLER   ok
+       ORDX-0304 FEHLER: Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte)
+F19  f19_xml_nicht_wohlgeformt.xml                DOKUM XML      application/xml            WARNUNG  ok
+       ORDX-0508 WARNUNG: XML nicht wohlgeformt: Zeile 352, Spalte 3: The element type "hinweis" must be terminated by the matching end-tag "</hinweis>".
+P01  p01_jpeg_progressiv.jpg                      BILD  JFIF     image/jpeg                 OK       ok
+P02  p02_jpeg_grau.jpg                            BILD  JFIF     image/jpeg                 OK       ok
+P03  p03_png_zeilensprung.png                     BILD  PNGF     image/png                  OK       ok
+P04  p04_png_16bit.png                            BILD  PNGF     image/png                  OK       ok
+P05  p05_png_palette_transparenz.png              BILD  PNGF     image/png                  OK       ok
+P06  p06_png_rgba.png                             BILD  PNGF     image/png                  OK       ok
+P07  p07_gif_transparenz.gif                      BILD  GIFF     image/gif                  OK       ok
+P08  p08_bmp_palette.bmp                          BILD  BMPF     image/bmp                  OK       ok
+P09  p09_bmp_rle8.bmp                             BILD  BMPF     image/bmp                  OK       ok
+P10  p10_bmp_oben_unten.bmp                       BILD  BMPF     image/bmp                  OK       ok
+P11  p11_tiff_lzw.tif                             BILD  TIFF     image/tiff                 OK       ok
+P12  p12_tiff_mehrseitig.tif                      BILD  TIFF     image/tiff                 OK       ok
+P13  p13_tiff_16bit_grau.tif                      BILD  TIFF     image/tiff                 OK       ok
+P14  p14_pbm_text.pbm                             BILD  PBMF     image/x-portable-bitmap    OK       ok
+P15  p15_pgm_text.pgm                             BILD  PGMF     image/x-portable-graymap   OK       ok
+P16  p16_ppm_text.ppm                             BILD  PPMF     image/x-portable-pixmap    OK       ok
+P17  p17_wbmp.wbmp                                BILD  WBMP     image/vnd.wap.wbmp         OK       ok
+P18  p18_tga_grau.tga                             BILD  TGAF     image/x-tga                OK       ok
+P19  p19_tga_palette_rle.tga                      BILD  TGAF     image/x-tga                OK       ok
+P20  p20_ras_palette.ras                          BILD  RASF     image/x-sun-raster         OK       ok
+P21  p21_wav_24bit_extensible.wav                 AUDIO WAVE     audio/x-wav                OK       ok
+P22  p22_wav_float32.wav                          AUDIO WAVE     audio/x-wav                OK       ok
+       ORDX-0307 OK: Kopfangabe weicht ab: fact nennt 44100 Werte, data enthaelt 44100
+P23  p23_wav_mulaw.wav                            AUDIO WAVE     audio/x-wav                OK       ok
+       ORDX-0307 OK: Kopfangabe weicht ab: fact nennt 24000 Werte, data enthaelt 24000
+P24  p24_wav_alaw.wav                             AUDIO WAVE     audio/x-wav                OK       ok
+       ORDX-0307 OK: Kopfangabe weicht ab: fact nennt 24000 Werte, data enthaelt 24000
+P25  p25_wav_ima_adpcm.wav                        AUDIO WAVE     audio/x-wav                WARNUNG  ok
+       ORDX-0305 WARNUNG: Tondaten nicht dekodiert: Kodierung DVI_ADPCM hat keinen Dekoder in ORDX
+P26  p26_wav_ungerader_block.wav                  AUDIO WAVE     audio/x-wav                OK       ok
+P27  p27_au_alaw_laenge_offen.au                  AUDIO AUFF     audio/basic                OK       ok
+P28  p28_au_linear8_stereo.au                     AUDIO AUFF     audio/basic                OK       ok
+P29  p29_aiff_24bit.aif                           AUDIO AIFF     audio/x-aiff               OK       ok
+P30  p30_aifc_sowt.aifc                           AUDIO AIFC     audio/x-aiff               OK       ok
+P31  p31_avi_mjpg_29_97.avi                       VIDEO AVI      video/x-msvideo            OK       ok
+P32  p32_avi_dib8_palette.avi                     VIDEO AVI      video/x-msvideo            OK       ok
+P33  p33_avi_opendml_index.avi                    VIDEO AVI      video/x-msvideo            OK       ok
+P34  p34_mov_mdat_vorn_ton.mov                    VIDEO MOOV     video/quicktime            OK       ok
+P35  p35_mov_raw_co64.mov                         VIDEO MOOV     video/quicktime            OK       ok
+P36  p36_mp4_jpeg_itunes.mp4                      VIDEO MP4      video/mp4                  OK       ok
+P37  p37_pdf15_objektstroeme.pdf                  DOKUM PDF      application/pdf            OK       ok
+P38  p38_pdf_inkrementell.pdf                     DOKUM PDF      application/pdf            OK       ok
+       ORDX-0509 OK: PDF mit 2 Fassungen (inkrementelle Aenderungen)
+P39  p39_txt_utf16le.txt                          DOKUM TXT      text/plain                 OK       ok
+P40  p40_xml_latin1_lang.xml                      DOKUM XML      application/xml            OK       ok
+P41  p41_html_windows1252.html                    DOKUM HTML     text/html                  OK       ok
+P42  p42_rtf_unicode_lang.rtf                     DOKUM RTF      application/rtf            OK       ok
+P43  p43_jpeg_exif_iptc_xmp.jpg                   BILD  JFIF     image/jpeg                 OK       ok
+P44  p44_jpeg_iptc_latin1.jpg                     BILD  JFIF     image/jpeg                 OK       ok
+P45  p45_tiff_iptc_xmp.tif                        BILD  TIFF     image/tiff                 OK       ok
+P46  p46_gif_xmp.gif                              BILD  GIFF     image/gif                  OK       ok
+P47  p47_jpeg_xmp_utf16.jpg                       BILD  JFIF     image/jpeg                 OK       ok
+P48  p48_jpeg_xmp_grenze.jpg                      BILD  JFIF     image/jpeg                 OK       ok
+P49  p49_jpeg_metadaten_kaputt.jpg                BILD  JFIF     image/jpeg                 WARNUNG  ok
+       ORDX-0210 WARNUNG: Metadaten fehlerhaft: EXIF Verweis ausserhalb des Blocks
+P50  p50_png_exif_xmp.png                         BILD  PNGF     image/png                  OK       ok
+P51  p51_gif_xmp_kaputt.gif                       BILD  GIFF     image/gif                  OK       ok
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Medien 143  bestanden 143  abweichend 0  Vergleiche 2025  Zeit 1875 ms
+Status-Erwartung spaeter geprueft: 1 Fehlerfaelle {F14=4}
+Erst in einer spaeteren Stufe verglichen: {sprache (Stufe 7)=8}
+-> Prueflauf bestanden

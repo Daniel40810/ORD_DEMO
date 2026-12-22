@@ -8,7 +8,7 @@
 -- KA_MATRIX.pruefen ruft jede Methode von Oracle Multimedia einmal und ordnet ihr
 -- den Ersatz in ORDX und die Testteile zu (KA_KOMPATIBILITAET). Das Ergebnis je
 -- Methode geht nach doc/KOMPATIBILITAET_METHODEN.md; die Zahlen stehen auch im
--- Protokoll doc/pruefung/stufe9a_matrix.txt.
+-- Protokoll doc/pruefung/matrix.txt.
 -- ===========================================================================
 SET ECHO OFF
 SET VERIFY OFF
@@ -22,7 +22,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 WHENEVER OSERROR EXIT FAILURE ROLLBACK
 
-SPOOL doc/pruefung/stufe9a_matrix.txt
+SPOOL doc/pruefung/matrix.txt
 
 PROMPT
 PROMPT === Matrix rechnen (KA_MATRIX.pruefen) ===
@@ -79,7 +79,7 @@ SET HEADING ON
 SET FEEDBACK ON
 
 PROMPT
-PROMPT Geschrieben: doc/KOMPATIBILITAET_METHODEN.md, Zahlen in doc/pruefung/stufe9a_matrix.txt
+PROMPT Geschrieben: doc/KOMPATIBILITAET_METHODEN.md, Zahlen in doc/pruefung/matrix.txt
 
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR CONTINUE

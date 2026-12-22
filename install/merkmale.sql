@@ -1,9 +1,10 @@
 -- ===========================================================================
 -- ORD_DEMO - Stufe 6b: Merkmale nachholen (als ORD_DEMO)
 --
--- Fuer ein Archiv, das vor 6b geladen wurde: rechnet zu jedem lesbaren Bild
--- und zum Standbild jedes Films die Merkmale nach SQL/MM Still Image, ohne
--- die Medien neu zu laden, und zeigt eine Uebersicht mit ein paar Suchen. Ein
+-- Fuer ein geladenes Archiv, dem Merkmale fehlen oder veraltet sind: rechnet
+-- zu jedem lesbaren Bild und zum Standbild jedes Films die Merkmale nach
+-- SQL/MM Still Image, ohne die Medien neu zu laden, und zeigt eine Uebersicht
+-- mit ein paar Suchen. Ein
 -- neuer Lauf von laden.sql rechnet sie von selbst. Das Skript laesst sich
 -- wiederholen: Was aktuell ist, bleibt.
 --
@@ -11,7 +12,7 @@
 --   sqlplus ord_demo@pdborcl
 --   @install/merkmale.sql
 --
--- Protokoll: doc/pruefung/stufe6b_merkmale.txt
+-- Protokoll: doc/pruefung/merkmale.txt
 -- ===========================================================================
 
 SET ECHO OFF
@@ -25,7 +26,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe6b_merkmale.txt
+SPOOL doc/pruefung/merkmale.txt
 
 PROMPT
 PROMPT === Merkmale rechnen (KA_AEHNLICH.nachholen) ===

@@ -1,7 +1,7 @@
 -- ===========================================================================
 -- ORD_DEMO - Stufe 9a / KA_TEST_104: Selbsttest Stufe 7c: Textauszug, Sprache, Volltextsuche
 --
--- Teil 1: prueft ORDX_FORMAT.textauszug (ORDX 0.7.1) an allen Dokumenten des
+-- Teil 1: prueft ORDX_FORMAT.textauszug (ab ORDX 0.7.1) an allen Dokumenten des
 -- Manifests - Archiv, Fehlerfaelle, Pruef-Dokumente (BFILE aus
 -- ORD_DEMO_MEDIEN) - gegen media/texte.json (Textlauf der Engine ausserhalb der
 -- Datenbank) und gegen die Sollwerte des Medien-Generators (manifest.json,
@@ -9,7 +9,7 @@
 -- Teil 2: prueft Text, Sprache und Suche im geladenen Archiv (KA_TEXT,
 -- KA_SUCHTEXT, KA_VOLLTEXT, KA_SUCHE). Ohne Archiv eine INFO-Zeile.
 --
--- ENGINE    ORDX 0.7.x ab 0.7.1, Teilstufe ab 7c, Java = PL/SQL
+-- ENGINE    ORDX ab 0.7.1, Teilstufe ab 7c, Java = PL/SQL
 -- LESEN     jedes Dokument: Status, Zeichen, Woerter, Befunde und SHA-256 des
 --           Textes wie ausserhalb der Datenbank
 -- SOLL      Wortzahl wie vom Generator geschrieben, jeder Suchbegriff im Text
@@ -236,14 +236,14 @@ CREATE OR REPLACE PROCEDURE ka_test_104 AS
 BEGIN
   -- ============================================================== ENGINE
   BEGIN
-    melde('ENGINE', 'Version 0.7.x ab 0.7.1, Teilstufe ab 7c, Java = PL/SQL',
-          ja(REGEXP_LIKE(ordx.ordx_info.version, '^0\.7\.[1-9]') AND ordx.ordx_info.teilstufe >= '7c'
+    melde('ENGINE', 'Version ab 0.7.1, Teilstufe ab 7c, Java = PL/SQL',
+          ja(REGEXP_LIKE(ordx.ordx_info.version, '^(0\.7\.[1-9]|0\.[89]\.|[1-9][0-9]*\.[0-9]+\.)') AND ordx.ordx_info.teilstufe >= '7c'
              AND ordx.ordx_info.engine_version = ordx.ordx_info.version),
           'PL/SQL ' || ordx.ordx_info.version || ', Java ' || NVL(ordx.ordx_info.engine_version, '-') ||
           ', Teilstufe ' || ordx.ordx_info.teilstufe);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('ENGINE', 'Version 0.7.x ab 0.7.1, Teilstufe ab 7c, Java = PL/SQL', FALSE, fehlertext);
+      melde('ENGINE', 'Version ab 0.7.1, Teilstufe ab 7c, Java = PL/SQL', FALSE, fehlertext);
   END;
 
   -- =============================================================== LESEN

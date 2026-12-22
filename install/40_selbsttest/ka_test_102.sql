@@ -1,14 +1,14 @@
 -- ===========================================================================
 -- ORD_DEMO - Stufe 9a / KA_TEST_102: Selbsttest Stufe 7a: Metadaten (getMetadata, putMetadata)
 --
--- Prueft getMetadata und putMetadata von ORDX 0.7.0 an allen Bildern des
+-- Prueft getMetadata und putMetadata von ORDX (ab 0.7.0) an allen Bildern des
 -- Manifests - Archiv, Fehlerfaelle, Pruefbilder (BFILE aus ORD_DEMO_MEDIEN) -
 -- gegen media/metadaten.json (Metadatenlauf der Engine ausserhalb der
 -- Datenbank), gegen die Sollwerte des Medien-Generators (manifest.json,
 -- "metadaten", ab Nachtrag 7a) und gegen Oracles Schemata in XML DB. Braucht
 -- kein geladenes Archiv; nur KOMMENTAR liest KA_ROH (ohne Archiv: INFO).
 --
--- ENGINE    ORDX 0.7.x, Teilstufe ab 7a, Java = PL/SQL; Schema
+-- ENGINE    ORDX ab 0.7, Teilstufe ab 7a, Java = PL/SQL; Schema
 --           urn:ordx:medium:1 registriert (binaer, Eigentuemer ORDX)
 -- LESEN     jedes Bild: dieselben Arten, Dokumente und Byte des XML wie
 --           ausserhalb (SHA-256); Fehlerfaelle wie ausserhalb mit FEHLER
@@ -253,14 +253,14 @@ CREATE OR REPLACE PROCEDURE ka_test_102 AS
 BEGIN
   -- ============================================================== ENGINE
   BEGIN
-    melde('ENGINE', 'Version 0.7.x, Teilstufe ab 7a, Java = PL/SQL',
-          ja(REGEXP_LIKE(ordx.ordx_info.version, '^0\.7\.') AND ordx.ordx_info.teilstufe >= '7a'
+    melde('ENGINE', 'Version ab 0.7, Teilstufe ab 7a, Java = PL/SQL',
+          ja(REGEXP_LIKE(ordx.ordx_info.version, '^(0\.[7-9]|[1-9][0-9]*\.[0-9]+)\.') AND ordx.ordx_info.teilstufe >= '7a'
              AND ordx.ordx_info.engine_version = ordx.ordx_info.version),
           'PL/SQL ' || ordx.ordx_info.version || ', Java ' || ordx.ordx_info.engine_version ||
           ', Teilstufe ' || ordx.ordx_info.teilstufe);
   EXCEPTION
     WHEN OTHERS THEN
-      melde('ENGINE', 'Version 0.7.x, Teilstufe ab 7a, Java = PL/SQL', FALSE, SQLERRM);
+      melde('ENGINE', 'Version ab 0.7, Teilstufe ab 7a, Java = PL/SQL', FALSE, SQLERRM);
   END;
   BEGIN
     SELECT COUNT(*), MAX(owner || ', binaer ' || binary) INTO l_n, l_text

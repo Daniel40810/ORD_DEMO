@@ -1,9 +1,9 @@
 -- ===========================================================================
 -- ORD_DEMO - Stufe 5c: Ableitungen nachholen (als ORD_DEMO)
 --
--- Fuer ein Archiv, das vor 5c geladen wurde: rechnet die fehlenden oder
--- veralteten Vorschaubilder und die Demo-Ableitungen, ohne die Medien neu zu
--- laden, und zeigt danach den Baum. Ein neuer Lauf von laden.sql macht
+-- Fuer ein geladenes Archiv: rechnet die fehlenden oder veralteten
+-- Vorschaubilder und die Demo-Ableitungen, ohne die Medien neu zu laden, und
+-- zeigt danach den Baum. Ein neuer Lauf von laden.sql macht
 -- dasselbe von selbst. Das Skript laesst sich wiederholen: Aktuelle
 -- Vorschaubilder bleiben, die Demo-Ableitungen entstehen neu, eigene
 -- Ableitungen werden nicht angefasst.
@@ -15,7 +15,7 @@
 -- Braucht media/ableitungen.json vom Prueflauf der Engine (NetBeans,
 -- ORDX_Engine: Clean and Build, dann Run). Ohne die Datei entstehen nur die
 -- Vorschaubilder.
--- Protokoll: doc/pruefung/stufe5c_ableiten.txt
+-- Protokoll: doc/pruefung/ableiten.txt
 -- ===========================================================================
 
 SET ECHO OFF
@@ -29,7 +29,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 WHENEVER OSERROR EXIT FAILURE
 
-SPOOL doc/pruefung/stufe5c_ableiten.txt
+SPOOL doc/pruefung/ableiten.txt
 
 PROMPT
 PROMPT === Vorschaubilder und Demo-Ableitungen (KA_ABLEITEN) ===

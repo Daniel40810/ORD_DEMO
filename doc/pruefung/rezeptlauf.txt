@@ -1,0 +1,73 @@
+ORDX Rezeptlauf (Ableitungen des Archivs) - Engine 1.0.0, Teilstufe 9b
+Lauf 22.12.2026 22:02:53 - Java 21.0.13.1
+
+ID   Q    Eltern     Bezeichnung                     Format Masse     Inhalt              Byte     ms
+R01  B01  Original   Webfassung                      JFIF   640x360   24BITRGB           17370     24
+R02  B01  R01        Webfassung mit Schriftzug       JFIF   640x360   24BITRGB           19188      8
+R03  B01  R02        Kleines GIF                     GIFF   320x180   8BITLUTRGB         23458     32
+R04  B01  Original   Graustufen                      JFIF   1280x720  8BITGRAYSCALE      38027     23
+R05  B01  R04        Graustufen mit mehr Kontrast    JFIF   1280x720  8BITGRAYSCALE      40876     17
+R06  B17  Original   Ausschnitt                      JFIF   1000x620  24BITRGB           81251     47
+R07  B17  R06        Ausschnitt, geschärft           JFIF   1000x620  24BITRGB          104331     24
+R08  B23  Original   Mit Möwe als Wasserzeichen      JFIF   1280x720  24BITRGB           69471     26
+R09  B06  Original   Sturmnacht, aufgehellt          JFIF   800x600   24BITRGB           32493     24
+R10  B24  Original   Palettenbild                    PNGF   480x270   8BITLUTRGB         48301     64
+R11  B37  Original   Schwarzweiß als TIFF            TIFF   1024x768  1BITMONOCHROME     76522     27
+R12  V01  STANDBILD  Titelbild                       JFIF   640x360   24BITRGB           15652     11
+
+Q    aus        Quelle    Format Masse     Inhalt            Byte  Befehl
+B01  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          2203  fileFormat=JFIF maxScale=160 160 nometadata
+B02  ORIGINAL   1920x1080 JFIF   160x90    24BITRGB          1860  fileFormat=JFIF maxScale=160 160 nometadata
+B03  ORIGINAL   600x800   JFIF   120x160   24BITRGB          3319  fileFormat=JFIF maxScale=160 160 nometadata
+B04  ORIGINAL   1024x768  JFIF   160x120   24BITRGB          2612  fileFormat=JFIF maxScale=160 160 nometadata
+B05  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          2133  fileFormat=JFIF maxScale=160 160 nometadata
+B06  ORIGINAL   800x600   JFIF   160x120   24BITRGB          2455  fileFormat=JFIF maxScale=160 160 nometadata
+B07  ORIGINAL   640x480   JFIF   160x120   8BITGRAYSCALE     1200  fileFormat=JFIF maxScale=160 160 nometadata
+B08  ORIGINAL   320x240   JFIF   160x120   24BITRGB          2083  fileFormat=JFIF maxScale=160 160 nometadata
+B09  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          2497  fileFormat=JFIF maxScale=160 160 nometadata
+B10  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          2909  fileFormat=JFIF maxScale=160 160 nometadata
+B11  ORIGINAL   1024x768  JFIF   160x120   24BITRGB          3011  fileFormat=JFIF maxScale=160 160 nometadata
+B12  ORIGINAL   800x600   JFIF   160x120   24BITRGB          1875  fileFormat=JFIF maxScale=160 160 nometadata
+B13  ORIGINAL   640x480   JFIF   160x120   24BITRGB          3445  fileFormat=JFIF maxScale=160 160 nometadata
+B14  ORIGINAL   640x480   JFIF   160x120   24BITRGB          3283  fileFormat=JFIF maxScale=160 160 nometadata
+B15  ORIGINAL   1080x1080 JFIF   160x160   24BITRGB          4264  fileFormat=JFIF maxScale=160 160 nometadata
+B16  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          2972  fileFormat=JFIF maxScale=160 160 nometadata
+B17  ORIGINAL   1920x1080 JFIF   160x90    24BITRGB          2968  fileFormat=JFIF maxScale=160 160 nometadata
+B18  ORIGINAL   1024x768  JFIF   160x120   24BITRGB          2763  fileFormat=JFIF maxScale=160 160 nometadata
+B19  ORIGINAL   800x600   JFIF   160x120   24BITRGB          3580  fileFormat=JFIF maxScale=160 160 nometadata
+B20  ORIGINAL   800x600   JFIF   160x120   24BITRGB          4014  fileFormat=JFIF maxScale=160 160 nometadata
+B21  ORIGINAL   640x480   JFIF   160x120   24BITRGB          1959  fileFormat=JFIF maxScale=160 160 nometadata
+B22  ORIGINAL   640x480   JFIF   160x120   24BITRGB          3689  fileFormat=JFIF maxScale=160 160 nometadata
+B23  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          2872  fileFormat=JFIF maxScale=160 160 nometadata
+B24  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          2581  fileFormat=JFIF maxScale=160 160 nometadata
+B25  ORIGINAL   1024x768  JFIF   160x120   24BITRGB          1731  fileFormat=JFIF maxScale=160 160 nometadata
+B26  ORIGINAL   800x600   JFIF   160x120   24BITRGB          2735  fileFormat=JFIF maxScale=160 160 nometadata
+B27  ORIGINAL   640x480   JFIF   160x120   24BITRGB          3694  fileFormat=JFIF maxScale=160 160 nometadata
+B28  ORIGINAL   640x480   JFIF   160x120   24BITRGB          2937  fileFormat=JFIF maxScale=160 160 nometadata
+B29  ORIGINAL   640x480   JFIF   160x120   8BITGRAYSCALE     4166  fileFormat=JFIF maxScale=160 160 nometadata
+B30  ORIGINAL   1920x1080 JFIF   160x90    24BITRGB          2167  fileFormat=JFIF maxScale=160 160 nometadata
+B31  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          2277  fileFormat=JFIF maxScale=160 160 nometadata
+B32  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          1492  fileFormat=JFIF maxScale=160 160 nometadata
+B33  ORIGINAL   1024x768  JFIF   160x120   24BITRGB          1422  fileFormat=JFIF maxScale=160 160 nometadata
+B34  ORIGINAL   800x600   JFIF   160x120   8BITGRAYSCALE     2772  fileFormat=JFIF maxScale=160 160 nometadata
+B35  ORIGINAL   640x480   JFIF   160x120   24BITRGB          2957  fileFormat=JFIF maxScale=160 160 nometadata
+B36  ORIGINAL   640x480   JFIF   160x120   24BITRGB          2629  fileFormat=JFIF maxScale=160 160 nometadata
+B37  ORIGINAL   1024x768  JFIF   160x120   24BITRGB          3291  fileFormat=JFIF maxScale=160 160 nometadata
+B38  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          2606  fileFormat=JFIF maxScale=160 160 nometadata
+B39  ORIGINAL   800x600   JFIF   160x120   24BITRGB          3362  fileFormat=JFIF maxScale=160 160 nometadata
+B40  ORIGINAL   320x240   JFIF   160x120   24BITRGB          3167  fileFormat=JFIF maxScale=160 160 nometadata
+B41  ORIGINAL   160x120   JFIF   160x120   24BITRGB          3535  fileFormat=JFIF nometadata
+B42  ORIGINAL   640x480   JFIF   160x120   24BITRGB          3107  fileFormat=JFIF maxScale=160 160 nometadata
+V01  STANDBILD  640x360   JFIF   160x90    24BITRGB          1719  fileFormat=JFIF maxScale=160 160 nometadata
+V02  STANDBILD  320x240   JFIF   160x120   24BITRGB          2423  fileFormat=JFIF maxScale=160 160 nometadata
+V03  STANDBILD  480x270   JFIF   160x90    24BITRGB          3148  fileFormat=JFIF maxScale=160 160 nometadata
+V04  STANDBILD  640x360   JFIF   160x90    24BITRGB          3048  fileFormat=JFIF maxScale=160 160 nometadata
+V05  STANDBILD  640x360   JFIF   160x90    24BITRGB          1819  fileFormat=JFIF maxScale=160 160 nometadata
+V06  STANDBILD  210x118   JFIF   160x90    24BITRGB          2602  fileFormat=JFIF maxScale=160 160 nometadata
+F03  ORIGINAL   1024x768  JFIF   160x120   24BITRGB          2612  fileFormat=JFIF maxScale=160 160 nometadata
+F10  STANDBILD  320x240   JFIF   160x120   24BITRGB          2423  fileFormat=JFIF maxScale=160 160 nometadata
+F13  ORIGINAL   160x120   JFIF   160x120   24BITRGB          3535  fileFormat=JFIF nometadata
+F14  ORIGINAL   1280x720  JFIF   160x90    24BITRGB          2203  fileFormat=JFIF maxScale=160 160 nometadata
+
+Rezepte 12  Vorschaubilder 52  Fehler 0  Zeit 1061 ms
+-> Rezeptlauf bestanden, Rezepte und Sollwerte in media/ableitungen.json

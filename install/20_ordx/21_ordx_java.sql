@@ -5,7 +5,7 @@
 -- Build). Nicht von Hand aendern - die Quellen liegen in
 -- java/ORDX_Engine/src/com/dan/ordx.
 --
--- Engine 0.7.2: 119 Quellen, 24942 Zeilen.
+-- Engine 1.0.0: 119 Quellen, 24946 Zeilen.
 -- Jede Quelle wird per EXECUTE IMMEDIATE angelegt und uebersetzt; die
 -- Reihenfolge folgt den Abhaengigkeiten. Reine Annotationszeilen (57)
 -- entfallen, weil SQL*Plus eine Zeile mit @ am Anfang als Skriptaufruf liest.
@@ -972,12 +972,16 @@ public final class Version {
      * Metadaten tragen sie jetzt. 7c mit dem Textauszug aus Dokumenten ist
      * 0.7.1; alle bisherigen Ergebnisse bleiben gleich. 8a mit der
      * Schnittstelle ohne Oracle Multimedia (ORDX_MODERN, PL/SQL) ist 0.7.2; in
-     * Java aendert sich nur diese Nummer.
+     * Java aendert sich nur diese Nummer. 9b ist 1.0.0: wieder nur die Nummer,
+     * alle Ergebnisse bleiben gleich. Weil sich die erste Stelle aendert, gilt
+     * in einem geladenen Archiv alles Gerechnete als veraltet (Ableitungen,
+     * Merkmale, Metadaten, Text, KA_MODERN) - 1.0.0 kommt deshalb mit einer
+     * neuen Installation.
      */
-    public static final String ENGINE = "0.7.2";
+    public static final String ENGINE = "1.0.0";
 
     /** Ausbaustufe laut Stufenplan (doc/KONZEPT.md). */
-    public static final String TEILSTUFE = "8a";
+    public static final String TEILSTUFE = "9b";
 
     private Version() {
     }

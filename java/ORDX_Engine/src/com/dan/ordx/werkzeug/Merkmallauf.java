@@ -36,7 +36,7 @@ import java.util.Map;
  * aehnlichsten (Gewichte alle gleich).
  *
  * Laeuft mit dem Prueflauf (F6) oder allein: java ... Merkmallauf [Repo]
- * Protokoll: doc/pruefung/stufe6_merkmale.txt
+ * Protokoll: doc/pruefung/merkmallauf.txt
  */
 public final class Merkmallauf {
 
@@ -202,7 +202,7 @@ public final class Merkmallauf {
         }
         File doc = new File(repo, "doc/pruefung");
         if (doc.isDirectory()) {
-            Files.write(new File(doc, "stufe6_merkmale.txt").toPath(),
+            Files.write(new File(doc, "merkmallauf.txt").toPath(),
                     protokoll.toString().getBytes(StandardCharsets.UTF_8));
         }
         return fehler.isEmpty();
